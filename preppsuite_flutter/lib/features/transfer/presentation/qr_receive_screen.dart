@@ -236,7 +236,9 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
       // Replacing waits until the other device's rows are in. Its offer is
       // read under the new id too, where this device holds nothing, so
       // none of what it is about to discard goes across — and nothing is
-      // discarded for a handover that never arrived.
+      // discarded for a handover that never arrived. It moves before the
+      // other device's settings are applied, though: the move forgets
+      // this device's own, and theirs must not go with them (#313).
       if (!move.discard) await _moveInto(move);
       final result = await joinLocalHandover(
         db: ref.read(appDatabaseProvider),
@@ -244,9 +246,13 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
         householdId: householdId,
         invitation: invitation,
         replacing: move.discard,
+        whenRowsAreIn: move.discard
+            ? () async {
+                if (mounted) await _moveInto(move);
+              }
+            : null,
       );
       if (!mounted) return;
-      if (move.discard) await _moveInto(move);
       if (widget.adoptHousehold && mounted) {
         await _adoptSetup(householdId, result.household);
       }

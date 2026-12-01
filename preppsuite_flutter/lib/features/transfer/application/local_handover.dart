@@ -471,8 +471,17 @@ Future<LocalHandoverResult> joinLocalHandover({
 
   /// The answer "replace": this device's rows are discarded once this is
   /// over, so the host's version of a row both households hold is taken
-  /// as it is (#341); see [applyHouseholdSnapshot].
+  /// as it is (#341); see [applyHouseholdSnapshot]. This device's
+  /// settings do not go across then either (#313): they belong to the
+  /// household being discarded, and the host's would have lost to every
+  /// one of them that was changed later.
   bool replacing = false,
+
+  /// Runs once the host's rows are in and before its settings and
+  /// pictures are applied: where "replace" moves into the household
+  /// (#313). The move forgets this device's own settings, and the host's
+  /// have to land after that, not be forgotten with them.
+  Future<void> Function()? whenRowsAreIn,
 }) async {
   if (invitation.householdId != householdId) {
     throw const LocalHandoverException(LocalHandoverFailure.otherHousehold);
@@ -492,7 +501,7 @@ Future<LocalHandoverResult> joinLocalHandover({
       db,
       deviceId: deviceId,
       householdId: householdId,
-      settings: await readSyncedSettings(),
+      settings: replacing ? const {} : await readSyncedSettings(),
     );
     final mine = await localPhotoNames(db, householdId: householdId);
     final offer = HandoverPayload(
@@ -611,6 +620,7 @@ Future<LocalHandoverResult> joinLocalHandover({
         theirs.snapshot,
         replacing: replacing,
       );
+      await whenRowsAreIn?.call();
       await applySyncedSettings(theirs.snapshot.settings);
       return (
         received: received,

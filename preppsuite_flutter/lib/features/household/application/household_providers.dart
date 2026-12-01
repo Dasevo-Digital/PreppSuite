@@ -9,6 +9,7 @@ import '../../checklists/application/checklist_seeder.dart';
 import '../../../model/household_profile.dart';
 import '../../inventory/application/inventory_photo_service.dart';
 import '../../../model/household_profile_store.dart';
+import '../../sharing/application/settings_sync_store.dart';
 import '../../warnings/application/warning_region_filter.dart';
 import '../../warnings/application/warning_region_store.dart';
 
@@ -76,7 +77,8 @@ class HouseholdProfileController extends AsyncNotifier<HouseholdProfile?> {
   /// Everything else in the profile stays: which warnings this device
   /// follows and whom it plans for belong to the device, not to the
   /// shared data. [name] and [countryCode] replace this device's own
-  /// where the caller has the other household's.
+  /// where the caller has the other household's. The household settings
+  /// are settled in the move as well, see [_settleSettings].
   ///
   /// Takes its turn with [forHousehold] (#397): a write for the old
   /// household that lands after the re-stamp stays under the old id, out
@@ -101,9 +103,41 @@ class HouseholdProfileController extends AsyncNotifier<HouseholdProfile?> {
         // visible, because every query selects by this id.
         await db.adoptHouseholdId(from: from.id, to: id);
       }
+      await _settleSettings(discardOwnRows: discardOwnRows);
       await _persist(moved);
       return moved;
     });
+  }
+
+  /// What becomes of this device's household settings in a move (#313).
+  ///
+  /// They stayed as they were, stamps and all, and the first exchange
+  /// in the other household let the later stamp win: an energy plan, the
+  /// check-in contacts or a blackout clock from the household this device
+  /// left replaced the other household's on all its devices, after
+  /// "discard my own data" too. Now "replace" forgets them with their
+  /// comparison base, as deleting the household does, and the other
+  /// household's arrive with the next exchange; "merge" keeps them below
+  /// that household's (`yieldHouseholdSettings`). Every road applies the
+  /// other household's settings after this, never before.
+  ///
+  /// After the rows, and a failure here costs the settings, never the
+  /// move: the rows are what the move is for.
+  Future<void> _settleSettings({required bool discardOwnRows}) async {
+    try {
+      if (discardOwnRows) {
+        await forgetHouseholdSettings();
+      } else {
+        await yieldHouseholdSettings();
+      }
+    } on Object catch (error, stack) {
+      developer.log(
+        'the settings of the household left could not be settled',
+        name: 'preppsuite.household',
+        error: error,
+        stackTrace: stack,
+      );
+    }
   }
 
   /// Runs [work] for the household [id], but only while it is this

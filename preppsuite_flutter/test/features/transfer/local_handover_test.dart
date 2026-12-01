@@ -10,10 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:preppsuite_flutter/features/sharing/application/carried_settings.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
+import 'package:preppsuite_flutter/features/sharing/application/settings_sync_store.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
+import 'package:preppsuite_flutter/features/transfer/application/handover_payload.dart';
 import 'package:preppsuite_flutter/features/transfer/application/handover_photos.dart';
 import 'package:preppsuite_flutter/features/transfer/application/local_handover.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Two devices, a real socket between them.
 ///
@@ -443,6 +446,74 @@ void main() {
 
     final kept = (await b.watchInventoryItems(householdId).first).single;
     expect(kept.quantity, 2);
+  });
+
+  // The guest's settings belong to the household "replace" discards. They
+  // went to the host all the same, and every one changed later than the
+  // host's replaced it in the household the guest was joining (#313).
+  test('replacing sends none of the guest\'s settings', () async {
+    SharedPreferences.setMockInitialValues({'pegelStation': 'DRESDEN'});
+    final key = FolderKey(Uint8List.fromList(List.generate(32, (i) => i)));
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final offered = <Map<String, Object?>>[];
+    server.listen((request) async {
+      if (request.uri.path == '/handover') {
+        final read = await HandoverPayload.unseal(
+          await utf8.decodeStream(request),
+          key,
+        );
+        offered.add(read.payload!.snapshot.settings);
+      } else {
+        await request.drain<void>();
+      }
+      // Nothing to answer with: what was offered is all this looks at.
+      request.response.statusCode = HttpStatus.notFound;
+      await request.response.close();
+    });
+
+    for (final replacing in [false, true]) {
+      await expectLater(
+        joinLocalHandover(
+          db: open(),
+          deviceId: 'device-b',
+          householdId: householdId,
+          replacing: replacing,
+          invitation: LocalHandoverInvitation(
+            addresses: ['127.0.0.1'],
+            port: server.port,
+            householdId: householdId,
+            key: key,
+          ),
+        ),
+        throwsA(isA<LocalHandoverException>()),
+      );
+    }
+
+    expect(offered, hasLength(2));
+    expect(offered.first.keys, contains('pegelStation'));
+    expect(offered.last, isEmpty);
+  });
+
+  // The move forgets the guest's own settings, and the host's must land
+  // after that, not be forgotten with them (#313).
+  test('replacing moves before the host\'s settings are applied', () async {
+    // One process, one preferences store: what the host answers with is
+    // read from here before the guest's move empties it.
+    SharedPreferences.setMockInitialValues({'pegelStation': 'DRESDEN'});
+    final host = await hostOn(open());
+
+    await joinLocalHandover(
+      db: open(),
+      deviceId: 'device-b',
+      householdId: householdId,
+      invitation: host.invitation,
+      replacing: true,
+      whenRowsAreIn: forgetHouseholdSettings,
+    );
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('pegelStation'), 'DRESDEN');
   });
 
   group('what rides along beside the rows', () {

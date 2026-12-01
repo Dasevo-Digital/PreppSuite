@@ -7,10 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:preppsuite_flutter/core/app_database_providers.dart';
 import 'package:preppsuite_flutter/core/platform_storage.dart';
+import 'package:preppsuite_flutter/core/private_preferences.dart';
 import 'package:preppsuite_flutter/features/household/application/household_providers.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_key_store.dart';
 import 'package:preppsuite_flutter/features/sharing/application/household_file.dart';
+import 'package:preppsuite_flutter/features/sharing/application/settings_sync.dart';
+import 'package:preppsuite_flutter/features/sharing/application/settings_sync_store.dart';
 import 'package:preppsuite_flutter/features/sharing/application/sharing_providers.dart';
 import 'package:preppsuite_flutter/features/sharing/application/snapshot_exchange.dart';
 import 'package:preppsuite_flutter/features/sharing/application/sync_folder.dart';
@@ -508,6 +511,133 @@ void main() {
           .joinFolder(location(), profile: mine);
 
       expect(error, SharedFolderJoinError.notEncrypted);
+    });
+  });
+
+  // The settings stayed as they were in a move, stamps and all, and the
+  // first exchange let the later stamp win: the energy plan, the check-in
+  // contacts and a stopped blackout clock of the household left replaced
+  // the other household's on all its devices, after "discard my own data"
+  // too (#313).
+  group('the household settings in a move (#313)', () {
+    final lastWeek = DateTime.utc(2026, 11, 24);
+    final today = DateTime.utc(2026, 12, 1);
+
+    /// The other household's settings as they arrive: set up a month
+    /// ago, and a blackout clock running since the twentieth.
+    final theirs = <String, StampedSetting>{
+      'energyDraws': (
+        value: '[{"n":"Kühlschrank"}]',
+        at: DateTime.utc(2026, 11),
+      ),
+      'checkInContacts.v1': (
+        value: '[{"name":"Oma"}]',
+        at: DateTime.utc(2026, 11),
+      ),
+      'outageStartedAt': (
+        value: '2026-11-20T06:00:00.000Z',
+        at: DateTime.utc(2026, 11, 20),
+      ),
+    };
+
+    /// This device's own, changed last week in the household it leaves and
+    /// sent from there: another plan, another contact, a clock it stopped,
+    /// and radio frequencies the other household has never set.
+    Future<SharedPreferences> settingsOfTheHouseholdLeft() async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('energyDraws', '[{"n":"Gefriertruhe"}]');
+      await const PrivatePreferences().setString(
+        'checkInContacts.v1',
+        '[{"name":"Nachbar"}]',
+      );
+      await prefs.setString('outageStartedAt', '2026-11-22T06:00:00.000Z');
+      await prefs.setString('radioFrequencies', '{"NDR 2":87.6}');
+      await readSyncedSettings(now: DateTime.utc(2026, 11, 2));
+      await prefs.setString('energyDraws', '[{"n":"Gefriertruhe","w":90}]');
+      await const PrivatePreferences().setString(
+        'checkInContacts.v1',
+        '[{"name":"Nachbar"},{"name":"Schwester"}]',
+      );
+      await prefs.remove('outageStartedAt');
+      final sent = await readSyncedSettings(now: lastWeek);
+      expect(sent['energyDraws']!.at, lastWeek);
+      expect(sent['outageStartedAt']!.value, isNull);
+      return prefs;
+    }
+
+    Future<Map<String, Object?>> held(SharedPreferences prefs) async => {
+      'energyDraws': prefs.getString('energyDraws'),
+      'checkInContacts.v1': await const PrivatePreferences().getString(
+        'checkInContacts.v1',
+      ),
+      'outageStartedAt': prefs.getString('outageStartedAt'),
+      'radioFrequencies': prefs.getString('radioFrequencies'),
+    };
+
+    test('"discard my own data" forgets them, and the other household\'s '
+        'come in whole', () async {
+      final prefs = await settingsOfTheHouseholdLeft();
+
+      await profiles().moveInto(mine, 'theirs', discardOwnRows: true);
+      expect(await held(prefs), {
+        'energyDraws': null,
+        'checkInContacts.v1': null,
+        'outageStartedAt': null,
+        'radioFrequencies': null,
+      });
+
+      await applySyncedSettings(theirs, now: today);
+
+      expect(await held(prefs), {
+        'energyDraws': theirs['energyDraws']!.value,
+        'checkInContacts.v1': theirs['checkInContacts.v1']!.value,
+        'outageStartedAt': theirs['outageStartedAt']!.value,
+        'radioFrequencies': null,
+      });
+      // And nothing of the household left goes out to the other devices.
+      final out = await readSyncedSettings(now: today);
+      expect(out.keys, unorderedEquals(theirs.keys));
+      for (final key in theirs.keys) {
+        expect(out[key]!.value, theirs[key]!.value, reason: key);
+        expect(out[key]!.at, theirs[key]!.at, reason: key);
+      }
+    });
+
+    test('"merge" keeps them below the other household\'s, and fills only '
+        'its gaps', () async {
+      final prefs = await settingsOfTheHouseholdLeft();
+
+      await profiles().moveInto(mine, 'theirs');
+      await applySyncedSettings(theirs, now: today);
+
+      expect(await held(prefs), {
+        'energyDraws': theirs['energyDraws']!.value,
+        'checkInContacts.v1': theirs['checkInContacts.v1']!.value,
+        // The clock stopped in the household left does not stop theirs.
+        'outageStartedAt': theirs['outageStartedAt']!.value,
+        'radioFrequencies': '{"NDR 2":87.6}',
+      });
+
+      // What goes out to the other devices, and what they make of it.
+      final out = await readSyncedSettings(now: today);
+      expect(out['radioFrequencies']!.at, settingsBroughtAlong);
+      final there = mergeSettings(local: theirs, incoming: out);
+      for (final key in theirs.keys) {
+        expect(there[key], theirs[key], reason: key);
+      }
+      expect(there['radioFrequencies']!.value, '{"NDR 2":87.6}');
+    });
+
+    test('a change made after merging wins as any change does', () async {
+      final prefs = await settingsOfTheHouseholdLeft();
+      await profiles().moveInto(mine, 'theirs');
+      await applySyncedSettings(theirs, now: today);
+
+      await prefs.setString('energyDraws', '[{"n":"Kühlschrank","w":60}]');
+      final out = await readSyncedSettings(now: today);
+
+      final there = mergeSettings(local: theirs, incoming: out);
+      expect(there['energyDraws']!.value, '[{"n":"Kühlschrank","w":60}]');
     });
   });
 }

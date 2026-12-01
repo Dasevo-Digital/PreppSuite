@@ -71,6 +71,28 @@ Future<void> forgetHouseholdSettings() => _serialized(() async {
   announceSettingsArrival();
 });
 
+/// Puts every setting this device keeps in step below the household it
+/// is merging into (#313): the values stay, each stamped
+/// [settingsBroughtAlong], and the comparison base keeps nothing else.
+///
+/// Until then a device that moved in kept its stamps from the household
+/// it left. A plan changed there last week was newer than the one the
+/// other household had set up a month ago, and the first exchange put
+/// it on every device of that household -- the energy plan, who is told
+/// the household is alive, a running blackout clock. The household moved
+/// into is the one whose settings stand; what the device brings fills
+/// what that household has never set, and a deletion there wins over
+/// it. Deletions of the old household are not carried over at all: the
+/// base keeps only what is held now.
+Future<void> yieldHouseholdSettings() => _serialized(() async {
+  final prefs = await SharedPreferences.getInstance();
+  final current = await _current(prefs);
+  await const SettingsSyncStore().save({
+    for (final entry in current.values.entries)
+      entry.key: (value: entry.value, at: settingsBroughtAlong),
+  }, prefs);
+});
+
 Map<String, StampedSetting> _shareable(Map<String, StampedSetting> values) => {
   for (final entry in values.entries)
     if (carriedSettings[entry.key]?.when == CarriedWhen.always &&

@@ -35,6 +35,13 @@ typedef StampedSetting = ({Object? value, DateTime at});
 /// Fixed and in the past, on every device. See the library note.
 final settingsEpoch = DateTime.utc(2024, 1, 1);
 
+/// Where the settings of a device that merged into another household
+/// stand (#313): below [settingsEpoch], so every value the household it
+/// joined holds -- a deletion too -- wins over what the device brought
+/// along, and what it brought fills only the gaps. The first change on
+/// the device after the move is stamped as usual and wins as usual.
+final settingsBroughtAlong = DateTime.utc(2023, 12, 31);
+
 /// [current] with a time against each value.
 ///
 /// A value equal to what went out last time keeps the stamp it had. A
