@@ -6056,6 +6056,18 @@
       }
     }
   },
+  "privacyPolicyTitle": "Privacy",
+  "privacyPolicyCardBody": "What the app stores and which services it asks, and when",
+  "privacyPolicyOnline": "Online version",
+  "privacyPolicyOpenFailed": "The browser could not be opened. The address is {address}.",
+  "@privacyPolicyOpenFailed": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyPolicyLoadFailed": "The text could not be loaded.",
   "warningEasyGerman": "Easy German (Leichte Sprache)",
   "warningOfficialTranslation": "Official translation: {language}",
   "@warningOfficialTranslation": {

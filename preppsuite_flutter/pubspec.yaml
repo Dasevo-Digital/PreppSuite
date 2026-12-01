@@ -251,6 +251,9 @@ flutter:
     - assets/dwd_warncells.csv
     - assets/sounds/metronome_click.wav
     - assets/fonts/NotoSans-Regular.ttf
+    # The privacy notes, one file per language, shown under "Über
+    # PreppSuite" without a network (#425).
+    - assets/privacy/
     # The pictures of the children's comic, cut from its PDF edition by
     # tool/comic/cut_panels.py.
     - assets/comic/

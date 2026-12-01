@@ -16,6 +16,7 @@ import '../../downloads/presentation/download_folder_card.dart';
 import '../../knowledge/application/article_viewer_choice.dart';
 import 'article_viewer_card.dart';
 import 'portable_data_card.dart';
+import 'privacy_policy_screen.dart';
 import '../../inventory/presentation/expiry_reminders_card.dart';
 import '../../inventory/presentation/charge_reminder_card.dart';
 import '../../maps/presentation/offline_map_card.dart';
@@ -212,6 +213,8 @@ class SettingsScreen extends ConsumerWidget {
 List<Widget> aboutCards({bool store = storeBuild}) => [
   const VersionInfoCard(),
   const ErrorLogCard(),
+  // In every build: App Store review asks for it inside the app (#425).
+  const PrivacyPolicyCard(),
   if (!store) const SupportCard(),
 ];
 

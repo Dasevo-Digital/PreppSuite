@@ -10255,6 +10255,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get privacyPolicyTitle => 'Datenschutz';
+
+  @override
+  String get privacyPolicyCardBody =>
+      'Was die App speichert und welche Dienste sie wann fragt';
+
+  @override
+  String get privacyPolicyOnline => 'Fassung im Netz';
+
+  @override
+  String privacyPolicyOpenFailed(String address) {
+    return 'Der Browser ließ sich nicht öffnen. Die Adresse lautet $address.';
+  }
+
+  @override
+  String get privacyPolicyLoadFailed => 'Der Text ließ sich nicht laden.';
+
+  @override
   String get warningEasyGerman => 'Leichte Sprache';
 
   @override

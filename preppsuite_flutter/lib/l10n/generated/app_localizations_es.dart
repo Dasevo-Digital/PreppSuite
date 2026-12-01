@@ -10287,6 +10287,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get privacyPolicyTitle => 'Privacidad';
+
+  @override
+  String get privacyPolicyCardBody =>
+      'Qué guarda la app y a qué servicios consulta, y cuándo';
+
+  @override
+  String get privacyPolicyOnline => 'Versión en línea';
+
+  @override
+  String privacyPolicyOpenFailed(String address) {
+    return 'No se pudo abrir el navegador. La dirección es $address.';
+  }
+
+  @override
+  String get privacyPolicyLoadFailed => 'No se pudo cargar el texto.';
+
+  @override
   String get warningEasyGerman => 'Alemán fácil (Leichte Sprache)';
 
   @override

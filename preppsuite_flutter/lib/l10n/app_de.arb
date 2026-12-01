@@ -4274,6 +4274,18 @@
       }
     }
   },
+  "privacyPolicyTitle": "Datenschutz",
+  "privacyPolicyCardBody": "Was die App speichert und welche Dienste sie wann fragt",
+  "privacyPolicyOnline": "Fassung im Netz",
+  "privacyPolicyOpenFailed": "Der Browser ließ sich nicht öffnen. Die Adresse lautet {address}.",
+  "@privacyPolicyOpenFailed": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyPolicyLoadFailed": "Der Text ließ sich nicht laden.",
   "warningEasyGerman": "Leichte Sprache",
   "warningOfficialTranslation": "Amtliche Übersetzung: {language}",
   "warningAllClearTitle": "Entwarnung: {title}",

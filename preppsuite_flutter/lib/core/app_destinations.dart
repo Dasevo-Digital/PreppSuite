@@ -53,6 +53,7 @@ import '../features/neighbourhood/presentation/neighbourhood_screen.dart';
 import '../features/preparedness/presentation/preparedness_hub_screen.dart';
 import '../features/preparedness/presentation/scenario_screen.dart';
 import '../features/settings/presentation/followed_places_screen.dart';
+import '../features/settings/presentation/privacy_policy_screen.dart';
 import '../features/transfer/presentation/local_devices_screen.dart';
 import '../features/transfer/presentation/qr_receive_screen.dart';
 import '../features/transfer/presentation/qr_send_screen.dart';
@@ -729,6 +730,15 @@ List<AppDestination> appDestinations() => [
     area: ShellDestination.settings,
     open: (p) => FollowedPlacesScreen(profile: p),
     aliases: ['warnorte', 'orte', 'regionen', 'angehoerige', 'arbeit'],
+  ),
+  // Also under "Über PreppSuite"; found by searching too (#425).
+  AppDestination(
+    id: 'privacy',
+    title: (l) => l.privacyPolicyTitle,
+    icon: Icons.privacy_tip_outlined,
+    area: ShellDestination.settings,
+    open: (p) => const PrivacyPolicyScreen(),
+    aliases: ['datenschutz', 'privacy', 'privacidad', 'dsgvo', 'gdpr'],
   ),
   AppDestination(
     id: 'transfer-nearby',

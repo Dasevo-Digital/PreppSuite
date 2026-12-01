@@ -16723,6 +16723,36 @@ abstract class AppLocalizations {
   /// **'The browser could not be opened. The address is {address}.'**
   String supportOpenFailed(String address);
 
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app stores and which services it asks, and when'**
+  String get privacyPolicyCardBody;
+
+  /// No description provided for @privacyPolicyOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online version'**
+  String get privacyPolicyOnline;
+
+  /// No description provided for @privacyPolicyOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not be opened. The address is {address}.'**
+  String privacyPolicyOpenFailed(String address);
+
+  /// No description provided for @privacyPolicyLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The text could not be loaded.'**
+  String get privacyPolicyLoadFailed;
+
   /// No description provided for @warningEasyGerman.
   ///
   /// In en, this message translates to:
