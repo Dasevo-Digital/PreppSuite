@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../local_db/database.dart';
 import '../../inventory/application/inventory_numbers.dart';
+import '../../inventory/application/inventory_photo_service.dart';
 import '../../inventory/application/photo_content_index.dart';
 import 'device_snapshot.dart';
 import 'folder_photos.dart';
@@ -426,7 +427,7 @@ class SharedFolderSyncService {
   Future<FolderPhotoResult> _exchangePhotos(FolderPhotoSync? pictures) async {
     if (pictures == null) return const FolderPhotoResult();
     try {
-      return await pictures.exchange();
+      return await PhotoFileWork.share(pictures.exchange);
     } on Object catch (error, stack) {
       _logPhotos('pictures could not be exchanged', error, stack);
       return const FolderPhotoResult();
@@ -435,7 +436,7 @@ class SharedFolderSyncService {
 
   Future<void> _cleanUpPhotos(FolderPhotoSync pictures) async {
     try {
-      await pictures.cleanUp();
+      await PhotoFileWork.share(pictures.cleanUp);
     } on Object catch (error, stack) {
       _logPhotos('pictures could not be cleaned up', error, stack);
     }

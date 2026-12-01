@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import '../../../core/app_database_providers.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../checklists/application/checklist_seeder.dart';
 import '../../home/presentation/home_shell.dart';
+import '../../inventory/application/inventory_photo_service.dart';
 import '../../sharing/application/sharing_providers.dart';
 import '../application/household_providers.dart';
 import 'setup_choice_screen.dart';
@@ -64,6 +66,32 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// Whether this run has removed the pictures only deleted rows name.
+  bool _photosSwept = false;
+
+  /// Removes the pictures only deleted rows still name, once per start
+  /// and once the household has loaded (#341). It takes its turn with the
+  /// folder's picture work and any handover (`PhotoFileWork`).
+  void _removePhotosOfDeletedRows() {
+    if (_photosSwept) return;
+    _photosSwept = true;
+    final db = ref.read(appDatabaseProvider);
+    unawaited(
+      deletePhotosOfDeletedRows(db).then<void>(
+        (_) {},
+        onError: (Object error, StackTrace stack) {
+          // Tried again at the next start; nothing waits for it.
+          developer.log(
+            'pictures of deleted rows could not be removed',
+            name: 'preppsuite.household',
+            error: error,
+            stackTrace: stack,
+          );
+        },
+      ),
+    );
   }
 
   /// Writes the built-in checklists, once per household per launch.
@@ -166,6 +194,7 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
         if (profile == null) return const SetupChoiceScreen();
 
         _seedChecklists(profile.id);
+        _removePhotosOfDeletedRows();
 
         return HomeShell(profile: profile);
       },

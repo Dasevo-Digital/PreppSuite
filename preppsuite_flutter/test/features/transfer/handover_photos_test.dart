@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -5,6 +6,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:preppsuite_flutter/features/inventory/application/inventory_photo_service.dart';
 import 'package:preppsuite_flutter/features/transfer/application/handover_photos.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
 
@@ -473,5 +475,167 @@ void main() {
         'c.jpg',
       });
     });
+  });
+
+  // A deleted row kept its pictures, and every handover and backup carried
+  // them, inside the handover's budget, for a row no screen shows (#341).
+  group('the pictures of deleted rows', () {
+    Future<void> delete(AppDatabase db, String clientId) =>
+        (db.update(
+          db.inventoryItems,
+        )..where((t) => t.clientId.equals(clientId))).write(
+          InventoryItemsCompanion(deletedAt: Value(DateTime.utc(2026, 11))),
+        );
+
+    test('are neither sent, nor listed as held, nor backed up', () async {
+      final db = await database();
+      await addItem(
+        db,
+        clientId: 'beans',
+        photoPath: await picture(here, 'a.jpg', 1),
+      );
+      await addItem(
+        db,
+        clientId: 'rice',
+        photoPath: await picture(here, 'b.jpg', 2),
+      );
+      await delete(db, 'rice');
+
+      final sent = await readHouseholdPhotos(db, householdId: household);
+      expect([for (final photo in sent) photo.name], ['a.jpg']);
+      expect(await localPhotoNames(db, householdId: household), {'a.jpg'});
+      expect(
+        [
+          for (final photo in await householdPhotoFiles(
+            db,
+            householdId: household,
+          ))
+            p.basename(photo.file.path),
+        ],
+        ['a.jpg'],
+      );
+    });
+
+    test('a picture arriving for a row deleted here is not taken', () async {
+      final db = await database();
+      await addItem(db, clientId: 'beans');
+      await delete(db, 'beans');
+
+      final taken = await applyHouseholdPhotos(
+        db,
+        householdId: household,
+        photos: [incoming('a.jpg', 1)],
+        into: there,
+      );
+
+      expect(taken, 0);
+      expect((await rowOf(db, 'beans')).photoPath, isNull);
+      expect(File(p.join(there.path, 'a.jpg')).existsSync(), isFalse);
+    });
+
+    test('are removed at start, all but what a live row still shows', () async {
+      final db = await database();
+      final gone = await picture(here, 'gone.jpg', 1);
+      final shared = await picture(here, 'shared.jpg', 2);
+      final kept = await picture(here, 'kept.jpg', 3);
+      await addItem(
+        db,
+        clientId: 'beans',
+        photoPath: gone,
+        thirdPhotoPath: shared,
+      );
+      await addItem(
+        db,
+        clientId: 'rice',
+        photoPath: shared,
+        secondPhotoPath: kept,
+      );
+      await delete(db, 'beans');
+      await db.upsertPossession(
+        PossessionsCompanion.insert(
+          clientId: 'radio',
+          householdId: household,
+          name: 'Radio',
+          photoPath: Value(await picture(here, 'radio.jpg', 4)),
+          updatedAt: DateTime.utc(2026, 9, 20),
+          deletedAt: Value(DateTime.utc(2026, 11)),
+        ),
+      );
+      final before = await rowOf(db, 'beans');
+
+      expect(await deletePhotosOfDeletedRows(db), 2);
+
+      expect(File(gone).existsSync(), isFalse);
+      expect(File(p.join(here.path, 'radio.jpg')).existsSync(), isFalse);
+      expect(File(shared).existsSync(), isTrue, reason: 'rice shows it');
+      expect(File(kept).existsSync(), isTrue);
+      final beans = await rowOf(db, 'beans');
+      expect([beans.photoPath, beans.thirdPhotoPath], [null, null]);
+      // Not an edit: nothing to send for it.
+      expect(beans.updatedAt, before.updatedAt);
+      expect(beans.dirty, before.dirty);
+      expect((await rowOf(db, 'rice')).photoPaths, [shared, kept]);
+      expect(
+        (await db.possessionsForSync(household)).single.photoPath,
+        isNull,
+      );
+      expect(await deletePhotosOfDeletedRows(db), 0);
+    });
+
+    test('the clean-up waits for picture work under way, and holds back '
+        'what starts while it runs', () async {
+      final events = <String>[];
+      final handover = Completer<void>();
+      final first = PhotoFileWork.share(() async {
+        events.add('handover begins');
+        await handover.future;
+        events.add('handover ends');
+      });
+      final sweeping = Completer<void>();
+      final sweep = PhotoFileWork.alone(() async {
+        events.add('clean-up begins');
+        await sweeping.future;
+        events.add('clean-up ends');
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(events, ['handover begins']);
+
+      handover.complete();
+      await first;
+      await Future<void>.delayed(Duration.zero);
+      expect(events.last, 'clean-up begins');
+
+      final second = PhotoFileWork.share(() async {
+        events.add('folder');
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(events.last, 'clean-up begins');
+
+      sweeping.complete();
+      await Future.wait([sweep, second]);
+      expect(events, [
+        'handover begins',
+        'handover ends',
+        'clean-up begins',
+        'clean-up ends',
+        'folder',
+      ]);
+    });
+
+    test(
+      'work that starts while the clean-up only waits is not held back',
+      () async {
+        // A folder run can take minutes on a slow cloud; a handover must not
+        // queue behind it because a clean-up is waiting for its turn.
+        final folderRun = Completer<void>();
+        final first = PhotoFileWork.share(() => folderRun.future);
+        final sweep = PhotoFileWork.alone(() async {});
+        var handoverRan = false;
+        await PhotoFileWork.share(() async => handoverRan = true);
+        expect(handoverRan, isTrue);
+        folderRun.complete();
+        await Future.wait([first, sweep]);
+      },
+    );
   });
 }

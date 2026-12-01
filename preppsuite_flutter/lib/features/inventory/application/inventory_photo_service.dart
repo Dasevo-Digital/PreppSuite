@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
@@ -184,3 +186,133 @@ Future<int> deleteHouseholdPhotos(
   }
   return deleted;
 }
+
+/// Work on the household's picture files that [deletePhotosOfDeletedRows]
+/// must not run beside (#341): a handover or a restore taking pictures in,
+/// a shared folder exchanging them.
+///
+/// Any number of those at once, as before; the clean-up waits until none
+/// is under way and holds back any that starts while it runs. Not any
+/// that starts while it only waits: a folder run can take minutes on a
+/// slow cloud, and a handover must not queue behind it. A clean-up
+/// that took a deleted row's file for nobody's, while a handover pointed a
+/// row that had just come back to life at that same file, would take the
+/// picture from under it.
+abstract final class PhotoFileWork {
+  static int _active = 0;
+  static Completer<void>? _idle;
+  static Future<void>? _sweeping;
+
+  /// Runs [work] beside any other, but never beside [alone].
+  static Future<T> share<T>(Future<T> Function() work) async {
+    for (var sweeping = _sweeping; sweeping != null; sweeping = _sweeping) {
+      await sweeping;
+    }
+    _active++;
+    try {
+      return await work();
+    } finally {
+      _active--;
+      if (_active == 0) {
+        final idle = _idle;
+        _idle = null;
+        idle?.complete();
+      }
+    }
+  }
+
+  /// Runs [work] once no other picture work is under way, and keeps what
+  /// starts meanwhile waiting until it is done.
+  static Future<T> alone<T>(Future<T> Function() work) async {
+    while (true) {
+      final sweeping = _sweeping;
+      if (sweeping != null) {
+        await sweeping;
+      } else if (_active > 0) {
+        await (_idle ??= Completer<void>()).future;
+      } else {
+        break;
+      }
+    }
+    final done = Completer<void>();
+    _sweeping = done.future;
+    try {
+      return await work();
+    } finally {
+      _sweeping = null;
+      done.complete();
+    }
+  }
+}
+
+/// Deletes the picture files that only deleted rows still name, and
+/// empties those rows' places. Answers how many files went (#341).
+///
+/// A deleted row kept its pictures: no screen showed them, but every
+/// handover and every backup carried them, inside the handover's budget,
+/// and nothing ever removed them. Nothing carries them any more, and this
+/// runs once at start, when no undo can still be waiting for them. A file
+/// goes only when no live row of any household here names it, and the
+/// row's place is emptied in the same transaction, so a row that comes
+/// back to life later starts without a picture and gets it again from the
+/// next handover or folder run. Beside no other picture work
+/// ([PhotoFileWork]).
+Future<int> deletePhotosOfDeletedRows(AppDatabase db) =>
+    PhotoFileWork.alone(() async {
+      final gone = await db.transaction(() async {
+        final items = await db.select(db.inventoryItems).get();
+        final owned = await db.select(db.possessions).get();
+        final live = {
+          for (final row in items)
+            if (row.deletedAt == null)
+              for (final path in row.photoPaths)
+                InventoryPhotoService.resolvePhotoPath(path),
+          for (final row in owned)
+            if (row.deletedAt == null)
+              if (row.photoPath case final path? when path.isNotEmpty)
+                InventoryPhotoService.resolvePhotoPath(path),
+        };
+        final files = <String>{};
+        for (final row in items) {
+          if (row.deletedAt == null) continue;
+          for (final (slot, path) in [
+            row.photoPath,
+            row.secondPhotoPath,
+            row.thirdPhotoPath,
+          ].indexed) {
+            if (path == null || path.isEmpty) continue;
+            await db.setInventoryPhotoPath(
+              householdId: row.householdId,
+              clientId: row.clientId,
+              photoPath: null,
+              slot: slot,
+              onlyIf: Value(path),
+            );
+            files.add(InventoryPhotoService.resolvePhotoPath(path));
+          }
+        }
+        for (final row in owned) {
+          final path = row.photoPath;
+          if (row.deletedAt == null || path == null || path.isEmpty) continue;
+          await db.setPossessionPhotoPath(
+            householdId: row.householdId,
+            clientId: row.clientId,
+            photoPath: null,
+            onlyIf: Value(path),
+          );
+          files.add(InventoryPhotoService.resolvePhotoPath(path));
+        }
+        return files.difference(live);
+      });
+
+      var deleted = 0;
+      for (final file in gone) {
+        try {
+          await File(file).delete();
+          deleted++;
+        } on FileSystemException {
+          // Already gone.
+        }
+      }
+      return deleted;
+    });

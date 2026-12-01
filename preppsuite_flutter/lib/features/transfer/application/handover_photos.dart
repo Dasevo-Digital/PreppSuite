@@ -236,7 +236,23 @@ Future<int> applyHouseholdPhotos(
   Directory? into,
 }) async {
   if (photos.isEmpty) return 0;
+  return PhotoFileWork.share(
+    () => _applyHouseholdPhotos(
+      db,
+      householdId: householdId,
+      photos: photos,
+      into: into,
+    ),
+  );
+}
 
+Future<int> _applyHouseholdPhotos(
+  AppDatabase db, {
+  required String householdId,
+  required List<HandoverPhoto> photos,
+  Directory? into,
+}) async {
+  final deleted = await _deletedRows(db, householdId: householdId);
   final held = await _photoPaths(db, householdId: householdId);
   final existing = {
     for (final row in held) (row.owner, row.clientId, row.slot): row.path,
@@ -259,6 +275,7 @@ Future<int> applyHouseholdPhotos(
 
   var taken = 0;
   for (final photo in photos) {
+    if (deleted.contains((photo.owner, photo.clientId))) continue;
     final place = existing[(photo.owner, photo.clientId, photo.slot)];
     if (place != null &&
         await File(InventoryPhotoService.resolvePhotoPath(place)).exists()) {
@@ -333,33 +350,53 @@ int _bySlotThenPath(_PhotoRow a, _PhotoRow b) {
   return bySlot != 0 ? bySlot : a.path.compareTo(b.path);
 }
 
-/// Every picture the rows name, each with its place. The place is the
-/// column it is in, not its position among the filled ones: a row that
-/// lacks its second photo still has its third in place 2.
+/// Every picture the live rows name, each with its place. The place is
+/// the column it is in, not its position among the filled ones: a row
+/// that lacks its second photo still has its third in place 2.
+///
+/// A deleted row's pictures are none of them (#341). They were read here
+/// too, and so went into every handover and every backup, inside the
+/// handover's budget, for a row no screen shows; the files themselves are
+/// removed at start (`deletePhotosOfDeletedRows`).
 Future<List<_PhotoRow>> _photoPaths(
   AppDatabase db, {
   required String householdId,
 }) async => [
   for (final row in await db.inventoryItemsForSync(householdId))
-    for (final (slot, stored) in [
-      row.photoPath,
-      row.secondPhotoPath,
-      row.thirdPhotoPath,
-    ].indexed)
-      if (stored case final path? when path.isNotEmpty)
-        (
-          owner: PhotoOwner.inventory,
-          clientId: row.clientId,
-          slot: slot,
-          path: path,
-        ),
+    if (row.deletedAt == null)
+      for (final (slot, stored) in [
+        row.photoPath,
+        row.secondPhotoPath,
+        row.thirdPhotoPath,
+      ].indexed)
+        if (stored case final path? when path.isNotEmpty)
+          (
+            owner: PhotoOwner.inventory,
+            clientId: row.clientId,
+            slot: slot,
+            path: path,
+          ),
   for (final row in await db.possessionsForSync(householdId))
-    if (row.photoPath case final path?)
-      if (path.isNotEmpty)
-        (
-          owner: PhotoOwner.possession,
-          clientId: row.clientId,
-          slot: 0,
-          path: path,
-        ),
+    if (row.deletedAt == null)
+      if (row.photoPath case final path?)
+        if (path.isNotEmpty)
+          (
+            owner: PhotoOwner.possession,
+            clientId: row.clientId,
+            slot: 0,
+            path: path,
+          ),
 ];
+
+/// The rows of [householdId] that are deleted here. A picture that
+/// arrives for one of them is not taken: it would be shown nowhere and
+/// carried nowhere (#341).
+Future<Set<(PhotoOwner, String)>> _deletedRows(
+  AppDatabase db, {
+  required String householdId,
+}) async => {
+  for (final row in await db.inventoryItemsForSync(householdId))
+    if (row.deletedAt != null) (PhotoOwner.inventory, row.clientId),
+  for (final row in await db.possessionsForSync(householdId))
+    if (row.deletedAt != null) (PhotoOwner.possession, row.clientId),
+};
