@@ -2938,6 +2938,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String mapDownloadOverTileLimit(String tiles, String size) {
+    return 'Esta descarga es más grande de lo que OpenFreeMap permite por descarga: como máximo $tiles teselas y $size. Elige una zona más pequeña o menos niveles de detalle, o descarga con una clave propia de MapTiler.';
+  }
+
+  @override
+  String mapDownloadOverByteLimit(String size) {
+    return 'La descarga superó los $size que OpenFreeMap permite por descarga y se detuvo. No se ha guardado nada. Elige una zona más pequeña o menos niveles de detalle, o descarga con una clave propia de MapTiler.';
+  }
+
+  @override
   String get mapDownloadSourceLabel => 'Fuente del mapa';
 
   @override
@@ -2957,6 +2967,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get mapDownloadPolite =>
       'Las teselas vienen de un servidor público que también usan otras personas. No descargues más de lo que necesitas.';
+
+  @override
+  String mapDownloadOpenFreeMapLimit(
+    String date,
+    String tiles,
+    String size,
+    String tileSize,
+    String planned,
+  ) {
+    return 'Desde el $date, OpenFreeMap permite como máximo $tiles teselas y $size por descarga. Con unos $tileSize estimados por tesela, la app planifica por eso como máximo $planned teselas. Para zonas más grandes hace falta una clave propia de MapTiler.';
+  }
 
   @override
   String mapDownloadLabel(String zoom) {
@@ -3037,6 +3058,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get mapDownloadNoPlan =>
       'Ni siquiera escalonado cabe. Elige un lugar más pequeño.';
+
+  @override
+  String mapDownloadOwnKeyWouldGive(String count) {
+    return 'Con una clave propia de MapTiler serían $count teselas, con más niveles de detalle.';
+  }
 
   @override
   String mapDownloadEstimatedTime(String minutes) {

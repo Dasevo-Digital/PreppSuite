@@ -9,7 +9,10 @@ import 'package:preppsuite_flutter/core/error_text.dart';
 import 'package:preppsuite_flutter/core/geolocation_service.dart';
 import 'package:preppsuite_flutter/features/downloads/application/archive_downloader.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/zim_archive.dart';
+import 'package:preppsuite_flutter/features/maps/application/map_area_download.dart';
 import 'package:preppsuite_flutter/features/maps/application/pmtiles_archive.dart';
+import 'package:preppsuite_flutter/features/maps/application/tile_download_limits.dart';
+import 'package:preppsuite_flutter/features/maps/application/tile_source.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 
 /// What the user is told when something fails.
@@ -57,6 +60,36 @@ void main() {
       expect(describeError(de, error), expected(de), reason: '$error');
       expect(describeError(en, error), expected(en), reason: '$error');
     });
+  });
+
+  // OpenFreeMap's terms of 24 November 2026 (#427): a refused or stopped
+  // map download names the limit and the way on, MapTiler.
+  test('a map download over OpenFreeMap\'s limit says which, and what '
+      'to do', () {
+    const limits = TileDownloadLimits.openFreeMap;
+    const stopped = MapDownloadOverLimit(
+      limit: MapDownloadLimit.bytes,
+      provider: MapTileProvider.openFreeMap,
+      limits: limits,
+    );
+    const refused = MapDownloadOverLimit(
+      limit: MapDownloadLimit.tiles,
+      provider: MapTileProvider.openFreeMap,
+      limits: limits,
+    );
+
+    expect(
+      describeError(de, stopped),
+      'Der Download hat die 50 MB überschritten, die OpenFreeMap je Download '
+      'erlaubt, und wurde abgebrochen. Behalten wurde nichts. Wähle ein '
+      'kleineres Gebiet oder weniger Detailstufen, oder lade mit einem '
+      'eigenen MapTiler-Schlüssel.',
+    );
+    expect(
+      describeError(en, refused),
+      contains('at most 3,000 tiles and 50 MB'),
+    );
+    expect(describeError(en, refused), contains('MapTiler'));
   });
 
   test('an unknown failure does not disclose technical text', () {

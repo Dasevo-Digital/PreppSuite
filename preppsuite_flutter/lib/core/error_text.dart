@@ -9,18 +9,23 @@ import 'package:drift/drift.dart'
     show DriftWrappedException, InvalidDataException;
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:flutter/services.dart' show PlatformException;
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:sqlite3/common.dart' show SqliteException;
 
 import '../features/downloads/application/archive_downloader.dart'
     show DownloadException;
+import '../features/downloads/application/byte_size.dart';
 import '../features/knowledge/application/kiwix_catalogue.dart'
     show KiwixCatalogueException;
 import '../features/knowledge/application/zim_archive.dart' show ZimException;
+import '../features/maps/application/map_area_download.dart'
+    show MapDownloadLimit, MapDownloadOverLimit;
 import '../features/maps/application/pmtiles_archive.dart'
     show PmTilesException;
 import '../features/maps/application/place_search.dart'
     show PlaceSearchException;
-import '../features/maps/application/tile_source.dart' show TileSourceException;
+import '../features/maps/application/tile_source.dart'
+    show MapTileProvider, TileSourceException;
 import '../features/shelters/application/overpass_shelter_client.dart'
     show OverpassException;
 import '../l10n/generated/app_localizations.dart';
@@ -80,6 +85,23 @@ String describeError(AppLocalizations l10n, Object error) {
     FileSystemException() => l10n.errorFileUnreadable,
 
     DownloadException() => l10n.errorDownloadFailed,
+
+    // A map download larger than its provider allows (#427): which limit,
+    // and what to do instead. Only OpenFreeMap sets one a plan can reach;
+    // past the app's own budget the plan did not fit to begin with.
+    MapDownloadOverLimit(:final limits, limit: MapDownloadLimit.bytes) =>
+      l10n.mapDownloadOverByteLimit(
+        formatByteSize(limits.bytes ?? 0, locale: l10n.localeName),
+      ),
+    MapDownloadOverLimit(
+      :final limits,
+      provider: MapTileProvider.openFreeMap,
+    ) =>
+      l10n.mapDownloadOverTileLimit(
+        NumberFormat.decimalPattern(l10n.localeName).format(limits.tiles),
+        formatByteSize(limits.bytes ?? 0, locale: l10n.localeName),
+      ),
+    MapDownloadOverLimit() => l10n.mapDownloadNoPlan,
 
     // The services behind the map and the library are somebody else's.
     //

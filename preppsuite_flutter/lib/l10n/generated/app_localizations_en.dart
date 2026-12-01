@@ -2922,6 +2922,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String mapDownloadOverTileLimit(String tiles, String size) {
+    return 'This download is larger than OpenFreeMap allows per download: at most $tiles tiles and $size. Choose a smaller area or fewer detail levels, or download with your own MapTiler key.';
+  }
+
+  @override
+  String mapDownloadOverByteLimit(String size) {
+    return 'The download went past the $size OpenFreeMap allows per download and was stopped. Nothing of it was kept. Choose a smaller area or fewer detail levels, or download with your own MapTiler key.';
+  }
+
+  @override
   String get mapDownloadSourceLabel => 'Map source';
 
   @override
@@ -2941,6 +2951,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapDownloadPolite =>
       'The tiles come from a public server other people use too. Take no more than you need.';
+
+  @override
+  String mapDownloadOpenFreeMapLimit(
+    String date,
+    String tiles,
+    String size,
+    String tileSize,
+    String planned,
+  ) {
+    return 'Since $date, OpenFreeMap allows at most $tiles tiles and $size per download. At an estimated $tileSize per tile, the app therefore plans at most $planned tiles. Larger areas need your own MapTiler key.';
+  }
 
   @override
   String mapDownloadLabel(String zoom) {
@@ -3020,6 +3041,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapDownloadNoPlan =>
       'Even staggered this does not fit. Choose somewhere smaller.';
+
+  @override
+  String mapDownloadOwnKeyWouldGive(String count) {
+    return 'With your own MapTiler key it would be $count tiles, with more detail levels.';
+  }
 
   @override
   String mapDownloadEstimatedTime(String minutes) {

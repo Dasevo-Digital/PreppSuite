@@ -4858,6 +4858,18 @@ abstract class AppLocalizations {
   /// **'The download failed: {error}'**
   String mapDownloadFailed(String error);
 
+  /// No description provided for @mapDownloadOverTileLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This download is larger than OpenFreeMap allows per download: at most {tiles} tiles and {size}. Choose a smaller area or fewer detail levels, or download with your own MapTiler key.'**
+  String mapDownloadOverTileLimit(String tiles, String size);
+
+  /// No description provided for @mapDownloadOverByteLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The download went past the {size} OpenFreeMap allows per download and was stopped. Nothing of it was kept. Choose a smaller area or fewer detail levels, or download with your own MapTiler key.'**
+  String mapDownloadOverByteLimit(String size);
+
   /// No description provided for @mapDownloadSourceLabel.
   ///
   /// In en, this message translates to:
@@ -4893,6 +4905,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The tiles come from a public server other people use too. Take no more than you need.'**
   String get mapDownloadPolite;
+
+  /// No description provided for @mapDownloadOpenFreeMapLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}, OpenFreeMap allows at most {tiles} tiles and {size} per download. At an estimated {tileSize} per tile, the app therefore plans at most {planned} tiles. Larger areas need your own MapTiler key.'**
+  String mapDownloadOpenFreeMapLimit(
+    String date,
+    String tiles,
+    String size,
+    String tileSize,
+    String planned,
+  );
 
   /// No description provided for @mapDownloadLabel.
   ///
@@ -5025,6 +5049,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Even staggered this does not fit. Choose somewhere smaller.'**
   String get mapDownloadNoPlan;
+
+  /// No description provided for @mapDownloadOwnKeyWouldGive.
+  ///
+  /// In en, this message translates to:
+  /// **'With your own MapTiler key it would be {count} tiles, with more detail levels.'**
+  String mapDownloadOwnKeyWouldGive(String count);
 
   /// No description provided for @mapDownloadEstimatedTime.
   ///

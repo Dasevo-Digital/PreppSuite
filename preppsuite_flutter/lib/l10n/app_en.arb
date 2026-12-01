@@ -1736,12 +1736,51 @@
       }
     }
   },
+  "mapDownloadOverTileLimit": "This download is larger than OpenFreeMap allows per download: at most {tiles} tiles and {size}. Choose a smaller area or fewer detail levels, or download with your own MapTiler key.",
+  "@mapDownloadOverTileLimit": {
+    "placeholders": {
+      "tiles": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mapDownloadOverByteLimit": "The download went past the {size} OpenFreeMap allows per download and was stopped. Nothing of it was kept. Choose a smaller area or fewer detail levels, or download with your own MapTiler key.",
+  "@mapDownloadOverByteLimit": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mapDownloadSourceLabel": "Map source",
   "mapDownloadSourceOpenFreeMap": "OpenFreeMap (free, no key)",
   "mapDownloadSourceMapTiler": "MapTiler (needs an account and a key)",
   "mapDownloadApiKeyLabel": "API key",
   "mapDownloadApiKeyHint": "From your MapTiler account. Stays on this device.",
   "mapDownloadPolite": "The tiles come from a public server other people use too. Take no more than you need.",
+  "mapDownloadOpenFreeMapLimit": "Since {date}, OpenFreeMap allows at most {tiles} tiles and {size} per download. At an estimated {tileSize} per tile, the app therefore plans at most {planned} tiles. Larger areas need your own MapTiler key.",
+  "@mapDownloadOpenFreeMapLimit": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "tiles": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "tileSize": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      }
+    }
+  },
   "mapDownloadLabel": "Own area, level {zoom}",
   "@mapDownloadLabel": {
     "placeholders": {
@@ -1838,6 +1877,14 @@
     }
   },
   "mapDownloadNoPlan": "Even staggered this does not fit. Choose somewhere smaller.",
+  "mapDownloadOwnKeyWouldGive": "With your own MapTiler key it would be {count} tiles, with more detail levels.",
+  "@mapDownloadOwnKeyWouldGive": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "mapDownloadEstimatedTime": "Takes roughly {minutes} minutes.",
   "@mapDownloadEstimatedTime": {
     "placeholders": {

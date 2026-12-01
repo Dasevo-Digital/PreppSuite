@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/progress_text.dart';
@@ -15,6 +16,7 @@ import '../application/map_download_plan.dart';
 import '../application/map_download_providers.dart';
 import '../application/map_source_store.dart';
 import '../application/place_search.dart';
+import '../application/tile_download_limits.dart';
 import '../application/tile_source.dart';
 import 'base_map_layer.dart';
 import 'map_zoom_buttons.dart';
@@ -85,6 +87,15 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
   static const _minDetail = 8.0;
   static const _maxDetail = 14.0;
 
+  /// The provider new downloads come from. OpenFreeMap, the free
+  /// default, until the stored choice has been read.
+  MapTileProvider get _provider =>
+      ref.read(mapSourceProvider).value?.provider ??
+      MapTileProvider.openFreeMap;
+
+  /// How many tiles a plan may hold for [_provider] (#427).
+  int get _budget => _provider.downloadLimits.planBudget;
+
   void _updateArea() {
     final place = _place;
     final bounds = _controller.camera.visibleBounds;
@@ -105,6 +116,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
       _zoom =
           (deepestDetailWithin(
                     areaAt(_maxDetail.round()),
+                    budget: _budget,
                     lowest: _minDetail.round(),
                     highest: _maxDetail.round(),
                   ) ??
@@ -238,7 +250,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
     return rings;
   }
 
-  MapDownloadPlan? _plan() {
+  MapDownloadPlan? _plan({int? budget}) {
     final place = _place;
     if (place == null) {
       final area = _area;
@@ -246,6 +258,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
     }
     return staggeredPlan(
       rings: _rings(),
+      budget: budget ?? _budget,
       worldLabel: AppLocalizations.of(context)!.mapDownloadWorldBase,
     );
   }
@@ -330,6 +343,13 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
     final theme = Theme.of(context);
     final download = ref.watch(mapDownloadProvider);
 
+    // Another provider allows another plan; an area whose level was not
+    // chosen by hand gets the deepest the new one allows.
+    ref.watch(mapSourceProvider);
+    ref.listen(mapSourceProvider, (_, _) {
+      if (_area != null) _updateArea();
+    });
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.mapDownloadTitle)),
       body: Column(
@@ -403,7 +423,8 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
   List<Widget> _chooser(AppLocalizations l10n, ThemeData theme) {
     final area = _area;
     final tiles = area?.tileCount ?? 0;
-    final tooLarge = tiles > MapAreaDownloader.tileLimit;
+    final budget = _budget;
+    final tooLarge = tiles > budget;
 
     final place = _place;
     final plan = _plan();
@@ -411,9 +432,37 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
         ? null
         : deepestDetailWithin(
             area,
+            budget: budget,
             lowest: _minDetail.round(),
             highest: _maxDetail.round(),
           );
+
+    // What the same choice would come to without OpenFreeMap's limit, so
+    // the screen can say what the user's own key would add (#427).
+    final ownKeyBudget = MapTileProvider.mapTiler.downloadLimits.planBudget;
+    final int? ownKeyTiles;
+    if (budget >= ownKeyBudget) {
+      ownKeyTiles = null;
+    } else if (place == null) {
+      final ownKeyDeepest = area == null
+          ? null
+          : deepestDetailWithin(
+              area,
+              budget: ownKeyBudget,
+              lowest: _minDetail.round(),
+              highest: _maxDetail.round(),
+            );
+      ownKeyTiles = ownKeyDeepest == null || ownKeyDeepest <= (deepest ?? 0)
+          ? null
+          : area!.withDetail(ownKeyDeepest).tileCount;
+    } else {
+      final ownKeyPlan = _plan(budget: ownKeyBudget);
+      ownKeyTiles =
+          ownKeyPlan == null || ownKeyPlan.tileCount <= (plan?.tileCount ?? 0)
+          ? null
+          : ownKeyPlan.tileCount;
+    }
+    final tileFormat = NumberFormat.decimalPattern(l10n.localeName);
 
     return [
       TextField(
@@ -511,6 +560,13 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
       ],
       const SizedBox(height: 4),
       const _SourcePicker(),
+      if (_provider == MapTileProvider.openFreeMap) ...[
+        const SizedBox(height: 4),
+        Text(
+          openFreeMapLimitText(l10n),
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
       const SizedBox(height: 8),
       // With a place chosen the plan decides the levels ring by ring, so
       // a single slider would be describing something that no longer
@@ -551,7 +607,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
               // it is fetched.
               : l10n.mapDownloadTileCount(
                   '$tiles',
-                  formatByteSize(tiles * 45000),
+                  formatByteSize(tiles * estimatedTileBytes),
                 ),
           style: theme.textTheme.bodyMedium?.copyWith(
             color: tooLarge ? theme.colorScheme.error : null,
@@ -572,6 +628,13 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
             style: theme.textTheme.bodySmall,
           ),
         ],
+        if (ownKeyTiles != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.mapDownloadOwnKeyWouldGive(tileFormat.format(ownKeyTiles)),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ] else if (plan == null) ...[
         Text(
           l10n.mapDownloadNoPlan,
@@ -579,6 +642,13 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
             color: theme.colorScheme.error,
           ),
         ),
+        if (ownKeyTiles != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.mapDownloadOwnKeyWouldGive(tileFormat.format(ownKeyTiles)),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ] else ...[
         if (plan.steps.length > 1) ...[
           Text(l10n.mapDownloadStaggered, style: theme.textTheme.bodySmall),
@@ -598,7 +668,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
         Text(
           l10n.mapDownloadTileCount(
             '${plan.tileCount}',
-            formatByteSize(plan.tileCount * 45000),
+            formatByteSize(plan.tileCount * estimatedTileBytes),
           ),
           style: theme.textTheme.bodyMedium,
         ),
@@ -607,6 +677,13 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
           l10n.mapDownloadEstimatedTime('${_minutesFor(plan.tileCount)}'),
           style: theme.textTheme.bodySmall,
         ),
+        if (ownKeyTiles != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.mapDownloadOwnKeyWouldGive(tileFormat.format(ownKeyTiles)),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ],
       const SizedBox(height: 4),
       Text(l10n.mapDownloadPolite, style: theme.textTheme.bodySmall),
@@ -637,6 +714,13 @@ class _Unfinished extends ConsumerWidget {
     if (unfinished == null) return const SizedBox.shrink();
 
     final session = unfinished.session;
+    // A download begun before OpenFreeMap's limits (#427) may be larger
+    // than they allow. Resuming it would only be refused; the card says
+    // why instead of offering it.
+    final provider =
+        ref.watch(mapSourceProvider).value?.provider ??
+        MapTileProvider.openFreeMap;
+    final overLimit = session.plan.tileCount > provider.downloadLimits.tiles;
     return Card(
       color: theme.colorScheme.secondaryContainer,
       margin: const EdgeInsets.only(bottom: 8),
@@ -659,6 +743,20 @@ class _Unfinished extends ConsumerWidget {
               ),
               style: theme.textTheme.bodySmall,
             ),
+            if (overLimit) ...[
+              const SizedBox(height: 4),
+              Text(
+                describeError(
+                  l10n,
+                  MapDownloadOverLimit(
+                    limit: MapDownloadLimit.tiles,
+                    provider: provider,
+                    limits: provider.downloadLimits,
+                  ),
+                ),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -669,9 +767,11 @@ class _Unfinished extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
-                  onPressed: () => ref
-                      .read(mapDownloadProvider.notifier)
-                      .resumeSession(session),
+                  onPressed: overLimit
+                      ? null
+                      : () => ref
+                            .read(mapDownloadProvider.notifier)
+                            .resumeSession(session),
                   child: Text(l10n.mapDownloadResumeAction),
                 ),
               ],
@@ -850,4 +950,18 @@ class _SourcePickerState extends ConsumerState<_SourcePicker> {
       ],
     );
   }
+}
+
+/// What OpenFreeMap allows one download, and what the app plans for it
+/// (#427): said where the area is chosen.
+String openFreeMapLimitText(AppLocalizations l10n) {
+  const limits = TileDownloadLimits.openFreeMap;
+  final numbers = NumberFormat.decimalPattern(l10n.localeName);
+  return l10n.mapDownloadOpenFreeMapLimit(
+    DateFormat.yMd(l10n.localeName).format(OpenFreeMapTerms.updated),
+    numbers.format(limits.tiles),
+    formatByteSize(limits.bytes!, locale: l10n.localeName),
+    formatByteSize(estimatedTileBytes, locale: l10n.localeName),
+    numbers.format(limits.planBudget),
+  );
 }

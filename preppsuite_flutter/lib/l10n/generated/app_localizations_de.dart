@@ -2939,6 +2939,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String mapDownloadOverTileLimit(String tiles, String size) {
+    return 'Dieser Download ist größer, als OpenFreeMap je Download erlaubt: höchstens $tiles Kacheln und $size. Wähle ein kleineres Gebiet oder weniger Detailstufen, oder lade mit einem eigenen MapTiler-Schlüssel.';
+  }
+
+  @override
+  String mapDownloadOverByteLimit(String size) {
+    return 'Der Download hat die $size überschritten, die OpenFreeMap je Download erlaubt, und wurde abgebrochen. Behalten wurde nichts. Wähle ein kleineres Gebiet oder weniger Detailstufen, oder lade mit einem eigenen MapTiler-Schlüssel.';
+  }
+
+  @override
   String get mapDownloadSourceLabel => 'Kartenquelle';
 
   @override
@@ -2959,6 +2969,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get mapDownloadPolite =>
       'Die Kacheln kommen von einem öffentlichen Server, den andere mitbenutzen. Nimm nicht mehr, als du brauchst.';
+
+  @override
+  String mapDownloadOpenFreeMapLimit(
+    String date,
+    String tiles,
+    String size,
+    String tileSize,
+    String planned,
+  ) {
+    return 'OpenFreeMap erlaubt seit dem $date je Download höchstens $tiles Kacheln und $size. Bei geschätzt $tileSize je Kachel plant die App deshalb höchstens $planned Kacheln. Größere Gebiete gehen mit einem eigenen MapTiler-Schlüssel.';
+  }
 
   @override
   String mapDownloadLabel(String zoom) {
@@ -3038,6 +3059,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get mapDownloadNoPlan =>
       'Auch gestaffelt passt das nicht. Wähle einen kleineren Ort.';
+
+  @override
+  String mapDownloadOwnKeyWouldGive(String count) {
+    return 'Mit einem eigenen MapTiler-Schlüssel wären es $count Kacheln, mit mehr Detailstufen.';
+  }
 
   @override
   String mapDownloadEstimatedTime(String minutes) {

@@ -5,6 +5,7 @@ import 'package:preppsuite_flutter/features/maps/application/map_area_download.d
 import 'package:preppsuite_flutter/features/maps/application/map_download_plan.dart';
 import 'package:preppsuite_flutter/features/maps/application/map_download_providers.dart';
 import 'package:preppsuite_flutter/features/maps/application/map_download_session.dart';
+import 'package:preppsuite_flutter/features/maps/application/tile_source.dart';
 import 'package:preppsuite_flutter/features/maps/presentation/map_download_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,11 +38,15 @@ void main() {
   Future<void> show(
     WidgetTester tester, {
     ({MapDownloadSession session, int stored})? unfinished,
+    MapTileProvider provider = MapTileProvider.mapTiler,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           unfinishedDownloadProvider.overrideWith((ref) async => unfinished),
+          mapSourceProvider.overrideWith(
+            (ref) async => (provider: provider, apiKey: null),
+          ),
         ],
         child: const MaterialApp(
           locale: Locale('de'),
@@ -68,11 +73,41 @@ void main() {
     );
     expect(find.text('Fortsetzen'), findsOneWidget);
     expect(find.text('Verwerfen'), findsOneWidget);
+    final resume = find.widgetWithText(FilledButton, 'Fortsetzen');
+    expect(tester.widget<FilledButton>(resume).onPressed, isNotNull);
 
     // Starting something else has to stay possible, so the chooser is
     // still there underneath.
     expect(find.text('Ort, Kreis, Bundesland oder Land'), findsOneWidget);
     expect(find.text('Karte herunterladen'), findsOneWidget);
+  });
+
+  // A download begun before OpenFreeMap's limits of 24 November 2026
+  // (#427) can be far larger than they allow. Resuming it from
+  // OpenFreeMap would be refused, so the card says why and offers the
+  // two ways on: discard it, or switch to MapTiler.
+  testWidgets('a download over OpenFreeMap\'s limit is not offered for '
+      'resuming from OpenFreeMap', (tester) async {
+    await show(
+      tester,
+      unfinished: (session: session, stored: 8123),
+      provider: MapTileProvider.openFreeMap,
+    );
+
+    expect(find.text('Unterbrochener Download'), findsOneWidget);
+    expect(
+      find.text(
+        'Dieser Download ist größer, als OpenFreeMap je Download erlaubt: '
+        'höchstens 3.000 Kacheln und 50 MB. Wähle ein kleineres Gebiet oder '
+        'weniger Detailstufen, oder lade mit einem eigenen '
+        'MapTiler-Schlüssel.',
+      ),
+      findsOneWidget,
+    );
+    final resume = find.widgetWithText(FilledButton, 'Fortsetzen');
+    expect(tester.widget<FilledButton>(resume).onPressed, isNull);
+    final discard = find.widgetWithText(TextButton, 'Verwerfen');
+    expect(tester.widget<TextButton>(discard).onPressed, isNotNull);
   });
 
   testWidgets('with nothing unfinished the screen is as before', (
