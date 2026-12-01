@@ -218,13 +218,26 @@ class MapDownloadOverLimit extends MapDownloadException {
 
 /// What one download from a provider may ask of it.
 extension MapTileProviderLimits on MapTileProvider {
-  /// The credit the provider's terms ask for, for an archive whose source
-  /// named none of its own.
+  /// The credit the provider's terms ask for.
   String get credit => switch (this) {
     MapTileProvider.openFreeMap =>
       'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
     MapTileProvider.mapTiler => '© MapTiler © OpenStreetMap contributors',
   };
+
+  /// [stated], the source's own attribution, if it names the provider,
+  /// and [credit] otherwise: a TileJSON that said nothing, or that
+  /// credited only the data, still leaves the archive naming who served
+  /// it.
+  String creditFrom(String? stated) {
+    final name = switch (this) {
+      MapTileProvider.openFreeMap => 'openfreemap',
+      MapTileProvider.mapTiler => 'maptiler',
+    };
+    return stated != null && stated.toLowerCase().contains(name)
+        ? stated
+        : credit;
+  }
 
   /// OpenFreeMap has said what it allows ([OpenFreeMapTerms]). MapTiler
   /// is paid for by the user's own key and keeps the app's own budget,
@@ -434,9 +447,10 @@ class MapAreaDownloader {
               '${plan.minLongitude},${plan.minLatitude},'
               '${plan.maxLongitude},${plan.maxLatitude}',
           'vector_layers': source.vectorLayers,
-          // The source's own credit, which the map shows (#427); where a
-          // source gave none, the one its terms ask for.
-          'attribution': source.attribution ?? source.provider.credit,
+          // The credit the map shows (#427): the source's own where it
+          // names the provider, the one its terms ask for where it does
+          // not. The map tells the providers apart by this text.
+          'attribution': source.provider.creditFrom(source.attribution),
         },
       );
       complete = true;

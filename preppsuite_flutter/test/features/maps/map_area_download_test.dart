@@ -662,6 +662,21 @@ void main() {
       );
     });
 
+    test('a source\'s own credit is kept where it names the provider, and '
+        'completed where it does not', () {
+      const maptiler =
+          '<a href="https://www.maptiler.com/copyright/">&copy; MapTiler</a>';
+      expect(MapTileProvider.mapTiler.creditFrom(maptiler), maptiler);
+      expect(
+        MapTileProvider.openFreeMap.creditFrom('© OpenStreetMap'),
+        'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+      );
+      expect(
+        MapTileProvider.mapTiler.creditFrom(null),
+        '© MapTiler © OpenStreetMap contributors',
+      );
+    });
+
     test('the TileJSON request names the app too', () async {
       final requests = <http.BaseRequest>[];
       final client = TileSourceClient(
