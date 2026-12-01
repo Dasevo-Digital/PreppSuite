@@ -22,13 +22,15 @@
 /// and SHA-256, so a file that was cut short, swapped with another or
 /// altered is refused rather than restored.
 ///
-/// What is private is encrypted chunk by chunk: the photos and the
-/// household's own documents. What is public is not -- the knowledge
-/// archives and the map are the same bytes anybody can download, and
-/// AES-GCM in pure Dart runs at a few megabytes a second, which for an
-/// encyclopedia is the better part of a day. Their integrity rests on the
-/// hash in the encrypted trailer instead, and which archives a household
-/// keeps is only in the encrypted list.
+/// What is private is encrypted chunk by chunk: the photos, the
+/// household's own documents and a map the app built around its place
+/// (#342). What is public is not -- the knowledge archives and a map
+/// extract somebody downloaded whole are the same bytes anybody can
+/// download, and AES-GCM in pure Dart runs at a few megabytes a second,
+/// which for an encyclopedia is the better part of a day. Their integrity
+/// rests on the hash in the encrypted trailer instead, and which archives
+/// a household keeps is only in the encrypted list. Which entries are
+/// sealed the list says (`BackupFileEntry.encrypted`).
 library;
 
 import 'dart:convert';
