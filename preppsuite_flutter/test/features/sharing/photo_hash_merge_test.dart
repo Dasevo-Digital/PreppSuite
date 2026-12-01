@@ -66,6 +66,9 @@ void main() {
     'photoHashesSeen': ?seen,
   };
 
+  // As the folder applies them, where the lists travel: rows taken in by
+  // another road are marked to be passed on (#341), and that would hide
+  // whether learning a list raised `dirty` by itself.
   Future<int> apply(Map<String, Object?> json) => applyHouseholdSnapshot(
     db,
     DeviceSnapshot(
@@ -74,6 +77,7 @@ void main() {
       writtenAt: DateTime.utc(2026, 11, 3),
       inventoryItems: [json],
     ),
+    passOn: false,
   );
 
   Future<InventoryItem> stored() async =>

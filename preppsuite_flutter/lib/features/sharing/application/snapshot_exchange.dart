@@ -185,42 +185,52 @@ Future<int> countOwnEntries(AppDatabase db, String householdId) async {
 /// snapshot's version is taken whatever the versions say. Compared, this
 /// device's tick or deletion won, was discarded with the rest, and the
 /// line was gone in both versions.
+///
+/// [passOn] marks every row taken in as `dirty`, so that a shared folder
+/// this device is in passes it on (#341). A snapshot decodes clean, and a
+/// row that came by handover, QR chain or backup stayed clean: with A and
+/// B in one folder and C handing over to B, the next run on B found
+/// nothing unpublished and A heard of C's rows only once B changed
+/// something. Only the folder itself passes false: what it reads there
+/// the others have, and a run that learned something publishes anyway.
 Future<int> applyHouseholdSnapshot(
   AppDatabase db,
   DeviceSnapshot snapshot, {
   bool replacing = false,
+  bool passOn = true,
 }) {
+  final dirty = Value(passOn);
   final inventory = [
     for (final json in snapshot.inventoryItems)
-      ?incomingRow(json, decodeInventoryItem(json)),
+      ?incomingRow(json, decodeInventoryItem(json)?.copyWith(dirty: dirty)),
   ];
   final templates = [
     for (final json in snapshot.checklistTemplates)
-      ?incomingRow(json, decodeChecklistTemplate(json)),
+      ?incomingRow(json, decodeChecklistTemplate(json)?.copyWith(dirty: dirty)),
   ];
   final items = [
     for (final json in snapshot.checklistItems)
-      ?incomingRow(json, decodeChecklistItem(json)),
+      ?incomingRow(json, decodeChecklistItem(json)?.copyWith(dirty: dirty)),
   ];
   final budget = [
     for (final json in snapshot.budgetEntries)
-      ?incomingRow(json, decodeBudgetEntry(json)),
+      ?incomingRow(json, decodeBudgetEntry(json)?.copyWith(dirty: dirty)),
   ];
   final plans = [
     for (final json in snapshot.householdPlans)
-      ?incomingRow(json, decodeHouseholdPlan(json)),
+      ?incomingRow(json, decodeHouseholdPlan(json)?.copyWith(dirty: dirty)),
   ];
   final members = [
     for (final json in snapshot.householdMembers)
-      ?incomingRow(json, decodeHouseholdMember(json)),
+      ?incomingRow(json, decodeHouseholdMember(json)?.copyWith(dirty: dirty)),
   ];
   final owned = [
     for (final json in snapshot.possessions)
-      ?incomingRow(json, decodePossession(json)),
+      ?incomingRow(json, decodePossession(json)?.copyWith(dirty: dirty)),
   ];
   final offers = [
     for (final json in snapshot.neighbourOffers)
-      ?incomingRow(json, decodeNeighbourOffer(json)),
+      ?incomingRow(json, decodeNeighbourOffer(json)?.copyWith(dirty: dirty)),
   ];
   Future<int> merge() => db.mergeIncomingRows(
     inventory: inventory,

@@ -505,7 +505,7 @@ class SharedFolderSyncService {
   /// Rows first, settings after. The rows are the payload; a setting
   /// that could not be stored must never cost them.
   Future<int> _apply(DeviceSnapshot snapshot) async {
-    final rows = await applyHouseholdSnapshot(_db, snapshot);
+    final rows = await applyHouseholdSnapshot(_db, snapshot, passOn: false);
     await applySyncedSettings(snapshot.settings);
     return rows;
   }
