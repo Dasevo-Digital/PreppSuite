@@ -13,6 +13,7 @@ import 'package:preppsuite_flutter/features/maps/application/map_source_preferen
 import 'package:preppsuite_flutter/features/maps/application/offline_map_providers.dart';
 import 'package:preppsuite_flutter/features/maps/application/personal_place.dart';
 import 'package:preppsuite_flutter/features/maps/application/readable_position.dart';
+import 'package:preppsuite_flutter/features/maps/presentation/base_map_layer.dart';
 import 'package:preppsuite_flutter/features/maps/presentation/place_picker_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
@@ -208,6 +209,9 @@ void main() {
     await tester.tap(find.text('öffnen'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+
+    // A map from somebody's tiles says whose (#424).
+    expect(find.byType(BaseMapAttribution), findsOneWidget);
 
     await tester.tap(find.byTooltip('Mein Standort'));
     await tester.pump();

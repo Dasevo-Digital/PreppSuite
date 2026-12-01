@@ -232,15 +232,23 @@ bool usesOfflineMap(WidgetRef ref) {
 /// sentence: OpenFreeMap asks for its own, „OpenFreeMap © OpenMapTiles
 /// Data from OpenStreetMap“, wherever its tiles are drawn (#424).
 class BaseMapAttribution extends ConsumerWidget {
-  const BaseMapAttribution({super.key, required this.l10n});
+  const BaseMapAttribution({
+    super.key,
+    required this.l10n,
+    this.alignment = AttributionAlignment.bottomRight,
+  });
 
   final AppLocalizations l10n;
+
+  /// Bottom left where a screen keeps its own button bottom right.
+  final AttributionAlignment alignment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final offline = usesOfflineMap(ref);
 
     return RichAttributionWidget(
+      alignment: alignment,
       attributions: [
         TextSourceAttribution(
           offline ? l10n.mapAttributionOffline : l10n.mapAttributionOnline,

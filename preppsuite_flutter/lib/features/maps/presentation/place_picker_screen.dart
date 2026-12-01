@@ -127,6 +127,12 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
                     ),
                   ],
                 ),
+              // Bottom left: the button that takes the point sits bottom
+              // right, over the map.
+              BaseMapAttribution(
+                l10n: l10n,
+                alignment: AttributionAlignment.bottomLeft,
+              ),
             ],
           ),
           Positioned(
