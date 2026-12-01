@@ -23,6 +23,12 @@ const notAsked = {
       'only the address in the user agents Open Food Facts and the tile '
       'servers of a map download get (#427)',
   'ko-fi.com': 'opened in the browser on a tap, and not in store builds (#197)',
+  'commons.wikimedia.org':
+      'only written on the licence page as where a first aid picture comes '
+      'from; the app never opens it (#172)',
+  'creativecommons.org':
+      'only written on the licence page as the address of a picture\'s '
+      'licence; the app never opens it (#172)',
 };
 
 /// Hosts the notes name that are not written in `lib/`, each with where
