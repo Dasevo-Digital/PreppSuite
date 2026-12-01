@@ -66,7 +66,7 @@ All requests go over HTTPS directly from the device to the service concerned. Ea
 
 **Heavy rain and floods.** This check sends the exact coordinates of the checked point, your position or an address you enter, because the hazard maps apply to individual plots. They go to the Federal Agency for Cartography and Geodesy (`sgx.geodatenzentrum.de`, the point and 16 points within 25 metres), in Lower Saxony, Bavaria and North Rhine-Westphalia to the state (`www.umweltkarten-niedersachsen.de`, `www.lfu.bayern.de`, `www.wms.nrw.de`), and in the other states and as a fallback to the Federal Institute of Hydrology (`geoportal.bafg.de`). The result stays on the device.
 
-**Map download.** An offline map is loaded from OpenFreeMap (`tiles.openfreemap.org`) or, if you enter a key of your own, from MapTiler (`api.maptiler.com`). The provider sees the chosen area; MapTiler also receives the key.
+**Map download.** An offline map is loaded from OpenFreeMap (`tiles.openfreemap.org`) or, if you enter a key of your own, from MapTiler (`api.maptiler.com`). The provider sees the chosen area and, in the User-Agent, the app's name and version with the address of its source code, as OpenFreeMap's terms ask; MapTiler also receives the key.
 
 **Knowledge archives.** A ZIM archive comes from Kiwix's download server (`download.kiwix.org`), which forwards to a mirror nearby. Both see which file is loaded. The app then shows articles through a helper server that can only be reached on the device itself (`127.0.0.1`). It loads no content or scripts from the network for that; a link out of an archive only opens in the browser when tapped.
 

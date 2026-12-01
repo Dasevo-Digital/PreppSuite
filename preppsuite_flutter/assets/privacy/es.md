@@ -66,7 +66,7 @@ Todas las consultas van por HTTPS directamente desde el dispositivo al servicio 
 
 **Lluvias torrenciales e inundaciones.** Esta comprobación envía las coordenadas exactas del punto comprobado, tu posición o una dirección que introduces, porque los mapas de peligro se refieren a parcelas concretas. Van a la Agencia Federal de Cartografía y Geodesia (`sgx.geodatenzentrum.de`, el punto y 16 puntos en un radio de 25 metros), en Baja Sajonia, Baviera y Renania del Norte-Westfalia al propio estado (`www.umweltkarten-niedersachsen.de`, `www.lfu.bayern.de`, `www.wms.nrw.de`), y en los demás estados y como alternativa al Instituto Federal de Hidrología (`geoportal.bafg.de`). El resultado se queda en el dispositivo.
 
-**Descarga de mapas.** Un mapa sin conexión se descarga de OpenFreeMap (`tiles.openfreemap.org`) o, si introduces una clave propia, de MapTiler (`api.maptiler.com`). El proveedor ve la zona elegida; MapTiler recibe además la clave.
+**Descarga de mapas.** Un mapa sin conexión se descarga de OpenFreeMap (`tiles.openfreemap.org`) o, si introduces una clave propia, de MapTiler (`api.maptiler.com`). El proveedor ve la zona elegida y, en el User-Agent, el nombre y la versión de la app con la dirección de su código fuente, como piden las condiciones de OpenFreeMap; MapTiler recibe además la clave.
 
 **Archivos de conocimiento.** Un archivo ZIM viene del servidor de descargas de Kiwix (`download.kiwix.org`), que redirige a un servidor espejo cercano. Ambos ven qué archivo se descarga. Después, la app muestra los artículos mediante un servidor auxiliar al que solo se puede acceder desde el propio dispositivo (`127.0.0.1`). Para ello no carga contenidos ni scripts de la red; un enlace que sale de un archivo solo se abre en el navegador al pulsarlo.
 

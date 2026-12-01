@@ -19,7 +19,9 @@ const notAsked = {
   'www.topografix.com': 'the GPX namespace of an exported list of places',
   'www.opengis.net': "the KML namespace and QLever's GeoSPARQL prefixes",
   'opds-spec.org': 'link relations in the Kiwix catalogue',
-  'github.com': 'only the address in the user agent Open Food Facts gets',
+  'github.com':
+      'only the address in the user agents Open Food Facts and the tile '
+      'servers of a map download get (#427)',
   'ko-fi.com': 'opened in the browser on a tap, and not in store builds (#197)',
 };
 
