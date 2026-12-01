@@ -205,7 +205,7 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
             .moveInto(
               profile,
               existing.householdId,
-              name: existing.name,
+              name: await _nameOf(existing),
               countryCode: existing.countryCode,
               discardOwnRows: discardOwnRows,
             );
@@ -219,6 +219,21 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
     _restartTimer(active: true);
     await syncNow();
     return null;
+  }
+
+  /// The name [existing] offers a device joining it, or null to keep the
+  /// device's own: a name sealed with the folder's key (#342) opens only
+  /// with a key held here by now.
+  Future<String?> _nameOf(HouseholdFile existing) async {
+    try {
+      final key = existing.nameIsSealed
+          ? await const FolderKeyStore().read(existing.householdId)
+          : null;
+      final name = await existing.nameWith(key);
+      return name == null || name.trim().isEmpty ? null : name;
+    } on Object {
+      return null;
+    }
   }
 
   /// What "replace" waits for before this device's own rows go: the
@@ -269,6 +284,20 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
       );
       return SharedFolderJoinError.incomplete;
     }
+  }
+
+  /// Deletes the files other devices left in plain text in this sealed
+  /// folder, after the card has asked (#342), and runs once more so the
+  /// card counts again. Answers how many went.
+  Future<int> removePlainDeviceFiles() async {
+    final folder = await _store.location();
+    if (folder == null) return 0;
+    final deleted = await deletePlainDeviceFiles(
+      syncFolderFor(folder.value),
+      ownDeviceId: await _store.deviceId(),
+    );
+    await syncNow();
+    return deleted;
   }
 
   /// Stops sharing on this device.

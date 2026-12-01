@@ -2106,6 +2106,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'On. The folder holds only sealed files. Photos from the inventory and the household inventory travel with them, sealed.';
 
   @override
+  String folderEncryptionOnPlainLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'On, but the folder still holds $count device files in plain text, from devices that no longer take part or do not have the passphrase yet. Anyone who can see the folder can read them.',
+      one: 'On, but the folder still holds one device file in plain text, from a device that no longer takes part or does not have the passphrase yet. Anyone who can see the folder can read it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderEncryptionDeletePlain => 'Delete plain-text files';
+
+  @override
+  String get folderEncryptionDeletePlainBody =>
+      'Only device files in plain text are deleted. The other devices have not read them since encryption was turned on. A device that still takes part writes its file again, sealed, once it has the passphrase.';
+
+  @override
+  String folderEncryptionPlainDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plain-text files deleted.',
+      one: 'One plain-text file deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get folderEncryptionEnable => 'Turn on encryption';
 
   @override
@@ -7460,6 +7490,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String setupFolderFound(String name) {
     return 'Household found: $name';
   }
+
+  @override
+  String get setupFolderFoundSealed =>
+      'This folder holds an encrypted household. This device will join it. It can read the household\'s name only with the passphrase, so the name you enter applies here. The country comes from the folder; region and household size stay with this device.';
 
   @override
   String get setupFolderFoundBody =>

@@ -2119,6 +2119,36 @@ class AppLocalizationsDe extends AppLocalizations {
       'An. Im Ordner liegen nur versiegelte Dateien. Fotos aus Vorrat und Hausratverzeichnis reisen versiegelt mit.';
 
   @override
+  String folderEncryptionOnPlainLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'An, aber im Ordner liegen noch $count Gerätedateien im Klartext, von Geräten, die nicht mehr mitmachen oder das Kennwort noch nicht haben. Wer den Ordner sehen kann, kann sie lesen.',
+      one: 'An, aber im Ordner liegt noch eine Gerätedatei im Klartext, von einem Gerät, das nicht mehr mitmacht oder das Kennwort noch nicht hat. Wer den Ordner sehen kann, kann sie lesen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderEncryptionDeletePlain => 'Klartextdateien löschen';
+
+  @override
+  String get folderEncryptionDeletePlainBody =>
+      'Gelöscht werden nur Gerätedateien im Klartext. Die anderen Geräte lesen sie nicht mehr, seit die Verschlüsselung an ist. Ein Gerät, das noch dabei ist, legt seine Datei versiegelt neu an, sobald es das Kennwort hat.';
+
+  @override
+  String folderEncryptionPlainDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Klartextdateien gelöscht.',
+      one: 'Eine Klartextdatei gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get folderEncryptionEnable => 'Verschlüsselung einschalten';
 
   @override
@@ -7492,6 +7522,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String setupFolderFound(String name) {
     return 'Haushalt gefunden: $name';
   }
+
+  @override
+  String get setupFolderFoundSealed =>
+      'Im Ordner liegt ein verschlüsselter Haushalt. Dieses Gerät tritt ihm bei. Seinen Namen kann es erst mit dem Kennwort lesen, deshalb gilt hier der Name, den du angibst. Das Land kommt aus dem Ordner; Region und Personenzahl gehören diesem Gerät.';
 
   @override
   String get setupFolderFoundBody =>

@@ -652,6 +652,10 @@
   "sharingErrorLocked": "Dieser Ordner ist verschlüsselt und dieses Gerät hat das Kennwort nicht. Es wird nichts gelesen und nichts geschrieben, bis du es eingibst.",
   "folderEncryptionOff": "Aus. Alles im Ordner ist für jeden lesbar, der ihn sehen kann – auch für deinen Anbieter. Fotos aus Vorrat und Hausratverzeichnis reisen deshalb nicht mit.",
   "folderEncryptionOn": "An. Im Ordner liegen nur versiegelte Dateien. Fotos aus Vorrat und Hausratverzeichnis reisen versiegelt mit.",
+  "folderEncryptionOnPlainLeft": "{count, plural, =1{An, aber im Ordner liegt noch eine Gerätedatei im Klartext, von einem Gerät, das nicht mehr mitmacht oder das Kennwort noch nicht hat. Wer den Ordner sehen kann, kann sie lesen.} other{An, aber im Ordner liegen noch {count} Gerätedateien im Klartext, von Geräten, die nicht mehr mitmachen oder das Kennwort noch nicht haben. Wer den Ordner sehen kann, kann sie lesen.}}",
+  "folderEncryptionDeletePlain": "Klartextdateien löschen",
+  "folderEncryptionDeletePlainBody": "Gelöscht werden nur Gerätedateien im Klartext. Die anderen Geräte lesen sie nicht mehr, seit die Verschlüsselung an ist. Ein Gerät, das noch dabei ist, legt seine Datei versiegelt neu an, sobald es das Kennwort hat.",
+  "folderEncryptionPlainDeleted": "{count, plural, =1{Eine Klartextdatei gelöscht.} other{{count} Klartextdateien gelöscht.}}",
   "folderEncryptionEnable": "Verschlüsselung einschalten",
   "folderEncryptionUnlock": "Kennwort eingeben",
   "folderEncryptionPassphrase": "Kennwort",
@@ -3146,6 +3150,7 @@
       }
     }
   },
+  "setupFolderFoundSealed": "Im Ordner liegt ein verschlüsselter Haushalt. Dieses Gerät tritt ihm bei. Seinen Namen kann es erst mit dem Kennwort lesen, deshalb gilt hier der Name, den du angibst. Das Land kommt aus dem Ordner; Region und Personenzahl gehören diesem Gerät.",
   "setupFolderFoundBody": "Dieses Gerät tritt ihm bei. Name und Land kommen aus dem Ordner; Region und Personenzahl gehören weiter diesem Gerät.",
   "setupFolderEmpty": "In diesem Ordner liegt noch kein Haushalt. Es wird ein neuer angelegt und hineingeschrieben.",
   "setupScanHint": "Fülle zuerst aus, was diesem Gerät gehört. Danach filmst du den QR-Code des anderen Geräts ab, und der Haushalt wird übernommen.",

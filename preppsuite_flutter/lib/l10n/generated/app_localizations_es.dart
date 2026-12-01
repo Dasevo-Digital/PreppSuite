@@ -2119,6 +2119,36 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activado. La carpeta solo contiene archivos sellados. Las fotos de las provisiones y del inventario del hogar viajan también, selladas.';
 
   @override
+  String folderEncryptionOnPlainLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Activado, pero la carpeta aún contiene $count archivos de dispositivo sin cifrar, de dispositivos que ya no participan o que aún no tienen la frase de contraseña. Quien pueda ver la carpeta puede leerlos.',
+      one: 'Activado, pero la carpeta aún contiene un archivo de dispositivo sin cifrar, de un dispositivo que ya no participa o que aún no tiene la frase de contraseña. Quien pueda ver la carpeta puede leerlo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderEncryptionDeletePlain => 'Eliminar archivos sin cifrar';
+
+  @override
+  String get folderEncryptionDeletePlainBody =>
+      'Solo se eliminan los archivos de dispositivo sin cifrar. Los demás dispositivos no los leen desde que se activó el cifrado. Un dispositivo que siga participando vuelve a escribir su archivo, sellado, en cuanto tenga la frase de contraseña.';
+
+  @override
+  String folderEncryptionPlainDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se han eliminado $count archivos sin cifrar.',
+      one: 'Se ha eliminado un archivo sin cifrar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get folderEncryptionEnable => 'Activar el cifrado';
 
   @override
@@ -7513,6 +7543,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String setupFolderFound(String name) {
     return 'Hogar encontrado: $name';
   }
+
+  @override
+  String get setupFolderFoundSealed =>
+      'En esta carpeta hay un hogar cifrado. Este dispositivo se unirá a él. Solo puede leer el nombre del hogar con la frase de contraseña, así que aquí vale el nombre que indiques. El país viene de la carpeta; la región y el tamaño del hogar se quedan en este dispositivo.';
 
   @override
   String get setupFolderFoundBody =>

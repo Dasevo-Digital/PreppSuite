@@ -3532,6 +3532,30 @@ abstract class AppLocalizations {
   /// **'On. The folder holds only sealed files. Photos from the inventory and the household inventory travel with them, sealed.'**
   String get folderEncryptionOn;
 
+  /// No description provided for @folderEncryptionOnPlainLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{On, but the folder still holds one device file in plain text, from a device that no longer takes part or does not have the passphrase yet. Anyone who can see the folder can read it.} other{On, but the folder still holds {count} device files in plain text, from devices that no longer take part or do not have the passphrase yet. Anyone who can see the folder can read them.}}'**
+  String folderEncryptionOnPlainLeft(int count);
+
+  /// No description provided for @folderEncryptionDeletePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete plain-text files'**
+  String get folderEncryptionDeletePlain;
+
+  /// No description provided for @folderEncryptionDeletePlainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only device files in plain text are deleted. The other devices have not read them since encryption was turned on. A device that still takes part writes its file again, sealed, once it has the passphrase.'**
+  String get folderEncryptionDeletePlainBody;
+
+  /// No description provided for @folderEncryptionPlainDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One plain-text file deleted.} other{{count} plain-text files deleted.}}'**
+  String folderEncryptionPlainDeleted(int count);
+
   /// No description provided for @folderEncryptionEnable.
   ///
   /// In en, this message translates to:
@@ -12378,6 +12402,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Household found: {name}'**
   String setupFolderFound(String name);
+
+  /// No description provided for @setupFolderFoundSealed.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder holds an encrypted household. This device will join it. It can read the household\'s name only with the passphrase, so the name you enter applies here. The country comes from the folder; region and household size stay with this device.'**
+  String get setupFolderFoundSealed;
 
   /// No description provided for @setupFolderFoundBody.
   ///

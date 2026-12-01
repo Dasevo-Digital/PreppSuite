@@ -220,9 +220,13 @@ class _SetupChoiceScreenState extends ConsumerState<SetupChoiceScreen> {
         builder: (_) => ProfileSetupScreen(
           intro: found == null
               ? l10n.setupFolderEmpty
+              // A sealed folder's name opens only with its password
+              // (#342); this device names the household itself until then.
+              : found.nameIsSealed
+              ? l10n.setupFolderFoundSealed
               : '${l10n.setupFolderFound(found.name)}\n\n'
                     '${l10n.setupFolderFoundBody}',
-          initialName: found?.name,
+          initialName: found == null || found.nameIsSealed ? null : found.name,
           initialCountryCode: found?.countryCode,
           onFilled: (profile) => _finishFolder(target, profile),
         ),

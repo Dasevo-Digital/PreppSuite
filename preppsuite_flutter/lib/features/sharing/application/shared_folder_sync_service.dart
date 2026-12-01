@@ -65,9 +65,16 @@ class SharedFolderSyncResult {
     this.devicesSeen = 0,
     this.published = false,
     this.photos = const FolderPhotoResult(),
+    this.plainDevices = const [],
     this.error,
     this.cause,
   });
+
+  /// The other devices whose file in this sealed folder is still in plain
+  /// text (#342): left by a device that no longer takes part or has no
+  /// password yet, and readable by anyone who can see the folder. The
+  /// card said "only sealed files" all the same. Empty in a plain folder.
+  final List<String> plainDevices;
 
   /// What stopped the run, where it says more than [error] can: the rows
   /// behind [SharedFolderSyncError.invalidRows], for `describeError`.
@@ -127,6 +134,35 @@ Future<bool> folderHouseholdReadable(
     }
   }
   return false;
+}
+
+/// Deletes the other devices' files in plain text from [folder], and
+/// answers how many went (#342).
+///
+/// What a device leaves behind from before the folder was sealed, or
+/// writes while it has no password: the others no longer read it, and
+/// anybody who can see the folder still can -- the household's rows,
+/// emergency cards included. Only in a sealed folder, only another
+/// device's file and only while it is still plain when it is looked at
+/// again: a device that has been given the password in the meantime has
+/// written its file sealed under the same name. A device still taking
+/// part loses nothing by it; its rows are in its own database and go
+/// back into the folder sealed once it has the password.
+Future<int> deletePlainDeviceFiles(
+  SyncFolder folder, {
+  required String ownDeviceId,
+}) async {
+  final raw = await folder.readHouseholdFile();
+  final identity = raw == null ? null : HouseholdFile.decode(raw);
+  if (identity == null || !identity.isEncrypted) return 0;
+  var deleted = 0;
+  for (final id in await folder.listDeviceIds()) {
+    if (id == ownDeviceId) continue;
+    final contents = await folder.readDeviceFile(id);
+    if (contents == null || looksEncrypted(contents)) continue;
+    if (await folder.deleteDeviceFile(id)) deleted++;
+  }
+  return deleted;
 }
 
 /// Merges a household's data through a folder that several devices can
@@ -246,6 +282,7 @@ class SharedFolderSyncService {
       var received = 0;
       var foreignFiles = 0;
       var skippedFiles = 0;
+      final plainDevices = <String>[];
 
       // Our own file can only contain what we already have, once this
       // database has written it. Until then it may be all that is left: a
@@ -272,6 +309,7 @@ class SharedFolderSyncService {
         // version cannot read.
         if (raw != null && _sealing && !looksEncrypted(raw)) {
           ownFileUnread = ownFileUnread || own;
+          if (!own) plainDevices.add(id);
           continue;
         }
 
@@ -357,6 +395,7 @@ class SharedFolderSyncService {
         devicesSeen: {...deviceIds, if (published) deviceId}.length,
         published: published,
         photos: photos,
+        plainDevices: plainDevices,
         // Only when *every* other device's file was unreadable. One
         // skipped file among several is a download in progress; all of
         // them is a folder this version cannot read.
@@ -482,8 +521,37 @@ class SharedFolderSyncService {
           !await checkFolderKey(folderKey, stored.check!)) {
         return SharedFolderSyncError.locked;
       }
+      if (!stored.nameIsSealed) await _sealName(raw, stored, folderKey);
     }
     return null;
+  }
+
+  /// Seals the household's name in a sealed folder that still has it in
+  /// plain text (#342), as a version before this wrote it. The same file
+  /// with the same salt and check, so every device keeps its key; any of
+  /// them that holds the key may do it, and the result is the same.
+  /// Only over the file exactly as [raw] read it: whatever has been
+  /// written there since -- by a device, or by somebody turning the
+  /// folder back to plain -- is not written over, and the run's own check
+  /// deals with it. A write that fails is tried again on the next run.
+  Future<void> _sealName(
+    String raw,
+    HouseholdFile stored,
+    FolderKey key,
+  ) async {
+    try {
+      final sealed = await stored.withNameSealed(key);
+      if (await _folder.readHouseholdFile() != raw) return;
+      await _folder.writeHouseholdFile(sealed.encode());
+      _folderIdentity = sealed;
+    } on Object catch (error, stack) {
+      developer.log(
+        'the household name could not be sealed',
+        name: 'preppsuite.sharing',
+        error: error,
+        stackTrace: stack,
+      );
+    }
   }
 
   /// Set once this database has published to the folder as this device.

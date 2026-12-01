@@ -31,6 +31,10 @@ class InMemorySyncFolder implements SyncFolder {
   }
 
   @override
+  Future<bool> deleteDeviceFile(String deviceId) async =>
+      deviceFiles.remove(deviceId) != null;
+
+  @override
   Future<String?> readHouseholdFile() async => householdFile;
 
   @override

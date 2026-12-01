@@ -422,6 +422,37 @@ void main() {
         expect(await names('theirs'), ['Trinkwasser']);
       },
     );
+
+    // The name is sealed in the folder (#342): it opens with the password,
+    // and without one this device keeps its own name for the household.
+    group('whose name is sealed', () {
+      setUp(() async {
+        final file = HouseholdFile.decode(
+          (await IoSyncFolder(root.path).readHouseholdFile())!,
+        )!;
+        await IoSyncFolder(
+          root.path,
+        ).writeHouseholdFile((await file.withNameSealed(key)).encode());
+      });
+
+      test('takes the name once the password has opened it', () async {
+        await theirFile(sealedWith: key);
+
+        expect(await replace(passphrase: password), isNull);
+
+        expect(container.read(householdProfileProvider).value?.name, 'Familie');
+      });
+
+      test('keeps its own name when joined without the password', () async {
+        await container
+            .read(sharedFolderProvider.notifier)
+            .joinFolder(location(), profile: mine);
+
+        final profile = container.read(householdProfileProvider).value!;
+        expect(profile.id, 'theirs');
+        expect(profile.name, 'Wohnung');
+      });
+    });
   });
 
   test('replacing by a plain folder whose files do not open deletes nothing '

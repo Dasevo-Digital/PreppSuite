@@ -79,6 +79,23 @@ class NativeSyncFolder implements SyncFolder, SyncPhotoFolder {
       _write(deviceFilePath(deviceId), contents);
 
   @override
+  Future<bool> deleteDeviceFile(String deviceId) async {
+    try {
+      return await nativeStorageChannel.invokeMethod<bool>('delete', {
+            'uri': treeUri,
+            'path': deviceFilePath(p.basename(deviceId)),
+          }) ??
+          false;
+    } on PlatformException {
+      // Held open, or already gone; asked again from the card.
+      return false;
+    } on MissingPluginException {
+      // A platform whose bridge cannot delete. The file stays.
+      return false;
+    }
+  }
+
+  @override
   Future<String?> readHouseholdFile() =>
       _read(householdFilePath, maxHouseholdMetadataBytes);
 

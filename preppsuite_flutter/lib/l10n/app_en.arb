@@ -1219,6 +1219,24 @@
   "sharingErrorLocked": "This folder is encrypted and this device does not have the passphrase. Nothing is being read or written until you enter it.",
   "folderEncryptionOff": "Off. Everything in the folder is readable by anyone who can see it — including your sync provider. Photos from the inventory and the household inventory therefore stay on each device.",
   "folderEncryptionOn": "On. The folder holds only sealed files. Photos from the inventory and the household inventory travel with them, sealed.",
+  "folderEncryptionOnPlainLeft": "{count, plural, =1{On, but the folder still holds one device file in plain text, from a device that no longer takes part or does not have the passphrase yet. Anyone who can see the folder can read it.} other{On, but the folder still holds {count} device files in plain text, from devices that no longer take part or do not have the passphrase yet. Anyone who can see the folder can read them.}}",
+  "@folderEncryptionOnPlainLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderEncryptionDeletePlain": "Delete plain-text files",
+  "folderEncryptionDeletePlainBody": "Only device files in plain text are deleted. The other devices have not read them since encryption was turned on. A device that still takes part writes its file again, sealed, once it has the passphrase.",
+  "folderEncryptionPlainDeleted": "{count, plural, =1{One plain-text file deleted.} other{{count} plain-text files deleted.}}",
+  "@folderEncryptionPlainDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "folderEncryptionEnable": "Turn on encryption",
   "folderEncryptionUnlock": "Enter passphrase",
   "folderEncryptionPassphrase": "Passphrase",
@@ -4309,6 +4327,7 @@
       }
     }
   },
+  "setupFolderFoundSealed": "This folder holds an encrypted household. This device will join it. It can read the household's name only with the passphrase, so the name you enter applies here. The country comes from the folder; region and household size stay with this device.",
   "setupFolderFoundBody": "This device will join it. Name and country come from the folder; region and household size stay with this device.",
   "setupFolderEmpty": "There is no household in this folder yet. A new one will be created and written into it.",
   "setupScanHint": "First fill in what belongs to this device. Then read the other device's QR code, and the household is taken over.",

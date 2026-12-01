@@ -54,10 +54,15 @@ class _FolderEncryptionSectionState
     final encrypted = ref.watch(folderEncryptedProvider).value;
     if (encrypted == null) return const SizedBox.shrink();
 
+    final lastResult = ref.watch(sharedFolderProvider).value?.lastResult;
     final locked =
-        encrypted &&
-        ref.watch(sharedFolderProvider).value?.lastResult?.error ==
-            SharedFolderSyncError.locked;
+        encrypted && lastResult?.error == SharedFolderSyncError.locked;
+    // Files other devices left in plain text (#342). The line said "only
+    // sealed files" while anybody who could see the folder could read
+    // them, emergency cards included.
+    final plain = encrypted && !locked
+        ? lastResult?.plainDevices.length ?? 0
+        : 0;
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -81,14 +86,24 @@ class _FolderEncryptionSectionState
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  encrypted
-                      ? l10n.folderEncryptionOn
-                      : l10n.folderEncryptionOff,
+                  !encrypted
+                      ? l10n.folderEncryptionOff
+                      : plain > 0
+                      ? l10n.folderEncryptionOnPlainLeft(plain)
+                      : l10n.folderEncryptionOn,
                   style: theme.textTheme.bodySmall,
                 ),
               ),
             ],
           ),
+          if (plain > 0) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _deletePlain,
+              icon: const Icon(Icons.delete_outline),
+              label: Text(l10n.folderEncryptionDeletePlain),
+            ),
+          ],
           if (!encrypted || locked) ...[
             const SizedBox(height: 8),
             FilledButton.tonalIcon(
@@ -162,6 +177,47 @@ class _FolderEncryptionSectionState
       await ref
           .read(sharedFolderProvider.notifier)
           .syncNow(republish: !encrypted);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Asks, then deletes the plain-text files other devices left (#342).
+  Future<void> _deletePlain() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.folderEncryptionDeletePlain),
+        content: Text(l10n.folderEncryptionDeletePlainBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.deleteButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      final deleted = await ref
+          .read(sharedFolderProvider.notifier)
+          .removePlainDeviceFiles();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.folderEncryptionPlainDeleted(deleted))),
+      );
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.sharingErrorFailed)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

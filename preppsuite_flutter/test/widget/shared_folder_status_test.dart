@@ -16,11 +16,20 @@ class _Reported extends SharedFolderController {
 
   final SharedFolderSyncResult result;
 
+  /// How often the card asked for the plain-text files to go.
+  static int removals = 0;
+
   @override
   Future<SharedFolderState> build() async => SharedFolderState(
     folder: const PickedStorage(value: '/nirgends', label: 'Ordner'),
     lastResult: result,
   );
+
+  @override
+  Future<int> removePlainDeviceFiles() async {
+    removals++;
+    return result.plainDevices.length;
+  }
 }
 
 /// What the sharing card says about the last run.
@@ -31,12 +40,16 @@ void main() {
     countryCode: 'DE',
   );
 
-  Future<void> show(WidgetTester tester, SharedFolderSyncResult result) async {
+  Future<void> show(
+    WidgetTester tester,
+    SharedFolderSyncResult result, {
+    bool? encrypted,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sharedFolderProvider.overrideWith(() => _Reported(result)),
-          folderEncryptedProvider.overrideWith((ref) async => null),
+          folderEncryptedProvider.overrideWith((ref) async => encrypted),
         ],
         child: MaterialApp(
           locale: const Locale('de'),
@@ -78,4 +91,48 @@ void main() {
       expect(find.textContaining('läuft von allein'), findsNothing);
     },
   );
+
+  // "Only sealed files" was said while the file of a device that no longer
+  // took part lay in the folder in plain text (#342).
+  group('a sealed folder', () {
+    testWidgets('says it holds only sealed files when it does', (
+      tester,
+    ) async {
+      await show(tester, const SharedFolderSyncResult(), encrypted: true);
+
+      expect(find.textContaining('nur versiegelte Dateien'), findsOneWidget);
+      expect(find.text('Klartextdateien löschen'), findsNothing);
+    });
+
+    testWidgets('counts the files left in plain text and deletes them after '
+        'asking', (tester) async {
+      _Reported.removals = 0;
+      await show(
+        tester,
+        const SharedFolderSyncResult(plainDevices: ['old-phone', 'tablet']),
+        encrypted: true,
+      );
+
+      expect(find.textContaining('nur versiegelte Dateien'), findsNothing);
+      expect(
+        find.textContaining('noch 2 Gerätedateien im Klartext'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Klartextdateien löschen'));
+      await tester.pumpAndSettle();
+      expect(_Reported.removals, 0, reason: 'asked first');
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(_Reported.removals, 0);
+
+      await tester.tap(find.text('Klartextdateien löschen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
+      await tester.pumpAndSettle();
+
+      expect(_Reported.removals, 1);
+      expect(find.text('2 Klartextdateien gelöscht.'), findsOneWidget);
+    });
+  });
 }

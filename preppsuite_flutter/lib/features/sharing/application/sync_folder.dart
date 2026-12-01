@@ -90,6 +90,12 @@ abstract class SyncFolder {
 
   Future<void> writeDeviceFile(String deviceId, String contents);
 
+  /// Removes another device's file, for one thing only: a file in plain
+  /// text left in a sealed folder, which the household asked to have
+  /// removed (#342; `deletePlainDeviceFiles`). Best effort: answers
+  /// whether the file went.
+  Future<bool> deleteDeviceFile(String deviceId);
+
   /// The shared identity file, or null when it is not there.
   ///
   /// Throws when it is there and cannot be read (#312). Null is a statement
@@ -181,6 +187,18 @@ class IoSyncFolder implements SyncFolder, SyncPhotoFolder {
       File(p.join(_devices.path, '$deviceId.json')),
       contents,
     );
+  }
+
+  @override
+  Future<bool> deleteDeviceFile(String deviceId) async {
+    try {
+      await File(p.join(_devices.path, '${p.basename(deviceId)}.json'))
+          .delete();
+      return true;
+    } on FileSystemException {
+      // Already gone, or held open; asked again from the card.
+      return false;
+    }
   }
 
   @override

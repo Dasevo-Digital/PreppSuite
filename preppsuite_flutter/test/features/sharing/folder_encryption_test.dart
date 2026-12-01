@@ -83,6 +83,19 @@ void main() {
     expect(folder.householdFile!.contains(passphrase), isFalse);
   });
 
+  // The name stood in plain text beside the sealed files (#342).
+  test('the household\'s name is sealed with it', () async {
+    await encryption.enable(householdId: 'h1', passphrase: passphrase);
+
+    expect(folder.householdFile, isNot(contains('Zuhause')));
+    final stored = HouseholdFile.decode(folder.householdFile!)!;
+    expect(stored.nameIsSealed, isTrue);
+    expect(
+      await stored.nameWith(await const FolderKeyStore().read('h1')),
+      'Zuhause',
+    );
+  });
+
   test('a short passphrase is refused and changes nothing', () async {
     final error = await encryption.enable(
       householdId: 'h1',
@@ -133,6 +146,8 @@ void main() {
       );
       expect(folder.householdFile, contains('"version": 2'));
       expect(folder.householdFile, isNot(contains(passphrase)));
+      // The name sealed as well (#342).
+      expect(folder.householdFile, isNot(contains('Zuhause')));
       final first = await const FolderKeyStore().read('h1');
 
       SharedPreferences.setMockInitialValues({});

@@ -31,6 +31,9 @@ class _Folder implements SyncFolder {
   Future<void> writeDeviceFile(String deviceId, String contents) async =>
       deviceFiles[deviceId] = contents;
   @override
+  Future<bool> deleteDeviceFile(String deviceId) async =>
+      deviceFiles.remove(deviceId) != null;
+  @override
   Future<String?> readHouseholdFile() async => householdFile;
   @override
   Future<void> writeHouseholdFile(String contents) async =>

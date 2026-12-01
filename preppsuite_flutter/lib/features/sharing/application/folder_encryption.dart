@@ -87,14 +87,16 @@ class FolderEncryption {
         cancellation: cancellation,
       );
 
-      final sealed = HouseholdFile(
+      // The name sealed as well (#342): it stood in plain text beside
+      // the sealed files.
+      final sealed = (await HouseholdFile(
         householdId: stored.householdId,
         name: stored.name,
         countryCode: stored.countryCode,
         createdAt: stored.createdAt,
         vault: parameters,
         check: await buildCheckValue(key),
-      ).encode();
+      ).withNameSealed(key)).encode();
 
       cancellation?.check();
       await _keyStore.write(householdId, key);
@@ -143,14 +145,14 @@ class FolderEncryption {
         parameters,
         cancellation: cancellation,
       );
-      final sealed = HouseholdFile(
+      final sealed = (await HouseholdFile(
         householdId: identity.householdId,
         name: identity.name,
         countryCode: identity.countryCode,
         createdAt: identity.createdAt,
         vault: parameters,
         check: await buildCheckValue(key),
-      ).encode();
+      ).withNameSealed(key)).encode();
 
       cancellation?.check();
       await _keyStore.write(identity.householdId, key);
