@@ -5431,26 +5431,26 @@ abstract class AppLocalizations {
   /// No description provided for @supplyCalculatorAdults.
   ///
   /// In en, this message translates to:
-  /// **'{count} adults'**
-  String supplyCalculatorAdults(String count);
+  /// **'{count, plural, =1{1 adult} other{{count} adults}}'**
+  String supplyCalculatorAdults(int count);
 
   /// No description provided for @supplyCalculatorChildren.
   ///
   /// In en, this message translates to:
-  /// **'{count} children'**
-  String supplyCalculatorChildren(String count);
+  /// **'{count, plural, =1{1 child} other{{count} children}}'**
+  String supplyCalculatorChildren(int count);
 
   /// No description provided for @supplyCalculatorDogs.
   ///
   /// In en, this message translates to:
-  /// **'{count} dogs'**
-  String supplyCalculatorDogs(String count);
+  /// **'{count, plural, =1{1 dog} other{{count} dogs}}'**
+  String supplyCalculatorDogs(int count);
 
   /// No description provided for @supplyCalculatorCats.
   ///
   /// In en, this message translates to:
-  /// **'{count} cats'**
-  String supplyCalculatorCats(String count);
+  /// **'{count, plural, =1{1 cat} other{{count} cats}}'**
+  String supplyCalculatorCats(int count);
 
   /// No description provided for @supplyCalculatorPetFoodNote.
   ///

@@ -54,6 +54,25 @@ void main() {
     }
   });
 
+  // The household line above the supply rings read "1 Kinder" for a
+  // household with one child: the counts were plain strings, so the noun
+  // never followed the number.
+  test('household heads take the singular for one', () {
+    final de = AppLocalizationsDe();
+    expect(de.supplyCalculatorAdults(1), '1 erwachsene Person');
+    expect(de.supplyCalculatorAdults(2), '2 Erwachsene');
+    expect(de.supplyCalculatorChildren(1), '1 Kind');
+    expect(de.supplyCalculatorChildren(3), '3 Kinder');
+    expect(de.supplyCalculatorDogs(1), '1 Hund');
+    expect(de.supplyCalculatorCats(1), '1 Katze');
+    final en = AppLocalizationsEn();
+    expect(en.supplyCalculatorChildren(1), '1 child');
+    expect(en.supplyCalculatorChildren(2), '2 children');
+    final es = AppLocalizationsEs();
+    expect(es.supplyCalculatorChildren(1), '1 niño');
+    expect(es.supplyCalculatorChildren(2), '2 niños');
+  });
+
   test(
     'both locales are registered and resolvable via lookupAppLocalizations',
     () {

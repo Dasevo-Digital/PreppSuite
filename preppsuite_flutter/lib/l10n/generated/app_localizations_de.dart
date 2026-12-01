@@ -3297,23 +3297,47 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String supplyCalculatorAdults(String count) {
-    return '$count Erwachsene';
+  String supplyCalculatorAdults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Erwachsene',
+      one: '1 erwachsene Person',
+    );
+    return '$_temp0';
   }
 
   @override
-  String supplyCalculatorChildren(String count) {
-    return '$count Kinder';
+  String supplyCalculatorChildren(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kinder',
+      one: '1 Kind',
+    );
+    return '$_temp0';
   }
 
   @override
-  String supplyCalculatorDogs(String count) {
-    return '$count Hunde';
+  String supplyCalculatorDogs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Hunde',
+      one: '1 Hund',
+    );
+    return '$_temp0';
   }
 
   @override
-  String supplyCalculatorCats(String count) {
-    return '$count Katzen';
+  String supplyCalculatorCats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Katzen',
+      one: '1 Katze',
+    );
+    return '$_temp0';
   }
 
   @override

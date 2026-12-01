@@ -2049,35 +2049,35 @@
       }
     }
   },
-  "supplyCalculatorAdults": "{count} adults",
+  "supplyCalculatorAdults": "{count, plural, =1{1 adult} other{{count} adults}}",
   "@supplyCalculatorAdults": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "supplyCalculatorChildren": "{count} children",
+  "supplyCalculatorChildren": "{count, plural, =1{1 child} other{{count} children}}",
   "@supplyCalculatorChildren": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "supplyCalculatorDogs": "{count} dogs",
+  "supplyCalculatorDogs": "{count, plural, =1{1 dog} other{{count} dogs}}",
   "@supplyCalculatorDogs": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "supplyCalculatorCats": "{count} cats",
+  "supplyCalculatorCats": "{count, plural, =1{1 cat} other{{count} cats}}",
   "@supplyCalculatorCats": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },

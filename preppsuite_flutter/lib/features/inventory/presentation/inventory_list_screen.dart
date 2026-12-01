@@ -947,14 +947,10 @@ class _HouseholdLine extends StatelessWidget {
     final parts = [
       for (final head in household.present)
         switch (head) {
-          SupplyHead.adult => l10n.supplyCalculatorAdults(
-            '${household.adults}',
-          ),
-          SupplyHead.child => l10n.supplyCalculatorChildren(
-            '${household.children}',
-          ),
-          SupplyHead.dog => l10n.supplyCalculatorDogs('${household.dogs}'),
-          SupplyHead.cat => l10n.supplyCalculatorCats('${household.cats}'),
+          SupplyHead.adult => l10n.supplyCalculatorAdults(household.adults),
+          SupplyHead.child => l10n.supplyCalculatorChildren(household.children),
+          SupplyHead.dog => l10n.supplyCalculatorDogs(household.dogs),
+          SupplyHead.cat => l10n.supplyCalculatorCats(household.cats),
         },
     ];
     return parts.join(', ');
