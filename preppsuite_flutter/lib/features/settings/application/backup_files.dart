@@ -11,7 +11,8 @@ import '../../knowledge/application/personal_document_store.dart';
 import '../../knowledge/application/zim_store.dart';
 import '../../maps/application/map_archive_access.dart';
 import '../../maps/application/offline_map_store.dart';
-import '../../maps/application/pmtiles_archive.dart' show ByteRangeSource;
+import '../../maps/application/map_area_download.dart' show builtMapName;
+import '../../maps/application/pmtiles_archive.dart';
 import '../../sharing/application/folder_crypto.dart';
 import '../../transfer/application/handover_photos.dart';
 import 'backup_container.dart';
@@ -35,7 +36,8 @@ enum BackupFileKind {
   final String marker;
 
   /// Private files are encrypted in the backup; public ones are not. See
-  /// `backup_container.dart` for why.
+  /// `backup_container.dart` for why. A map is either, and says so in its
+  /// entry: see [BackupFileEntry.encrypted].
   bool get encrypted => this == photo || this == document;
 
   static BackupFileKind? fromMarker(Object? raw) {
@@ -54,6 +56,7 @@ class BackupFileEntry {
     required this.label,
     this.size,
     this.meta = const {},
+    this._encrypted = false,
   });
 
   /// Its place in the container. Matches the entry that carries the bytes.
@@ -71,12 +74,28 @@ class BackupFileEntry {
   /// title of an archive, when a document was added.
   final Map<String, Object?> meta;
 
+  final bool _encrypted;
+
+  /// Whether its bytes are sealed in the container: always for a photo
+  /// and a document, and for a map where the list says so (#342).
+  ///
+  /// A map the app made itself is the country coarse and the chosen place
+  /// at full detail -- it shows where the household lives as plainly as an
+  /// address would, and lay readable in every backup until #342. One
+  /// that somebody downloaded whole is the same bytes for everybody and
+  /// stays plain, like the archives. Said per entry, in the encrypted
+  /// list, so a backup written before says nothing and its map is read as
+  /// it was written. An older version reading a sealed map finds its hash
+  /// wrong and leaves it out.
+  bool get encrypted => _encrypted || kind.encrypted;
+
   BackupFileEntry withIndex(int index) => BackupFileEntry(
     index: index,
     kind: kind,
     label: label,
     size: size,
     meta: meta,
+    encrypted: _encrypted,
   );
 
   Map<String, Object?> toJson() => {
@@ -85,6 +104,7 @@ class BackupFileEntry {
     'label': label,
     'size': size,
     'meta': meta,
+    if (_encrypted) 'encrypted': true,
   };
 
   static BackupFileEntry? fromJson(Object? raw) {
@@ -102,6 +122,7 @@ class BackupFileEntry {
       label: label,
       size: size is int && size >= 0 ? size : null,
       meta: meta is Map<String, Object?> ? meta : const {},
+      encrypted: raw['encrypted'] == true,
     );
   }
 }
@@ -128,8 +149,9 @@ Future<List<BackupCandidate>> collectBackupFiles(
     String label,
     int? size,
     Map<String, Object?> meta,
-    Future<ByteRangeSource> Function() open,
-  ) => candidates.add(
+    Future<ByteRangeSource> Function() open, {
+    bool encrypted = false,
+  }) => candidates.add(
     BackupCandidate(
       entry: BackupFileEntry(
         index: candidates.length,
@@ -137,6 +159,7 @@ Future<List<BackupCandidate>> collectBackupFiles(
         label: label,
         size: size,
         meta: meta,
+        encrypted: encrypted,
       ),
       open: open,
     ),
@@ -195,6 +218,7 @@ Future<List<BackupCandidate>> collectBackupFiles(
       await locationSize(map.location),
       const {},
       () => openMapArchive(map.location),
+      encrypted: await mapIsPrivate(() => openMapArchive(map.location)),
     );
   }
 
@@ -212,6 +236,30 @@ Future<List<BackupCandidate>> collectBackupFiles(
     );
   }
   return candidates;
+}
+
+/// Whether the map [open] reads is sealed in a backup (#342): unless its
+/// own description names somebody else as its maker, it is taken for one
+/// the app built around the household's place.
+///
+/// What the app builds names itself `PreppSuite` (`map_area_download`).
+/// A country extract from a tile service names that service, and it is
+/// the same bytes anybody can download -- and may be gigabytes that
+/// AES-GCM in pure Dart would take most of an hour over. An archive that
+/// names nobody, or cannot be read here, is sealed: guessing wrong that
+/// way costs time, the other way the household's whereabouts.
+Future<bool> mapIsPrivate(Future<ByteRangeSource> Function() open) async {
+  try {
+    final archive = await PmTilesArchive.open(await open());
+    try {
+      final maker = (await archive.metadata())['name'];
+      return maker is! String || maker.isEmpty || maker == builtMapName;
+    } finally {
+      await archive.close();
+    }
+  } on Object {
+    return true;
+  }
 }
 
 /// How large the file at [location] is, or null where that cannot be
@@ -482,7 +530,7 @@ Future<String?> _restoreToFile(
       final hash = Sha256().newHashSink();
       final valid = await reader.copyEntry(
         entry.index,
-        encrypted: entry.kind.encrypted,
+        encrypted: entry.encrypted,
         key: key,
         write: (bytes) async => hash.add(bytes),
         cancellation: cancellation,
@@ -514,7 +562,7 @@ Future<String?> _restoreToFile(
   try {
     ok = await reader.copyEntry(
       entry.index,
-      encrypted: entry.kind.encrypted,
+      encrypted: entry.encrypted,
       key: key,
       write: out.writeFrom,
       cancellation: cancellation,

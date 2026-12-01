@@ -100,7 +100,7 @@ class BackupService {
         await writer.writeEntry(
           i,
           source,
-          encrypted: entry.kind.encrypted,
+          encrypted: entry.encrypted,
           cancellation: cancellation,
           onBytes: onBytes,
         );

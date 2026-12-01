@@ -10,6 +10,11 @@ import 'pmtiles_writer.dart';
 import 'tile_source.dart';
 import '../../../core/http_client.dart';
 
+/// The name a map built here gives itself in its metadata. A backup reads
+/// it to tell such a map, which shows where the household lives, from an
+/// extract anybody can download (#342), so it is a published name.
+const builtMapName = 'PreppSuite';
+
 /// A rectangle of the world at a range of zoom levels.
 class MapArea {
   const MapArea({
@@ -333,7 +338,7 @@ class MapAreaDownloader {
         maxLongitude: plan.maxLongitude,
         maxLatitude: plan.maxLatitude,
         metadata: {
-          'name': 'PreppSuite',
+          'name': builtMapName,
           'format': 'pbf',
           'type': 'baselayer',
           // The box once more, in the MBTiles spelling other readers know
