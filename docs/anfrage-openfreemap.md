@@ -90,9 +90,11 @@ for what is nearby work with no network at all.
 **How we use OpenFreeMap.** The app reads the TileJSON at
 tiles.openfreemap.org/planet and fetches vector tiles in the OpenMapTiles
 schema, which it draws on the device with a style derived from OSM
-Liberty. Your tiles are used only for these offline downloads. The online
-map, shown when no archive has been downloaded, comes from OpenStreetMap's
-own tile server and does not touch your service.
+Liberty. It does so in two ways. As an ordinary online map, when no
+archive has been downloaded: the tiles on screen, as any map client
+fetches them, with the User-Agent `PreppSuite/1.0`. And for the offline
+downloads this letter is about, which identify themselves separately (see
+below).
 
 **A typical download.** The user searches for a place and chooses how far
 out the map should reach. The download is staggered: the whole world at
