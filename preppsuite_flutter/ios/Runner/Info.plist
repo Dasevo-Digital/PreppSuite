@@ -76,10 +76,6 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<!-- Background warning polling. iOS decides when BGAppRefreshTask
-	     actually runs — it can be hours, so the app treats a background
-	     poll as a bonus and never promises it. Android is the platform
-	     where this is dependable. -->
 	<!-- Both are about getting a multi-gigabyte archive onto the device
 	     without copying it. In-place opening is what lets an archive be
 	     read where it lies; file sharing puts the app's own folder into
@@ -88,10 +84,16 @@
 	<true/>
 	<key>UIFileSharingEnabled</key>
 	<true/>
+	<!-- Background warning polling. iOS decides when BGAppRefreshTask
+	     actually runs — it can be hours, so the app treats a background
+	     poll as a bonus and never promises it. Android is the platform
+	     where this is dependable. A BGAppRefreshTask needs "fetch" and
+	     nothing else; "processing" is for BGProcessingTask, which nothing
+	     in the app submits, and App Review asks every background mode to
+	     be used for its purpose (#426). -->
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
-		<string>processing</string>
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>

@@ -622,7 +622,7 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 | 2.3.6 Altersfreigabe | ehrlich beantworten | Abschnitt 3 | – |
 | 2.5.2 Code nachladen | kein Code, der Funktionen ändert | Archive, Karten, Übersetzermodelle und Videopakete sind Daten. Der Übersetzer selbst ist im Bündel (`preppsuite_translate.framework`). Skripte aus ZIM-Archiven laufen nur in WebKit, ohne Netz und ohne JavaScript-Brücke. | – |
 | 4.7 HTML5-Inhalte | Index, Filter, Altersgrenze für nachgeladene Mini-Apps | ZIM-Archive sind Dokumente wie ein E-Book. Vorgeschlagen wird aber auch PhET mit interaktiven Versuchen in HTML5 (`recommended_archives.dart`). | geringes Risiko; falls ein Prüfer es beanstandet, PhET aus den Vorschlägen der Store-Fassung nehmen |
-| 2.5.4 Hintergrund | Hintergrunddienste nur für ihren Zweck | `fetch` für den Warnungsabruf über `BGAppRefreshTask`. Kein Audio, kein Standort im Hintergrund. | `UIBackgroundModes` nennt auch **`processing`**, aber die App reicht nur `BGAppRefreshTaskRequest` ein (`registerPeriodicTask` in `AppDelegate.swift` und Dart). Vor der Einreichung streichen. |
+| 2.5.4 Hintergrund | Hintergrunddienste nur für ihren Zweck | `fetch` für den Warnungsabruf über `BGAppRefreshTask`, und nur `fetch`: `processing` ist gestrichen (#426), denn die App reicht nur `BGAppRefreshTaskRequest` ein (`registerPeriodicTask` in `AppDelegate.swift` und Dart). Kein Audio, kein Standort im Hintergrund. | – |
 | 2.5.5 IPv6 | muss in reinen IPv6-Netzen funktionieren | Alle Abrufe gehen über Hostnamen, das trägt NAT64. | Die Übertragung zwischen Geräten bindet nur IPv4 (`HttpServer.bind(InternetAddress.anyIPv4, 0)`) und geht in einem reinen IPv6-Netz nicht. Ein Prüfer testet sie kaum (zwei Geräte nötig); in den Notizen erwähnt. |
 | 2.5.6 WebKit | Webinhalte nur mit WebKit | `webview_flutter` nimmt WKWebView. | – |
 | 3.1.1 Zahlungen | Trinkgeld nur per In-App-Kauf, außer im US-Store | `SupportCard` fehlt, wenn mit `--dart-define=PREPPSUITE_STORE=true` gebaut wird (#197). | **`tool/ios_testflight.sh` setzt das nicht.** Ein so gebauter Bau zeigt den Ko-fi-Link. |
@@ -650,8 +650,9 @@ beim Punkt.
    der Entscheidung aus Abschnitt 1, ohne Frankreich `false`. Erledigt
    (#426); `test/ios_privacy_manifest_test.dart` hält den Wert fest.
 3. **`processing` aus `UIBackgroundModes` streichen**, solange nichts einen
-   `BGProcessingTask` einreicht. `test/ios_background_poll_test.dart`
-   verlangt nur `fetch`.
+   `BGProcessingTask` einreicht. Erledigt (#426):
+   `test/ios_background_poll_test.dart` verlangt genau `fetch` und
+   schlägt an, sobald der Code einen Task der Processing-Art einreicht.
 4. **Datenschutzerklärung in der App:** ein Eintrag unter *Einstellungen →
    Über PreppSuite*, der die öffentliche Seite öffnet. Offline sollte er
    die Kurzfassung zeigen.
