@@ -41,17 +41,15 @@ Die Adresse steht hier nicht, aus demselben Grund wie der Absender unten:
 1. **Absender.** Unten stehen Platzhalter, und die bleiben hier stehen.
    Name, Anschrift und E-Mail gehören nicht in dieses Repository; die
    absendefertige Fassung liegt außerhalb.
-2. **Spende.** Der Brief bietet eine Spende an, ohne Betrag. Ob und wie
-   viel, entscheidest du; wird nichts gespendet, streich den Satz.
-3. **Die Größen.** Die Megabyte im Brief sind die Schätzung der App (45 kB
+2. **Die Größen.** Die Megabyte im Brief sind die Schätzung der App (45 kB
    je Kachel, komprimiert), keine Messung, und der Brief sagt das. Wer
    echte Zahlen mitschicken will: `test/live/openfreemap_download_test.dart`
    lädt mit `PREPPSUITE_TEST_NETWORK=1` ein kleines Stück Hannover und
    nennt die Größe, innerhalb der neuen Grenzen.
-4. **Wie viele Nutzer.** Die App hat keine Telemetrie, die Zahl ist also
+3. **Wie viele Nutzer.** Die App hat keine Telemetrie, die Zahl ist also
    unbekannt, und der Brief sagt auch das. Über den User-Agent kann
    OpenFreeMap selbst sehen, was von der App kommt.
-5. **Veröffentlichung.** Der Brief sagt, die App werde für die App-Läden
+4. **Veröffentlichung.** Der Brief sagt, die App werde für die App-Läden
    vorbereitet, ohne Datum. Stimmt das beim Abschicken nicht mehr, pass
    den Satz an.
 
@@ -158,8 +156,7 @@ requests, a fixed rate, a pause between downloads, a ceiling per device
 and month. Attribution: a map downloaded from you already names
 "OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors" on every
 map in the app, and I am happy to name you wherever else you prefer,
-including the download screen and our documentation. And a donation
-towards running OpenFreeMap.
+including the download screen and our documentation.
 
 **My question.** May PreppSuite let its users download areas larger than
 3,000 tiles and 50 MB in a single download — up to a German state at
