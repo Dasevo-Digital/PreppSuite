@@ -1,0 +1,3 @@
+Firefox Translations models
+
+The language models of the offline translator are the ones Firefox translates with. Mozilla publishes them under the Mozilla Public License 2.0 (text under "Mozilla Translations inference engine") through its Remote Settings. They are not part of the app: a language pair is downloaded when it is chosen.

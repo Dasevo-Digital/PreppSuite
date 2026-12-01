@@ -1,0 +1,3 @@
+OpenFreeMap and MapTiler
+
+A map for the device is downloaded from OpenFreeMap (https://openfreemap.org) or, with a key of one's own, from MapTiler (https://www.maptiler.com). The tiles are built from OpenStreetMap data in the OpenMapTiles schema. The terms of the provider apply.

@@ -1,0 +1,5 @@
+Google Play services client libraries in the Android app
+
+play-services-location 21.2.0, play-services-base 18.3.0, play-services-basement 18.3.0 and play-services-tasks 18.1.0, brought in by the location plugin.
+
+They are provided by Google under the Android Software Development Kit License Agreement: https://developer.android.com/studio/terms

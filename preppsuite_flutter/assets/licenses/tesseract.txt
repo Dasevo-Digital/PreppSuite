@@ -1,0 +1,7 @@
+Tesseract OCR 5.5.1
+
+Reads scanned pages in the Android app, through Tesseract4Android.
+
+Source: github.com/tesseract-ocr/tesseract
+
+Licensed under the Apache License, Version 2.0; the full text follows under "Apache License".

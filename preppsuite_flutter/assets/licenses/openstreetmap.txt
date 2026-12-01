@@ -1,0 +1,5 @@
+OpenStreetMap
+
+Map data (c) OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0: https://www.openstreetmap.org/copyright
+
+PreppSuite reads OpenStreetMap data in the map tiles, in a map downloaded to the device, in the search for shelters and defibrillators (Overpass) and in the place search (Nominatim). None of it is part of the app; it is fetched when one of these is used.

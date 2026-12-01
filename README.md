@@ -881,7 +881,9 @@ OpenMapTiles (CC-BY-4.0), abgeleitet von OSM Liberty.
 Die mitgelieferte Schrift Noto Sans steht unter OFL-1.1
 (`preppsuite_flutter/assets/fonts/OFL.txt`).
 Weitere Quellen und mitgelieferte Komponenten sind in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) zusammengefasst.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) zusammengefasst. In der
+App stehen alle Lizenztexte unter „Einstellungen“ → „Über PreppSuite“ →
+„Lizenzen“.
 
 ## Stand
 

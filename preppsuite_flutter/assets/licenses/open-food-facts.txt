@@ -1,0 +1,3 @@
+Open Food Facts
+
+Product names and nutrition figures found by a bar code scan come from Open Food Facts (https://world.openfoodfacts.org), available under the Open Database License (ODbL) 1.0. They are fetched when a product is scanned and are not part of the app.

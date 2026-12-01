@@ -11,6 +11,9 @@ readonly AUTHOR_EMAIL='335995236+superkuh86'@'users.noreply.github.com'
 readonly IDENTITY="superkuh86 <$AUTHOR_EMAIL>"
 readonly EXCLUDED=(
   ':(exclude)preppsuite_flutter/assets/fonts/OFL.txt'
+  # Upstream licence texts, verbatim: their copyright lines name the
+  # public authors of the libraries, some with an address (#354).
+  ':(exclude)preppsuite_flutter/assets/licenses/*.txt'
   ':(exclude)preppsuite_flutter/ios/**/Package.resolved'
   ':(exclude)preppsuite_flutter/ios/Runner/Assets.xcassets/**/Contents.json'
   ':(exclude)preppsuite_flutter/test/fixtures/**'

@@ -1,0 +1,3 @@
+Kiwix archives and Wikipedia
+
+The knowledge library reads archives in the ZIM format of the Kiwix project (https://kiwix.org). No archive is part of the app: each one is downloaded or chosen by the person using it, and keeps the licence of its source, which the archive itself names. Wikipedia articles are available under the Creative Commons Attribution-ShareAlike licence (CC BY-SA): https://creativecommons.org/licenses/by-sa/4.0/

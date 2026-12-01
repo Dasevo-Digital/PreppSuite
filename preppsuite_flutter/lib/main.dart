@@ -11,6 +11,7 @@ import 'core/keychain_accessibility_move.dart';
 import 'core/local_database_encryption.dart';
 import 'core/photo_vault.dart';
 import 'core/portable_data.dart';
+import 'core/third_party_licenses.dart';
 import 'features/downloads/application/relink_files.dart';
 import 'features/inventory/application/inventory_photo_service.dart';
 import 'features/inventory/application/open_food_facts_service.dart';
@@ -36,6 +37,10 @@ void main(List<String> args) async {
   if (runWebViewTitleBarWidget(args)) return;
 
   WidgetsFlutterBinding.ensureInitialized();
+
+  // What the licence page lists beside Flutter's own: the native
+  // libraries, fonts and data (#354). Nothing is read until it opens.
+  registerThirdPartyLicenses();
 
   // Every error that reaches the top, from a build or from a future
   // nobody awaited, goes into the log on this device (#141). Flutter's own

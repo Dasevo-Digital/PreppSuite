@@ -1,0 +1,3 @@
+OpenMapTiles
+
+The vector tiles of a downloaded map follow the OpenMapTiles schema, and the map is drawn with the OpenMapTiles style of the map renderer, derived from OSM Liberty. (c) OpenMapTiles, licensed under Creative Commons Attribution 4.0 (CC BY 4.0): https://openmaptiles.org and https://creativecommons.org/licenses/by/4.0/

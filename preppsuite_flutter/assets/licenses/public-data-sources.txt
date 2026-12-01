@@ -1,0 +1,21 @@
+Public data sources
+
+Warnings, readings and maps of public bodies are fetched by the app and shown with their source where they appear. The terms and source notes of each publisher apply.
+
+Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK): warnings.
+
+MeteoAlarm (EUMETNET): severe weather warnings.
+
+Deutscher Wetterdienst (DWD): forest fire danger index. The list of warning areas the app carries (dwd_warncells.csv) is derived from the DWD's list of warn cell ids.
+
+Bundesamt für Strahlenschutz (BfS): ambient dose rate measuring network, Data licence Germany – attribution – version 2.0 (dl-de/by-2-0).
+
+Umweltbundesamt (UBA): air quality index.
+
+PEGELONLINE of the Wasserstraßen- und Schifffahrtsverwaltung des Bundes: water levels.
+
+Bundesamt für Kartographie und Geodäsie (BKG): heavy rain hazard map, dl-de/by-2-0.
+
+Die Autobahn GmbH des Bundes: road closures.
+
+WWBOTA and DLBOTA: the amateur radio catalogue of bunkers, for the shelter map.

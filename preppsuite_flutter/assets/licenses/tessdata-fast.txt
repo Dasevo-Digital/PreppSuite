@@ -1,0 +1,7 @@
+tessdata_fast (German and English)
+
+The language data for Tesseract that the Android app carries; further languages are fetched from the same source on request.
+
+Source: github.com/tesseract-ocr/tessdata_fast
+
+Licensed under the Apache License, Version 2.0; the full text follows under "Apache License".

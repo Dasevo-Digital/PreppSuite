@@ -1,0 +1,7 @@
+zxing-cpp for Android 2.3.0 (io.github.zxing-cpp:android)
+
+Reads bar codes and QR codes in the Android app.
+
+Source: github.com/zxing-cpp/zxing-cpp
+
+Licensed under the Apache License, Version 2.0; the full text follows under "Apache License".

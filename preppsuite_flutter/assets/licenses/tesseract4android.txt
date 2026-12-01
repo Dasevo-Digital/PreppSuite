@@ -1,0 +1,9 @@
+Tesseract4Android 4.9.0
+
+The Android build of Tesseract, Leptonica, libjpeg and libpng that the Android app carries.
+
+Source: github.com/adaptech-cz/Tesseract4Android
+
+Copyright 2019 Adaptech s.r.o., Robert Pösel
+
+Licensed under the Apache License, Version 2.0; the full text follows under "Apache License".

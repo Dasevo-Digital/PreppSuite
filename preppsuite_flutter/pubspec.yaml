@@ -254,6 +254,10 @@ flutter:
     # The privacy notes, one file per language, shown under "Über
     # PreppSuite" without a network (#425).
     - assets/privacy/
+    # The licence texts on "Über PreppSuite" -> "Lizenzen" for what Flutter
+    # does not list itself; see lib/core/third_party_licenses.dart (#354).
+    - assets/fonts/OFL.txt
+    - assets/licenses/
     # The pictures of the children's comic, cut from its PDF edition by
     # tool/comic/cut_panels.py.
     - assets/comic/

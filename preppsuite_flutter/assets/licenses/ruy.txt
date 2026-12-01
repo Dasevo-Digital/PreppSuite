@@ -1,0 +1,7 @@
+Ruy
+
+Part of the offline translator (libpreppsuite_translate), linked in statically. It is in the packages for macOS, Linux, Windows and Android arm64 and in the iOS app.
+
+Source: github.com/google/ruy
+
+Licensed under the Apache License, Version 2.0; the full text follows under "Apache License".
