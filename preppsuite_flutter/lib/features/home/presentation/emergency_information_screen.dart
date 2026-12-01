@@ -1,18 +1,15 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/adaptive_columns.dart';
+import '../../../core/settings_arrival.dart';
 import '../../first_aid/application/poison_centres.dart';
 import '../../maps/presentation/my_position_screen.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/phone_call.dart';
-
-const _contactsKey = 'nearbyEmergencyContacts';
+import '../application/nearby_emergency_contacts.dart';
 
 class EmergencyInformationScreen extends StatefulWidget {
   const EmergencyInformationScreen({super.key});
@@ -22,9 +19,11 @@ class EmergencyInformationScreen extends StatefulWidget {
       _EmergencyInformationScreenState();
 }
 
-class _EmergencyInformationScreenState
-    extends State<EmergencyInformationScreen> {
-  var _contacts = <_NearbyContact>[];
+class _EmergencyInformationScreenState extends State<EmergencyInformationScreen>
+    with RereadOnSettingsArrival {
+  static const _store = NearbyEmergencyContactStore();
+
+  var _contacts = <NearbyEmergencyContact>[];
 
   @override
   void initState() {
@@ -32,29 +31,24 @@ class _EmergencyInformationScreenState
     _load();
   }
 
+  /// A backup restored meanwhile may have brought the list back.
+  @override
+  void settingsArrived() => _load();
+
   Future<void> _load() async {
-    final raw = (await SharedPreferences.getInstance()).getString(_contactsKey);
-    if (raw == null) return;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is List && mounted) {
-        setState(() {
-          _contacts = [
-            for (final item in decoded) ?_NearbyContact.fromJson(item),
-          ];
-        });
-      }
-    } on FormatException {
-      return;
-    }
+    final contacts = await _store.load();
+    if (mounted) setState(() => _contacts = contacts);
   }
 
-  Future<void> _save() => SharedPreferences.getInstance().then(
-    (prefs) => prefs.setString(
-      _contactsKey,
-      jsonEncode([for (final contact in _contacts) contact.toJson()]),
-    ),
-  );
+  /// Changes what is stored rather than what was last shown, and shows
+  /// what came of it.
+  Future<void> _change(
+    List<NearbyEmergencyContact> Function(List<NearbyEmergencyContact> current)
+    change,
+  ) async {
+    final contacts = await _store.update(change);
+    if (mounted) setState(() => _contacts = contacts);
+  }
 
   /// The one dialog for both adding and changing a contact.
   ///
@@ -62,7 +56,7 @@ class _EmergencyInformationScreenState
   /// could only be deleted and entered again, which on the screen people
   /// reach for in an emergency is the wrong kind of work. [existing] is
   /// null when adding.
-  Future<void> _edit({_NearbyContact? existing}) async {
+  Future<void> _edit({NearbyEmergencyContact? existing}) async {
     final l10n = AppLocalizations.of(context)!;
     final name = TextEditingController(text: existing?.name ?? '');
     final phone = TextEditingController(text: existing?.phone ?? '');
@@ -154,22 +148,21 @@ class _EmergencyInformationScreenState
 
     // The id is carried over when editing, so anything else holding on to
     // this contact still points at the same one.
-    final edited = _NearbyContact(
+    final edited = NearbyEmergencyContact(
       id: existing?.id ?? const Uuid().v4(),
       name: name.text.trim(),
       phone: phone.text.trim(),
       address: address.text.trim(),
       coordinates: coordinates.text.trim(),
     );
-    setState(() {
-      _contacts = existing == null
-          ? [..._contacts, edited]
-          : [
-              for (final contact in _contacts)
-                contact.id == existing.id ? edited : contact,
-            ];
-    });
-    await _save();
+    await _change(
+      (current) => current.any((contact) => contact.id == edited.id)
+          ? [
+              for (final contact in current)
+                contact.id == edited.id ? edited : contact,
+            ]
+          : [...current, edited],
+    );
   }
 
   @override
@@ -367,12 +360,12 @@ class _EmergencyInformationScreenState
                           if (action == 'map') await _map(contact);
                           if (action == 'edit') await _edit(existing: contact);
                           if (action == 'delete') {
-                            setState(
-                              () => _contacts.removeWhere(
-                                (c) => c.id == contact.id,
-                              ),
+                            await _change(
+                              (current) => [
+                                for (final c in current)
+                                  if (c.id != contact.id) c,
+                              ],
                             );
-                            await _save();
                           }
                         },
                         itemBuilder: (_) => [
@@ -403,7 +396,7 @@ class _EmergencyInformationScreenState
 
   Future<void> _call(String number) => callNumber(context, number);
 
-  Future<void> _map(_NearbyContact contact) {
+  Future<void> _map(NearbyEmergencyContact contact) {
     final query = contact.coordinates.isNotEmpty
         ? contact.coordinates
         : contact.address;
@@ -412,42 +405,6 @@ class _EmergencyInformationScreenState
         'https://www.openstreetmap.org/search?query=${Uri.encodeQueryComponent(query)}',
       ),
       mode: LaunchMode.externalApplication,
-    );
-  }
-}
-
-class _NearbyContact {
-  const _NearbyContact({
-    required this.id,
-    required this.name,
-    required this.phone,
-    required this.address,
-    required this.coordinates,
-  });
-  final String id;
-  final String name;
-  final String phone;
-  final String address;
-  final String coordinates;
-
-  Map<String, String> toJson() => {
-    'id': id,
-    'name': name,
-    'phone': phone,
-    'address': address,
-    'coordinates': coordinates,
-  };
-
-  static _NearbyContact? fromJson(Object? value) {
-    if (value is! Map || value['id'] is! String || value['name'] is! String) {
-      return null;
-    }
-    return _NearbyContact(
-      id: value['id'] as String,
-      name: value['name'] as String,
-      phone: value['phone'] as String? ?? '',
-      address: value['address'] as String? ?? '',
-      coordinates: value['coordinates'] as String? ?? '',
     );
   }
 }

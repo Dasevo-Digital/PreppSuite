@@ -14,6 +14,7 @@ import '../../../model/household_profile.dart';
 import '../../emergency_points/application/emergency_points.dart';
 import '../../first_aid/application/defibrillators.dart';
 import '../../home/application/home_screen_widget.dart';
+import '../../home/application/nearby_emergency_contacts.dart';
 import '../../household/application/household_providers.dart';
 import '../../household/application/lock_screen_card_file.dart';
 import '../../inventory/application/inventory_photo_service.dart';
@@ -143,8 +144,7 @@ class ResetCard extends ConsumerWidget {
     await const SharedFolderStore().clearLocation();
     await const FolderKeyStore().clear(profile.id);
     await const FolderKeyStore().clearAllKeys();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('nearbyEmergencyContacts');
+    await const NearbyEmergencyContactStore().clear();
     // What the household keeps beside the database: the crisis plan, the
     // meeting points, who is told it is alive, where it lives (#247).
     // Left behind, a household set up here afterwards found all of it.

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:preppsuite_flutter/core/local_database_encryption.dart';
 import 'package:preppsuite_flutter/core/private_preferences.dart';
+import 'package:preppsuite_flutter/features/home/application/nearby_emergency_contacts.dart';
 import 'package:preppsuite_flutter/features/maps/application/personal_place.dart';
 import 'package:preppsuite_flutter/features/preparedness/application/preparedness_hub_store.dart';
 import 'package:preppsuite_flutter/features/sharing/application/carried_settings.dart';
@@ -137,6 +138,44 @@ void main() {
       'Treffpunkt bei der alten Eiche',
     );
   }, skip: _skip);
+
+  group('who is near at hand (#342)', () {
+    // Names, numbers, addresses and coordinates lay in the preferences
+    // file as they were typed.
+    const contact = NearbyEmergencyContact(
+      id: 'c1',
+      name: 'Nachbarin Ella',
+      phone: '0531 111111',
+      address: 'Hauptstrasse 4',
+      coordinates: '52.2689, 10.5268',
+    );
+
+    test('is sealed as it is written', () async {
+      const store = NearbyEmergencyContactStore();
+      await store.update((current) => [...current, contact]);
+
+      await expectSealed('nearbyEmergencyContacts', clear: 'Nachbarin Ella');
+      final stored = (await SharedPreferences.getInstance()).getString(
+        'nearbyEmergencyContacts',
+      )!;
+      expect(stored, isNot(contains('52.2689')));
+      expect(stored, isNot(contains('0531')));
+      expect((await store.load()).single.address, 'Hauptstrasse 4');
+    }, skip: _skip);
+
+    test('and a list from before is sealed when it is read', () async {
+      SharedPreferences.setMockInitialValues({
+        'nearbyEmergencyContacts':
+            '[{"id":"c1","name":"Nachbarin Ella","phone":"0531 111111",'
+            '"address":"Hauptstrasse 4","coordinates":"52.2689, 10.5268"}]',
+      });
+
+      final contacts = await const NearbyEmergencyContactStore().load();
+
+      expect(contacts.single.coordinates, '52.2689, 10.5268');
+      await expectSealed('nearbyEmergencyContacts', clear: 'Hauptstrasse');
+    }, skip: _skip);
+  });
 
   test('a handover carries the value, not this device envelope', () async {
     // The far side has a different key. Carrying the envelope would hand
