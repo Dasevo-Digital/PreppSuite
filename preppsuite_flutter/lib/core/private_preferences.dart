@@ -182,15 +182,19 @@ class PrivatePreferences {
     await _persistString(key, stored, prefs);
   }
 
+  /// [value] is a string, sealed or not; a double only where a number is
+  /// kept plain (see [setDouble]); null removes it.
   Future<void> _persistString(
     String key,
-    String? value,
+    Object? value,
     SharedPreferences prefs,
   ) async {
     try {
-      final saved = value == null
-          ? await prefs.remove(key)
-          : await prefs.setString(key, value);
+      final saved = switch (value) {
+        null => await prefs.remove(key),
+        final double number => await prefs.setDouble(key, number),
+        _ => await prefs.setString(key, '$value'),
+      };
       if (!saved) throw StateError('Preference write failed');
     } catch (_) {
       // shared_preferences updates its cache before the backend answers.
@@ -232,6 +236,67 @@ class PrivatePreferences {
     await _persistString(key, stored, preferences);
     return true;
   });
+
+  /// A number, such as a coordinate (#342).
+  ///
+  /// Sealed, it is its decimal text inside the envelope. Reading takes
+  /// every form it has been kept in: a plain double from before it was
+  /// private, sealed as it is read like a plain string; the envelope; and
+  /// the plain text a carried folder keeps. Without a key it is written as
+  /// a plain double, as it always was.
+  Future<double?> getDouble(String key, {SharedPreferences? preferences}) =>
+      _serialized(key, () async {
+        final prefs = preferences ?? await SharedPreferences.getInstance();
+        final stored = prefs.get(key);
+        if (stored is num) {
+          final value = stored.toDouble();
+          final folderKey = await _key();
+          if (folderKey != null) {
+            final sealed = await encryptForFolder(
+              _numberText(value),
+              folderKey,
+            );
+            if (prefs.get(key) == stored) await prefs.setString(key, sealed);
+          }
+          return value;
+        }
+        if (stored is! String) return null;
+        final text = await _readString(key, prefs);
+        return text == null ? null : double.tryParse(text);
+      });
+
+  Future<void> setDouble(
+    String key,
+    double value, {
+    SharedPreferences? preferences,
+  }) => _serialized(key, () async {
+    final prefs = preferences ?? await SharedPreferences.getInstance();
+    await _persistString(key, await _storedNumber(value), prefs);
+  });
+
+  /// [compareAndSetString] for a number.
+  Future<bool> compareAndSetDouble(
+    String key, {
+    required Object? expectedStored,
+    required double? value,
+    required SharedPreferences preferences,
+  }) => _serialized(key, () async {
+    final stored = value == null ? null : await _storedNumber(value);
+    if (preferences.get(key) != expectedStored) return false;
+    await _persistString(key, stored, preferences);
+    return true;
+  });
+
+  /// The envelope around [value], or [value] itself where values stay
+  /// plain.
+  Future<Object> _storedNumber(double value) async {
+    final folderKey = await _key();
+    if (folderKey == null) return value;
+    return encryptForFolder(_numberText(value), folderKey);
+  }
+
+  /// The shortest text that reads back as the same double.
+  static String _numberText(double value) => value.toString();
 
   /// A list is one encrypted string so the envelope covers its length too.
   Future<List<String>?> getStringList(

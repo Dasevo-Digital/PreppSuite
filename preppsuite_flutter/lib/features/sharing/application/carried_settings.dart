@@ -91,6 +91,11 @@ const _privateSettings = {
   'personalMapPlaces.v1',
   'checkInContacts.v1',
   'heavyRainHazard.v1',
+  // Where the sun is worked out for, usually home (#342). Still sent as
+  // numbers and a name: only how this device keeps them changed.
+  'daylightLatitude',
+  'daylightLongitude',
+  'daylightPlaceName',
 };
 
 /// Every setting that travels with a household, and what it holds.
@@ -382,9 +387,11 @@ Future<Object?> _read(
     if (key == 'expiryLeadDays') return prefs.get(key);
     if (_privateSettings.contains(key)) {
       const store = PrivatePreferences();
-      return kind == CarriedKind.textList
-          ? await store.getStringList(key)
-          : await store.getString(key);
+      return switch (kind) {
+        CarriedKind.textList => await store.getStringList(key),
+        CarriedKind.decimal => await store.getDouble(key),
+        _ => await store.getString(key),
+      };
     }
     return switch (kind) {
       CarriedKind.boolean => prefs.getBool(key),
@@ -417,6 +424,11 @@ Future<bool> _write(
           for (final item in value)
             if (item is String) item,
         ]);
+        return true;
+      }
+      if (kind == CarriedKind.decimal) {
+        if (value is! num) return false;
+        await store.setDouble(key, value.toDouble());
         return true;
       }
       if (value is! String) return false;
@@ -550,6 +562,14 @@ Future<bool> applySyncedSettingIfUnchanged(
     if (value == null) return false;
   }
   if (_privateSettings.contains(key)) {
+    if (carriedSettings[key]!.kind == CarriedKind.decimal) {
+      return const PrivatePreferences().compareAndSetDouble(
+        key,
+        expectedStored: expectedStored,
+        value: (value as num?)?.toDouble(),
+        preferences: preferences,
+      );
+    }
     return const PrivatePreferences().compareAndSetString(
       key,
       expectedStored: expectedStored,

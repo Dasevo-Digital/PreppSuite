@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/private_preferences.dart';
 
 /// The place the almanac is worked out for.
 class DaylightPlace {
@@ -21,6 +21,11 @@ class DaylightPlace {
 /// Kept rather than asked for each time, and this is the point: the
 /// screen exists for the day the position lookup has nothing to talk to
 /// either. A place set once on a good day still works on a bad one.
+///
+/// Kept sealed, like the other private settings (#342): it is usually
+/// where the household lives, often from the position fix itself, and it
+/// lay in the preferences file in the clear beside the encrypted
+/// database. A value from before is read and sealed on the way.
 class DaylightStore {
   const DaylightStore();
 
@@ -29,9 +34,9 @@ class DaylightStore {
   static const _nameKey = 'daylightPlaceName';
 
   Future<DaylightPlace?> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final latitude = prefs.getDouble(_latitudeKey);
-    final longitude = prefs.getDouble(_longitudeKey);
+    const store = PrivatePreferences();
+    final latitude = await store.getDouble(_latitudeKey);
+    final longitude = await store.getDouble(_longitudeKey);
     if (latitude == null ||
         longitude == null ||
         !latitude.isFinite ||
@@ -43,7 +48,7 @@ class DaylightStore {
     return DaylightPlace(
       latitude: latitude,
       longitude: longitude,
-      name: prefs.getString(_nameKey),
+      name: await store.getString(_nameKey),
     );
   }
 
@@ -54,14 +59,14 @@ class DaylightStore {
         place.longitude.abs() > 180) {
       throw ArgumentError('Invalid coordinates');
     }
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_latitudeKey, place.latitude);
-    await prefs.setDouble(_longitudeKey, place.longitude);
+    const store = PrivatePreferences();
+    await store.setDouble(_latitudeKey, place.latitude);
+    await store.setDouble(_longitudeKey, place.longitude);
     final name = place.name;
     if (name == null || name.isEmpty) {
-      await prefs.remove(_nameKey);
+      await store.remove(_nameKey);
     } else {
-      await prefs.setString(_nameKey, name);
+      await store.setString(_nameKey, name);
     }
   }
 }

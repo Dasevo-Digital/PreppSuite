@@ -5,12 +5,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:preppsuite_flutter/core/local_database_encryption.dart';
 import 'package:preppsuite_flutter/core/private_preferences.dart';
+import 'package:preppsuite_flutter/features/daylight/application/daylight_store.dart';
 import 'package:preppsuite_flutter/features/home/application/nearby_emergency_contacts.dart';
 import 'package:preppsuite_flutter/features/maps/application/personal_place.dart';
 import 'package:preppsuite_flutter/features/preparedness/application/preparedness_hub_store.dart';
 import 'package:preppsuite_flutter/features/sharing/application/carried_settings.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_key_store.dart';
+import 'package:preppsuite_flutter/features/sharing/application/settings_sync_store.dart';
 import 'package:preppsuite_flutter/features/shelters/application/geo_bounds.dart';
 import 'package:preppsuite_flutter/features/shelters/application/shelter_cache.dart';
 import 'package:preppsuite_flutter/features/shelters/application/shelter_classification.dart';
@@ -177,6 +179,84 @@ void main() {
 
       expect(contacts.single.coordinates, '52.2689, 10.5268');
       await expectSealed('nearbyEmergencyContacts', clear: 'Hauptstrasse');
+    }, skip: _skip);
+  });
+
+  group('where the sun is worked out for (#342)', () {
+    // Usually home, often from the position fix itself, and kept as plain
+    // doubles beside the encrypted database.
+    test('is sealed as it is written', () async {
+      await const DaylightStore().save(
+        const DaylightPlace(latitude: 52.2689, longitude: 10.5268, name: 'Oma'),
+      );
+
+      await expectSealed('daylightLatitude', clear: '52.26');
+      await expectSealed('daylightLongitude', clear: '10.52');
+      await expectSealed('daylightPlaceName', clear: 'Oma');
+      final place = (await const DaylightStore().load())!;
+      expect(place.latitude, 52.2689);
+      expect(place.longitude, 10.5268);
+      expect(place.name, 'Oma');
+    }, skip: _skip);
+
+    test('and a place from before is sealed when it is read', () async {
+      SharedPreferences.setMockInitialValues({
+        'daylightLatitude': 52.27,
+        'daylightLongitude': 10.52,
+        'daylightPlaceName': 'Hier',
+      });
+
+      final place = (await const DaylightStore().load())!;
+
+      expect(place.latitude, 52.27);
+      expect(place.longitude, 10.52);
+      expect(place.name, 'Hier');
+      await expectSealed('daylightLatitude', clear: '52.27');
+      await expectSealed('daylightLongitude', clear: '10.52');
+      await expectSealed('daylightPlaceName', clear: 'Hier');
+    }, skip: _skip);
+
+    test('still travels as numbers and a name, and arrives sealed', () async {
+      await const DaylightStore().save(
+        const DaylightPlace(latitude: 52.2689, longitude: 10.5268, name: 'Oma'),
+      );
+
+      // What goes to another device or into the backup is the value, as
+      // older devices read it, not this device's envelope.
+      final carried = await readCarriedSettings();
+      expect(carried['daylightLatitude'], 52.2689);
+      expect(carried['daylightLongitude'], 10.5268);
+      expect(carried['daylightPlaceName'], 'Oma');
+      expect(
+        (await readBackupHousehold()).settings['daylightLatitude'],
+        52.2689,
+      );
+
+      SharedPreferences.setMockInitialValues({});
+      expect(
+        await applyCarriedSettings({
+          'daylightLatitude': 53.55,
+          'daylightLongitude': 9.99,
+          'daylightPlaceName': 'Hamburg',
+        }),
+        3,
+      );
+      await expectSealed('daylightLatitude', clear: '53.55');
+      expect((await const DaylightStore().load())!.name, 'Hamburg');
+
+      // And by the shared folder, which compares what is stored first.
+      final prefs = await SharedPreferences.getInstance();
+      await readSyncedSettings(preferences: prefs, now: DateTime.utc(2026, 12));
+      expect(
+        await applySyncedSettings(
+          {'daylightLatitude': (value: 48.14, at: DateTime.utc(2026, 12, 2))},
+          preferences: prefs,
+          now: DateTime.utc(2026, 12, 3),
+        ),
+        1,
+      );
+      await expectSealed('daylightLatitude', clear: '48.14');
+      expect((await const DaylightStore().load())!.latitude, 48.14);
     }, skip: _skip);
   });
 

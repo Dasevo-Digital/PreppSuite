@@ -238,6 +238,98 @@ void main() {
     expect(await raw('warningRegion'), '05334');
   }, skip: _skip);
 
+  group('a number, such as a coordinate (#342)', () {
+    test('is sealed and reads back as the same number', () async {
+      final store = PrivatePreferences(await withKey());
+
+      await store.setDouble('latitude', 52.268912345678);
+
+      final stored = (await SharedPreferences.getInstance()).get('latitude');
+      expect(stored, isA<String>());
+      expect(readEnvelope(stored! as String), isNotNull);
+      expect(stored, isNot(contains('52.26')));
+      expect(await store.getDouble('latitude'), 52.268912345678);
+    }, skip: _skip);
+
+    test('kept as a plain double before is sealed as it is read', () async {
+      SharedPreferences.setMockInitialValues({'latitude': 52.27});
+      final store = PrivatePreferences(await withKey());
+
+      expect(await store.getDouble('latitude'), 52.27);
+
+      final stored = (await SharedPreferences.getInstance()).get('latitude');
+      expect(readEnvelope(stored! as String), isNotNull);
+      expect(await store.getDouble('latitude'), 52.27);
+    }, skip: _skip);
+
+    test('is a plain double without a key, as it always was', () async {
+      const store = PrivatePreferences();
+
+      await store.setDouble('latitude', 52.27);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getDouble('latitude'), 52.27);
+      expect(await store.getDouble('latitude'), 52.27);
+    });
+
+    test('is never sealed in a carried folder, and one sealed into it is '
+        'kept plain from then on (#392)', () async {
+      final encryption = await withKey();
+      await PrivatePreferences(encryption).setDouble('latitude', 52.27);
+      final envelope = (await raw('latitude'))!;
+      expect(readEnvelope(envelope), isNotNull);
+
+      SharedPreferences.setMockInitialValues({});
+      await startPortableData(
+        environment: {'PREPPSUITE_DATA': directory.path},
+        executablePath: '${directory.path}/PreppSuite',
+      );
+      final store = PrivatePreferences(encryption);
+      await store.setDouble('longitude', 10.52);
+      await (await SharedPreferences.getInstance()).setString(
+        'latitude',
+        envelope,
+      );
+
+      expect(await store.getDouble('latitude'), 52.27);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('latitude'), '52.27');
+      expect(prefs.getDouble('longitude'), 10.52);
+      expect(await store.getDouble('longitude'), 10.52);
+    }, skip: _skip);
+
+    test('a received number is refused if this device changed it', () async {
+      final store = PrivatePreferences(await withKey());
+      await store.setDouble('latitude', 52.27);
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.get('latitude');
+
+      await store.setDouble('latitude', 53.55);
+      expect(
+        await store.compareAndSetDouble(
+          'latitude',
+          expectedStored: token,
+          value: 48.14,
+          preferences: prefs,
+        ),
+        isFalse,
+      );
+      expect(await store.getDouble('latitude'), 53.55);
+
+      expect(
+        await store.compareAndSetDouble(
+          'latitude',
+          expectedStored: prefs.get('latitude'),
+          value: 48.14,
+          preferences: prefs,
+        ),
+        isTrue,
+      );
+      expect(readEnvelope(prefs.getString('latitude')!), isNotNull);
+      expect(await store.getDouble('latitude'), 48.14);
+    }, skip: _skip);
+  });
+
   test(
     'an installation\'s value opens under its key, for the takeover',
     () async {
