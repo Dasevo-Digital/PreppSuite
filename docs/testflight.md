@@ -100,6 +100,18 @@ vor dem Bau feststeht (Tag, Version, Schlüsselbund), zeigt, womit gebaut
 und wie hochgeladen würde, und hört dann auf. Die Adresse und die Team-ID
 zeigt das Skript dabei nicht an.
 
+`release.sh` baut für iOS nur die Simulator-Fassung des Gerätetests;
+der Weg in TestFlight und den App Store ist allein dieses Skript. Für
+den Stand gelten dieselben Regeln wie bei `release.sh`: Gebaut wird
+ein vorhandener Tag, dessen `pubspec.yaml` die verlangte Version nennt,
+und die Build-Nummer kommt von dort. Der Übersetzer ist Pflicht:
+`xcodebuild` läuft mit `PREPPSUITE_REQUIRE_TRANSLATOR=1` und bricht ohne
+ihn ab, und das Archiv wird noch einmal darauf geprüft. Den Gerätetest im
+iPhone-Simulator (`tool/release_device_check.py`) wiederholt das Skript
+nicht. Es baut nach dem Release denselben Tag, dessen Gerätetest
+`release.sh` schon bestanden hat; anders sind nur die beiden Angaben für
+Dart.
+
 Die beiden Arten hochzuladen:
 
 - **`--upload`** lädt nur für interne Tester hoch
