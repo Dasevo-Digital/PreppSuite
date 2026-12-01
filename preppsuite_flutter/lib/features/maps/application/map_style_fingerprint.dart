@@ -18,12 +18,17 @@ import 'dart:convert' show jsonEncode;
 /// the old pictures stop being looked up, and the cache ages them out on
 /// its own. A hand-maintained version number would do the same job right
 /// up to the first time somebody forgets to bump it.
-String mapStyleFingerprint(Object? style) {
-  // FNV-1a, 32 bit. Deterministic across runs, platforms and releases,
-  // which is the whole requirement for a cache key; nothing here is
-  // about security, and a collision costs one stale tile.
+String mapStyleFingerprint(Object? style) =>
+    fingerprintOf(jsonEncode(style).codeUnits);
+
+/// Eight hex digits that stand for [units], the same on every run.
+///
+/// FNV-1a, 32 bit. Deterministic across runs, platforms and releases,
+/// which is the whole requirement for a cache key; nothing here is about
+/// security, and a collision costs a stale tile.
+String fingerprintOf(Iterable<int> units) {
   var hash = 0x811c9dc5;
-  for (final unit in jsonEncode(style).codeUnits) {
+  for (final unit in units) {
     hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
   }
   return hash.toRadixString(16).padLeft(8, '0');

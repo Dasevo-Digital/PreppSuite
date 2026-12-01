@@ -258,3 +258,28 @@ final mapThemeProvider = Provider.family<Theme, Brightness>((
     },
   );
 });
+
+/// The map's look for one archive: [mapThemeProvider] with the archive
+/// in its id (#427).
+///
+/// `vector_map_tiles` hands each rendered tile to Flutter's image cache
+/// under the theme's id, version and source name and the tile's
+/// coordinates, and keeps it on disk under the theme's id and version.
+/// Nothing in either key said which archive the picture was drawn from.
+/// The cache is the whole app's and outlives the layer, so after another
+/// archive was taken into use every tile still in it came back from the
+/// old one -- last year's streets after a fresh download, another
+/// region's where two overlap -- until it was pushed out or the app
+/// restarted. The disk is emptied on a change ([clearVectorTileDiskCache]);
+/// the image cache cannot be emptied of one layer's pictures, so the key
+/// changes instead. The archive's [PmTilesHeader.fingerprint] is the
+/// same for the same file after a restart, so what was drawn from it
+/// stays usable.
+final archiveMapThemeProvider =
+    Provider.family<Theme, ({Brightness brightness, String archive})>((
+      ref,
+      key,
+    ) {
+      final theme = ref.watch(mapThemeProvider(key.brightness));
+      return theme.copyWith(id: '${theme.id}-${key.archive}');
+    });

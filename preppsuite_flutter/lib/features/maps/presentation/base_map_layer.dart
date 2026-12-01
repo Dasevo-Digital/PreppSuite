@@ -130,7 +130,15 @@ class _BaseMapLayerState extends ConsumerState<BaseMapLayer> {
         // reading the one just closed, and every tile not yet in memory
         // stayed blank.
         key: ValueKey((_cacheGeneration, archive)),
-        theme: ref.watch(mapThemeProvider(brightness)),
+        // The archive is part of the theme's id as well, because the
+        // rendered tiles are cached under it, in a cache the whole app
+        // shares (#427); see [archiveMapThemeProvider].
+        theme: ref.watch(
+          archiveMapThemeProvider((
+            brightness: brightness,
+            archive: archive.header.fingerprint,
+          )),
+        ),
         tiles: PmTilesVectorTileProvider(archive),
       );
     }

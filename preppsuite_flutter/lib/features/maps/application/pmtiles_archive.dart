@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../../core/bounded_gzip.dart';
+import 'map_style_fingerprint.dart';
 
 /// Reads a PMTiles v3 archive from local storage.
 ///
@@ -419,6 +420,7 @@ class PmTilesHeader {
     required this.minLatitude,
     required this.maxLongitude,
     required this.maxLatitude,
+    this.fingerprint = '',
   });
 
   static const byteLength = 127;
@@ -443,6 +445,16 @@ class PmTilesHeader {
   final double minLatitude;
   final double maxLongitude;
   final double maxLatitude;
+
+  /// Eight hex digits over all 127 bytes of the header, which tell one
+  /// archive from another (#427).
+  ///
+  /// The header names where everything is and how long it is, the tile
+  /// data, the number of tiles and the box, so two different maps do not
+  /// share one, and the same file opened again — after a restart, or
+  /// picked a second time — gives the same digits. That is what the map
+  /// needs to file its rendered tiles by: see `archiveMapThemeProvider`.
+  final String fingerprint;
 
   static PmTilesHeader parse(Uint8List bytes) {
     if (bytes.length < byteLength) {
@@ -478,6 +490,7 @@ class PmTilesHeader {
       minLatitude: coordinate(106),
       maxLongitude: coordinate(110),
       maxLatitude: coordinate(114),
+      fingerprint: fingerprintOf(bytes.take(byteLength)),
     );
   }
 
