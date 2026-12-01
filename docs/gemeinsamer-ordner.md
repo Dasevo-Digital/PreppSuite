@@ -150,11 +150,63 @@ Keiner dieser Schritte zählt als Bearbeitung: Ein ankommendes Foto setzt nur
 den lokalen Pfad, und nur, solange dort noch steht, was der Durchgang zu
 Beginn gelesen hat.
 
+## Gesundheitsdaten nur versiegelt (#428)
+
+Notfallkarten und Medikamente, die jemand nimmt, gehen nur in einen
+**verschlüsselten** Ordner, auf jeder Plattform. Ein offener Ordner liegt,
+wo der Haushalt ihn hingelegt hat – auf einem iPhone meist in iCloud
+Drive – und ist dort für den Anbieter lesbar. Apples Prüfrichtlinie
+5.1.3(ii) erlaubt keine persönlichen Gesundheitsdaten in iCloud.
+
+Gesundheitsdaten sind (`sharing/application/health_data.dart`):
+
+- **jede Notfallkarte**, auch eine gelöschte (die Löschmarke trägt die
+  ganze Karte) und auch die eines Tiers;
+- **eine Vorratszeile der Kategorie Medizin, die jemand nimmt**: mit
+  Tagesmenge (das Formular fragt danach nur, „wenn es täglich genommen
+  wird“), mit der Karte, zu der sie gehört, oder mit Rezept-Erinnerung.
+  Eine Packung Schmerztabletten oder Pflaster für irgendwann ist Vorrat und
+  reist.
+
+Entschieden wird an diesen Feldern, nie am Namen oder an einer Notiz.
+
+- **Schreiben.** Die Gerätedatei in einem offenen Ordner lässt diese Zeilen
+  weg. Sie bleiben offen (`dirty`), weil sie nicht geschrieben wurden,
+  zählen aber nicht als etwas zu sagen; sonst schriebe jeder Lauf dieselbe
+  Datei neu. Hält die eigene Datei noch Gesundheitsdaten, weil eine Fassung
+  vor #428 sie geschrieben hat, schreibt der nächste Lauf sie neu.
+- **Fehlen ist kein Löschen.** Übernommen wird nur, was in einer Datei
+  steht und neuer ist. Eine Datei ohne Karten nimmt keinem Gerät seine
+  Karten weg. Umgekehrt kommt über einen offenen Ordner auch das Löschen
+  einer Karte nicht an.
+- **Lesen.** Aus einer Klartextdatei werden Karten und solche Medikamente
+  nicht übernommen, auch wenn eine ältere Fassung sie noch hineinschreibt.
+  Ebenso wenig eine Zeile, die *auf diesem Gerät* ein Medikament in
+  Gebrauch ist: Die Kopie eines anderen Geräts ist dann der Vorrat von
+  vorher, nach einer Buchung dort neuer, und schaltete hier Tagesmenge,
+  Karte und Erinnerung ab.
+- **Versiegeln.** Der erste Lauf nach dem Einschalten schreibt die ganze
+  Datei neu, und jedes andere Gerät ersetzt seine Klartextdatei, sobald es
+  das Kennwort hat. Dabei gehen auch die zurückgehaltenen Zeilen in den
+  Ordner, und die anderen Geräte übernehmen sie. Klartextdateien von
+  Geräten, die nicht mehr mitmachen, löscht danach die Karte (#342).
+- **Übergabe, QR-Kette und Sicherung** tragen alles wie bisher: Übergabe
+  und Sicherung sind verschlüsselt, die QR-Kette geht von einem Bildschirm
+  in eine Kamera und wird nirgends abgelegt.
+
+Ein offener Ordner ist für Gesundheitsdaten damit keine Kopie mehr. Wer
+ein Gerät neu einrichtet und nur den offenen Ordner hat, bekommt sie von
+dort nicht zurück, und „Ersetzen“ beim Beitritt verwirft die eigenen Karten
+wie alle eigenen Zeilen, ohne dass die des anderen Haushalts kommen. Dafür
+gibt es die verschlüsselte Sicherung und die Übergabe.
+
 ## Was nicht mitreist
 
 - **Fotos in einem offenen Ordner** (siehe oben) und der Pfad eines Fotos in
   jedem Ordner. Ein Pfad, der drüben ins Leere zeigt, wäre schlechter als
   gar keiner.
+- **Notfallkarten und Medikamente in Gebrauch in einem offenen Ordner**
+  (siehe oben).
 - **Warnungen.** Ein Zwischenspeicher, den jedes Gerät in Minuten selbst
   wieder füllt.
 - **Alles, was das Gerät über sich selbst weiß:** Region, Personenzahl,
@@ -233,8 +285,9 @@ Neben Vorrat, Checklisten und Budget liegen zwei weitere Sätze im Ordner:
   der Punkt ist einer der eigenen Orte des Geräts (#204), und die bleiben
   seit 2.7.6 wirklich auf dem Gerät; bis 2.7.5 gingen sie versehentlich mit
   (#231).
-- **Die Notfallkarten** – eine Zeile je Person. Das sind **Gesundheitsdaten**;
-  der Bildschirm sagt vor der Eingabe, ob der Ordner verschlüsselt ist.
+- **Die Notfallkarten** – eine Zeile je Person. Das sind **Gesundheitsdaten**
+  und reisen seit #428 nur durch einen verschlüsselten Ordner; der
+  Bildschirm sagt vor der Eingabe, ob der Ordner verschlüsselt ist.
 
 Seit Schema 14 kommt ein dritter dazu:
 
@@ -437,9 +490,11 @@ Person sieht es" liegen der Zwei-Minuten-Takt und die Laufzeit des
 darunterliegenden Dienstes.
 
 **Verschlüsselung ist optional.** Ohne aktivierte Verschlüsselung sind die
-Gerätedateien lesbar. Nach dem Einschalten müssen auch die anderen Geräte
+Gerätedateien lesbar; Gesundheitsdaten stehen seit #428 nicht mehr darin.
+Nach dem Einschalten müssen auch die anderen Geräte
 entsperrt werden und ihre alten Klartextdateien ersetzen. Cloud-Verläufe
-und externe Sicherungskopien werden dadurch nicht gelöscht.
+und externe Sicherungskopien werden dadurch nicht gelöscht, auch nicht die
+Fassungen von vor #428 mit den Notfallkarten darin.
 
 ### Schutz vor verlorenen Verschlüsselungsdaten
 

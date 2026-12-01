@@ -266,7 +266,7 @@ Sinne Apples. Die Ausnahme ist Open Food Facts mit dem Dart-Paket
 | Kiwix-Katalog und Archiv-Downloads | Sprache, Suchtext, gewählte Datei | Suchverlauf | nein |
 | Übersetzer-Modelle (Mozilla) | Sprachpaar | – | nein |
 | Erste-Hilfe-Videopaket | selbst eingetragene Adresse | – | nein |
-| Gemeinsamer Ordner (iCloud Drive, Nextcloud …) | Haushalt, verschlüsselt oder offen, in den eigenen Speicher der nutzenden Person | – | nein, weder Anbieter noch Partner haben Zugriff |
+| Gemeinsamer Ordner (iCloud Drive, Nextcloud …) | Haushalt, verschlüsselt oder offen, in den eigenen Speicher der nutzenden Person; Notfallkarten und Medikamente in Gebrauch nur verschlüsselt (#428) | – | nein, weder Anbieter noch Partner haben Zugriff |
 | Übertragung zwischen Geräten | Haushalt, verschlüsselt, nur im örtlichen Netz | – | nein |
 | Lebenszeichen per SMS | Text, auf Wunsch mit Position, über die Nachrichten-App | – | nein, die Person sendet selbst |
 | Fehlerprotokoll | bleibt auf dem Gerät; weitergeben nur von Hand über Teilen | – | nein |
@@ -637,7 +637,7 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 | 4.2.3 Downloads | Größe nennen, vorher fragen | Nichts muss beim ersten Start geladen werden. Jeder Download nennt seine Größe vorher. | – |
 | 5.1.1 Datenschutz | Datenschutzerklärung als URL und in der App; Zweck jeder Berechtigung; Datensparsamkeit | Berechtigungstexte auf Deutsch, Englisch und Spanisch (#411). Kein Konto, also keine Kontolöschung nötig. Standort wird gerundet, wo die genaue Position nicht gebraucht wird. | Erledigt (#425): Eintrag „Datenschutz“ in der App, Text auf dem Stand des Codes. Offen: veröffentlichte Fassung mit dem Verantwortlichen (Abschnitt 7, Punkt 11). |
 | 5.1.2 Weitergabe | Weitergabe an Dritte offenlegen, vorher zustimmen lassen | Die App gibt Daten nur weiter, um eine Anfrage zu beantworten. Kein Tracking, keine Analyse. Die Starkregenprüfung läuft nur auf Knopfdruck und nennt dabei das BKG, für die Hochwasserkarten die Länder Niedersachsen, Bayern und Nordrhein-Westfalen und die BfG, dazu OpenStreetMap (`heavyRainPrivacy`, seit #426 mit den Hochwasserdiensten). | – |
-| 5.1.3(ii) Gesundheitsdaten | keine persönlichen Gesundheitsdaten in iCloud | Datenbank und Datensicherung sind verschlüsselt. | Die **Notfallkarten** (Gesundheitsdaten) gehen auch in einen **offenen** gemeinsamen Ordner, und der kann in iCloud Drive liegen. Dann liegen sie dort im Klartext. Der Bildschirm warnt davor, aber für die Store-Fassung sollte ein verschlüsselter Ordner Pflicht sein, oder die Karten bleiben aus offenen Ordnern heraus. |
+| 5.1.3(ii) Gesundheitsdaten | keine persönlichen Gesundheitsdaten in iCloud | Datenbank und Datensicherung sind verschlüsselt, die Datenbank ist von der iCloud-Sicherung des Geräts ausgenommen. **Notfallkarten und Medikamente in Gebrauch** (mit Tagesmenge, Karte oder Rezept-Erinnerung) gehen nur in einen **verschlüsselten** gemeinsamen Ordner, auf allen Plattformen (#428). Ein offener Ordner, etwa in iCloud Drive, erhält sie nicht; ein Gerät schreibt seine eigene Datei dort einmal neu, wenn eine frühere Fassung sie noch hineingeschrieben hat, und übernimmt sie aus keiner Klartextdatei. Ordnerkarte, Notfallkarten und Beitritt sagen das. Übergabe und Sicherung sind verschlüsselt, die QR-Kette wird nirgends abgelegt. | Geräte, die nicht aktualisiert werden, schreiben weiter alles in einen offenen Ordner, und ältere Fassungen der Dateien bleiben in Cloud-Verläufen. Entfernen lässt sich das nur durch Versiegeln des Ordners und „Klartextdateien löschen“ (#342). |
 | 5.1.4, 1.3 Kinder | Kinder-Kategorie nur mit ihren Regeln; Metadaten nicht auf Kinder ausrichten | nicht in der Kinder-Kategorie; der Comic ist Teil der App; keine Daten von Kindern | Texte nach Abschnitt 4 |
 | 5.1.5 Standort | Ortungsdienste nicht zum Erbringen von Notdiensten | Die App zeigt die eigene Position zum Vorlesen am Telefon. Der Anruf geht über die Telefon-App, und die App meldet nichts an eine Leitstelle. | in den Notizen erklärt |
 | 5.2 Rechte Dritter | keine fremden Marken und Inhalte ohne Recht | Behörden und Quellen nur als Quelle, ohne Logos; Lizenzen in `THIRD_PARTY_NOTICES.md` | Erledigt (#354): Lizenzseite in der App, `THIRD_PARTY_NOTICES.md` nennt dieselben Texte. |
@@ -697,8 +697,9 @@ beim Punkt.
 8. **`sharingErrorUnwritable`** unter iOS ohne den Satz über Android.
    Erledigt (#426): Der Text nennt auf allen Systemen keine Plattform
    mehr, nur noch den verlorenen Zugriff, etwa nach einer Neuinstallation.
-9. **Notfallkarten und offene Ordner** in der Store-Fassung, siehe
-   5.1.3(ii) in Abschnitt 6.
+9. **Notfallkarten und offene Ordner:** erledigt mit #428. Notfallkarten
+   und Medikamente in Gebrauch gehen nur in einen verschlüsselten Ordner,
+   siehe 5.1.3(ii) in Abschnitt 6.
 10. **Lizenzhinweise in der App**, etwa über Flutters `showLicensePage`
     unter *Über PreppSuite*. Erledigt (#354): Eintrag „Lizenzen“ mit den
     nativen Bibliotheken, der Schrift und den Datenquellen je Plattform.

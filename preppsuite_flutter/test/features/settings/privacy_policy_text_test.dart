@@ -194,6 +194,31 @@ void main() {
     },
   );
 
+  // Health data goes into a sealed shared folder only (#428), and the notes
+  // are where somebody asks where the emergency cards went.
+  test('the shared folder paragraph says the cards go only sealed', () {
+    const said = {
+      'de': (
+        '**Gemeinsamer Ordner.**',
+        'die Notfallkarten und Medikamente, die jemand nimmt',
+      ),
+      'en': (
+        '**Shared folder.**',
+        'the emergency cards and the medicines somebody takes',
+      ),
+      'es': (
+        '**Carpeta compartida.**',
+        'las tarjetas de emergencia y los medicamentos que alguien toma',
+      ),
+    };
+    for (final MapEntry(key: language, value: (lead, health)) in said.entries) {
+      final paragraph = policyText(
+        language,
+      ).split('\n\n').singleWhere((text) => text.startsWith(lead));
+      expect(paragraph, contains(health), reason: language);
+    }
+  });
+
   test('the controller is whoever publishes, named where it is published', () {
     // The placeholder the published copy replaces; it has to read as a
     // sentence in the app, where it is shown as it stands.
