@@ -1348,7 +1348,7 @@
   "lockScreenCardHeading": "IN CASE OF EMERGENCY",
   "lockScreenCardCall": "Call in an emergency",
   "lockScreenCardFailed": "The picture could not be created.",
-  "emergencyCardRemoveConfirm": "Remove the card for {name} from every device in this household?",
+  "emergencyCardRemoveConfirm": "Remove the card for {name}?",
   "@emergencyCardRemoveConfirm": {
     "placeholders": {
       "name": {

@@ -2425,7 +2425,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String emergencyCardRemoveConfirm(String name) {
-    return 'Die Karte von $name auf allen Geräten dieses Haushalts entfernen?';
+    return 'Die Karte von $name entfernen?';
   }
 
   @override

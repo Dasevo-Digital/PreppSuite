@@ -2410,7 +2410,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emergencyCardRemoveConfirm(String name) {
-    return 'Remove the card for $name from every device in this household?';
+    return 'Remove the card for $name?';
   }
 
   @override

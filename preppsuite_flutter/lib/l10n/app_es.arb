@@ -658,7 +658,7 @@
   "lockScreenCardHeading": "EN CASO DE EMERGENCIA",
   "lockScreenCardCall": "Llamar en caso de emergencia",
   "lockScreenCardFailed": "No se ha podido crear la imagen.",
-  "emergencyCardRemoveConfirm": "¿Eliminar la tarjeta de {name} en todos los dispositivos de este hogar?",
+  "emergencyCardRemoveConfirm": "¿Eliminar la tarjeta de {name}?",
   "emergencyCardsHealthWarning": "Son datos de salud. La carpeta compartida no está cifrada, así que no entran en ella y se quedan en este dispositivo. Cifra la carpeta para que lleguen a los demás dispositivos.",
   "emergencyCardsHealthEncrypted": "Son datos de salud. La carpeta compartida por la que viajan está cifrada.",
   "emergencyCardBirthYearInvalid": "Eso no es un año.",

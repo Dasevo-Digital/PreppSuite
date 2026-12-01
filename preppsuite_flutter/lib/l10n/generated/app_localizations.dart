@@ -4051,7 +4051,7 @@ abstract class AppLocalizations {
   /// No description provided for @emergencyCardRemoveConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Remove the card for {name} from every device in this household?'**
+  /// **'Remove the card for {name}?'**
   String emergencyCardRemoveConfirm(String name);
 
   /// No description provided for @emergencyCardsHealthWarning.
