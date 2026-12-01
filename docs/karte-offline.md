@@ -51,7 +51,7 @@ Ist ein Ort gesucht, bietet die App Ringe an: **nur der Ort**, **mit
 Bundesland**, **ganzes Land**, **ganzer Kontinent**. Sie werden gestaffelt
 geladen — der äußerste Ring grob, der innerste in voller Tiefe, mit
 lückenlos aneinandergrenzenden Zoomstufen. Für Hannover mit Europa
-ergibt das:
+ergibt das mit einem eigenen MapTiler-Schlüssel:
 
 | Ring | Stufen | Kacheln |
 |---|---|---|
@@ -59,6 +59,18 @@ ergibt das:
 | Europa | 5–9 | 13.184 |
 | Deutschland | 10–12 | 20.132 |
 | Niedersachsen | 13–14 | 64.560 |
+
+Von OpenFreeMap ist seit dem 24.11.2026 je Download nur ein Bruchteil
+davon zu haben (siehe „Grenzen, und warum es sie gibt"). Dieselbe Wahl
+ergibt dort:
+
+| Ring | Stufen | Kacheln |
+|---|---|---|
+| Welt | 0–4 | 341 |
+| Europa | 5 | 56 |
+| Deutschland | 6–8 | 96 |
+| Niedersachsen | 9–10 | 266 |
+| Hannover | 11–14 | 250 |
 
 Bundesland und Land kommen vom Geokodierer. **Der Kontinent nicht** — er
 steht als Rechteck in `continents.dart`. „Europa" ist nichts, worauf
@@ -94,10 +106,13 @@ abgelegt, was bei leerem Wasser den Unterschied macht.
 ### Zwei Quellen
 
 - **OpenFreeMap** – frei, ohne Konto, ohne Schlüssel, im
-  OpenMapTiles-Schema aus OpenStreetMap-Daten. Die Voreinstellung.
+  OpenMapTiles-Schema aus OpenStreetMap-Daten. Die Voreinstellung. Seit
+  dem 24.11.2026 höchstens 3.000 Kacheln und 50 MB je Download, siehe
+  unten.
 - **MapTiler** – braucht ein Konto; der Schlüssel wird in den
   Einstellungen eingetragen und bleibt auf dem Gerät. Der Kachelsatz
-  `tiles/v3` ist ebenfalls OpenMapTiles-Schema.
+  `tiles/v3` ist ebenfalls OpenMapTiles-Schema. Für alles, was größer ist
+  als OpenFreeMap erlaubt.
 
 Beide beschreiben sich selbst in TileJSON, weshalb es nur einen Client
 gibt. Die Kachel-Adresse wird von dort gelesen und nicht einkompiliert:
@@ -121,27 +136,40 @@ innerste bis 14. Wo die Schnitte liegen, sucht die App selbst – so tief
 wie das Budget hergibt, und von innen nach außen bevorzugt, weil
 Detailtiefe dort, wo man steht, mehr wert ist als zwei Bundesländer weiter.
 
-Für „Hannover", Umfang *Ganzes Land*:
+Für „Hannover", Umfang *Ganzes Land*, mit einem eigenen
+MapTiler-Schlüssel:
 
 | Ring | Stufen | Kacheln |
 |---|---|---:|
-| Deutschland | 0–12 | 20 503 |
+| Welt | 0–4 | 341 |
+| Deutschland | 5–12 | 20 498 |
 | Niedersachsen | 13–14 | 64 560 |
-| **Summe** | | **85 063** |
+| **Summe** | | **85 399** |
 
 Das sind rund 3,8 GB statt 14 GB, und der Unterschied ist kein Verlust:
 ganz Deutschland ist drin, mit jeder Straße in Niedersachsen. Wer weiter
 weg fährt, hat dort Stufe 12 – Ortschaften und Hauptstraßen.
+
+Von OpenFreeMap wird daraus Deutschland bis Stufe 8, Niedersachsen bis 10
+und Hannover bis 14, zusammen 957 Kacheln. Der Bildschirm nennt beide
+Zahlen: was der Plan mit OpenFreeMap ist und wie viele Kacheln es mit
+einem eigenen MapTiler-Schlüssel wären.
+
+Reicht der Rahmen nicht einmal dafür, dass der innerste Ring Stufe 14
+erreicht – Berlin in Deutschland ist auf Stufe 14 allein 832 Kacheln –,
+gibt auch der innerste Ring Stufen ab, statt dass es gar keinen Plan
+gibt.
 
 Ein Ring, den sein Nachbar schon vollständig abdeckt, fällt weg. Wer ein
 Bundesland und einen Ort darin wählt und genug Budget für das ganze Land
 auf Stufe 14 hat, bekommt das ganze Bundesland – und nicht eine Stufe
 weniger, damit für den Ort noch eine übrig bleibt.
 
-**Speicherplatz ist dabei nie die Grenze.** Die Grenze ist die Zahl der
-Anfragen an einen fremden Server; die Datei darf so groß werden, wie das
-Gerät hergibt. Für eine App, die offline funktionieren muss, ist das die
-richtige Reihenfolge.
+**Speicherplatz ist dabei nie die Grenze.** Die Grenze ist, was ein
+fremder Server erlaubt: die Zahl der Anfragen, und bei OpenFreeMap auch die
+Menge, die ein Download holen darf. Wie groß die Datei auf dem Gerät wird,
+fragt die App nicht. Für eine App, die offline funktionieren muss, ist das
+die richtige Reihenfolge.
 
 ### Fortsetzbar über den Programmstart hinweg
 
@@ -171,13 +199,62 @@ Preis dafür, es zu lassen, sind ein paar doppelt abgelegte Kacheln – keine
 falsche Karte.
 
 Abbrechen ist damit dasselbe wie Pausieren. Weggeworfen wird nur, was man
-ausdrücklich verwirft oder was ein neuer Download ersetzt.
+ausdrücklich verwirft, was ein neuer Download ersetzt – und ein Download
+von OpenFreeMap, der über 50 MB kommt (siehe unten).
+
+Ein Download, der vor dem 24.11.2026 begonnen wurde, kann größer sein,
+als OpenFreeMap jetzt erlaubt. Der Bildschirm bietet ihn dann nicht zum
+Fortsetzen von OpenFreeMap an, sagt warum und lässt ihn verwerfen; mit
+einem eigenen MapTiler-Schlüssel lässt er sich fortsetzen.
 
 ### Grenzen, und warum es sie gibt
 
-Über 100 000 Kacheln lehnt die App ab. Das ist keine technische Grenze,
-sondern eine Anstandsgrenze: die Kacheln kommen von einem öffentlichen
-Server, den andere mitbenutzen.
+**OpenFreeMap** hat seine Bedingungen am 24.11.2026 geändert. Ein
+Download für die Offline-Nutzung darf seitdem
+
+- höchstens **3.000 Kacheln** und höchstens **50 MB** umfassen,
+- höchstens **4 Anfragen gleichzeitig** stellen und
+- muss die App mit einem **eigenen User-Agent** nennen.
+
+Größere Gebiete erlauben die Bedingungen nur als mehrere Downloads, die
+jeweils der Nutzer startet, oder nach Absprache mit OpenFreeMap. Die App
+hält ein Archiv je Gerät und setzt keine Downloads zusammen; die Absprache
+ist erbeten ([`anfrage-openfreemap.md`](anfrage-openfreemap.md)). Bis
+eine Antwort da ist, hält sich die App an die Zahlen, und größere Gebiete
+gibt es nur mit einem eigenen MapTiler-Schlüssel.
+
+Die Zahlen stehen an einer Stelle, in `tile_download_limits.dart`
+(`OpenFreeMapTerms`), und gelten so:
+
+- **Geplant** wird mit OpenFreeMap höchstens das Kleinere aus 3.000
+  Kacheln und 50 MB bei der geschätzten Kachelgröße von 45 kB, also
+  **1.111 Kacheln**, die Welt mitgezählt. Mit 3.000 Kacheln wären es nach
+  derselben Schätzung rund 135 MB, und der Download bräche bei 50 MB ab.
+  Die 45 kB sind eine Schätzung, keine Messung; stellt sie sich als zu
+  hoch heraus, ist sie die Zahl, die man ändert.
+- **Abgelehnt** wird vor der ersten Anfrage jeder Download über 3.000
+  Kacheln, auch ein unterbrochener aus der Zeit davor.
+- **Abgebrochen** wird ein Download, sobald das, was er geholt hat, mehr
+  als 50 MB wiegt. Gezählt wird jede Kachel so, wie sie komprimiert
+  abgelegt wird – so groß ist sie auf dem Weg von einem Server, der
+  komprimiert liefert –, gleiche Kacheln jede für sich, und ein
+  fortgesetzter Download zählt mit, was seine früheren Läufe geholt
+  haben. Danach ist nichts mehr da: kein Archiv, keine Arbeitsdatei,
+  nichts zum Fortsetzen. Fortsetzen hieße, noch mehr von dem zu holen, was
+  nicht erlaubt ist.
+- **Vier Anfragen** gleichzeitig, nie mehr, und jede Anfrage, die
+  Beschreibung der Quelle eingeschlossen, trägt den User-Agent
+  `PreppSuite/<Version> (offline map download;
+  +https://github.com/Dasevo-Digital/PreppSuite)`.
+
+Der Bildschirm sagt beim Auswählen, was OpenFreeMap erlaubt und seit wann,
+was die App deshalb plant und wie viele Kacheln dieselbe Wahl mit einem
+eigenen MapTiler-Schlüssel wären. Ein abgelehnter oder abgebrochener
+Download sagt, an welcher Grenze er gescheitert ist, und nennt MapTiler.
+
+**Mit eigenem MapTiler-Schlüssel** lehnt die App über 100 000 Kacheln
+ab. Das ist keine technische Grenze, sondern eine Anstandsgrenze: auch
+diese Kacheln kommen von einem Server, den andere mitbenutzen.
 
 Die Zahl ist so gewählt, dass **jedes deutsche Bundesland auf der tiefsten
 Stufe hineinpasst** und **ein ganzes Land nicht**. Gemessen an den
@@ -196,9 +273,9 @@ der für andere Leute läuft – und es wäre auch nicht zu Ende gebracht,
 bevor die App geschlossen wird. Gestaffelt (siehe oben) ist ein ganzes
 Land dagegen zu haben, und Stufe 13 flach ebenfalls.
 
-Die Größenangabe vorab ist grob geschätzt. Eine Kachel Innenstadt ist ein
-Vielfaches einer Kachel Feld, und keine der beiden ist bekannt, bevor sie
-geladen ist.
+Die Größenangabe vorab ist grob geschätzt, mit 45 kB je Kachel
+(`estimatedTileBytes`). Eine Kachel Innenstadt ist ein Vielfaches einer
+Kachel Feld, und keine der beiden ist bekannt, bevor sie geladen ist.
 
 ## Eine Datei selbst herstellen
 
@@ -238,9 +315,12 @@ einmal neu gewählt.
 
 ## Grenzen
 
-**Ein Kartenbild, hell.** Mitgeliefert wird der OpenMapTiles-Stil des
-Renderers (abgeleitet von OSM Liberty). Es gibt keine dunkle Fassung – die
-Karte bleibt hell, auch im dunklen Erscheinungsbild der App.
+**Ein Kartenbild, hell und dunkel.** Mitgeliefert wird der
+OpenMapTiles-Stil des Renderers (abgeleitet von OSM Liberty). Im dunklen
+Erscheinungsbild der App ist die Karte dunkel: `dark_map_style.dart` dreht
+jede Farbe des Stils um, statt das fertige Bild umzukehren, sodass ein
+Park grün bleibt. Die Karte ohne Archiv nimmt denselben Stil und ist
+ebenso dunkel.
 
 **Keine Symbole.** Der Stil verweist für Piktogramme auf eine Bilddatei im
 Netz, die nicht mitgeliefert wird. Beschriftungen werden gezeichnet,
@@ -265,3 +345,10 @@ Die Kartendaten stammen von OpenStreetMap (ODbL). Das Kartenbild stammt von
 OpenMapTiles (CC-BY 4.0) über den Renderer. Beide werden auf der Karte
 genannt. Ohne Archiv steht dort der Satz, den OpenFreeMap verlangt:
 „OpenFreeMap © OpenMapTiles Data from OpenStreetMap“.
+
+Wer die Kacheln eines Archivs geliefert hat, steht in dessen Metadaten
+(`attribution`, aus der Beschreibung der Quelle übernommen) und wird
+ebenfalls genannt: bei MapTiler „© MapTiler © OpenStreetMap
+contributors“, wie MapTilers Bedingungen es verlangen, bei OpenFreeMap
+derselbe Satz wie ohne Archiv. Das gilt auf jeder Karte der App, auch in
+der Vorschau einer Warnung, wo die Zeile ausgeschrieben in der Ecke steht.

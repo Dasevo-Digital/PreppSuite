@@ -438,10 +438,10 @@ Die Karte lässt sich in der App herunterladen: Ort
 suchen – Stadt, Kreis, Bundesland oder Land – oder den Ausschnitt auf der
 Karte einstellen, Detailstufe wählen, laden. Fertig ist ein
 PMTiles-Archiv auf dem Gerät, und die Karte braucht kein Netz mehr. Die
-Kacheln kommen von OpenFreeMap, frei und ohne Schlüssel, wahlweise auch von
-MapTiler mit eigenem Konto. Eine selbst gebaute Datei geht weiterhin. Ohne
-Archiv kommen dieselben Kacheln online von OpenFreeMap, im selben Stil
-gezeichnet. Einzelheiten in
+Kacheln kommen von OpenFreeMap, frei und ohne Schlüssel, bis 3.000 Kacheln
+und 50 MB je Download, für größere Gebiete von MapTiler mit eigenem Konto.
+Eine selbst gebaute Datei geht weiterhin. Ohne Archiv kommen dieselben
+Kacheln online von OpenFreeMap, im selben Stil gezeichnet. Einzelheiten in
 [`docs/karte-offline.md`](docs/karte-offline.md).
 
 **Wissen offline.** Eine ZIM-Datei – Wikipedia von Kiwix, eine
@@ -877,7 +877,8 @@ Bedingungen: Kartendaten und Schutzraum-Einträge von OpenStreetMap
 (ODbL-1.0, Namensnennung in der Karte), Produktdaten von Open Food Facts
 (ODbL-1.0), Warnungen vom BBK und von MeteoAlarm, Ortssuche über Nominatim.
 Die Kartenkacheln kommen von OpenFreeMap, das Kartenbild stammt von
-OpenMapTiles (CC-BY-4.0), abgeleitet von OSM Liberty.
+OpenMapTiles (CC-BY-4.0), abgeleitet von OSM Liberty. Eine Karte, die mit
+eigenem Schlüssel von MapTiler geladen wurde, nennt MapTiler.
 Die mitgelieferte Schrift Noto Sans steht unter OFL-1.1
 (`preppsuite_flutter/assets/fonts/OFL.txt`).
 Weitere Quellen und mitgelieferte Komponenten sind in
@@ -920,17 +921,21 @@ Die App ist im Alltag benutzbar, einige Kanten sind aber bekannt:
   eine Vorgabe der Plattform) und auf iOS nur gelegentlich – dort entscheidet
   das System. Für sofortige Warnungen ist NINA vom BBK die richtige Antwort,
   die App sagt das auch selbst.
-- Die Offline-Karte kennt ein Kartenbild, hell, ohne Piktogramme an Punkten
-  und ohne Höhenrelief. Sie braucht ein Archiv im OpenMapTiles-Schema; die
+- Die Offline-Karte kennt ein Kartenbild, hell und im dunklen
+  Erscheinungsbild dunkel, ohne Piktogramme an Punkten und ohne
+  Höhenrelief. Sie braucht ein Archiv im OpenMapTiles-Schema; die
   fertigen `.pmtiles` aus dem Netz sind meist Protomaps-Schema und werden
   beim Auswählen abgelehnt. Deshalb baut die App sich das Archiv selbst –
   aus einem Ort, den man beim Namen sucht, oder aus dem Ausschnitt auf der
   Karte, von OpenFreeMap (frei und ohne Schlüssel) oder von MapTiler (mit
-  eigenem Schlüssel). Ein ganzes Land geht gestaffelt – außen gröber, um
-  den gewählten Ort herum voll –, flach dagegen nicht: über 100 000
-  Kacheln lehnt die App ab, aus Rücksicht auf einen öffentlichen Server.
-  Speicherplatz ist nie die Grenze. Ein unterbrochener Download wird beim
-  nächsten Start fortgesetzt statt neu begonnen. Einzelheiten in
+  eigenem Schlüssel). OpenFreeMap erlaubt seit dem 24.11.2026 je Download
+  höchstens 3.000 Kacheln und 50 MB; die App plant darin, mit gröberen
+  äußeren Ringen, und bricht bei 50 MB ab, ohne etwas zu behalten. Mit
+  eigenem MapTiler-Schlüssel geht ein ganzes Land gestaffelt – außen
+  gröber, um den gewählten Ort herum voll –, flach dagegen nicht: über
+  100 000 Kacheln lehnt die App ab, aus Rücksicht auf einen öffentlichen
+  Server. Speicherplatz ist nie die Grenze. Ein unterbrochener Download
+  wird beim nächsten Start fortgesetzt statt neu begonnen. Einzelheiten in
   [`docs/karte-offline.md`](docs/karte-offline.md).
 - Für die Volltextsuche baut die App je Archiv einmal einen eigenen
   Index auf. Für eine Themensammlung sind das Minuten, für die
