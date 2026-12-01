@@ -49,7 +49,9 @@ davon steht im Repository.
    `ITSAppUsesNonExemptEncryption` = NO, wenn die Verschlüsselung
    ausgenommen ist, fragt App Store Connect nicht mehr. Mit YES braucht es
    zusätzlich den Code aus der Exportgenehmigung
-   (`ITSEncryptionExportComplianceCode`).
+   (`ITSEncryptionExportComplianceCode`). Welche Antworten zum Code
+   passen und was aus ihnen folgt, steht in
+   [`app-store.md`](app-store.md#1-exportkontrolle-und-verschlüsselung).
 5. **Tester.** Wer testen soll, wird unter *Benutzer und Zugriff* ins
    Team eingeladen und in TestFlight einer internen Gruppe zugeordnet.
    Ist bei der Gruppe die automatische Verteilung eingeschaltet, bekommt
@@ -80,6 +82,10 @@ hochgeladen wird so ein Stand nie.
 
 Nach Apples Verarbeitung erscheint der Bau in TestFlight, und die Geräte
 der Gruppe bekommen ihn angeboten.
+
+Für den App Store taugt dieser Bau nicht: Er ist nur für interne Tester
+hochgeladen und zeigt den Ko-fi-Link. Was eine Einreichung braucht, steht
+in [`app-store.md`](app-store.md).
 
 ## Daten beim Umstieg
 
