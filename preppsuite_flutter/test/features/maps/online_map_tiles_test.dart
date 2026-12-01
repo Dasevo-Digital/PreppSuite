@@ -54,6 +54,8 @@ void main() {
         'https://tiles.openfreemap.org/planet/20261122_124456_pt/10/544/339.pbf',
       ]);
       expect(asked.last.headers['User-Agent'], 'PreppSuite/1.0');
+      // The description too, and not as an offline download (#427).
+      expect(asked.first.headers['User-Agent'], 'PreppSuite/1.0');
     });
 
     test('the renderer is told what the schema and the tiles are', () {

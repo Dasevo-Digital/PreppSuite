@@ -36,7 +36,9 @@ class OpenFreeMapTileProvider implements VectorTileProvider {
     DateTime Function()? clock,
   }) : _http = httpClient ?? TimeoutClient(),
        _clock = clock ?? DateTime.now {
-    _sources = TileSourceClient(httpClient: _http);
+    // The description names the app as the tiles do; without a value
+    // of its own the client would say "offline map download" (#427).
+    _sources = TileSourceClient(httpClient: _http, userAgent: userAgent);
   }
 
   final http.Client _http;
