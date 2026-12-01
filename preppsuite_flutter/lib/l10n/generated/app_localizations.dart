@@ -4165,7 +4165,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharingErrorUnwritable.
   ///
   /// In en, this message translates to:
-  /// **'This folder cannot be written to. On Android the permission is lost on reinstall and can be revoked in the system settings — just pick the folder again. Otherwise check that it is still there and writable.'**
+  /// **'This folder cannot be written to. If PreppSuite has lost access to it, for example after a reinstall, just pick the folder again. Otherwise check that it is still there and writable.'**
   String get sharingErrorUnwritable;
 
   /// No description provided for @sharingErrorUnreadable.

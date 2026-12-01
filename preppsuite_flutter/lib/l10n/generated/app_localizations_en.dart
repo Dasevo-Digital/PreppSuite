@@ -2482,7 +2482,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharingErrorUnwritable =>
-      'This folder cannot be written to. On Android the permission is lost on reinstall and can be revoked in the system settings — just pick the folder again. Otherwise check that it is still there and writable.';
+      'This folder cannot be written to. If PreppSuite has lost access to it, for example after a reinstall, just pick the folder again. Otherwise check that it is still there and writable.';
 
   @override
   String get sharingErrorUnreadable =>

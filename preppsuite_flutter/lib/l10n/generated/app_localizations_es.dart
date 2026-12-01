@@ -2497,7 +2497,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sharingErrorUnwritable =>
-      'No se puede escribir en esta carpeta. En Android el permiso se pierde al reinstalar y se puede revocar en los ajustes del sistema: basta con elegir la carpeta de nuevo. Si no, comprueba que sigue ahí y que se puede escribir en ella.';
+      'No se puede escribir en esta carpeta. Si PreppSuite ha perdido el acceso a ella, por ejemplo al reinstalar, basta con elegir la carpeta de nuevo. Si no, comprueba que sigue ahí y que se puede escribir en ella.';
 
   @override
   String get sharingErrorUnreadable =>

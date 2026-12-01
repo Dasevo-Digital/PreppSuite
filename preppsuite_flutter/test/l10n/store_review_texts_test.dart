@@ -77,4 +77,20 @@ void main() {
       }
     }
   });
+
+  /// Guideline 2.3.10: nothing an iPhone shows talks about another
+  /// platform. This message comes up on every platform whose shared folder
+  /// cannot be written to, so it names none.
+  test('the unwritable folder message names no platform', () {
+    final platform = RegExp(
+      'Android|iOS|iPhone|iPad|macOS|Windows|Linux|Google',
+      caseSensitive: false,
+    );
+    for (final l10n in languages) {
+      final text = l10n.sharingErrorUnwritable;
+      expect(text, isNot(matches(platform)), reason: l10n.localeName);
+      // What to do stays: pick the folder again, or check it.
+      expect(text, contains('PreppSuite'), reason: l10n.localeName);
+    }
+  });
 }

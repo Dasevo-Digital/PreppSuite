@@ -2497,7 +2497,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sharingErrorUnwritable =>
-      'In diesen Ordner lässt sich nicht schreiben. Unter Android geht die Freigabe bei einer Neuinstallation verloren und lässt sich in den Systemeinstellungen entziehen – wähle den Ordner dann einfach erneut. Sonst prüfe, ob er noch da und beschreibbar ist.';
+      'In diesen Ordner lässt sich nicht schreiben. Hat PreppSuite den Zugriff darauf verloren, etwa nach einer Neuinstallation, wähle den Ordner einfach erneut. Sonst prüfe, ob er noch da und beschreibbar ist.';
 
   @override
   String get sharingErrorUnreadable =>

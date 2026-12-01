@@ -619,7 +619,7 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 |---|---|---|---|
 | 1.4.1 Medizin | strengere Prüfung für Medizin-Apps; Messungen belegen; an ärztlichen Rat erinnern | Leitlinien ERC/GRC und IFRC 2025 mit Quelle je Anleitung. Ein Hinweis, dass Anleitungen keinen Kurs, keinen Notruf und keinen ärztlichen Rat ersetzen und dass für alles Weitere eine Ärztin oder ein Arzt zu fragen ist (`firstAidDisclaimer`, seit #426), dazu auf jeder Seite der Streifen zum Notruf 112. Die App misst und diagnostiziert nichts. Bei Jodtabletten nennt die App keine Dosis und verweist auf die Behörden. | – |
 | 1.4.2 Dosierungsrechner | nur von zugelassenen Stellen | Die Reichweite eines Medikaments rechnet Bestand durch die selbst eingetragene Tagesmenge; sie bestimmt keine Dosis. Die einzige Dosis im Text (Erfrierung, Schmerzmittel) zitiert die Leitlinie. | – |
-| 2.3 Metadaten | genaue Angaben, keine fremden Plattformen | siehe Abschnitt 4 | `sharingErrorUnwritable` nennt Android und erscheint auch unter iOS, wenn ein Ordner nicht beschreibbar ist (2.3.10). |
+| 2.3 Metadaten | genaue Angaben, keine fremden Plattformen | siehe Abschnitt 4. `sharingErrorUnwritable`, das unter iOS erscheint, wenn ein Ordner nicht beschreibbar ist, nennt seit #426 keine Plattform mehr (2.3.10). | – |
 | 2.3.6 Altersfreigabe | ehrlich beantworten | Abschnitt 3 | – |
 | 2.5.2 Code nachladen | kein Code, der Funktionen ändert | Archive, Karten, Übersetzermodelle und Videopakete sind Daten. Der Übersetzer selbst ist im Bündel (`preppsuite_translate.framework`). Skripte aus ZIM-Archiven laufen nur in WebKit, ohne Netz und ohne JavaScript-Brücke. | – |
 | 4.7 HTML5-Inhalte | Index, Filter, Altersgrenze für nachgeladene Mini-Apps | ZIM-Archive sind Dokumente wie ein E-Book. Vorgeschlagen wird aber auch PhET mit interaktiven Versuchen in HTML5 (`recommended_archives.dart`). | geringes Risiko; falls ein Prüfer es beanstandet, PhET aus den Vorschlägen der Store-Fassung nehmen |
@@ -681,6 +681,8 @@ beim Punkt.
    (#426); `test/l10n/store_review_texts_test.dart` hält es in allen drei
    Sprachen fest.
 8. **`sharingErrorUnwritable`** unter iOS ohne den Satz über Android.
+   Erledigt (#426): Der Text nennt auf allen Systemen keine Plattform
+   mehr, nur noch den verlorenen Zugriff, etwa nach einer Neuinstallation.
 9. **Notfallkarten und offene Ordner** in der Store-Fassung, siehe
    5.1.3(ii) in Abschnitt 6.
 10. **Lizenzhinweise in der App**, etwa über Flutters `showLicensePage`
