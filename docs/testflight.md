@@ -5,9 +5,11 @@ einem Bau, der nur für die eingetragenen Geräte signiert war. Mit
 TestFlight holen sich die Geräte jede neue Fassung selbst, auch unterwegs,
 und ein neues Gerät braucht keinen neuen Bau (#379).
 
-Verteilt wird nur an **interne Tester**: Mitglieder des eigenen Teams in
+Verteilt wird an **interne Tester**: Mitglieder des eigenen Teams in
 App Store Connect, bis zu 100 Personen. Dafür prüft Apple die App nicht.
-Ein Bau läuft 90 Tage.
+Ein Bau läuft 90 Tage. Externe Tester und die Einreichung für den App
+Store gehen nur mit einem Bau aus `--upload-store` (siehe unten), und
+dafür prüft Apple die App.
 
 ## Einmal einrichten
 
@@ -40,6 +42,15 @@ davon steht im Repository.
    kommt mit beidem zurecht und prüft, dass ein privater Schlüssel
    herauskommt. Danach die `.p8`-Datei an einem sicheren Ort ablegen oder
    löschen.
+
+   Für den App Store kommt ein fünfter Wert dazu: die Adresse der
+   veröffentlichten Datenschutzerklärung, dieselbe, die in App Store
+   Connect steht (#426). Die App verlinkt sie unter *Datenschutz →
+   Fassung im Netz*. Sie muss mit `https://` beginnen:
+
+   ```bash
+   security add-generic-password -a preppsuite -s de.dasevo.preppsuite.privacy-url -w https://ADRESSE
+   ```
 4. **Verschlüsselung.** Nichts zu tun. Ohne Antwort zur Exportkontrolle
    stünde jeder Bau auf „Fehlende Compliance“ und ließe sich auch intern
    nicht installieren. Die `Info.plist` gibt die Antwort deshalb selbst:
@@ -61,29 +72,52 @@ davon steht im Repository.
 Nach dem Release, vom Tag:
 
 ```bash
-tool/ios_testflight.sh 3.0.1 --upload
+tool/ios_testflight.sh 3.0.1 --upload          # nur interne Tester
+tool/ios_testflight.sh 3.0.1 --upload-store    # App Store und TestFlight
 ```
 
 Das Skript baut aus dem Tag in einem eigenen Worktree den Übersetzer
 für Geräte und ein App-Store-Archiv. Version und Build-Nummer nimmt es wie
-`release.sh` aus der `pubspec.yaml` des Tags. Danach prüft es:
+`release.sh` aus der `pubspec.yaml` des Tags. Jeder Bau ist eine
+Store-Fassung (`--dart-define=PREPPSUITE_STORE=true`), also ohne den
+Ko-fi-Link (#426). Steht die Adresse der Datenschutzerklärung im
+Schlüsselbund, kommt sie mit hinein
+(`--dart-define=PREPPSUITE_PRIVACY_URL=…`). Danach prüft es:
 
 - Version und Build-Nummer im Archiv
+- dass Flutter mit diesen Angaben gebaut hat
 - den Übersetzer
 - das Widget
 - die Privacy-Manifeste von App und Widget
 - die Berechtigung für zeitkritische Mitteilungen
+- die Antwort zur Exportkontrolle in der `Info.plist`; ohne sie lädt
+  `--upload-store` nicht hoch
 
-Erst dann lädt es hoch. Ohne `--upload` baut und prüft es nur. Mit
+Erst dann lädt es hoch. Ohne Option baut und prüft es nur. Mit
 `TESTFLIGHT_REF=<commit>` lässt sich ein anderer Stand zur Probe bauen;
-hochgeladen wird so ein Stand nie.
+hochgeladen wird so ein Stand nie. `TESTFLIGHT_DRY_RUN=1` prüft nur, was
+vor dem Bau feststeht (Tag, Version, Schlüsselbund), zeigt, womit gebaut
+und wie hochgeladen würde, und hört dann auf. Die Adresse und die Team-ID
+zeigt das Skript dabei nicht an.
+
+Die beiden Arten hochzuladen:
+
+- **`--upload`** lädt nur für interne Tester hoch
+  (`testFlightInternalTestingOnly`). So ein Bau lässt sich nie zur
+  Prüfung einreichen.
+- **`--upload-store`** lädt einen Bau hoch, der zur Prüfung für den App
+  Store eingereicht und externen Testern gegeben werden kann. Die
+  internen Tester bekommen ihn genauso. Ohne die Adresse der
+  Datenschutzerklärung im Schlüsselbund bricht es vor dem Bau ab.
+
+App Store Connect nimmt jede Build-Nummer nur einmal an. Soll eine
+Fassung in den App Store, deshalb gleich mit `--upload-store` hochladen;
+nach `--upload` geht dieselbe Fassung nur noch mit einer neuen
+Build-Nummer, also einem neuen Release.
 
 Nach Apples Verarbeitung erscheint der Bau in TestFlight, und die Geräte
-der Gruppe bekommen ihn angeboten.
-
-Für den App Store taugt dieser Bau nicht: Er ist nur für interne Tester
-hochgeladen und zeigt den Ko-fi-Link. Was eine Einreichung braucht, steht
-in [`app-store.md`](app-store.md).
+der Gruppe bekommen ihn angeboten. Was eine Einreichung außer dem Bau
+braucht, steht in [`app-store.md`](app-store.md).
 
 ## Daten beim Umstieg
 

@@ -33,9 +33,8 @@ Entscheiden muss, wer das Konto führt:
 8. Wer auf der Support-Seite und in der Datenschutzerklärung als Kontakt
    steht (Abschnitte 4 und 5).
 
-Vor der ersten Einreichung fehlt im Repository noch einiges, darunter
-der Link auf die Datenschutzerklärung in der App und ein Bau ohne
-Ko-fi-Link. Die vollständige Liste steht in Abschnitt 7.
+Was vor der ersten Einreichung im Repository fehlte und was davon
+erledigt ist, steht in Abschnitt 7.
 
 ## 1. Exportkontrolle und Verschlüsselung
 
@@ -450,7 +449,9 @@ Daten bleiben auf dem Gerät.“
 - **Datenschutz-URL (Pflicht).** Eine öffentliche Seite mit der
   ergänzten `datenschutz.md` und einem Verantwortlichen samt Kontakt. Die
   Datei sagt selbst, dass dieser vor einer Store-Veröffentlichung
-  einzutragen ist.
+  einzutragen ist. Dieselbe Adresse kommt in den Schlüsselbund
+  (`de.dasevo.preppsuite.privacy-url`, siehe `testflight.md`); der Bau
+  für den App Store gibt sie der App mit, und ohne sie bricht er ab.
 - **Marketing-URL:** freiwillig.
 
 ### Bildschirmfotos
@@ -625,7 +626,7 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 | 2.5.4 Hintergrund | Hintergrunddienste nur für ihren Zweck | `fetch` für den Warnungsabruf über `BGAppRefreshTask`, und nur `fetch`: `processing` ist gestrichen (#426), denn die App reicht nur `BGAppRefreshTaskRequest` ein (`registerPeriodicTask` in `AppDelegate.swift` und Dart). Kein Audio, kein Standort im Hintergrund. | – |
 | 2.5.5 IPv6 | muss in reinen IPv6-Netzen funktionieren | Alle Abrufe gehen über Hostnamen, das trägt NAT64. | Die Übertragung zwischen Geräten bindet nur IPv4 (`HttpServer.bind(InternetAddress.anyIPv4, 0)`) und geht in einem reinen IPv6-Netz nicht. Ein Prüfer testet sie kaum (zwei Geräte nötig); in den Notizen erwähnt. |
 | 2.5.6 WebKit | Webinhalte nur mit WebKit | `webview_flutter` nimmt WKWebView. | – |
-| 3.1.1 Zahlungen | Trinkgeld nur per In-App-Kauf, außer im US-Store | `SupportCard` fehlt, wenn mit `--dart-define=PREPPSUITE_STORE=true` gebaut wird (#197). | **`tool/ios_testflight.sh` setzt das nicht.** Ein so gebauter Bau zeigt den Ko-fi-Link. |
+| 3.1.1 Zahlungen | Trinkgeld nur per In-App-Kauf, außer im US-Store | `SupportCard` fehlt, wenn mit `--dart-define=PREPPSUITE_STORE=true` gebaut wird (#197). `tool/ios_testflight.sh` baut jedes Archiv so und prüft das in `Generated.xcconfig` nach (#426). | – |
 | 4.0 Design, 2.4.1 iPad | brauchbar auf jedem unterstützten Gerät | iPhone und iPad, alle Ausrichtungen auf dem iPad, ab etwa 1140 px Breite mehrspaltig (`AdaptiveColumns`). `UIRequiresFullScreen` fehlt, also muss die App mit geteiltem Bildschirm und frei skalierbaren Fenstern unter iPadOS 26 umgehen. | vor der Einreichung auf iPad 13″ und 11″ prüfen, im Hoch- und Querformat und im geteilten Bildschirm |
 | 4.2.3 Downloads | Größe nennen, vorher fragen | Nichts muss beim ersten Start geladen werden. Jeder Download nennt seine Größe vorher. | – |
 | 5.1.1 Datenschutz | Datenschutzerklärung als URL und in der App; Zweck jeder Berechtigung; Datensparsamkeit | Berechtigungstexte auf Deutsch, Englisch und Spanisch (#411). Kein Konto, also keine Kontolöschung nötig. Standort wird gerundet, wo die genaue Position nicht gebraucht wird. | **Kein Link auf die Datenschutzerklärung in der App.** `datenschutz.md` ist veraltet und unvollständig (Abschnitt 7). |
@@ -640,12 +641,17 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 Jeder Punkt ist eine eigene Aufgabe. Wo einer erledigt ist, steht es
 beim Punkt.
 
-1. **Ein Bau für den App Store.** `tool/ios_testflight.sh` lädt mit
+1. **Ein Bau für den App Store.** `tool/ios_testflight.sh` lud nur mit
    `testFlightInternalTestingOnly` hoch; solche Bauten lassen sich nicht
-   zur Prüfung einreichen. Außerdem fehlt dort
-   `--dart-define=PREPPSUITE_STORE=true` beim Schritt
-   `flutter build ios --config-only`. Ein Store-Bau braucht beides: das
-   Flag und kein `testFlightInternalTestingOnly`.
+   zur Prüfung einreichen. Außerdem fehlte dort
+   `--dart-define=PREPPSUITE_STORE=true`. Erledigt (#426): Jeder Bau des
+   Skripts ist eine Store-Fassung, und
+   `tool/ios_testflight.sh <version> --upload-store` lädt ohne
+   `testFlightInternalTestingOnly` hoch, mit der Adresse der
+   Datenschutzerklärung aus dem Schlüsselbund
+   (`de.dasevo.preppsuite.privacy-url`); ohne sie bricht es ab.
+   `--upload` bleibt für interne Tester. Siehe
+   [`testflight.md`](testflight.md#je-release).
 2. **`ITSAppUsesNonExemptEncryption`** in `ios/Runner/Info.plist` nach
    der Entscheidung aus Abschnitt 1, ohne Frankreich `false`. Erledigt
    (#426); `test/ios_privacy_manifest_test.dart` hält den Wert fest.
@@ -689,7 +695,8 @@ Danach, in App Store Connect:
 - Metadaten und Bildschirmfotos
 - Notizen für die Prüfung
 
-Die Abgabe selbst ist ein eigener Bau, siehe Punkt 1.
+Die Abgabe selbst ist ein eigener Bau aus
+`tool/ios_testflight.sh <version> --upload-store`, siehe Punkt 1.
 
 ## Quellen
 
