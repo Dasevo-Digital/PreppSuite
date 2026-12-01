@@ -11,6 +11,41 @@ import 'document_calendar.dart';
 
 const _documentsKey = 'knowledgePersonalDocuments';
 
+/// What the library reads: PDF, EPUB and Markdown. Nothing else is taken
+/// in, restored or handed to the system to open (#342).
+///
+/// The list used to stand only in front of the file picker. A backup is
+/// a file somebody can be handed, and restoring one wrote whatever its
+/// list named -- `Notfallplan.bat` included -- into the download folder
+/// and the library, where "Open in another app" gave it to the system,
+/// which on Windows runs it. The same pattern as the video packs (#318).
+const personalDocumentExtensions = {'pdf', 'epub', 'md', 'markdown'};
+
+/// Whether [name] -- a file name, or a path that ends in one -- has one
+/// of the [personalDocumentExtensions].
+///
+/// Read as it stands: `Plan.pdf.` or `Plan.pdf ` is not a PDF, whatever
+/// Windows would make of the trailing dot or space.
+bool isPersonalDocumentName(String name) {
+  final base = name.substring(name.lastIndexOf(RegExp(r'[/\\]')) + 1);
+  final dot = base.lastIndexOf('.');
+  if (dot <= 0) return false;
+  return personalDocumentExtensions.contains(
+    base.substring(dot + 1).toLowerCase(),
+  );
+}
+
+/// Thrown by [PersonalDocumentStore.add] for a file the library does not
+/// read.
+class UnsupportedDocumentType implements Exception {
+  const UnsupportedDocumentType(this.label);
+
+  final String label;
+
+  @override
+  String toString() => 'UnsupportedDocumentType: $label';
+}
+
 class PersonalDocument {
   const PersonalDocument({
     required this.id,
@@ -202,10 +237,13 @@ class PersonalDocumentStore {
     }
   }
 
+  /// Throws [UnsupportedDocumentType] for a file whose name is not one the
+  /// library reads, whichever road it came by.
   Future<List<PersonalDocument>> add({
     required String location,
     required String label,
   }) => _mutate(() async {
+    if (!isPersonalDocumentName(label)) throw UnsupportedDocumentType(label);
     final documents = await _read();
     if (documents.any((document) => document.location == location)) {
       return documents;
@@ -238,6 +276,7 @@ class PersonalDocumentStore {
     final known = {for (final document in documents) document.location};
     final added = <PersonalDocument>[];
     for (final entry in entries) {
+      if (!isPersonalDocumentName(entry.label)) continue;
       if (!known.add(entry.location)) continue;
       added.add(
         PersonalDocument(

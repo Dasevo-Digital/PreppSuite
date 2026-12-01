@@ -446,8 +446,7 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
     final l10n = AppLocalizations.of(context)!;
     final picked = await pickMapArchive(dialogTitle: l10n.knowledgeDocumentAdd);
     if (picked == null) return;
-    final extension = picked.label.split('.').last.toLowerCase();
-    if (!const {'pdf', 'epub', 'md', 'markdown'}.contains(extension)) {
+    if (!isPersonalDocumentName(picked.label)) {
       // Not taken in, so its grant goes back as well (#410).
       await releaseUnkeptFiles([picked.value]);
       if (mounted) {

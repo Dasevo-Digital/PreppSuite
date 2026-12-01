@@ -90,7 +90,7 @@ void main() {
     );
     await const PersonalDocumentStore().add(
       location: '/dokumente/reisepass.pdf',
-      label: 'Reisepass',
+      label: 'Reisepass.pdf',
     );
     await (await SharedPreferences.getInstance()).setString(
       'shelterCache.v1.52.20000:10.50000:52.30000:10.60000',

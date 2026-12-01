@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -122,16 +123,31 @@ class PersonalDocumentMatch {
 /// Opens a registered source document with the operating system's reader.
 /// The index is deliberately independent from this: a hit can still be shown
 /// while a removable disk is disconnected, but opening then simply fails.
-Future<bool> openPersonalDocument(PersonalDocument document) async {
+///
+/// Only a PDF, EPUB or Markdown file is handed over, by its name and by
+/// the file the system would really open (#342). The system decides what
+/// to do with a file by its extension, and for `Notfallplan.bat`, which a
+/// foreign backup could put into the library, Windows' answer is to run
+/// it. [launch] is for tests.
+Future<bool> openPersonalDocument(
+  PersonalDocument document, {
+  @visibleForTesting Future<bool> Function(Uri uri)? launch,
+}) async {
+  if (!isPersonalDocumentName(document.label)) return false;
   var location = document.location;
   if (location.startsWith('bookmark://')) {
     location = await resolveStoragePath(location) ?? location;
   }
-  final uri = location.startsWith('content://')
-      ? Uri.parse(location)
-      : Uri.file(location);
-  return launchUrl(uri, mode: LaunchMode.externalApplication);
+  // An Android document is opened by the type its provider names, which
+  // follows the name it was given; everything else by its path.
+  final isDocumentUri = location.startsWith('content://');
+  if (!isDocumentUri && !isPersonalDocumentName(location)) return false;
+  final uri = isDocumentUri ? Uri.parse(location) : Uri.file(location);
+  return (launch ?? _launchOutside)(uri);
 }
+
+Future<bool> _launchOutside(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
 
 final personalDocumentSearchProvider = FutureProvider.autoDispose
     .family<List<PersonalDocumentMatch>, String>((ref, query) async {

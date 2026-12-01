@@ -36,10 +36,11 @@ import 'package:path/path.dart' as p;
 import '../../../core/platform_storage.dart';
 import '../../sharing/application/shared_folder_access.dart'
     show pickSharedFolder;
+import 'personal_document_store.dart' show personalDocumentExtensions;
 
-/// What the library can read. Kept beside the picker because the two have
-/// to agree: a file that is accepted here must be one the reader opens.
-const documentFileExtensions = {'pdf', 'epub', 'md', 'markdown'};
+/// What the library can read. The store's own list: a file that is
+/// accepted here must be one the reader opens and the store takes.
+const documentFileExtensions = personalDocumentExtensions;
 
 /// At most this many files from one folder.
 ///

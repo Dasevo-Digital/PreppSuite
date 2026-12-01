@@ -401,7 +401,7 @@ void main() {
             entry: const BackupFileEntry(
               index: 0,
               kind: BackupFileKind.document,
-              label: 'plan.txt',
+              label: 'plan.md',
               size: 4,
             ),
             open: () async =>

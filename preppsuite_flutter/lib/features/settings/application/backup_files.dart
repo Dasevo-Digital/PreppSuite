@@ -461,7 +461,12 @@ Future<String?> _restoreToFile(
   void Function(int bytes)? onBytes,
 }) async {
   final name = HandoverPhoto.safeName(entry.label);
-  if (name == null) {
+  // A document the library does not read is not written at all (#342):
+  // a backup can come from anybody, and `Notfallplan.bat` in the download
+  // folder is a program waiting for a double click.
+  if (name == null ||
+      (entry.kind == BackupFileKind.document &&
+          !isPersonalDocumentName(name))) {
     await reader.skipEntry();
     return null;
   }

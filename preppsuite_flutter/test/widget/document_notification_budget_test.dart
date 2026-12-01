@@ -22,7 +22,7 @@ void main() {
       for (var i = 0; i < 15; i++) {
         final d = (await store.add(
           location: '/private/$i.md',
-          label: 'Privates Dokument $i',
+          label: 'Privates Dokument $i.md',
         )).last;
         await store.updateDeadline(
           d.id,
