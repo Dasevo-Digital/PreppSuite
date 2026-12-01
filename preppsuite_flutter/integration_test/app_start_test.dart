@@ -12,7 +12,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 import 'package:preppsuite_flutter/core/emergency_access.dart';
 import 'package:preppsuite_flutter/core/local_database_encryption.dart';
-import 'package:preppsuite_flutter/features/first_aid/application/first_aid_guides_de.dart';
 import 'package:preppsuite_flutter/features/kids_comic/application/kids_comic.dart';
 import 'package:preppsuite_flutter/features/kids_comic/application/kids_comic_de.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/zstd_stream.dart';
@@ -169,7 +168,7 @@ void main() {
     expect(find.textContaining('Bewusstlose Person'), findsWidgets);
   });
 
-  testWidgets('the comic’s pictures and the first aid charts decode', (
+  testWidgets('the comic’s pictures decode', (
     tester,
   ) async {
     // They are WebP. An engine that cannot read it would show grey boxes
@@ -178,7 +177,6 @@ void main() {
       kidsComicAsset(kidsComicCover),
       for (final chapter in kidsComicDe.chapters)
         for (final panel in chapter.panels) panel.asset,
-      for (final guide in firstAidGuidesDe) ?guide.chart,
     ];
     await tester.runAsync(() async {
       for (final image in images) {

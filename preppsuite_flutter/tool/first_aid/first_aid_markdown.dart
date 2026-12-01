@@ -30,19 +30,13 @@ class FirstAidMarkdownError implements Exception {
   String toString() => 'line $line: $message';
 }
 
-/// A parsed guide, whether its facts are the poison centres -- which the
-/// generator writes as a reference rather than as copies -- and whether it
-/// has a chart, whose path depends on the language the generator knows.
+/// A parsed guide, and whether its facts are the poison centres -- which
+/// the generator writes as a reference rather than as copies.
 class ParsedGuide {
-  const ParsedGuide(
-    this.guide, {
-    this.factsArePoisonCentres = false,
-    this.hasChart = false,
-  });
+  const ParsedGuide(this.guide, {this.factsArePoisonCentres = false});
 
   final FirstAidGuide guide;
   final bool factsArePoisonCentres;
-  final bool hasChart;
 }
 
 List<ParsedGuide> parseFirstAidMarkdown(String text) {
@@ -202,7 +196,6 @@ List<ParsedGuide> parseFirstAidMarkdown(String text) {
           source: need('source'),
         ),
         factsArePoisonCentres: poison,
-        hasChart: flag('chart'),
       ),
     );
   }
@@ -216,13 +209,14 @@ List<ParsedGuide> parseFirstAidMarkdown(String text) {
   return guides;
 }
 
+// No `chart` any more (#172): the drawn charts are gone, and a guide that
+// still names one is an error rather than a picture quietly not shown.
 const _keys = {
   'group',
   'title',
   'when',
   'callFirst',
   'drawing',
-  'chart',
   'pacer',
   'source',
 };
@@ -287,9 +281,6 @@ String generateFirstAidDart({
     }
     if (guide.drawing != null) {
       out.writeln('drawing: FirstAidDrawing.${guide.drawing!.name},');
-    }
-    if (parsed.hasChart) {
-      out.writeln('chart: ${quote(firstAidChartAsset(language, guide.id))},');
     }
     if (guide.hasPacer) out.writeln('hasPacer: true,');
     out

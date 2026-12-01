@@ -263,204 +263,25 @@ Zeichnung auf weißem Papier ist um drei Uhr nachts ein weißes Rechteck.
 Und es kostet ein paar hundert Byte statt zehn Kilobyte mal jede
 Bildschirmdichte.
 
-## Die Bildtafeln
+## Die Bildtafeln (entfernt)
 
-Alle 46 deutschen Anleitungen haben zusätzlich eine Bildtafel: ein Bild,
-in das die Schritte mit Zeichnungen eingetragen sind. Sie steht klein
-über den Schritten und ersetzt dort die Strichzeichnung; die Lupe öffnet
-sie als Vollbild, in das sich hineinzoomen lässt. Die Tafeln tragen
-deutschen Text und erscheinen deshalb nur bei den deutschen Anleitungen,
-also auch in der spanischen Oberfläche, die die Erste Hilfe auf Deutsch
-zeigt. Auf Englisch bleibt es bei den Strichzeichnungen.
+Von Oktober bis Dezember 2026 hatten die 46 deutschen Anleitungen je eine
+Bildtafel: ein Bild, in das die Schritte mit Zeichnungen eingetragen
+waren, außerhalb des Repositorys angefertigt und vor der Aufnahme Feld für
+Feld gegen den Text geprüft. Die Prüfung fand immer wieder Fehler in den
+Bildern selbst – Atemkontrolle mit dem Mund am Kinn, Hände bei der
+Herzdruckmassage zu hoch, eine „stabile Seitenlage“, die eine
+Schlafhaltung war –, und jede Neuzeichnung brachte neue. Bei der Abnahme
+am 20.10.2026 wurden die Zeichnungen insgesamt abgelehnt (#172). Seit
+Dezember 2026 sind alle 46 Tafeln aus der App und aus dem Repository
+entfernt; `chart:` ist in `content/first_aid/*.md` kein gültiges Feld
+mehr.
 
-Geprüft wird die Tafel gegen den Text, nicht umgekehrt. Der Text ist
-gegen die Leitlinien geprüft; eine Tafel, die etwas anderes anweist –
-eine andere Zeit, eine andere Lagerung, ein Verbot, wo der Text etwas
-erlaubt –, kommt nicht hinein, bis sie neu gezeichnet ist. Ebenso eine
-mit einem Schreibfehler, der den Sinn ändert, oder mit unleserlichem
-Text. Was die Tafel weglässt, steht direkt darunter.
-
-Stimmt eine Tafel bis auf wenige Worte, werden die Worte korrigiert
-statt die Tafel zurückgehalten: in `tool/first_aid/chart_patches.py`,
-gebunden an die SHA-256 genau des Bildes, an dem sie vermessen wurden.
-Wo es geht, werden dabei die eigenen Buchstaben der Tafel versetzt; nur
-wo neuer Text nötig ist, wird er in Arial Narrow gesetzt. Am 12.10.2026:
-
-- **Allergischer Schock:** „Beine nicht hochlagern" wurde zu „Beine
-  hochlagern", wie im Text und erlaubt nach dem Resuscitation Council UK.
-- **Verbrennung:** Der Kasten unter Schritt 2 kühlte Kinder und
-  Säuglinge wie Erwachsene. Er folgt jetzt der AWMF-S2k-Leitlinie
-  „Thermische Verletzungen im Kindesalter" (2024) wie der Text: Kinder
-  nur kleine Stellen an Armen und Beinen, höchstens 10 Minuten,
-  handwarm; Säuglinge gar nicht, bei Kindern nicht Rumpf und Kopf; bei
-  Kindern immer 112. Die Neufassung wollte hier dem NHS folgen; entschieden
-  ist für die AWMF.
-- **Austrocknung:** „Keines Kind" wurde zu „Kleines Kind".
-- **Knochenbruch:** Die abgebrochene, unleserliche Zeile nach
-  „Oberschenkelbruch" ist entfernt.
-- **Vergiftung:** „du" statt „Sie", wie auf allen anderen Tafeln; die
-  Nummer 030 19240 als „(Berlin)" statt „(Deutschland)" – es ist eines
-  von acht Giftinformationszentren, die App listet alle.
-- **Hitze:** Unter den Anzeichen der Hitzeerschöpfung stand „heiße,
-  trockene Haut"; das ist der Hitzschlag, den der Kasten daneben nennt.
-  Jetzt „blasse, feuchte Haut" (DRK).
-- **Quallen:** „kratzen" statt „krazten"; der erste Punkt zieht keine
-  Tentakel mehr mit der Pinzette ab, sondern bindet die Nesselfäden mit
-  Rasierschaum oder feuchtem Sand und schabt sie mit einer Karte ab, wie
-  der Text nach der DLRG.
-
-Eine Rechtschreibprüfung über den per Texterkennung gelesenen Text
-aller Tafeln fand danach noch vier Tippfehler, ebenfalls korrigiert:
-„unterstützen" (Psychische Erste Hilfe), „Bewusstsein" und „Rucksack"
-(Ohnmacht), „dabei sein" (Geburt).
-
-Von 14 weiteren Tafeln am selben Tag kamen elf hinein, sieben davon
-korrigiert:
-
-- **Notruf absetzen:** „Den Notruf nicht von Kindern ohne Aufsicht
-  absetzen lassen" ist gestrichen – ein Kind allein mit einem
-  Bewusstlosen soll 112 rufen und lernt das. Die übrigen drei Felder
-  rücken auseinander. Auf dem Krankenwagen stand „1122".
-- **Bewusstlose Person prüfen:** Die Tafel prüfte die Atmung, bevor sie
-  112 rief („Wenn keine normale Atmung: Notruf 112"). Seit den Leitlinien
-  2025 kommt der Notruf zuerst, sobald die Person nicht reagiert. Die
-  Felder 2 und 3 haben die Plätze getauscht. Dazu „regelmäßig".
-- **Defibrillator:** „Pads genau nach Abbildung auf das Gerät kleben"
-  heißt jetzt „auf die Brust kleben". „AED nicht bei Nässe verwenden"
-  las sich wie: im Regen das Gerät liegen lassen; jetzt „Pads nicht auf
-  nasse Haut kleben (vorher trocknen)".
-- **Ertrinken:** drei Tippfehler, und zwei Felder der „Nicht tun"-Zeile
-  waren unleserlich; sie sind neu gesetzt.
-- **Insektenstich:** Am linken Rand lief ein Streifen einer anderen
-  Tafel mit.
-- **Verblitzte Augen:** Die Tafel schickte noch am selben Tag zum
-  Augenarzt, die Anleitung nach 24 Stunden ohne Besserung. Überschrift
-  und Merksatz sagen das jetzt. Dazu „Helles Licht".
-- **Suizidgedanken:** 116 123 ist die TelefonSeelsorge, nicht „ein
-  Krisendienst". Und als Webseite stand www.116123.de da – die Domain
-  gehört keiner Hilfsstelle und stand im Oktober 2026 zum Verkauf. Jetzt
-  www.telefonseelsorge.de.
-- **Fieber:** „Anzeichen" statt „Krankzeichen".
-
-Die übrigen drei blieben zunächst draußen und kamen am selben Tag
-korrigiert hinein. Hier reichte es nicht, Wörter zu tauschen: ein Bild
-war falsch oder fehlte. Es wird nicht im Stil der Tafel neu gemalt,
-sondern mit dem Verbotszeichen der Tafeln durchgestrichen oder von einer
-schlichten Zeichnung in ihren Farben ersetzt.
-
-- **Wunden und Schürfwunden:** Die Tafel war am rechten Rand
-  abgeschnitten: kein Rand, das Pflaster im Kopf angeschnitten, und in
-  Schritt 4, im Kasten neben Schritt 5 und im letzten „Nicht tun"-Feld
-  endeten Zeilen mitten im Wort. Der Rand ist ergänzt, das Pflaster neu
-  gezeichnet, die Zeilen neu gesetzt. Der Kasten neben Schritt 5 ist
-  weg; dahinter ist die Wand ergänzt. Der Tetanus-Punkt sagte „in der
-  Regel alle 10 Jahre", jetzt wie im Text „alle 10 Jahre, nach
-  schmutziger Wunde alle 5".
-- **Ausgeschlagener Zahn:** Schritt 2 ließ den Zahn „kurz und sanft
-  abspülen", das Bild unter dem Wasserhahn. Die Anleitung sagt: nicht
-  abspülen, Leitungswasser schadet den Zellen an der Wurzel. Schritt 2
-  heißt jetzt „Nicht abspülen, nie trocken lagern", das Bild trägt das
-  Verbotszeichen. Schritt 1 sagte „Nicht reinigen, wenn er sauber ist";
-  jetzt „Nicht spülen, nicht reinigen". Dazu das Komma in „die besten
-  Chancen, den Zahn zu retten".
-- **Angst und Panikattacke:** Die Tafel lehrte ein Atmen nach 4-2-6 und
-  die 5-4-3-2-1-Methode. Für die „fünf Dinge, die du siehst" sprechen
-  die IFRC-Leitlinien 2025 ausdrücklich keine Empfehlung aus; die
-  Anleitung lässt sie deshalb bewusst weg. Schritt 2 atmet jetzt wie der
-  Text vor und mit, ein auf 1, aus auf 3, im neu gezeichneten Kasten.
-  Schritt 4 sagt, dass es eine Reaktion auf Anspannung ist und von
-  selbst nachlässt; eine Kurve zeigt den Höhepunkt nach 10 bis 15
-  Minuten.
-
-Für die stabile Seitenlage kam keine Tafel. Sie ist hier gezeichnet
-(`tool/first_aid/recovery_position_chart.py`), nach dem Vorbild der
-anderen: roter Kopf, ein nummeriertes Feld je Schritt, ein Kasten
-„Wichtig" für die Hinweise, das Merke-Band. Die sieben Schritte sind die
-der Anleitung, in ihren Worten, und die Bilder zeigen nichts, was dort
-nicht steht. Gezeichnet sind flache Figuren von oben gesehen: in dieser
-Ansicht liegen Arme und Beine in der Ebene des Bodens, und „im rechten
-Winkel" lässt sich als rechter Winkel zeigen. Der Helfer kniet am
-unteren Rand, von ihm sind nur die roten Ärmel zu sehen. Das Merke-Band
-und die Symbole Hören, Sehen, Fühlen stammen aus zwei anderen Tafeln,
-das Bild im Kopf ist die Strichzeichnung der App. Die Figuren sind
-schlichter gezeichnet als die Bilder der übrigen Tafeln.
-
-### Die Bilder geprüft (13.10.2026)
-
-Bis hierher waren die Tafeln auf ihre Texte geprüft. Am 13.10.2026 kam
-die Prüfung der Bilder selbst dazu: Handhaltung, Kopfhaltung, was eine
-Person tut. Gefunden wurde, was der Text nie verraten hätte: Atemkontrolle
-mit dem Mund am Kinn statt dem Ohr über Mund und Nase, eine „stabile
-Seitenlage“, die eine Schlafhaltung war, die Hände bei der Herzdruckmassage
-längs und zu hoch, beim Nasenbluten ein Finger am Nasenrücken, ein Säugling
-beim Ersticken flach auf dem Schoß. Dazu Bilder, die ihrem eigenen Text
-widersprachen: die Beine flach unter „Beine hochlagern“, Eiswürfel in der
-Wanne neben „kein Eis auf die Haut“, die Pinzette unter „mit einer Karte
-abschaben“, ein Ring, der vom Unterarm gezogen wird.
-
-21 Tafeln wurden daraufhin mit korrigierten Bildern neu gezeichnet, im
-Stil der übrigen. 19 davon stimmen und ersetzen die bisherigen:
-Bewusstlose Person, Ersticken, HLW Erwachsene, Nasenbluten, Vergiftung,
-Schock, Allergischer Schock, Asthma, Tierbiss, Pseudokrupp, Verblitzte
-Augen, Quallen, Abgetrenntes Körperteil, Brust/Bauch, Hitze, Wirbelsäule,
-Krampfanfall, Schlangenbiss, Ertrinken. Bei „HLW Erwachsene“ ist ein
-neuer Tippfehler korrigiert („umschließen“). Beim Ersticken zeigt die
-Brustkompression am Säugling jetzt den Zwei-Daumen-Griff: die
-Kinder-Leitlinie des ERC 2025 empfiehlt ihn ausdrücklich statt der
-früheren zwei Finger, für Wiederbelebung und Ersticken gleich.
-
-Zwei neu gezeichnete Tafeln stimmen noch nicht und sind nicht übernommen;
-es bleibt bei den bisherigen, bis sie richtig sind:
-
-- **HLW Kinder und Säuglinge:** Die Atemkontrolle zeigt das Gesicht an
-  der Wange des Kindes, der Blick geht nicht zur Brust. Beim Kind liegen
-  die Lippen bei der Beatmung an der Nase statt um den Mund. Die Hände
-  beim Kind und die Daumen beim Säugling liegen zu hoch, nah am Hals; beim
-  Säugling im 30:2-Bild eher auf dem Bauch. Dazu „wiederbelerben“.
-- **Kopfverletzung:** Bei „Reaktion und Atmung beobachten“ liegt der
-  Helfer Nase an Nase mit dem Verletzten, statt das Ohr über Mund und Nase
-  zu halten und zur Brust zu sehen.
-
-**Zwischenlösung seit 17.10.2026.** Auch die zweite Neuzeichnung beider
-Tafeln im Stil der übrigen hatte diese Fehler noch (Atemkontrolle und
-Beatmung mit den Lippen an der Nase, beim Kind die Hände nah am Hals, beim
-Säugling im Ablauf zwei Handballen statt zwei Daumen; bei der
-Kopfverletzung wieder Nase an Nase; dazu „2 ×“ statt 5 erster
-Beatmungen, der Notruf erst nach einer Minute, 5–6 cm, „Headache“ und
-„nicht fest drücken“ bei Blutungen). Bis sie richtig gezeichnet sind,
-stehen an ihrer Stelle **schematische Tafeln**: flache Figuren statt
-Illustrationen, aber jedes Feld gegen die Anleitung gelesen und ohne
-Abweichung – 5 erste Atemspenden, Notruf früh über Lautsprecher, 30:2 und
-mit Kinderkurs 15:2, etwa 5 und 4 cm, Handballen auf der unteren
-Brustbeinhälfte, Zwei-Daumen-Griff; bei der Kopfverletzung Hände seitlich
-am Kopf, Ohr mit Abstand über Mund und Nase, Blick zur Brust. Sie sind
-von 3600 auf 1400 Pixel Breite verkleinert, damit sie im Speicher nicht
-das Fünffache der übrigen kosten.
-
-**Seit 19.10.2026 wieder illustriert.** Die Zwischenlösung ist abgelöst.
-Grundlage sind die illustrierten Tafeln, wie sie bis 2.5.5 in der App
-waren: ihr Text war geprüft, nur sieben Bilder waren falsch. Diese sieben
-sind neu gezeichnet, die übrigen Felder unverändert. Die Figuren stammen
-aus freigegebenen Tafeln – die Atemkontrolle aus „Bewusstlose Person“
-(Schritt 3), die Herzdruckmassage aus „HLW Erwachsene“ (Schritt 3) –, nur
-der Verletzte wurde gegen Kind, Säugling oder den Mann mit geradem Kopf
-getauscht, der Zwei-Daumen-Griff gegen den aus der zweiten Neuzeichnung.
-Jedes der sieben Bilder ist gegen den Text gelesen: Ohr über Mund und
-Nase bei allen drei Atemkontrollen, beim Säugling und bei der
-Kopfverletzung der Kopf gerade; beim Kind die Handballen auf der unteren
-Brustbeinhälfte, nichts am Hals; beim Säugling beide Daumen nebeneinander,
-die Hände um den Brustkorb. Zwei Abstriche, die keinen Satz des Textes
-verletzen: Die Helferin blickt bei den Atemkontrollen zum Betrachter statt
-zur Brust, wie in der Tafel, aus der sie stammt; und beim Zwei-Daumen-Griff
-in Schritt 4 liegen die Daumen etwa auf Höhe der Brustwarzen, nicht
-sichtbar darunter. Die Bilder haben drei Zeichenstile, weil sie aus zwei
-Tafeln und dem eigenen Stil dieser Tafel zusammenkommen; das ist Optik,
-kein Inhalt. Die schematischen Fassungen bleiben auf dem Schreibtisch
-(`PreppSuite_Tafel_02_korrigiert.svg`, `…_07_…`), falls sie wieder
-gebraucht werden.
-
-Eine Tafel ist ein WebP in voller Größe (`assets/first_aid/de/`,
-zusammen 11 MB), angelegt mit `tool/first_aid/infographic.py`.
+Die Werkzeuge, mit denen die Tafeln eingespielt und korrigiert wurden
+(`tool/first_aid/infographic.py`, `chart_patches.py`,
+`recovery_position_chart.py`), bleiben als Nachweis liegen und sind als
+veraltet gekennzeichnet. Die einzelnen Korrekturen stehen in der
+Versionsgeschichte dieser Datei.
 
 ## Videos
 

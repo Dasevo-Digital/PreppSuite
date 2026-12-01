@@ -41,7 +41,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Ärztlicher Bereitschaftsdienst', '116 117'),
       FirstAidFact('Europaweit', '112'),
     ],
-    chart: 'assets/first_aid/de/emergency-call.webp',
     source: 'Bundesamt für Bevölkerungsschutz und Katastrophenhilfe',
   ),
   FirstAidGuide(
@@ -78,7 +77,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Einzelne schnappende Atemzüge sind keine normale Atmung. Diese Schnappatmung ist in den ersten Minuten nach einem Herzstillstand häufig und wird regelmäßig für Atmung gehalten – im Zweifel gilt sie als Atemstillstand.',
       'Im Zweifel drücken. Herzdruckmassage bei jemandem, dessen Herz noch schlägt, richtet weit weniger Schaden an als unterlassene Wiederbelebung bei jemandem, dessen Herz steht.',
     ],
-    chart: 'assets/first_aid/de/unresponsive.webp',
     source: 'Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council',
   ),
   FirstAidGuide(
@@ -128,7 +126,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Verhältnis', '30 Kompressionen : 2 Beatmungen'),
     ],
     drawing: FirstAidDrawing.compressionPoint,
-    chart: 'assets/first_aid/de/cpr-adult.webp',
     hasPacer: true,
     source: 'Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council',
   ),
@@ -171,7 +168,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Tiefe Säugling', 'etwa 4 cm'),
       FirstAidFact('Takt', '100–120 pro Minute'),
     ],
-    chart: 'assets/first_aid/de/cpr-child.webp',
     hasPacer: true,
     source: 'Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council',
   ),
@@ -204,7 +200,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Kinder unter 25 kg, etwa unter acht Jahren: Kindermodus oder Kinderelektroden, wenn vorhanden. Sonst die für Erwachsene – das ist besser als kein Schock. Bei kleinen Kindern eine Elektrode vorn mitten auf die Brust, etwas links, die andere hinten zwischen die Schulterblätter.',
       'Elektroden nicht auf einen Herzschrittmacher kleben; ein paar Zentimeter daneben genügen. Medikamentenpflaster vorher abziehen.',
     ],
-    chart: 'assets/first_aid/de/aed.webp',
     source: 'Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council',
   ),
   FirstAidGuide(
@@ -239,7 +234,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Bei Verdacht auf eine Wirbelsäulenverletzung nur dann drehen, wenn die Atemwege anders nicht frei zu halten sind. Freie Atemwege haben Vorrang.',
     ],
     drawing: FirstAidDrawing.recoveryPosition,
-    chart: 'assets/first_aid/de/recovery-position.webp',
     source: 'Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council',
   ),
   FirstAidGuide(
@@ -275,7 +269,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Säugling', '5 Rückenschläge, 5 Brustkompressionen'),
     ],
     drawing: FirstAidDrawing.choking,
-    chart: 'assets/first_aid/de/choking.webp',
     source: 'Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council',
   ),
   FirstAidGuide(
@@ -315,7 +308,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Erst', '5 Beatmungen'),
       FirstAidFact('Dann', '30 Drücken, 2 Beatmen'),
     ],
-    chart: 'assets/first_aid/de/drowning.webp',
     source: 'Reanimationsleitlinien 2025 des European Resuscitation Council (ERC); International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Drowning"',
   ),
   FirstAidGuide(
@@ -350,7 +342,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Einen tief steckenden Fremdkörper nicht herausziehen. Er verschließt die Wunde, die er gemacht hat. Ringsherum abpolstern.',
     ],
     drawing: FirstAidDrawing.bleeding,
-    chart: 'assets/first_aid/de/severe-bleeding.webp',
     source:
         'Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)',
   ),
@@ -381,7 +372,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Nichts zu essen und nichts zu trinken geben, auch wenn ausdrücklich darum gebeten wird. Eine Operation könnte bevorstehen.',
       'Wird die Person bewusstlos und atmet normal: stabile Seitenlage. Atmet sie nicht normal: Wiederbelebung.',
     ],
-    chart: 'assets/first_aid/de/shock.webp',
     source:
         'Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)',
   ),
@@ -414,7 +404,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Das Körperteil nicht direkt ins Wasser und nicht direkt auf Eis. Das schädigt das Gewebe und kann das Wiederannähen unmöglich machen.',
       'Das ist eine große offene Wunde. Auf den eigenen Schutz achten.',
     ],
-    chart: 'assets/first_aid/de/amputation.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Amputation"',
   ),
   FirstAidGuide(
@@ -445,7 +434,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Eine offene Brustwunde nicht luftdicht verschließen. Sonst sammelt sich Luft im Brustkorb.',
       'Beim Druck auf eine Brustwunde die Wunde nicht ganz zudrücken.',
     ],
-    chart: 'assets/first_aid/de/chest-abdomen-injury.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Chest and abdomen injuries"',
   ),
   FirstAidGuide(
@@ -494,7 +482,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
         'höchstens 10 Minuten, handwarm, nur Arme und Beine',
       ),
     ],
-    chart: 'assets/first_aid/de/burns.webp',
     source: 'Erste-Hilfe-Leitlinien des European Resuscitation Council (ERC) und des DRK; für Kinder die AWMF-S2k-Leitlinie „Thermische Verletzungen im Kindesalter" (2024)',
   ),
   FirstAidGuide(
@@ -527,7 +514,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
     facts: [
       FirstAidFact('Kühlen', 'höchstens 20 Minuten'),
     ],
-    chart: 'assets/first_aid/de/fracture.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Fractures, sprains and strains"',
   ),
   FirstAidGuide(
@@ -560,7 +546,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
     facts: [
       FirstAidFact('Wenn bewegt werden muss', 'mindestens zwei Helfer'),
     ],
-    chart: 'assets/first_aid/de/spinal-injury.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Spinal injury"',
   ),
   FirstAidGuide(
@@ -586,7 +571,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Eine Gehirnerschütterung kann sich über Stunden oder Tage erst entwickeln.',
       'Erst zurück an Arbeit, Steuer, Maschine oder Sport, wenn die Beschwerden weg sind.',
     ],
-    chart: 'assets/first_aid/de/head-injury.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Head injury and concussion"',
   ),
   FirstAidGuide(
@@ -617,7 +601,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
     facts: [
       FirstAidFact('Tetanus nach schmutziger Wunde', 'alle 5 Jahre'),
     ],
-    chart: 'assets/first_aid/de/cuts-and-grazes.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Cuts and grazes"',
   ),
   FirstAidGuide(
@@ -648,7 +631,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
     facts: [
       FirstAidFact('Drücken', '10 bis 15 Minuten am Stück'),
     ],
-    chart: 'assets/first_aid/de/nosebleed.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Nosebleeds"',
   ),
   FirstAidGuide(
@@ -670,7 +652,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Tierbisse können Krankheiten übertragen. Auch eine kleine Bisswunde ist keine gewöhnliche kleine Wunde.',
       'Auf Zeichen einer Entzündung achten: wird es warm oder schmerzt es stärker, zum Arzt.',
     ],
-    chart: 'assets/first_aid/de/animal-bite.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Mammal bites"',
   ),
   FirstAidGuide(
@@ -699,7 +680,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Keine Chemie, kein Öl, kein Klebstoff und keine Hitze, um die Zecke zu betäuben oder zu töten.',
       'Ein Zeckenstich wird anders behandelt als ein Schlangenbiss.',
     ],
-    chart: 'assets/first_aid/de/tick.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Insect bites or stings"',
   ),
   FirstAidGuide(
@@ -728,7 +708,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Nicht kratzen.',
       'Bei Atemnot, Schwellung im Gesicht oder Kreislaufproblemen ist es ein allergischer Schock – siehe die eigene Anleitung dazu.',
     ],
-    chart: 'assets/first_aid/de/insect-bite.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Insect bites or stings"; DRK',
   ),
   FirstAidGuide(
@@ -753,7 +732,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Nichts davon hilft, und alles davon kann schaden: abbinden, Gift aussaugen, kühlen, die Stelle reiben, die Wunde aufschneiden.',
       'Schlangen werden gehandelt und reisen. Es kann eine Art sein, die hier nicht vorkommt.',
     ],
-    chart: 'assets/first_aid/de/snakebite.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Snakebites"',
   ),
   FirstAidGuide(
@@ -784,7 +762,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
     facts: [
       FirstAidFact('Wärme', 'höchstens 45 °C, 20 bis 30 Minuten'),
     ],
-    chart: 'assets/first_aid/de/jellyfish.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Aquatic animal injuries"; Deutsche Lebens-Rettungs-Gesellschaft (DLRG)',
   ),
   FirstAidGuide(
@@ -806,7 +783,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Zum Arzt, wenn daraus eine offene Wunde wird oder sie sich entzündet – warm, zunehmend schmerzhaft, Fieber.',
       'Bei Diabetes oder geschwächter Abwehr früher zum Arzt: solche Wunden entzünden sich leichter und heilen schlechter.',
     ],
-    chart: 'assets/first_aid/de/blisters.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Friction blisters"',
   ),
   FirstAidGuide(
@@ -834,7 +810,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Den Zahn nicht im Mund transportieren, außer die Person ist erwachsen, ganz wach und kann es sicher. Der freie Atemweg geht vor allem anderen.',
       'Ein ausgeschlagener Zahn kann auf eine weitere Verletzung hindeuten – etwa am Kopf. Die geht vor.',
     ],
-    chart: 'assets/first_aid/de/dental-avulsion.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Dental avulsion"',
   ),
   FirstAidGuide(
@@ -857,7 +832,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Nicht reiben.',
       'Das kommt nicht nur im Schnee vor – auch am Wasser, am Strand und beim Schweißen.',
     ],
-    chart: 'assets/first_aid/de/flash-eye.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Flash eye"',
   ),
   FirstAidGuide(
@@ -898,7 +872,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('T – Time', 'Sofort 112, Uhrzeit merken'),
     ],
     drawing: FirstAidDrawing.face,
-    chart: 'assets/first_aid/de/stroke.webp',
     source:
         'Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)',
   ),
@@ -934,7 +907,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Nicht selbst ins Krankenhaus fahren. Im Rettungswagen beginnt die Behandlung, im eigenen Auto nicht.',
       'Sonst kein Medikament geben, das nicht dieser Person verordnet wurde. Hat sie ein eigenes Nitrospray, beim Anwenden helfen.',
     ],
-    chart: 'assets/first_aid/de/heart-attack.webp',
     source:
         'Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)',
   ),
@@ -974,7 +946,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       ),
       FirstAidFact('Ebenso bei', 'Verletzung, Schwangerschaft, Wasser'),
     ],
-    chart: 'assets/first_aid/de/seizure.webp',
     source:
         'Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)',
   ),
@@ -1007,7 +978,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Auch wenn es rasch besser wird: immer in die Klinik. Die Beschwerden kommen in einem Teil der Fälle nach Stunden zurück.',
       'Ein Autoinjektor darf nur bei der Person angewendet werden, für die er verordnet ist – oder auf Anweisung der Leitstelle.',
     ],
-    chart: 'assets/first_aid/de/anaphylaxis.webp',
     source:
         'Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)',
   ),
@@ -1037,7 +1007,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Nur das Spray, das dieser Person selbst verordnet ist.',
       'Wird die Atmung langsamer und leiser oder die Person müde, ist das keine Besserung.',
     ],
-    chart: 'assets/first_aid/de/asthma.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Asthma attack"',
   ),
   FirstAidGuide(
@@ -1066,7 +1035,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Zucker', '15 bis 20 g'),
       FirstAidFact('Nachlegen nach', '15 Minuten'),
     ],
-    chart: 'assets/first_aid/de/hypoglycaemia.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Diabetic emergency (hypoglycemia)"',
   ),
   FirstAidGuide(
@@ -1101,7 +1069,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Sofort 112 bei schwerer Atemnot: aufrecht und vorgebeugt, Mund offen, Hals- und Schultermuskeln arbeiten mit, Nasenflügel beben, über dem Brustbein zieht es ein, Lippen oder Nägel werden bläulich, das Kind wird matt.',
       'Aus leicht kann in wenigen Stunden schwer werden. Und es gibt eine ähnlich aussehende Entzündung des Kehldeckels, die sofort in ärztliche Hände gehört. Im Zweifel anrufen.',
     ],
-    chart: 'assets/first_aid/de/croup.webp',
     source: 'Berufsverband der Kinder- und Jugendärzte (kinderaerzte-im-netz.de), Bundesinstitut für Öffentliche Gesundheit (kindergesundheit-info.de), IQWiG (gesundheitsinformation.de)',
   ),
   FirstAidGuide(
@@ -1123,7 +1090,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Ist jemand gestürzt, an Kopf und Knochen denken.',
       'Wer ohnmächtig wird, kommt sehr schnell wieder zu sich. Bleibt er ohne Reaktion, ist es keine Ohnmacht: Atmung prüfen.',
     ],
-    chart: 'assets/first_aid/de/faint.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Feeling faint"',
   ),
   FirstAidGuide(
@@ -1146,7 +1112,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Paracetamol und Ibuprofen wirken vergleichbar. Ibuprofen erst ab drei Monaten. Zwei Fiebermittel im Wechsel nur nach ärztlicher Rücksprache, sonst wird doppelt dosiert.',
       'Wadenwickel nur, wenn Hände und Füße warm sind, und körperwarm, nicht kalt.',
     ],
-    chart: 'assets/first_aid/de/fever.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Fever"; S3-Leitlinie „Fiebermanagement bei Kindern und Jugendlichen" (DGKJ, 2025)',
   ),
   FirstAidGuide(
@@ -1190,7 +1155,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Von hier an sind es zwei Patienten: die Mutter und das Kind.',
       'Nichts erzwingen und nicht ziehen. Was hier steht, ist Begleiten, nicht Entbinden.',
     ],
-    chart: 'assets/first_aid/de/childbirth.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Emergency childbirth"',
   ),
   FirstAidGuide(
@@ -1220,7 +1184,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Kein Alkohol. Er fühlt sich warm an und kühlt aus.',
       'Bei schwerer Unterkühlung Atmung und Puls bis zu einer Minute prüfen – beides kann kaum wahrnehmbar sein. Niemand ist tot, bevor er nicht warm und tot ist.',
     ],
-    chart: 'assets/first_aid/de/hypothermia.webp',
     source: 'Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC); DRK',
   ),
   FirstAidGuide(
@@ -1250,7 +1213,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Kein Alkohol und nichts Koffeinhaltiges.',
       'Ein Hitzschlag ist kein stärkerer Sonnenbrand. Ohne Behandlung endet er tödlich.',
     ],
-    chart: 'assets/first_aid/de/heat.webp',
     source: 'Erste-Hilfe-Leitlinien 2025 des ERC; DRK; Bundeszentrale für gesundheitliche Aufklärung',
   ),
   FirstAidGuide(
@@ -1287,7 +1249,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       'Die Nummern sind ein gespeicherter Stand. Prüfe sie, solange du Netz hast, und trage die für dich zuständige in die Notfallkontakte ein.',
     ],
     facts: poisonCentres,
-    chart: 'assets/first_aid/de/poisoning.webp',
     source: 'Giftinformationszentren der Länder, Bundesinstitut für Risikobewertung; DRK',
   ),
   FirstAidGuide(
@@ -1334,7 +1295,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
         'körperwarmes Wasser, ~30 Minuten',
       ),
     ],
-    chart: 'assets/first_aid/de/frostbite.webp',
     source: 'DRK; International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Frostbite"',
   ),
   FirstAidGuide(
@@ -1365,7 +1325,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Trinklösung je Liter', 'halber TL Salz, 6 TL Zucker'),
       FirstAidFact('Kinder von 2 bis 5 Jahren', '10 ml je kg'),
     ],
-    chart: 'assets/first_aid/de/dehydration.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Dehydration"',
   ),
   FirstAidGuide(
@@ -1414,7 +1373,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Telefonseelsorge, europaweit', '116 123'),
       FirstAidFact('Ärztlicher Bereitschaftsdienst', '116 117'),
     ],
-    chart: 'assets/first_aid/de/psychological-first-aid.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Psychological first aid" (Look – Listen – Link nach der WHO)',
   ),
   FirstAidGuide(
@@ -1466,7 +1424,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Kinder- und Jugendtelefon', '116 111'),
       FirstAidFact('Notruf bei unmittelbarer Gefahr', '112'),
     ],
-    chart: 'assets/first_aid/de/suicidal-ideation.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Suicidal ideation"; Rufnummern der TelefonSeelsorge Deutschland und der Nummer gegen Kummer',
   ),
   FirstAidGuide(
@@ -1511,7 +1468,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Atmen', 'ein auf 1, aus auf 3'),
       FirstAidFact('Telefonseelsorge, europaweit', '116 123'),
     ],
-    chart: 'assets/first_aid/de/anxiety-panic.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Anxiety and panic"',
   ),
   FirstAidGuide(
@@ -1544,7 +1500,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Ärztlicher Bereitschaftsdienst', '116 117'),
       FirstAidFact('Telefonseelsorge, europaweit', '116 123'),
     ],
-    chart: 'assets/first_aid/de/traumatic-event.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Traumatic event"',
   ),
   FirstAidGuide(
@@ -1583,7 +1538,6 @@ const firstAidGuidesDe = <FirstAidGuide>[
       FirstAidFact('Telefonseelsorge, rund um die Uhr', '0800 111 0 111'),
       FirstAidFact('Telefonseelsorge, europaweit', '116 123'),
     ],
-    chart: 'assets/first_aid/de/acute-grief.webp',
     source: 'International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Acute grief"',
   ),
 ];

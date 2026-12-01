@@ -639,7 +639,7 @@ hinein.
 Oberfläche auf Deutsch, Englisch und Spanisch, helles und dunkles
 Erscheinungsbild. Auf Spanisch gibt es außer der Bedienoberfläche auch
 den Comic, die mitgelieferten Checklisten, die Vorratstabellen der BLE und
-eine eigene Rezeptliste. Die Erste-Hilfe-Anleitungen samt Bildtafeln
+eine eigene Rezeptliste. Die Erste-Hilfe-Anleitungen
 erscheinen dort auf Deutsch und das Quiz auf Englisch, bis eine fachlich
 geprüfte spanische Fassung vorliegt.
 Auf einem breiten Fenster legen sich die Bildschirme in Spalten lesbarer

@@ -187,10 +187,6 @@ Nicht von Dritten und deshalb nicht in der Lizenzübersicht:
 - Die Bilder des Kindercomics „Mila und Nuss“, ausgeschnitten aus den
   drei PDF-Fassungen (`tool/comic/cut_panels.py`); die Figuren sind die
   der App.
-- Die Bildtafeln der deutschen Erste-Hilfe-Anleitungen, außerhalb des
-  Repositorys angefertigt und vor der Aufnahme gegen den Text geprüft
-  (`tool/first_aid/infographic.py`). Einen fremden Urheber oder eine
-  fremde Lizenz nennt das Repository für sie nicht.
 - Der Metronomton `assets/sounds/metronome_click.wav`, selbst erzeugt
   (`docs/erste-hilfe.md`), und die Strichzeichnungen der Erste Hilfe, die
   im Code gezeichnet werden.

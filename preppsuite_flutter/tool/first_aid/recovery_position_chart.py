@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Draws the picture chart for the recovery position.
 
+OBSOLETE since #172 (December 2026): the drawn charts have left the app,
+and `assets/first_aid/de/` no longer exists. Kept for the record of how
+the charts were made and corrected; nothing runs it any more, and the
+guides no longer accept `- chart: true`. The pictures the guides show
+now are listed in `assets/first_aid/SOURCES.md`.
+
     python3 tool/first_aid/recovery_position_chart.py
 
 Run from preppsuite_flutter/, like the generator beside it. Writes

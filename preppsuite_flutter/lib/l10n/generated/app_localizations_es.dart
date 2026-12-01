@@ -6345,9 +6345,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get firstAidOpenPacer => 'Iniciar el metrónomo';
 
   @override
-  String get firstAidChartOpen => 'Ampliar la lámina';
-
-  @override
   String get firstAidVideos => 'Vídeos';
 
   @override

@@ -38,13 +38,6 @@ void main() {
         expect(got.when, want.when, reason: where);
         expect(got.callFirst, want.callFirst, reason: where);
         expect(got.drawing, want.drawing, reason: where);
-        expect(
-          want.chart,
-          parsedGuides[i].hasChart
-              ? firstAidChartAsset(language, want.id)
-              : isNull,
-          reason: where,
-        );
         expect(got.hasPacer, want.hasPacer, reason: where);
         expect(got.source, want.source, reason: where);
         expect(got.cautions, want.cautions, reason: where);
@@ -99,6 +92,20 @@ void main() {
     test('a line that is none of the above', () {
       expect(
         () => parseFirstAidMarkdown('$guide\nCool it some more.\n'),
+        throwsA(isA<FirstAidMarkdownError>()),
+      );
+    });
+
+    // #172: the charts are gone. A guide still asking for one would be
+    // asking for a picture that is not there any more.
+    test('a chart', () {
+      expect(
+        () => parseFirstAidMarkdown(
+          guide.replaceFirst(
+            '- source: IFRC\n',
+            '- chart: true\n- source: IFRC\n',
+          ),
+        ),
         throwsA(isA<FirstAidMarkdownError>()),
       );
     });

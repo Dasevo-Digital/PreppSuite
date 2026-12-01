@@ -55,35 +55,31 @@ void main() {
     }
   });
 
-  test('every chart a guide names is carried, and nothing else is', () {
+  // #172: the drawn charts were rejected at acceptance ("grausig") and
+  // have left the app, in every language. Nothing may still point at one:
+  // not the guides the app compiles in, not the asset list, not a file.
+  test('no drawn chart is left', () {
     // `flutter test` runs from the package root, where the assets live.
-    for (final (language, guides) in [
-      ('de', firstAidGuidesDe),
-      ('en', firstAidGuidesEn),
-    ]) {
-      final folder = Directory('assets/first_aid/$language');
-      final carried = {
-        if (folder.existsSync())
-          for (final file in folder.listSync()) file.path,
-      };
-      final named = {for (final guide in guides) ?guide.chart};
-      expect(carried, named, reason: language);
+    for (final language in ['de', 'en']) {
+      expect(
+        Directory('assets/first_aid/$language').existsSync(),
+        isFalse,
+        reason: language,
+      );
+      final compiled = File(
+        'lib/features/first_aid/application/first_aid_guides_$language.dart',
+      ).readAsStringSync();
+      expect(compiled, isNot(contains('chart:')), reason: language);
+      expect(
+        compiled,
+        isNot(contains('assets/first_aid/$language/')),
+        reason: language,
+      );
     }
-  });
-
-  test('a chart is a WebP the size it was drawn at', () {
-    // Full size is what the zoom is for; a chart scaled down to save
-    // space is one whose small print cannot be read any more.
-    for (final guide in firstAidGuidesDe) {
-      final chart = guide.chart;
-      if (chart == null) continue;
-      final bytes = File(chart).readAsBytesSync();
-      expect(String.fromCharCodes(bytes.sublist(8, 12)), 'WEBP', reason: chart);
-      final width = (bytes[26] | bytes[27] << 8) & 0x3fff;
-      final height = (bytes[28] | bytes[29] << 8) & 0x3fff;
-      expect(width, greaterThanOrEqualTo(1000), reason: chart);
-      expect(height, greaterThanOrEqualTo(1000), reason: chart);
-    }
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      isNot(contains('assets/first_aid/de/')),
+    );
   });
 
   test('nothing is empty and everything names a source', () {

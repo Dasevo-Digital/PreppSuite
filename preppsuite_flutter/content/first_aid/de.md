@@ -44,7 +44,6 @@ Format: README.md in this folder.
 - group: basics
 - title: Notruf absetzen
 - when: Immer zuerst, sobald jemand ernsthaft in Gefahr ist.
-- chart: true
 - source: Bundesamt für Bevölkerungsschutz und Katastrophenhilfe
 
 ### steps
@@ -72,7 +71,6 @@ Format: README.md in this folder.
 - group: basics
 - title: Bewusstlose Person prüfen
 - when: Jemand liegt da und reagiert nicht. Das ist der Anfang von allem, was danach kommt.
-- chart: true
 - source: Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council
 
 ### steps
@@ -99,7 +97,6 @@ Format: README.md in this folder.
 - callFirst: true
 - drawing: compressionPoint
 - pacer: true
-- chart: true
 - source: Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council
 
 ### steps
@@ -143,7 +140,6 @@ Minute Wiederbelebung, bevor Hilfe geholt wird.
 - when: Ein Kind unter der Pubertät oder ein Säugling reagiert nicht und atmet nicht normal.
 - callFirst: true
 - pacer: true
-- chart: true
 - source: Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council
 
 ### steps
@@ -175,7 +171,6 @@ Minute Wiederbelebung, bevor Hilfe geholt wird.
 - group: lifeThreatening
 - title: Defibrillator (AED)
 - when: Ein Gerät ist erreichbar, während wiederbelebt wird.
-- chart: true
 - source: Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council
 
 ### steps
@@ -199,7 +194,6 @@ Minute Wiederbelebung, bevor Hilfe geholt wird.
 - title: Stabile Seitenlage
 - when: Die Person ist bewusstlos und atmet normal.
 - drawing: recoveryPosition
-- chart: true
 - source: Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council
 
 ### steps
@@ -221,7 +215,6 @@ Minute Wiederbelebung, bevor Hilfe geholt wird.
 - title: Ersticken
 - when: Jemand greift sich an den Hals, kann nicht sprechen, nicht husten, nicht atmen.
 - drawing: choking
-- chart: true
 - source: Reanimationsleitlinien 2025 des European Resuscitation Council (ERC), deutsche Fassung des German Resuscitation Council
 
 ### steps
@@ -263,7 +256,6 @@ sich hier nichts aus.
 - group: lifeThreatening
 - title: Ertrinken
 - when: Jemand ist im Wasser in Not oder wurde gerade herausgeholt.
-- chart: true
 - source: Reanimationsleitlinien 2025 des European Resuscitation Council (ERC); International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Drowning"
 
 ### steps
@@ -294,7 +286,6 @@ sich hier nichts aus.
 - when: Blut fließt kräftig, spritzt oder durchtränkt die Kleidung.
 - callFirst: true
 - drawing: bleeding
-- chart: true
 - source: Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)
 
 ### steps
@@ -319,7 +310,6 @@ sich hier nichts aus.
 - title: Schock
 - when: Blass, kalte feuchte Haut, schneller flacher Puls, unruhig oder auffallend teilnahmslos – nach Blutverlust, Verbrennung oder starken Schmerzen.
 - callFirst: true
-- chart: true
 - source: Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)
 
 ### steps
@@ -340,7 +330,6 @@ sich hier nichts aus.
 - group: injury
 - title: Abgetrenntes Körperteil
 - when: Ein Finger, eine Hand, ein Fuß ist ganz oder teilweise ab.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Amputation"
 
 ### steps
@@ -361,7 +350,6 @@ sich hier nichts aus.
 - group: injury
 - title: Verletzung an Brust oder Bauch
 - when: Stich, Schuss, Pfählung oder stumpfe Gewalt gegen Rumpf.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Chest and abdomen injuries"
 
 ### steps
@@ -383,7 +371,6 @@ sich hier nichts aus.
 - group: injury
 - title: Verbrennung und Verbrühung
 - when: Hitze, Feuer, heiße Flüssigkeit, Strom oder Chemie haben die Haut verletzt.
-- chart: true
 - source: Erste-Hilfe-Leitlinien des European Resuscitation Council (ERC) und des DRK; für Kinder die AWMF-S2k-Leitlinie „Thermische Verletzungen im Kindesalter" (2024)
 
 ### steps
@@ -413,7 +400,6 @@ sich hier nichts aus.
 - group: injury
 - title: Knochenbruch, Verstauchung, Zerrung
 - when: Nach Sturz oder Stoß: Schmerz, Schwellung, ein Glied in falscher Stellung.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Fractures, sprains and strains"
 
 ### steps
@@ -437,7 +423,6 @@ sich hier nichts aus.
 - group: injury
 - title: Verdacht auf Wirbelsäulenverletzung
 - when: Sturz aus Höhe, Kopfsprung, Verkehrsunfall – und Schmerz im Nacken oder Rücken.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Spinal injury"
 
 ### steps
@@ -461,7 +446,6 @@ sich hier nichts aus.
 - group: injury
 - title: Kopfverletzung und Gehirnerschütterung
 - when: Schlag oder Sturz auf den Kopf.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Head injury and concussion"
 
 ### steps
@@ -480,7 +464,6 @@ sich hier nichts aus.
 - group: injury
 - title: Wunden und Schürfwunden
 - when: Die kleine Verletzung, die es am häufigsten gibt.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Cuts and grazes"
 
 ### steps
@@ -502,7 +485,6 @@ sich hier nichts aus.
 - group: injury
 - title: Nasenbluten
 - when: Blut aus der Nase, von selbst oder nach einem Stoß.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Nosebleeds"
 
 ### steps
@@ -524,7 +506,6 @@ sich hier nichts aus.
 - group: injury
 - title: Tierbiss
 - when: Gebissen von Hund, Katze oder einem wilden Tier.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Mammal bites"
 
 ### steps
@@ -541,7 +522,6 @@ sich hier nichts aus.
 - group: injury
 - title: Zeckenstich
 - when: Eine Zecke sitzt in der Haut.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Insect bites or stings"
 
 ### steps
@@ -561,7 +541,6 @@ sich hier nichts aus.
 - group: injury
 - title: Insektenstich
 - when: Biene, Wespe, Hornisse, Mücke.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Insect bites or stings"; DRK
 
 ### steps
@@ -583,7 +562,6 @@ sich hier nichts aus.
 - group: injury
 - title: Schlangenbiss
 - when: In Deutschland die Kreuzotter – oder eine gehaltene Schlange.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Snakebites"
 
 ### steps
@@ -603,7 +581,6 @@ sich hier nichts aus.
 - group: injury
 - title: Quallenkontakt
 - when: Brennende Striemen nach dem Baden in der See.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Aquatic animal injuries"; Deutsche Lebens-Rettungs-Gesellschaft (DLRG)
 
 ### steps
@@ -627,7 +604,6 @@ sich hier nichts aus.
 - group: injury
 - title: Blasen an den Füßen
 - when: Nach langem Gehen – und damit die Verletzung, die eine Flucht zu Fuß beendet.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Friction blisters"
 
 ### steps
@@ -644,7 +620,6 @@ sich hier nichts aus.
 - group: injury
 - title: Ausgeschlagener Zahn
 - when: Ein bleibender Zahn ist ganz herausgeschlagen.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Dental avulsion"
 
 ### steps
@@ -663,7 +638,6 @@ sich hier nichts aus.
 - group: injury
 - title: Verblitzte Augen
 - when: Stunden nach Schweißen, Höhensonne, Schnee oder See: Schmerz, als läge Sand im Auge.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Flash eye"
 
 ### steps
@@ -683,7 +657,6 @@ sich hier nichts aus.
 - when: Plötzlich: hängender Mundwinkel, kraftloser Arm, verwaschene Sprache, Sehstörung oder stärkster Kopfschmerz aus dem Nichts.
 - callFirst: true
 - drawing: face
-- chart: true
 - source: Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)
 
 ### steps
@@ -715,7 +688,6 @@ sich hier nichts aus.
 - title: Herzinfarkt
 - when: Druck, Enge oder Schmerz in der Brust, länger als ein paar Minuten – oft mit Atemnot, Übelkeit, kaltem Schweiß und Angst.
 - callFirst: true
-- chart: true
 - source: Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)
 
 ### steps
@@ -739,7 +711,6 @@ sich hier nichts aus.
 - group: illness
 - title: Krampfanfall
 - when: Jemand stürzt, wird steif und zuckt, oft mit verdrehten Augen und Speichel am Mund.
-- chart: true
 - source: Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)
 
 ### steps
@@ -768,7 +739,6 @@ sich hier nichts aus.
 - title: Allergischer Schock
 - when: Nach Stich, Nuss, Medikament oder Lebensmittel: Quaddeln, schwellendes Gesicht, pfeifende Atmung, Engegefühl im Hals, Kreislaufzusammenbruch.
 - callFirst: true
-- chart: true
 - source: Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC)
 
 ### steps
@@ -790,7 +760,6 @@ sich hier nichts aus.
 - group: illness
 - title: Asthmaanfall
 - when: Pfeifende, schwere Atmung und Enge in der Brust.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Asthma attack"
 
 ### steps
@@ -810,7 +779,6 @@ sich hier nichts aus.
 - group: illness
 - title: Unterzuckerung
 - when: Bekannter Diabetes, dazu Zittern, Schwitzen, Verwirrtheit oder plötzliche Gereiztheit.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Diabetic emergency (hypoglycemia)"
 
 ### steps
@@ -841,7 +809,6 @@ frische Luft. Warmer Dampf kommt dort nicht mehr vor; dass feuchte Luft
 - group: illness
 - title: Pseudokrupp
 - when: Ein Kind wacht nachts mit bellendem Husten und pfeifendem Einatmen auf.
-- chart: true
 - source: Berufsverband der Kinder- und Jugendärzte (kinderaerzte-im-netz.de), Bundesinstitut für Öffentliche Gesundheit (kindergesundheit-info.de), IQWiG (gesundheitsinformation.de)
 
 ### steps
@@ -865,7 +832,6 @@ frische Luft. Warmer Dampf kommt dort nicht mehr vor; dass feuchte Luft
 - group: illness
 - title: Drohende Ohnmacht
 - when: Schwarz vor Augen, blass, schwindlig – noch bei Bewusstsein.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Feeling faint"
 
 ### steps
@@ -884,7 +850,6 @@ frische Luft. Warmer Dampf kommt dort nicht mehr vor; dass feuchte Luft
 - group: illness
 - title: Fieber
 - when: Erhöhte Temperatur, Frösteln, Schwäche.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Fever"; S3-Leitlinie „Fiebermanagement bei Kindern und Jugendlichen" (DGKJ, 2025)
 
 ### steps
@@ -904,7 +869,6 @@ frische Luft. Warmer Dampf kommt dort nicht mehr vor; dass feuchte Luft
 - group: illness
 - title: Geburt ohne Hilfe
 - when: Die Wehen kommen, und Rettungsdienst oder Hebamme sind nicht da oder kommen nicht durch.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Emergency childbirth"
 
 ### steps
@@ -931,7 +895,6 @@ frische Luft. Warmer Dampf kommt dort nicht mehr vor; dass feuchte Luft
 - group: environment
 - title: Unterkühlung
 - when: Zittern, kalte blasse Haut, Verlangsamung, Verwirrung – nach Kälte, Nässe oder Wind. Hört das Zittern auf, wird es gefährlich.
-- chart: true
 - source: Erste-Hilfe-Leitlinien 2025 des European Resuscitation Council (ERC); DRK
 
 ### steps
@@ -954,7 +917,6 @@ frische Luft. Warmer Dampf kommt dort nicht mehr vor; dass feuchte Luft
 - group: environment
 - title: Hitzeerschöpfung und Hitzschlag
 - when: Nach Hitze oder Anstrengung: Schwäche, Kopfschmerz, Übelkeit. Kommt heiße trockene Haut, Verwirrung oder Bewusstlosigkeit dazu, ist es ein Hitzschlag und lebensbedrohlich.
-- chart: true
 - source: Erste-Hilfe-Leitlinien 2025 des ERC; DRK; Bundeszentrale für gesundheitliche Aufklärung
 
 ### steps
@@ -977,7 +939,6 @@ frische Luft. Warmer Dampf kommt dort nicht mehr vor; dass feuchte Luft
 - group: environment
 - title: Vergiftung
 - when: Etwas wurde geschluckt, eingeatmet, verschüttet oder in die Augen bekommen, das dort nicht hingehört.
-- chart: true
 - source: Giftinformationszentren der Länder, Bundesinstitut für Risikobewertung; DRK
 
 ### steps
@@ -1025,7 +986,6 @@ Kummer, beide kostenfrei und rund um die Uhr.
 - group: environment
 - title: Erfrierungen
 - when: Weiße, harte, gefühllose Stellen an Fingern, Zehen, Nase oder Ohren.
-- chart: true
 - source: DRK; International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Frostbite"
 
 ### steps
@@ -1053,7 +1013,6 @@ Kummer, beide kostenfrei und rund um die Uhr.
 - group: environment
 - title: Austrocknung
 - when: Nach Durchfall, Erbrechen, Fieber oder Hitze: Durst, wenig und dunkler Urin, Schwäche.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Dehydration"
 
 ### steps
@@ -1077,7 +1036,6 @@ Kummer, beide kostenfrei und rund um die Uhr.
 - group: mentalDistress
 - title: Psychische Erste Hilfe
 - when: Jemand ist nach einem Unglück verstört, erstarrt oder außer sich. Diese Seite gilt für alle folgenden.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Psychological first aid" (Look – Listen – Link nach der WHO)
 
 ### steps
@@ -1111,7 +1069,6 @@ Kummer, beide kostenfrei und rund um die Uhr.
 - group: mentalDistress
 - title: Suizidgedanken
 - when: Jemand sagt oder zeigt, dass er nicht mehr leben will.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Suicidal ideation"; Rufnummern der TelefonSeelsorge Deutschland und der Nummer gegen Kummer
 
 ### steps
@@ -1148,7 +1105,6 @@ Kummer, beide kostenfrei und rund um die Uhr.
 - group: mentalDistress
 - title: Angst und Panikattacke
 - when: Herzrasen, Atemnot, Enge in der Brust, Todesangst – und nach Minuten geht es von selbst zurück.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Anxiety and panic"
 
 ### steps
@@ -1180,7 +1136,6 @@ Kummer, beide kostenfrei und rund um die Uhr.
 - group: mentalDistress
 - title: Nach einem schweren Erlebnis
 - when: Kurz nach Unglück, Unfall oder Gewalt – bei Betroffenen und bei Helfern.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Traumatic event"
 
 ### steps
@@ -1206,7 +1161,6 @@ Kummer, beide kostenfrei und rund um die Uhr.
 - group: mentalDistress
 - title: Akute Trauer
 - when: Jemand hat gerade erfahren, dass ein Mensch gestorben ist.
-- chart: true
 - source: International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Acute grief"
 
 ### steps

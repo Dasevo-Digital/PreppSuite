@@ -1,5 +1,11 @@
 """Corrections to supplied first aid charts, applied by `infographic.py`.
 
+OBSOLETE since #172 (December 2026): the drawn charts have left the app,
+and `assets/first_aid/de/` no longer exists. Kept for the record of how
+the charts were made and corrected; nothing runs it any more, and the
+guides no longer accept `- chart: true`. The pictures the guides show
+now are listed in `assets/first_aid/SOURCES.md`.
+
 A chart comes as a finished picture from outside this repository. When
 one is right except for a few words, the words are corrected here rather
 than the chart kept out, and the correction is written down rather than
