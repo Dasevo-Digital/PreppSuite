@@ -113,12 +113,16 @@ count it prints was 115 for 2.5.7, with the Xapian DLL that has gone since
 
 **No GPL code in the packages** (#186). The app is under the PolyForm
 Strict licence, which forbids what the GPL requires of a combined work, so
-nothing GPL-licensed may be linked into what is shipped. Until 2.5.7 the
-desktop packages carried xapian-core (GPL-2.0-or-later) to read the
-full-text index inside Kiwix archives; 2.5.8 took it out, and the app's
-own index stems instead. Before adding a native library, check its
+nothing GPL-licensed may be linked into what is shipped. The one kind of
+exception is a runtime library under the GCC Runtime Library Exception:
+libstdc++ and libgcc are linked statically into the Windows translator DLL
+(#184), and that exception places no conditions on the program (#354).
+Until 2.5.7 the desktop packages carried xapian-core (GPL-2.0-or-later) to
+read the full-text index inside Kiwix archives; 2.5.8 took it out, and the
+app's own index stems instead. Before adding a native library, check its
 licence: MIT, BSD, Apache, MPL and LGPL used as a system library are fine,
-GPL is not.
+GPL is not. Then put its licence text into `assets/licenses/` and the list
+in `lib/core/third_party_licenses.dart` (#354).
 
 **After every release, put this Mac back in order** — the machine that
 builds is also the machine that uses the app, and a build leaves copies
@@ -244,9 +248,13 @@ chain and the local handover each used to spell it out, and the copies
 drifted: the folder's rebuilt the profile by hand and left the children and
 the pets behind. "Replace" deletes this device's rows inside the move
 (`discardOwnRows`), and the caller only moves once it holds what it is
-moving into — the folder read and checked, the other device's rows
-applied. Deleting first used to leave a device with nothing whenever the
-join or the handover then failed. Merging a handover still moves first,
+moving into — the folder opened here and a state of the other household
+read from it (#313), the other device's rows applied. Deleting first used
+to leave a device with nothing whenever the join or the handover then
+failed. The move also settles the household settings: "replace" forgets
+this device's own, "merge" puts them below the other household's, and
+every road applies the other household's settings after the move (#313).
+Merging a handover still moves first,
 because the offer is read under the new id; that loses nothing. The move
 takes turns with `HouseholdProfileController.forHousehold` and `forget`
 (`HouseholdTurns`, #397): work for one household that starts on its own
@@ -285,7 +293,10 @@ everything again; so does every start of the app.
 **Publishing acknowledges exact row versions, never a wall-clock cutoff.**
 Only the client ids and timestamps actually included in the uploaded snapshot
 may have `dirty` cleared. Edits made during the write remain pending, even
-when the logical timestamp leads the clock.
+when the logical timestamp leads the clock. A row left out of the file --
+health data in a folder in the clear (#428) -- therefore stays dirty, and
+the check for something to publish leaves such rows out, or every run
+would write the same file again.
 The native storage channel must throw on any failed write, including missing
 handles, directories or streams and coordination/close errors. A writable
 preflight does not promise that the later write will work. macOS checks this
@@ -322,7 +333,8 @@ map, so the two disagreed about the same place.
 `test/live/offline_map_labels_test.dart` checks the archive instead.
 
 **The offline map only renders an OpenMapTiles-schema archive.** The style
-is `ProvidedThemes.lightTheme()` from `vector_tile_renderer`, which reads
+is `lightThemeData()` from `vector_tile_renderer` (darkened or not, through
+`mapThemeProvider`), which reads
 layer names like `water` and `transportation`; a Protomaps-schema archive
 holds the same data under different names and would draw nothing.
 `OfflineMapController` checks the archive's own `vector_layers` and refuses
@@ -390,8 +402,9 @@ for. That asymmetry is the whole reason the order is fixed.
 
 **Cancelling a map download pauses it.** `MapAreaDownloader` calls
 `writer.close()` rather than `abandon()` on the way out, and the session
-file stays; only `discard()` and starting a new download delete the
-working files. A country is over an hour of tiles, so treating a
+file stays; only `discard()`, starting a new download and a download
+stopped at its provider's byte limit (#427) delete the working files. A
+country is over an hour of tiles, so treating a
 cancellation as "start again" would mean the feature never finished for
 anything larger than a town.
 
@@ -399,9 +412,11 @@ anything larger than a town.
 gives each ring a band of zoom levels — the country coarse on the
 outside, the chosen place at full detail — and searches for the deepest
 bands that fit the budget, preferring the inner rings. That is what makes
-a whole country possible at all: Germany flat at zoom 14 is 319,812
-tiles, staggered around Hannover it is 85,063 with every street in
-Niedersachsen still in it. A ring its neighbour already covers to the
+a whole country possible at all, with the user's own MapTiler key: Germany
+flat at zoom 14 is 319,812 tiles, staggered around Hannover it is 85,399
+with every street in Niedersachsen still in it. Where no arrangement
+brings the innermost ring to the deepest level, it gives up levels too,
+rather than there being no plan (#427). A ring its neighbour already covers to the
 deepest level drops out, or the plan would hold a level back for a town
 that its state already contains. The world base under the rings is
 fetched but is not the map's area: the plan's box, the header and the
@@ -410,16 +425,20 @@ covers reads `PmTilesArchive.bounds`, never the header fields.
 
 **The tile limit is a request budget, never a storage one.** The app must
 work offline, so the archive may be as large as the device allows; what
-is rationed is how many times a public tile server is asked. Anything
-that reads the limit as "how much disk to use" has it backwards.
+is rationed is what a tile server is asked for — how many tiles, and for
+OpenFreeMap how many bytes one download fetches (#427). Anything that
+reads the limit as "how much disk to use" has it backwards.
 
-**The tile limit is where "a Bundesland at full detail" is decided.** It
-is set to 100,000 so that every German state fits at zoom 14 — the
-largest, Bayern, is 68,028 tiles by Nominatim's bounding box — and a
-country does not: Germany would be 319,812, some fourteen gigabytes and
-as many requests as tiles, against a server run for other people. Moving
-it changes which places the feature can promise, so move it with the
-numbers in `docs/karte-offline.md`.
+**The tile limit is where "a Bundesland at full detail" is decided — with
+the user's own key.** `MapAreaDownloader.tileLimit` is 100,000 so that
+every German state fits at zoom 14 — the largest, Bayern, is 68,028 tiles
+by Nominatim's bounding box — and a country does not: Germany would be
+319,812, some fourteen gigabytes and as many requests as tiles, against a
+server run for other people. It is MapTiler's budget. OpenFreeMap allows
+3,000 tiles and 50 MB a download since 24 November 2026
+(`OpenFreeMapTerms`, #427), which is a town at full detail and its state
+to zoom 10. Moving either changes which places the feature can promise,
+so move it with the numbers in `docs/karte-offline.md`.
 
 **A downloaded map must copy the source's `vector_layers` into the
 archive's metadata.** That list is how `_schemaLooksRight` tells an
@@ -472,9 +491,10 @@ date it was last checked, and the later one wins, so a restore onto a
 device somebody kept using cannot wind the plan back. Crisis mode is not
 in the plan at all — see below.
 
-`preparednessHubV1` and `personalMapPlaces.v1` are `deviceOnly` in the carried
-settings. Neither setup nor synchronization accepts them from another device,
-including values from older senders. The local backup retains both. Old
+`preparednessHubV1`, `personalMapPlaces.v1` and, since #315,
+`nearbyEmergencyContacts` are `deviceOnly` in the carried settings. Neither
+setup nor synchronization accepts them from another device, including values
+from older senders. The local backup retains them. Old
 comparison baselines are filtered through the same boundary before use.
 
 Settings have versioned deletions (`deleted: true`, no `v` field); an older
@@ -525,8 +545,9 @@ that reason (`OutageClockStore.saveFill`), and "the power is off now"
 keeps a clock another device started first: the earlier start is the
 truer one, and a later one would give the food more time than it has.
 The screens are the energy plan, the blackout clock, the check-in
-contacts, the drills, the heavy rain answer and the Autobahnen; a new one
-that holds a carried setting joins them.
+contacts, the drills, the heavy rain answer, the Autobahnen and the
+emergency directory's nearby contacts (#342); a new one that holds a
+carried setting joins them.
 
 The same writes go past every side effect a store has. The station
 stores drop the kept reading when the station is changed on this
@@ -581,8 +602,9 @@ A base left behind would have been worse: at the first exchange in
 another household it reads every old value as deleted here and sends
 that on. `carried_settings_stores_test` writes every key through its
 store and expects only the setup-only ones to survive. The shelter cache
-goes too (#255): its keys say, to a square kilometre, where somebody
-searched. It also keeps at most ten areas and drops what is past its week
+goes too (#255): it says, to a square kilometre, where somebody searched,
+which is also why it is one sealed value since #342 rather than a key per
+area. It also keeps at most ten areas and drops what is past its week
 when it saves, where until then nothing ever removed an entry.
 
 **The snapshot format in `device_snapshot.dart` is a contract, not a dump.**
@@ -865,26 +887,21 @@ parents. The BBK declined the use of its "Max und Flocke" comics
 on 2026-10-01, so nothing of theirs may go into the repository or a
 package, and a link or embed was ruled out as well.
 
-**A first aid chart repeats its guide and never says anything else.** A
-chart is one picture with the steps drawn in (`assets/first_aid/de/`,
-`tool/first_aid/infographic.py`); it carries words, so it belongs to one
-language, and where there is one it takes the line drawing's place. The
-text is what was checked against the guidelines. Before a chart goes in,
-every instruction drawn into it is read against its guide, and one that
-gives a different time, position or prohibition stays out until it is
-redrawn, and so does one whose wording is garbled or misspelt into
-another meaning. A chart that is right but for a few words or one
-picture gets them corrected in `tool/first_aid/chart_patches.py`: the
-words set anew, a wrong picture crossed out with the charts' own
-prohibition sign or covered by a plain drawing that says the right
-thing. Each correction is keyed to the SHA-256 of the exact picture it
-was measured on, so a redrawn picture is checked afresh rather than
-patched blind. Since 2026-10-12, all 46 guides have a chart; the
-corrections are listed in `docs/erste-hilfe.md`. The recovery
-position's, for which none was supplied, is drawn here by
-`tool/first_aid/recovery_position_chart.py` after the others' model, and
-holds to the same rule: the guide's steps, nothing beyond them. Leaving
-something out is allowed: the steps are right underneath.
+**A first aid picture repeats one step of its guide and never says
+anything else** (#172). The drawn charts are gone: they failed review
+after review on the pictures themselves and were rejected at acceptance.
+The guides now show pictures by others under free licences, listed in
+`first_aid/application/first_aid_images.dart` and recorded file by file
+in `assets/first_aid/SOURCES.md`. They carry no words, so German and
+English share them. Before a picture goes in it is looked at against its
+guide's steps, and one that shows a different posture, hand position or
+technique stays out — the one free picture for shock did. An action
+picture takes the line drawing's place; a pictogram only names the topic.
+A share-alike picture is shown as published, scaled down and stored as
+WebP, never cropped, recoloured or written on, and every picture is
+credited on the licence page. The steps are what was checked against the
+guidelines; leaving something out is allowed, because they are right
+underneath.
 
 **First aid works on a fresh install with no network, no download and no
 setting.** That is the whole reason it is its own feature rather than a
@@ -1081,7 +1098,8 @@ lib/features/<feature>/
 
 `features/maps/` is the offline map: a hand-written PMTiles v3 reader, a
 `VectorTileProvider` over it, and the layer that falls back to
-OpenStreetMap's raster tiles when no archive is configured.
+OpenFreeMap's vector tiles, drawn in the same style, when no archive is
+configured or the map is switched online (#424).
 
 `features/knowledge/` is the offline encyclopedia: a hand-written ZIM
 reader, a loopback HTTP server in front of it, and a WebView pointed at
@@ -1134,9 +1152,15 @@ build needs `build_ios.sh` run before `xcodebuild`, or it goes without.
 <version>` checks out the tag into a worktree of its own, builds the
 device framework and an App Store archive, and refuses it without the
 right version and build number (taken from the tag's pubspec, as
-`release.sh` does), the translator, the widget, both privacy manifests or
-the time-sensitive entitlement; `--upload` then exports it to App Store
-Connect for internal testers only. Team id and API key live in the login
+`release.sh` does), the store build's defines in `Generated.xcconfig`, the
+translator, the widget, both privacy manifests or the time-sensitive
+entitlement. Every archive is a store build (`PREPPSUITE_STORE=true`,
+#426), with the privacy notes' address from the keychain where there is
+one. `--upload` then exports it to App Store Connect for internal testers
+only; `--upload-store` exports it without `testFlightInternalTestingOnly`,
+so it can go to review and to external testers, and refuses to without
+the address or without `ITSAppUsesNonExemptEncryption` in the archive.
+Team id and API key live in the login
 keychain, never here, the key base64-encoded: `security -w` hands back a
 secret with line breaks in it as hex, and a `.p8` file has several. The
 key is a file only for the length of the run. The privacy manifests
@@ -1185,7 +1209,8 @@ channel, `==`/`!=`, `||`/`&&`) and a record in any other shape is passed
 over. See [`docs/uebersetzer-offline-plan.md`](docs/uebersetzer-offline-plan.md).
 
 `features/first_aid/` is the instructions, the drawings the app paints
-itself, the compression pacer and the optional video pack. It is the only
+itself, the pictures by others beside them (#172), the compression pacer
+and the optional video pack. It is the only
 feature that is fully usable the moment the app is installed. See
 `docs/erste-hilfe.md`.
 
@@ -1448,7 +1473,10 @@ tree; the test suite deliberately targets that layer rather than the UI.
   switched over yet loses nothing: its rows wait in its own database, and
   a plain file of its own in a sealed folder makes its next run publish
   regardless of `dirty`. Such files are not counted as skipped, so they do
-  not turn into `unsupportedVersion`.
+  not turn into `unsupportedVersion`. They are named in
+  `SharedFolderSyncResult.plainDevices`, the card counts them, and on
+  request `deletePlainDeviceFiles` removes another device's file that is
+  still plain (#342).
 - **`HouseholdPlans.clientId` is the household id, not a generated one.**
   Every other table follows "a client id is generated once, on one
   device"; the plan deliberately does not, because it is a single record
@@ -1460,13 +1488,14 @@ tree; the test suite deliberately targets that layer rather than the UI.
   win — and `_syncableTableNames` must not list it, because that list is
   read by the schema-6 repair, which runs before schema 10 creates the
   table.
-- **`HouseholdMembers` is health data and the only table that is.** It
-  travels through the shared folder like every other row, which is why
-  the folder can be encrypted at all — the emergency-card screen says
-  which of the two states the household is in before anyone types a
-  diagnosis into it. Unlike the plan, its client ids are generated: these
-  are many rows, each created on one device, so `adoptHouseholdId`
-  re-stamps them the ordinary way.
+- **`HouseholdMembers` is health data, and so is a stock row that is a
+  medicine somebody takes** (`health_data.dart`). Both travel through a
+  sealed shared folder like every other row and stay out of one in the
+  clear (#428); the emergency-card screen says which of the two states
+  the household is in before anyone types a diagnosis into it. Unlike the
+  plan, the cards' client ids are generated: these are many rows, each
+  created on one device, so `adoptHouseholdId` re-stamps them the
+  ordinary way.
 - **macOS ties every permission to the code signature, not to the bundle
   id.** The designated requirement of an ad-hoc signed app is a `cdhash`
   — a fingerprint of that exact binary — so every build is a different
@@ -2140,7 +2169,8 @@ cellar, quietly.
 The chain is deliberately **not** encrypted, and that is only defensible
 because a picture on a screen can only be filmed by somebody present. The
 same payload over radio, network or a file must be encrypted -- the
-snapshot carries the emergency cards.
+snapshot carries the emergency cards -- or leave the health data out, as
+a shared folder in the clear does since #428.
 
 **Two things travel beside the snapshot.** What both roads that reach a
 second device now send is a *superset* of the snapshot JSON, not a wrapper
@@ -2591,8 +2621,9 @@ Fällen weiß die App, welcher Fall vorliegt:
   gezeigten Ausschnitts es überhaupt hat. Ein Auszug endet an seinem Rand;
   darüber hinauszuschauen ist das Normale und nichts, worauf man warten
   könnte.
-* `BaseMapLayer` meldet fehlgeschlagene Netzkacheln an
-  `onlineTileFailures`. Das kann sich von selbst erledigen.
+* `OpenFreeMapTileProvider` meldet fehlgeschlagene Netzkacheln an
+  `onlineTileFailures`, `onlineMapReadyProvider` eine Beschreibung, die nicht
+  kam (#424). Das kann sich von selbst erledigen.
 
 `MapCoverageNotice` sagt es und bietet jeweils die andere Quelle an. Ohne
 das wird aus "die Karte lädt nicht" ein Abend am falschen Ende des Hauses:
@@ -2659,7 +2690,10 @@ Rundung: die Ecken kosten so keine Clip-Ebene je Zeile.
 Systems; Noto Sans ist nur für PDFs dabei), Unschärfe, Verläufe über ganze
 Flächen, Schatten außer dem einen am schwebenden Knopf, Ebenen mit
 Deckkraft, Bilder als Dekoration. Alles davon kostet Grafikspeicher oder
-Akku, auf dem Bildschirm, den jemand im Stromausfall offen hat.
+Akku, auf dem Bildschirm, den jemand im Stromausfall offen hat. Die
+Piktogramme der Erste Hilfe (#172) sind keine Dekoration: Sie benennen das
+Thema einer Anleitung, sind 192 Pixel groß und werden in der Größe
+dekodiert, in der sie stehen.
 
 **Eine Karte beantwortet eine Frage.** Die Hauptkarte der Übersicht trug die
 Warnung und dazu, ob Karte und Wissen da sind, und nahm ein Drittel des
@@ -2862,21 +2896,24 @@ Weiß geht nicht auf reines Schwarz und Schwarz nicht auf reines Weiß
 (`clamp(0.06, 0.90)`). An den Enden verschluckt es die Haarlinien
 zwischen zwei Flächen, und die sind es, die eine Karte lesbar machen.
 
-Zwei Dinge, die dabei in Kauf genommen sind:
+Eines ist dabei in Kauf genommen:
 
 * **Ein Implementierungs-Import.** `lightThemeData()` wird vom Paket nicht
   exportiert, nur das fertige helle `Theme`. Die Alternative wäre, sechzig
   Kilobyte Stil ins Repository zu kopieren, wo sie still gegen das Paket
   veralten; so ist eine Änderung ein Übersetzungsfehler.
-* **Die Rasterkacheln werden nur gefiltert.** OpenStreetMap liefert ein
-  Kachelbild, keinen Stil — da gibt es nichts zu drehen, also läuft
-  `darkModeTileBuilder` darüber. Schlechter als der Vektorweg, und besser
-  als das hellste Rechteck auf dunklem Grund.
+
+Die Onlinekarte wird seit #424 genauso gedreht: Sie kommt als Vektorkacheln
+von OpenFreeMap und läuft durch denselben Stil (`onlineMapThemeProvider`).
+Der Filter `darkModeTileBuilder` über fertigen Rasterkacheln ist weg.
 
 `mapThemeProvider` ist eine Familie über die Helligkeit, damit jeder Stil
 einmal gelesen und dann behalten wird. Sechzig Kilobyte durch den
 `ThemeReader` bei jedem Themenwechsel wären ein Ruckler jedes Mal, wenn
-die Sonne untergeht.
+die Sonne untergeht. Die Kartenebene nimmt `archiveMapThemeProvider`, eine
+Familie über Helligkeit und Archiv, die das Theme von hier mit dem
+Fingerabdruck des Archivs in der Id weitergibt (#427, siehe „Gerenderte
+Kacheln tragen das Archiv im Schlüssel“).
 
 
 ### Zwei Ampeln, und niemals eine
@@ -2962,8 +2999,9 @@ dunkel, weil jemand im Zug das Telefon umgestellt hat. Die reisen weiter
 Liste nur, damit die eigene Datensicherung dieses Geräts es mitnimmt
 (`readBackupHousehold`, `restoreBackupSettings`). Keine Übergabe und kein
 Abgleich liest es, und was ein älteres Gerät davon noch schickt, wird
-verworfen. Das sind die eigenen Orte der Karte (#231, siehe „Ein
-Treffpunkt auf der Karte bleibt auf dem Gerät").
+verworfen. Das sind der Krisenplan, die eigenen Orte der Karte (#231,
+siehe „Ein Treffpunkt auf der Karte bleibt auf dem Gerät") und seit #315
+die nahen Notfallkontakte.
 
 **Die Zeilen zuerst, die Einstellungen danach.** Eine Einstellung, die
 sich nicht speichern lässt, darf die Zeilen nicht kosten: `readSynced-`
@@ -3126,10 +3164,13 @@ Lesen verschlüsselt zurückgeschrieben, und ohne Schlüssel wird geschrieben
 wie vorher. Die Migration ist der normale Gebrauch der App.
 
 Verschlüsselt sind: Profil, Warnregionen, persönliche Orte, Krisenplan,
-Dokumentliste und der Ordnerschlüssel. Absichtlich **nicht**: Sprache,
+Dokumentliste, der Ordnerschlüssel, die Lebenszeichen-Kontakte, die
+Starkregen-Auskunft, die letzten Suchen nach Defibrillatoren und
+Notfallpunkten, die nahen Notfallkontakte, der Tageslicht-Ort und der
+Schutzraum-Zwischenspeicher (#342). Absichtlich **nicht**: Sprache,
 Farbschema, Benachrichtigungsschalter und die Zwischenspeicher öffentlicher
-Daten — die App muss einen Bildschirm zeichnen können, bevor sie irgendetwas
-geöffnet hat.
+Daten, soweit sie nicht verraten, wo gesucht wurde — die App muss einen
+Bildschirm zeichnen können, bevor sie irgendetwas geöffnet hat.
 
 **Ein mitgeführter Ordner wird nie versiegelt.** Er geht zum nächsten
 Rechner, der Schlüssel bleibt im Schlüsselbund dieses einen. Deshalb
@@ -3148,8 +3189,10 @@ Bildschirme später, sondern in `recoveryRequired`.
 **Was zwischen Geräten reist, reist im Klartext im verschlüsselten Kanal.**
 `carried_settings.dart` liest die privaten Schlüssel (`_privateSettings`)
 ebenfalls durch den Container, sonst bekäme die Gegenseite den Umschlag
-dieses Geräts, den sie nie öffnen kann. Für `personalMapPlaces.v1` gilt
-das nur noch in der eigenen Sicherung; an andere Geräte geht es nicht.
+dieses Geräts, den sie nie öffnen kann. Für `personalMapPlaces.v1` und
+`nearbyEmergencyContacts` gilt das nur in der eigenen Sicherung; an andere
+Geräte gehen sie nicht. Die Tageslicht-Koordinaten liest es als Zahl
+(`getDouble`), damit sie weiter als Zahl reisen (#342).
 
 
 ### Sicherungsformat 2, und der Weg zurück
@@ -3212,8 +3255,11 @@ nicht lesen.
 
 - **Privat wird verschlüsselt, öffentlich nicht.** Fotos und eigene Dokumente
   liegen in Stücken von 1 MiB unter AES-GCM. Jedes Stück ist über AAD an
-  seinen Eintrag und seinen Platz gebunden. Archive und Karte liegen im
-  Klartext, denn es sind dieselben Bytes, die jeder herunterladen kann. AES-GCM
+  seinen Eintrag und seinen Platz gebunden. Archive und eine
+  heruntergeladene Karte liegen im Klartext, denn es sind dieselben Bytes,
+  die jeder herunterladen kann. Eine Karte, die die App gebaut hat, ist es
+  nicht und liegt verschlüsselt (#342); welcher Eintrag versiegelt ist,
+  sagt die verschlüsselte Liste. AES-GCM
   in reinem Dart würde für eine Enzyklopädie den größten Teil eines Tages
   brauchen. Die Unversehrtheit sichert stattdessen ein **verschlüsselter Anhang
   je Eintrag** mit Index, Länge und SHA-256. Welche Archive ein Haushalt hat,
@@ -3229,9 +3275,11 @@ nicht lesen.
 - **Auswahl.** Vor dem Schreiben sind alle Teile angehakt. Fotos und Dokumente
   sind je eine Gruppe, Karte und jedes Archiv einzeln abwählbar. Beim
   Wiederherstellen ist nicht angehakt, was das Gerät schon lesbar hat
-  (`presentBackupFiles`, nach Name *und* Öffnen-Probe). Ein Eintrag gleichen
-  Namens, der sich nicht mehr öffnen lässt, macht dem wiederhergestellten
-  Platz.
+  (`presentBackupFiles`, nach Name *und* Öffnen-Probe). Ein Dokument,
+  Archiv oder eine Karte gleichen Namens, die sich nicht mehr öffnen
+  lassen, machen dem wiederhergestellten Platz; ein Dokument wird dabei
+  umgestellt und behält Fristen und Index. Ein Dokument gleichen Namens,
+  das sich öffnen lässt, bleibt (#315).
 - **Wohin.** Dokumente, Karte und Archive gehen in den Download-Ordner,
   Dokumente in den Unterordner `PreppSuite-Dokumente`. Erst als `.part`, nach
   bestandener Prüfung umbenannt, dann über `rememberStoragePath` und die
@@ -3244,7 +3292,8 @@ nicht lesen.
   **nach** den Zeilen, zu denen sie gehören.
 - **Nicht dabei** sind die Suchindizes. Sie sind aus den Dateien abgeleitet
   und mit dem Schlüssel dieses Geräts versiegelt. Eigene Dokumente, die
-  indiziert waren, werden beim Wiederherstellen neu indiziert.
+  indiziert waren, werden beim Wiederherstellen neu indiziert, wenn sie neu
+  in die Bibliothek kommen oder ihr umgestellter Eintrag keinen Index hat.
 - Eine Datei, die sich beim Schreiben nicht öffnen lässt (Platte nicht
   angesteckt), steht in der Liste ohne Bytes. Die Sicherung wird trotzdem
   fertig, und beide Seiten sagen, was fehlt.
@@ -3544,7 +3593,8 @@ Eintrag entfernen.
 **Store-Fassungen** baut man mit `--dart-define=PREPPSUITE_STORE=true`
 (`core/store_build.dart`). Sie lassen den Ko-fi-Link weg (#197), weil
 Apple und Google Trinkgeld nur über ihre eigene Bezahlung erlauben. Die
-bisherigen Pakete sind keine Store-Fassungen.
+Pakete aus `release.sh` sind keine Store-Fassungen. Jedes Archiv aus
+`tool/ios_testflight.sh` ist eine, auch das für interne Tester (#426).
 
 ### Extreme Warnungen haben unter Android einen eigenen Kanal
 
@@ -3979,7 +4029,9 @@ parallel one.
 - Vector map caches have a 16 MiB tile budget on mobile and 48 MiB on desktop,
   with 32/80 parsed entries and 2/4–8 render workers. Memory pressure recreates
   the renderer with 8 MiB, 16 entries and one worker. These are cache budgets,
-  not a bound on total process memory.
+  not a bound on total process memory. They hold for the online map too
+  (#424); its disk cache is the library's default (50 MB) in a folder of its
+  own, kept seven days rather than thirty.
 - ZIM clusters are limited to 64 MiB stored and decompressed. The LRU cluster
   cache holds at most four clusters and 32 MiB in total. Larger permitted
   clusters are returned uncached. Memory pressure clears the open archive's
@@ -4206,9 +4258,13 @@ Karte daneben zurück.
 **Karte und Position** (#292). Der Vektorkartenlayer hat das Archiv im
 Schlüssel, weil `vector_map_tiles` neue Kachelquellen nicht bemerkt; und
 `clearVectorTileDiskCache` leert `<temp>/.vector_map`, wenn ein anderes
-Archiv in Gebrauch geht, weil dessen Schlüssel kein Archiv kennt. „Meine
-Position“ bekommt von der Karte die ganze Messung mit Genauigkeit und
-Zeitpunkt, damit eine alte als alt erscheint. `describeError` erklärt
+Archiv in Gebrauch geht, weil dessen Schlüssel kein Archiv kennt. Flutters
+Bild-Cache erreicht beides nicht; seit #427 trägt deshalb auch die Id des
+Themes das Archiv (siehe „Gerenderte Kacheln tragen das Archiv im
+Schlüssel“). Die Onlinekarte hat einen eigenen Ordner,
+`<temp>/.vector_map_online`, den `clearVectorTileDiskCache` nicht leert
+(#424). „Meine Position“ bekommt von der Karte die ganze Messung mit
+Genauigkeit und Zeitpunkt, damit eine alte als alt erscheint. `describeError` erklärt
 `LocationUnavailableException` mit Worten statt mit dem Namen des Grundes.
 Die Karte liest gespeicherte Defibrillator- und Notfallpunkt-Suchen und
 eigene Orte neu, wenn ihr Tab wieder sichtbar wird.
@@ -4413,8 +4469,9 @@ bei 120/min liegt es unter der Grenze von drei Blitzen je Sekunde.
 
 **`amenity=shelter` ist Wetterschutz** (#338): Bushaltestellen und
 Grillhütten. Die Abfrage fragt es nicht mehr ab, und jeder `historic`-Wert
-außer `no` sowie `abandoned=yes` zählen als rot. Der Zwischenspeicher trägt
-deshalb `v2`, damit keine alten Treffer eine Woche stehen bleiben.
+außer `no` sowie `abandoned=yes` zählen als rot. Der Zwischenspeicher trug
+deshalb `v2`, damit keine alten Treffer eine Woche stehen bleiben; seit #342
+ist er der versiegelte Wert `shelterCache.v3`, in den `v2` übernommen wird.
 
 **110 ist die deutsche Polizei** (#339). Im Notfallbereich gibt es den Knopf
 nur bei `countryCode == 'DE'`. Vor der Sperre ist das Land nicht lesbar, dort
@@ -5015,7 +5072,9 @@ zusammen und verwarfen danach die eigenen Zeilen: Gewann die eigene Fassung,
 fehlte die Zeile danach ganz. Jetzt löscht
 `applyHouseholdSnapshot(…, replacing: true)` in derselben Transaktion vor
 dem Merge die Zeilen anderer Haushalte, deren Kennung der Snapshot bringt
-(`deleteRowsGivingWay`). Der Ordnerweg verwirft schon vor dem Lesen.
+(`deleteRowsGivingWay`). Der Ordnerweg verwirft vor dem Zusammenführen,
+aber erst, wenn sich der Ordner hier öffnen und ein Stand des anderen
+Haushalts lesen ließ (#313).
 
 #### Vorrat
 
@@ -5179,3 +5238,449 @@ sich alle lesen lassen. Wer eine weitere Stelle einführt, die sich eine
 gewählte Datei merkt, nimmt sie dort auf. Ordnerfreigaben gibt die native
 Seite nie zurück. `takePersistableUriPermission` steht in `try`: Ein
 Anbieter ohne dauerhafte Freigabe bringt die App nicht mehr zum Absturz.
+
+### Aus der Store-Vorbereitung vom 1. Dezember (#172, #313, #315, #341, #342, #354, #424–#428)
+
+#### Karte (#424, #427)
+
+**Die Onlinekarte kommt von OpenFreeMap, nie von den Kachelservern der
+OSMF** (#424). Deren Nutzungsregeln zählen eine öffentlich verteilte App als
+starke Nutzung, erlauben eine Sperre ohne Vorwarnung und verbieten das
+Vorabladen. OpenFreeMap erlaubt Apps ohne Schlüssel und Grenze und verlangt
+die Nennung in `mapAttributionOnline`. Die Onlinekarte ist deshalb derselbe
+`VectorTileLayer` wie die Offlinekarte, über `OpenFreeMapTileProvider`
+(`maps/application/online_map_tiles.dart`) und im selben Stil;
+`online_map_tiles_test` sucht in `lib/` nach `tile.openstreetmap.org` und
+`tile.osm.org`. Eine Kachelquelle, die die App von sich aus fragt, muss
+öffentlich verteilte Apps ausdrücklich erlauben, und ein Schlüssel kommt nie
+ins Repository; MapTiler bleibt Downloadquelle mit dem Schlüssel des Nutzers.
+
+**Online und offline teilen den Renderer, aber keinen Cache** (#424). Beide
+lesen die Quelle `openmaptiles`, und `vector_map_tiles` legt Kacheln nach
+Quelle, Theme-Id und Koordinaten ab. Mit einem Ordner und einer Id käme eine
+Kachel des Archivs online zurück und umgekehrt, die leeren jenseits des
+Archivrands eingeschlossen. Die Onlinekarte hat deshalb
+`onlineMapThemeProvider` (Id mit `-online`) und `<temp>/.vector_map_online`
+(`onlineVectorTileCacheFolder`), sieben Tage gültig, weil OpenFreeMap etwa
+wöchentlich neu baut und die Dateinamen den Bau nicht nennen.
+
+**Gerenderte Kacheln tragen das Archiv im Schlüssel** (#427). Flutters
+Bild-Cache gehört der ganzen App und überlebt die Ebene, und
+`vector_map_tiles` legt dort jede gezeichnete Kachel unter Id, Version und
+Quellenname des Themes ab. Nach einem Wechsel des Archivs zeigte die Karte
+die Bilder des alten, bis sie verdrängt waren; der Schlüssel der Ebene
+(#292) und das Leeren von `.vector_map` erreichen diesen Cache nicht. Die
+Ebene nimmt jetzt `archiveMapThemeProvider`, dessen Id einen Fingerabdruck
+der 127 Kopf-Bytes trägt (`PmTilesHeader.fingerprint`), für dieselbe Datei
+auch nach einem Neustart derselbe. Ein weiteres Theme für Vektorkacheln
+nimmt das Archiv ebenso in die Id.
+
+**Die Onlinekarte baut ihren Renderer erst, wenn OpenFreeMaps Beschreibung
+da ist** (#424). Der Kachelpfad trägt das Datum des Planetenbaus und steht
+im TileJSON, das eine Stunde gilt (`descriptionLifetime`, wie `max-age` des
+Servers). Bis dahin zeigt `BaseMapLayer` nichts, und
+`onlineMapReadyProvider` meldet einmal an `onlineTileFailures` und fragt
+alle 15 Sekunden neu (`onlineMapRetry`), damit sich eine offen gelassene
+Karte füllt, wenn das Netz zurückkommt. Eine im Renderer gescheiterte Kachel
+kommt erst wieder, wenn sie aus dem Bild geschoben wurde. 404 und 204 sind
+leere Kacheln, keine Störung.
+
+**Ein Widget-Test mit Onlinekarte braucht eine Beschreibung und am Ende drei
+Sekunden** (#424). HTTP antwortet dort mit 400, also entsteht ohne
+Beschreibung kein Renderer, und die übrigen Bildschirmtests laufen wie
+bisher. Wer den Renderer prüft, überschreibt `onlineMapTilesProvider` mit
+`fakeOnlineTiles()` und pumpt am Ende drei Sekunden, weil `VectorTileLayer`
+beim Aufbau einen Timer für `applyConstraints` startet. `cacheFolder` geht
+als `dynamic` an die Ebene, weil der Analyzer den Web-Stub der Bibliothek
+liest, in dem `Directory` ein `String` ist.
+
+**Jede Karte nennt, wer ihre Kacheln geliefert hat, mit einem einzigen „©“**
+(#424, #427). MapTiler verlangt „© MapTiler © OpenStreetMap contributors“,
+die Offlinekarte nannte nur OpenStreetMap und OpenMapTiles.
+`OfflineMapState.credit` (`mapCreditOf`) liest die `attribution`, die der
+Download aus dem TileJSON in die Metadaten übernimmt; `creditFrom` setzt die
+verlangte Zeile ein, wo das TileJSON den Anbieter nicht nennt. Jede Karte
+zeigt sie über `BaseMapAttribution`, auch die Vorschau in einer Warnung
+(`compact`, ausgeschrieben) und die Ortswahl (unten links, rechts liegt ihr
+Knopf). Die Texte tragen ihr „©“ selbst, und `TextSourceAttribution` setzt
+per Vorgabe eins davor („© © OpenStreetMap contributors“, und OpenFreeMap
+bekäme ein Urheberrecht, das es nicht beansprucht); deshalb
+`prependCopyright: false`.
+
+**Ein Download von OpenFreeMap hält sich an dessen Bedingungen vom
+24. November 2026** (#427). Seitdem darf ein Download höchstens 3.000
+Kacheln und 50 MB umfassen, mit vier gleichzeitigen Anfragen und einem
+eigenen User-Agent; die App lud bis zu 100.000 Kacheln am Stück. Die Zahlen
+stehen mit Datum in `OpenFreeMapTerms` (`tile_download_limits.dart`);
+`MapTileProvider.downloadLimits` gibt sie OpenFreeMap, MapTiler behält
+`MapAreaDownloader.tileLimit` ohne Bytegrenze, und ein `VectorTileSource`
+ohne `provider` gilt als OpenFreeMap, die strengere Quelle.
+`MapAreaDownloader.download` lehnt einen Plan über der Kachelgrenze vor der
+ersten Anfrage ab (`MapDownloadOverLimit`), nimmt höchstens
+`parallelRequests` Arbeiter und bricht ab, sobald
+`PmTilesWriter.fetchedLength` die Bytegrenze übersteigt. Jede neue Quelle
+und jeder neue Weg zum Kachelserver geht über diese Grenzen. Jede Anfrage
+eines Downloads, auch die nach der Beschreibung der Quelle, nennt App,
+Version und Zweck (`mapDownloadUserAgent`, ohne die Adresse einer Person);
+die Onlinekarte fragt unter ihrem eigenen
+(`OpenFreeMapTileProvider.userAgent`).
+
+**Gezählt wird, was über die Leitung kam, Kachel für Kachel** (#427).
+`fetchedLength` summiert die gzip-Länge jeder abgelegten Kachel, auch einer
+doppelten (das leere Meer), und `resume` übernimmt die Summe aus dem
+Journal. `dataLength` legt gleiche Kacheln einmal ab und läge zu niedrig,
+`bodyBytes` ist entpackt und das Zwei- bis Dreifache.
+
+**Ein Download über der Bytegrenze behält nichts, und ein alter über der
+Grenze wird nicht fortgesetzt** (#427). Fortsetzen hieße, mehr zu holen, als
+erlaubt ist, und was da ist, ist eine Karte ohne ihre tieferen Stufen: Der
+Downloader ruft `abandon()`, der Controller löscht `download.json`. Ein vor
+dem 24. November begonnener Download kann über der Grenze liegen; die Karte
+„Unterbrochener Download“ sagt dann, warum, und bietet nur Verwerfen an,
+außer mit MapTiler als Quelle.
+
+**Der Planer plant mit OpenFreeMap 1.111 Kacheln, nicht 3.000** (#427).
+`TileDownloadLimits.planBudget` ist das Kleinere aus Kachelgrenze und
+Bytegrenze durch `estimatedTileBytes` (45 kB, dieselbe Schätzung wie die
+Größenangabe des Bildschirms). Mit 3.000 hätte der Bildschirm „ungefähr
+135 MB“ neben „OpenFreeMap erlaubt 50 MB“ gezeigt, und der Download wäre auf
+halbem Weg abgebrochen. Die 45 kB sind nicht gemessen; sind sie zu hoch, ist
+`estimatedTileBytes` die Zahl, die man ändert. Unter dieser Grenze bringt
+schon für Berlin kein Plan den innersten Ring auf Stufe 14, deshalb gibt er
+Stufen ab (siehe „A map download is a plan of rings“). Der Bildschirm sagt,
+was seit wann erlaubt ist und wie viele Kacheln dieselbe Wahl mit eigenem
+MapTiler-Schlüssel wären.
+
+#### Erste Hilfe (#172)
+
+**Die Anleitungen zeigen fremde Bilder unter freien Lizenzen, und eine
+Anleitung ohne passendes freies Bild bleibt ohne** (#172). Die Regel steht
+unter „A first aid picture repeats one step of its guide“. `chart:` ist kein
+gültiges Feld mehr; der Generator lehnt es ab, statt ein Bild still
+wegzulassen. Ohne Bild bleiben Schock (das einzige freie Bild zeigt die
+Oberschenkel senkrecht ohne Unterlage statt die Beine etwa 30 cm hoch),
+Wiederbelebung bei Kindern (kein freies Bild mit Zwei-Daumen-Griff) und
+starke Blutung (kein freies Tourniquet-Bild); `first_aid_images_test` hält
+diese Entscheidungen fest.
+
+**Fremde Bilder werden gezeigt, wie sie veröffentlicht sind** (#172). Unter
+CC BY-SA ist Verkleinern und Umwandeln nach WebP eine technische Anpassung,
+Beschneiden, Umfärben oder Beschriften eine Bearbeitung. Ein Handlungsbild
+steht deshalb auch im dunklen Erscheinungsbild auf Weiß, und nur ein
+einfarbiges CC0-Piktogramm (`FirstAidImage.tintable`) wird in der Farbe der
+App gezeichnet. Die Lizenzseite nennt jede Datei unter „Abbildungen Erste
+Hilfe“ (`assets/licenses/first-aid-images.txt`, dazu CC BY-SA 3.0 und 4.0),
+die Großansicht Urheber und Lizenz, und `firstAidImageLabel` beschreibt
+jedes Bild in drei Sprachen, als `switch`, damit ein Bild ohne Beschreibung
+nicht kompiliert. Kein Bild zeigt ein rotes Kreuz oder einen roten Halbmond.
+
+**Drei CC0-Bilder zur Wiederbelebung sind unter Vorbehalt in der App**
+(#172). `CPR 10`, `CPR 5` und `AED 1` stehen auf Commons als CC0, eingestellt
+aber von einem anderen Konto als dem der Zeichnerin und ohne VRT-Ticket. Vor
+dem App Store muss die Freigabe bestätigt sein; sonst gehen die drei
+heraus, und `cpr-adult` zeigt wieder die Zeichnung der App.
+
+#### Datenschutz und Gesundheitsdaten (#425, #428, #342)
+
+**Die Datenschutzhinweise liegen als Asset in der App, und
+`docs/datenschutz.md` ist eine Kopie** (#425). App Review verlangt sie in
+der App, und eine App, die ohne Netz funktionieren soll, kann nicht auf eine
+Webseite verweisen. Der Text steht in `assets/privacy/{de,en,es}.md` und
+erscheint unter Über PreppSuite → Datenschutz (`PrivacyPolicyCard`, in jedem
+Build) und in der Suche, in jeder anderen Sprache englisch. `ArticleBlockView`
+zeichnet ihn; `parsePrivacyPolicy` kennt nur Überschriften, Absätze,
+`- `-Listen, `**fett**` und `` `code` ``, keine Links. Geändert wird zuerst
+die deutsche Asset-Datei, dann die Kopie unter der Pflege-Notiz in `docs/`,
+Englisch und Spanisch im selben Commit; `privacy_policy_text_test.dart` hält
+alle vier gleich gebaut. Gelesen wird mit `loadString(…, cache: false)`: Ein
+gecachtes Future aus einer früheren Testzone meldet sich in einem späteren
+Widget-Test nie, und `pumpAndSettle` läuft ab.
+
+**Jeder Host, den `lib/` nennt, steht in den Hinweisen, und keiner, den es
+nicht mehr nennt** (#425, #426). Bis 3.0.3 trug der Text „Stand 2.3.4“,
+während die App längst BKG, BfG, drei Landesdienste, Mozilla, GitHub und
+den Kiwix-Downloadserver fragte. Der Test liest die Hosts aus `lib/` (URLs,
+`Uri.https`, `host:`/`_host =`, Strings, die nur ein Hostname sind) und
+verlangt jeden in allen drei Texten in Backticks. Was der Code nennt, aber
+nie fragt, steht mit Grund in `notAsked`, und ein veralteter Eintrag dort
+lässt ihn scheitern; nennt der Text einen Host, den `lib/` nicht hat, muss
+er in `askedElsewhere` stehen. Ein neuer Netzabruf gehört deshalb im selben
+Commit in die drei Texte, in die Tabelle „Die Datenflüsse“ in
+`docs/app-store.md` und in den Hinweis auf dem Bildschirm, der ihn auslöst.
+Kommt er aus dem SDK des Dienstes statt aus eigenem Code, ist der Dienst
+nach Apples Definition Drittpartner, und die Datenschutzangabe im App Store
+ändert sich mit, wie bei `openfoodfacts`. Eine Adresse, die nur als Text
+erscheint (Quelle und Lizenz eines Erste-Hilfe-Bilds), steht in `notAsked`.
+
+**Der Verantwortliche steht nie im Repository** (#425). Es wird öffentlich
+gespiegelt, und `tool/repo_privacy_check.sh` weist jede E-Mail-Adresse ab.
+Der Abschnitt „Verantwortlicher“ sagt deshalb, verantwortlich sei, wer diese
+Fassung veröffentlicht, und wo Name und Anschrift stehen; die veröffentlichte
+Kopie außerhalb des Repositorys ersetzt ihn. Ihre Adresse kommt beim Bauen als
+`PREPPSUITE_PRIVACY_URL`, und nur wenn `privacyPolicyOnlineUri` sie annimmt
+(https mit Host), zeigt die Seite „Fassung im Netz“. `release.sh` gibt sie
+nicht mit, `tool/ios_testflight.sh` schon.
+
+**Gesundheitsdaten gehen nur durch einen versiegelten Ordner** (#428). Ein
+offener Ordner liegt auf einem iPhone meist in iCloud Drive, und die
+Gerätedateien trugen jede Notfallkarte und jedes Medikament im Klartext
+dorthin; Richtlinie 5.1.3(ii) erlaubt keine persönlichen Gesundheitsdaten in
+iCloud. Die Regel gilt auf allen Plattformen. Gesundheitsdaten sind
+(`sharing/application/health_data.dart`) jede Zeile von `household_members`,
+auch eine Löschmarke und die Karte eines Tiers, und eine Vorratszeile der
+Kategorie `medical` mit Tagesmenge, Karte (`memberId`) oder
+Rezept-Erinnerung (`refillLeadDays`). Die Schmerztabletten für irgendwann
+sind Vorrat und reisen, Tierfutter mit Tagesmenge ebenso. Entschieden wird
+an diesen Feldern, nie an Name oder Notiz, in Datenbank und Datei mit
+derselben Funktion (`medicineIsTaken`), mit Absicht weiter als
+`MedicationRange.inDailyUse`: Nach der Tagesmenge fragt das Formular nur bei
+täglicher Einnahme, und eine Karte nennt die Person. Übergabe, QR-Kette und
+Sicherung tragen weiter alles; sie sind verschlüsselt oder werden nirgends
+abgelegt.
+
+**Eine Klartextdatei lässt die Gesundheitsdaten weg, und Weglassen ist kein
+Löschen** (#428). `_publishIfNeeded` nimmt sie mit
+`DeviceSnapshot.withoutHealthData` heraus. Die zurückgehaltenen Zeilen
+bleiben `dirty`, und `_hasUnpublishedRows(healthData: false)` zählt sie nicht
+mit, sonst schriebe jeder Lauf dieselbe Datei neu und weckte alle zwei
+Minuten jedes Gerät. Eine Datei ohne Karten nimmt keinem Gerät seine, und
+eine gelöschte Karte reist so ebenso wenig. Versiegeln trägt alles nach: Der
+erste Lauf danach schreibt mit `republish`, jedes andere Gerät wegen seiner
+Klartextdatei im versiegelten Ordner.
+
+**Aus einer Klartextdatei kommen keine Gesundheitsdaten, auch keine Zeile,
+die hier welche ist** (#428). Der Ordnerlauf ruft
+`applyHouseholdSnapshot(…, healthData: false)` für jede Datei, die nicht
+versiegelt ist, entschieden an der Datei (`looksEncrypted`), weil eine
+Fassung vor #428 weiter alles hineinschreibt. Dazu fällt jede Vorratszeile
+weg, deren Kennung hier ein Medikament in Gebrauch ist
+(`_withoutMedicineTakenHere`, vor `mergeIncomingRows` in derselben
+Transaktion): Die Kopie des anderen Geräts ist dort Vorrat, nach einer
+Buchung aber neuer, und schaltete hier Tagesmenge, Karte und Erinnerung ab.
+Der Preis: Stellt das andere Gerät eine solche Zeile auf Vorrat zurück,
+kommt das erst mit dem Versiegeln an.
+
+**Die eigene Klartextdatei einer Fassung vor #428 wird einmal neu
+geschrieben** (#428). Alle ihre Zeilen waren sauber, nichts hätte das Gerät
+zum Schreiben gebracht, und die Karten lagen weiter in iCloud Drive.
+`_holdsHealthData` dekodiert die eigene Klartextdatei einmal je Länge und
+Hash (`_healthFree`) und erzwingt das Schreiben, solange sie
+Gesundheitsdaten hält. Dateien nicht aktualisierter Geräte bleiben; Abhilfe
+ist Versiegeln und „Klartextdateien löschen“. Versionsverläufe der Cloud
+löscht beides nicht.
+
+**Ein offener Ordner ist für Gesundheitsdaten keine Kopie mehr** (#428).
+„Neu einrichten“ mit dem Ordner als einziger Kopie (#311) bringt aus ihm
+keine Karten zurück, und „Ersetzen“ beim Beitritt (#313) verwirft die
+eigenen, ohne dass die des anderen Haushalts kommen; die kommen mit dem
+Versiegeln oder über eine Übergabe. Ordnerkarte, Notfallkarten und
+Einrichtung (`folderSetupIntro`) sagen das.
+
+**Ein versiegelter Ordner sagt, was darin noch im Klartext liegt** (#342).
+Die Karte sagte „nur versiegelte Dateien“, während die Klartextdatei eines
+Geräts, das nicht mehr mitmacht oder das Kennwort noch nicht hat, samt
+Notfallkarten lesbar im Ordner lag. Der Lauf nennt diese Geräte
+(`SharedFolderSyncResult.plainDevices`), und nach Rückfrage löscht
+`deletePlainDeviceFiles` ihre Dateien: erst nach erneuter Prüfung, dass der
+Ordner versiegelt ist, und nur, was beim zweiten Lesen noch Klartext ist.
+Ein Gerät, das noch dabei ist, verliert nichts: Seine Zeilen liegen in
+seiner Datenbank und kommen versiegelt, sobald es das Kennwort hat. Das ist
+die einzige Stelle, an der ein Gerät die Datei eines anderen anfasst.
+
+**Der Name des Haushalts steht im versiegelten Ordner versiegelt** (#342).
+`household.json` trägt dort `sealedName`, und `name` ist leer, damit eine
+ältere Fassung weiter eine Zeichenkette liest. `enable` und `found`
+schreiben ihn so; ein Gerät mit Schlüssel versiegelt den Namen eines älteren
+versiegelten Ordners einmal, mit demselben Salz und `check` und nur über die
+Datei, wie es sie gelesen hat. Gelesen wird beides
+(`HouseholdFile.nameWith(key)`). Beim Beitritt übernimmt ein Gerät den Namen
+nur, wenn es den Schlüssel schon hält. Das Land bleibt offen.
+
+**Nahe Notfallkontakte, Tageslicht-Ort und Schutzraum-Zwischenspeicher
+liegen versiegelt** (#342). Alle drei lagen im Klartext neben der
+Datenbank, der Zwischenspeicher als ein Schlüssel `shelterCache.v2.<Box>` je
+Gebiet, der auf den Meter sagte, wo jemand gesucht hatte. Die Kontakte gehen
+über `NearbyEmergencyContactStore` durch `PrivatePreferences`. Einen
+Schlüssel kann man nicht versiegeln, deshalb liegen alle Gebiete in einem
+Wert `shelterCache.v3`; `v2` wird bei der ersten Benutzung übernommen und
+gelöscht.
+
+**Eine Zahl in `PrivatePreferences` hat drei Formen, und nur `getDouble`
+liest alle** (#342). Versiegelt liegt sie als Dezimaltext im Umschlag
+(`getDouble`/`setDouble`/`compareAndSetDouble`), ohne Schlüssel und im
+mitgeführten Ordner als Double, und was eine frühere Fassung dort versiegelt
+hat, wird als Text zurückgeschrieben. Die Tageslicht-Koordinaten reisen
+weiter als JSON-Zahlen, ältere Geräte merken nichts. Wer eine solche Zahl
+roh liest, liest sie falsch.
+
+**Eine Karte, die die App gebaut hat, liegt verschlüsselt in der Sicherung**
+(#342). Sie ist das Land grob und der gewählte Ort in voller Auflösung, und
+ihr Kopf nennt die Box. Ob ein Eintrag versiegelt ist, steht in der
+verschlüsselten Dateiliste (`BackupFileEntry.encrypted`); ohne die Angabe
+gilt seine Art, wie bis 3.0.3. Versiegelt wird eine Karte, deren Metadaten
+als `name` `PreppSuite` (`builtMapName`, damit ein veröffentlichter Name)
+oder nichts nennen oder die sich nicht lesen lässt (`mapIsPrivate`); ein
+Ausschnitt eines anderen Herstellers bleibt Klartext wie die Archive.
+Ältere Fassungen finden bei einer versiegelten Karte den Hash falsch und
+lassen nur sie aus.
+
+**Ein Dokument ist ein PDF, ein EPUB oder eine Markdown-Datei, auf jedem Weg
+hinein und auf dem einen hinaus** (#342). Die Endungen prüfte nur der
+Dateiwähler, eine Sicherung kann aber von jedem kommen: Eine präparierte
+legte `Notfallplan.bat` als Dokument ab, und „Extern öffnen“ gab es dem
+System, das es unter Windows ausführt. `personalDocumentExtensions` gilt
+jetzt überall: `_restoreToFile` schreibt ein anderes Dokument nicht,
+`PersonalDocumentStore.add` wirft `UnsupportedDocumentType`, und
+`openPersonalDocument` gibt nur weiter, was nach Namen *und* aufgelöstem
+Pfad passt. Die Endung gilt, wie sie dasteht: `Plan.pdf.` ist kein PDF.
+Karten und Archive gibt die App nie nach außen und prüft sie nicht nach
+Endung; eine fremde Sicherung kann dort weiter eine Datei ablegen, die beim
+Übernehmen scheitert und liegen bleibt.
+
+#### Sicherung und Haushaltswege (#313, #315, #341)
+
+**„Ersetzen“ mit einem Ordner löscht erst, wenn der Ordner hier aufgeht und
+ein Stand des anderen Haushalts gelesen ist** (#313). `joinFolder` zog mit
+`discardOwnRows` um, ohne den versiegelten Ordner entsperrt zu haben; der
+erste Lauf endete mit `locked`, und wer das Kennwort nicht kannte, hatte
+keinen der beiden Haushalte mehr. Jetzt verlangt „Ersetzen“ einen Schlüssel,
+der die Prüfung des Ordners besteht (`needsUnlock`, `wrongPassphrase`), und
+mindestens eine Gerätedatei, die sich öffnen lässt und diesen Haushalt nennt
+(`folderHouseholdReadable`; Klartext im versiegelten Ordner zählt nicht),
+sonst `nothingReadable`. Ein Ordner, in den noch kein Gerät geschrieben hat,
+ist ein lesbarer leerer Stand. „Zusammenführen“ wartet nicht, es verliert
+nichts.
+
+**Ein Umzug lässt die Einstellungen des verlassenen Haushalts nicht über die
+des anderen siegen** (#313). `moveInto` ließ Werte und Vergleichsstand
+stehen, und der spätere Stempel gewann: Energieplan, Lebenszeichen-Kontakte
+oder eine gestoppte Stromausfall-Uhr des verlassenen Haushalts ersetzten die
+des anderen auf allen seinen Geräten. Jetzt regelt `_settleSettings` sie
+nach den Zeilen mit; ein Fehler kostet die Einstellungen, nie den Umzug.
+„Ersetzen“ ruft `forgetHouseholdSettings`. „Zusammenführen“ ruft
+`yieldHouseholdSettings`: Die Werte bleiben, gestempelt mit
+`settingsBroughtAlong`, und füllen nur Lücken, die der andere Haushalt nie
+gesetzt hat; seine Werte und Löschungen gewinnen. Jeder Weg wendet die
+Einstellungen des anderen Haushalts nach dem Umzug an, sonst vergäße der
+Umzug sie gleich wieder: `joinFolder` vor `syncNow`, die QR-Kette zwischen
+Zeilen und Einstellungen, `joinLocalHandover(replacing: true)` in
+`whenRowsAreIn`, ohne eigene Einstellungen zu schicken. Grenze: Füllen zwei
+nacheinander zusammengeführte Geräte dieselbe Lücke verschieden, behält jede
+Seite ihren Wert, bis jemand ihn ändert.
+
+**Zeilen aus Übergabe, QR-Kette und Sicherung gehen in den Ordner weiter**
+(#341). Sie blieben `dirty: false`: Teilten A und B einen Ordner und
+übergab C an B, erfuhr A von Cs Zeilen erst, wenn B etwas änderte.
+`applyHouseholdSnapshot` markiert jetzt jede übernommene Zeile (`passOn`);
+nur der Ordnerlauf übergibt `false`, denn was er liest, haben die anderen.
+
+**Fotos gelöschter Zeilen reisen nicht mehr, und der Start räumt sie weg**
+(#341). `_photoPaths` las auch Löschmarken, ihr Foto ging in jede Übergabe
+und Sicherung, und die Datei blieb für immer. Einmal je Start, wenn kein
+„Rückgängig“ mehr wartet, leert `deletePhotosOfDeletedRows` die Plätze
+gelöschter Zeilen, ohne `updatedAt` oder `dirty` zu berühren, und löscht die
+Dateien, die keine lebende Zeile irgendeines Haushalts mehr nennt. Die
+Aufräumung ist
+`PhotoFileWork.alone`, Übernahme und Fotoaustausch des Ordners sind
+`PhotoFileWork.share`; sie wartet, hält aber nur zurück, was während ihres
+eigenen Laufs beginnt, weil ein Ordnerlauf bei langsamer Cloud Minuten
+dauern kann und keine Übergabe dahinter warten darf.
+
+**Ein Foto, das sich hier nicht öffnen lässt, gilt nicht als vorhanden**
+(#315). Nach Schlüsselverlust und „Neu einrichten“ liegen die Fotos unter
+dem alten Schlüssel. Das Wiederherstellen übersprang die vorhandene Datei
+und zählte sie als wiederhergestellt, und `localPhotoNames` meldete sie
+einer Übergabe als vorhanden. Beide fragen jetzt `PhotoVault.opens`:
+Klartext ja, versiegelt ja, wenn der erste AES-GCM-Block mit dem Schlüssel
+dieser Installation wie ein Bild beginnt, sonst wird die ganze Datei
+versucht. Alles zu lesen kostete in reinem Dart Sekunden, und `GET /photos`
+hat acht. Eine Beschädigung hinter dem ersten Block weist erst `read` ab.
+Eine gleichnamige Datei, die sich nicht öffnen lässt, wird überschrieben.
+
+**Ein wiederhergestelltes Dokument verdrängt nur, was sich nicht öffnen
+lässt** (#315). Unter macOS bekommt jede gemerkte Datei, auch dieselbe, ein
+neues Lesezeichen; `addDocument` sah deshalb immer einen anderen Ort, ersetzte
+den Eintrag, und Gültigkeit, Erinnerung und Texterkennung fielen auf den
+Stand der Sicherung zurück. `takeRestoredDocument` geht vom Namen aus: Ein
+gleichnamiges Dokument, das sich öffnen lässt, bleibt allein; eines, das
+sich nicht öffnen lässt, wird umgestellt (`relocate`) und behält Fristen,
+Index und Lesestelle. Fristen der Sicherung kommen nur auf einen Eintrag
+ohne eigene (#257).
+
+**Nahe Notfallkontakte kommen mit der eigenen Sicherung zurück und
+verlassen das Gerät sonst nicht** (#315). Sie standen in keiner Sicherung.
+In `carriedSettings` sind sie jetzt `deviceOnly` und privat: Wo jemand in
+der Nähe des Haushalts wohnt, erfahren die anderen Geräte so wenig wie die
+Treffpunkte (#204). Die Sicherung spielt sie zurück, über einen bestehenden
+Haushalt nur, wenn hier keine stehen (#257), und „Haushalt löschen“ nimmt sie
+mit.
+
+#### Lizenzen (#354)
+
+**Was Flutter nicht sieht, trägt die App selbst in die Lizenzübersicht ein**
+(#354). Flutters Lizenzseite kennt nur die Dart-Pakete und die Engine. Was
+ein Build-Hook lädt (SQLite3 Multiple Ciphers, PDFium), was
+`native/translate` statisch bindet, was Gradle ins APK legt, was neben der
+Windows-`exe` liegt und die Datenquellen trägt
+`lib/core/third_party_licenses.dart` beim Start ein, jeweils nur auf den
+Plattformen, deren Paket es enthält. Bis 3.0.3 stand nichts davon da, obwohl
+BSD und Apache den Hinweis bei binärer Weitergabe verlangen. Die Texte
+liegen wörtlich unter `assets/licenses/`, aus den Quellen der gebauten
+Fassung, und werden erst gelesen, wenn die Seite aufgeht;
+`THIRD_PARTY_NOTICES.md` nennt dieselben Dateien, und
+`third_party_licenses_test` hält beide gegeneinander. Wer eine native
+Bibliothek, ein Maven-Paket, eine DLL, eine Schrift oder eine Datenquelle
+hinzufügt oder anhebt (PDFium-Zweig, `sqlite3`-Paket, Commit in
+`translate_source.sh`, PCRE2, Tesseract4Android), legt den Text der neuen
+Fassung dort ab und trägt ihn an beiden Stellen ein.
+`tool/repo_privacy_check.sh` lässt `assets/licenses/*.txt` aus, weil fremde
+Copyright-Zeilen Adressen tragen; anderes gehört nicht in diesen Ordner.
+
+#### Store-Bau und Prüfrichtlinien (#426)
+
+**Die `Info.plist` beantwortet die Exportkontrolle mit NO, solange der App
+Store Frankreich auslässt** (#426). Ohne den Schlüssel hielt App Store
+Connect jeden Bau an, auch für TestFlight. PreppSuite verschlüsselt nur mit
+veröffentlichten Standardverfahren, nur für die eigene Person und kostenlos:
+Massenmarkt, ohne Unterlagen. Dazu zählt HTTPS, denn `package:http` nimmt
+unter iOS `dart:io`, das TLS mit dem BoringSSL der Flutter-Engine macht; iOS
+prüft nur die Zertifikate. „HTTPS über das System, also ausgenommen“ gilt
+nur für `URLSession`. Frankreich verlangt für jede Verschlüsselung außerhalb
+des Betriebssystems eine Erklärung und kommt erst in die Verfügbarkeit, wenn
+sie genehmigt ist und ein Bau mit YES und
+`ITSEncryptionExportComplianceCode` bereitsteht. Mit NO fragt App Store
+Connect nicht nach, ein Fehler fiele also nicht auf.
+`ios_privacy_manifest_test` hält den Wert, `--upload-store` lädt kein
+Archiv ohne ihn hoch, und wer ein nicht genormtes Verfahren einbaut, ändert
+`docs/app-store.md` (Abschnitt 1) mit.
+
+**Unter iOS steht in `UIBackgroundModes` nur `fetch`** (#426). Der
+Warnungsabruf ist ein `BGAppRefreshTask`; `processing` gehört zu
+`BGProcessingTask`, den die App nie einreichte, und App Review verlangt,
+dass jede genannte Hintergrundart ihrem Zweck dient (2.5.4).
+`ios_background_poll_test` verlangt genau `fetch` und schlägt an, sobald
+`lib/` oder `AppDelegate.swift` einen Processing-Task anmeldet; wer das
+einführt, nimmt `processing` wieder auf.
+
+**Jedes Archiv aus `tool/ios_testflight.sh` ist eine Store-Fassung, und
+`--upload-store` lädt eines hoch, das App Review annehmen kann** (#426).
+Bauten mit `testFlightInternalTestingOnly` lassen sich nie zur Prüfung
+einreichen, und ohne `PREPPSUITE_STORE` zeigte der Bau den Ko-fi-Link, den
+Richtlinie 3.1.1 ablehnt. Das Skript liest die Defines vor dem Archivieren
+aus `ios/Flutter/Generated.xcconfig` zurück (`DART_DEFINES`, je Eintrag
+base64). Die Adresse der Datenschutzerklärung kommt aus dem Schlüsselbund,
+wird wie von `privacyPolicyOnlineUri` geprüft, statt dass die App sie still
+verwirft, und nie ausgegeben, auch nicht im Probelauf
+(`TESTFLIGHT_DRY_RUN=1`, mit dem `ios_testflight_test` das Skript in einem
+eigenen Repository laufen lässt). App Store Connect nimmt jede Build-Nummer
+nur einmal an: Eine Fassung für den App Store geht gleich mit
+`--upload-store` hoch. Den Gerätetest wiederholt das Skript nicht.
+
+**Drei Texte sind auf App Review hin geschrieben** (#426).
+`store_review_texts_test` hält sie in allen drei Sprachen fest.
+`firstAidDisclaimer` sagt, dass die Anleitungen keinen ärztlichen Rat
+ersetzen (1.4.1). `heavyRainPrivacy` nennt die BfG und jedes Land mit
+eigenem Hochwasserdienst; der Test nimmt sie aus `RiverFloodClient`, ein
+neuer Landesdienst gehört also auch in den Hinweis und in
+`assets/privacy/*.md`. `sharingErrorUnwritable` nennt keine Plattform mehr
+(2.3.10).
