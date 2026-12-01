@@ -10351,7 +10351,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstAidDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'These guides replace neither a first aid course nor an emergency call. In doubt: call 112 and stay on the line — the dispatcher will talk you through it.'**
+  /// **'These guides do not replace a first aid course, an emergency call or a doctor\'s advice. In doubt: call 112 and stay on the line — the dispatcher will talk you through it. For anything beyond first aid, ask a doctor.'**
   String get firstAidDisclaimer;
 
   /// No description provided for @firstAidGroupBasics.

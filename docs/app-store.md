@@ -617,7 +617,7 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 
 | Richtlinie | Was Apple verlangt | Wie PreppSuite es erfüllt | Was fehlt |
 |---|---|---|---|
-| 1.4.1 Medizin | strengere Prüfung für Medizin-Apps; Messungen belegen; an ärztlichen Rat erinnern | Leitlinien ERC/GRC und IFRC 2025 mit Quelle je Anleitung. Ein Hinweis, dass Anleitungen keinen Kurs und keinen Notruf ersetzen (`firstAidDisclaimer`), dazu auf jeder Seite der Streifen zum Notruf 112. Die App misst und diagnostiziert nichts. Bei Jodtabletten nennt die App keine Dosis und verweist auf die Behörden. | Der Hinweis nennt keinen **ärztlichen Rat**; Apple verlangt die Erinnerung, vor medizinischen Entscheidungen ärztlich nachzufragen. |
+| 1.4.1 Medizin | strengere Prüfung für Medizin-Apps; Messungen belegen; an ärztlichen Rat erinnern | Leitlinien ERC/GRC und IFRC 2025 mit Quelle je Anleitung. Ein Hinweis, dass Anleitungen keinen Kurs, keinen Notruf und keinen ärztlichen Rat ersetzen und dass für alles Weitere eine Ärztin oder ein Arzt zu fragen ist (`firstAidDisclaimer`, seit #426), dazu auf jeder Seite der Streifen zum Notruf 112. Die App misst und diagnostiziert nichts. Bei Jodtabletten nennt die App keine Dosis und verweist auf die Behörden. | – |
 | 1.4.2 Dosierungsrechner | nur von zugelassenen Stellen | Die Reichweite eines Medikaments rechnet Bestand durch die selbst eingetragene Tagesmenge; sie bestimmt keine Dosis. Die einzige Dosis im Text (Erfrierung, Schmerzmittel) zitiert die Leitlinie. | – |
 | 2.3 Metadaten | genaue Angaben, keine fremden Plattformen | siehe Abschnitt 4 | `sharingErrorUnwritable` nennt Android und erscheint auch unter iOS, wenn ein Ordner nicht beschreibbar ist (2.3.10). |
 | 2.3.6 Altersfreigabe | ehrlich beantworten | Abschnitt 3 | – |
@@ -674,7 +674,9 @@ beim Punkt.
    - Sagen, dass die angefragten Dienste eigenständige Anbieter mit
      eigenen Bedingungen sind (5.1.1(i)).
 6. **`heavyRainPrivacy`** um die Hochwasserdienste erweitern.
-7. **`firstAidDisclaimer`** um den ärztlichen Rat ergänzen.
+7. **`firstAidDisclaimer`** um den ärztlichen Rat ergänzen. Erledigt
+   (#426); `test/l10n/store_review_texts_test.dart` hält es in allen drei
+   Sprachen fest.
 8. **`sharingErrorUnwritable`** unter iOS ohne den Satz über Android.
 9. **Notfallkarten und offene Ordner** in der Store-Fassung, siehe
    5.1.3(ii) in Abschnitt 6.

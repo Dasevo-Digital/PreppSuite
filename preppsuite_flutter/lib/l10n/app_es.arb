@@ -1708,7 +1708,7 @@
   "firstAidSearchHint": "¿Qué buscas?",
   "firstAidSearchEmpty": "Aquí no hay ninguna guía para eso.",
   "firstAidClearSearch": "Borrar búsqueda",
-  "firstAidDisclaimer": "Estas guías no sustituyen un curso de primeros auxilios ni una llamada de emergencia. En caso de duda: llama al 112 y no cuelgues; el operador te guiará.",
+  "firstAidDisclaimer": "Estas guías no sustituyen un curso de primeros auxilios, una llamada de emergencia ni el consejo de un médico. En caso de duda: llama al 112 y no cuelgues; el operador te guiará. Para todo lo que vaya más allá de los primeros auxilios, consulta a un médico.",
   "firstAidGroupBasics": "Lo primero",
   "firstAidGroupLifeThreatening": "Peligro para la vida",
   "firstAidGroupInjury": "Lesiones",

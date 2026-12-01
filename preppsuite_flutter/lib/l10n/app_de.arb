@@ -2439,7 +2439,7 @@
   "firstAidSearchHint": "Wonach suchst du?",
   "firstAidSearchEmpty": "Dazu gibt es hier keine Anleitung.",
   "firstAidClearSearch": "Suche leeren",
-  "firstAidDisclaimer": "Diese Anleitungen ersetzen keinen Erste-Hilfe-Kurs und keinen Notruf. Im Zweifel: 112 anrufen und am Telefon bleiben – die Leitstelle leitet dich an.",
+  "firstAidDisclaimer": "Diese Anleitungen ersetzen keinen Erste-Hilfe-Kurs, keinen Notruf und keinen ärztlichen Rat. Im Zweifel: 112 anrufen und am Telefon bleiben – die Leitstelle leitet dich an. Für alles, was über Erste Hilfe hinausgeht, eine Ärztin oder einen Arzt fragen.",
   "firstAidGroupBasics": "Zuerst",
   "firstAidGroupLifeThreatening": "Lebensgefahr",
   "firstAidGroupInjury": "Verletzungen",

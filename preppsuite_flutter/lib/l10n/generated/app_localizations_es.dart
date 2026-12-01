@@ -6298,7 +6298,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get firstAidDisclaimer =>
-      'Estas guías no sustituyen un curso de primeros auxilios ni una llamada de emergencia. En caso de duda: llama al 112 y no cuelgues; el operador te guiará.';
+      'Estas guías no sustituyen un curso de primeros auxilios, una llamada de emergencia ni el consejo de un médico. En caso de duda: llama al 112 y no cuelgues; el operador te guiará. Para todo lo que vaya más allá de los primeros auxilios, consulta a un médico.';
 
   @override
   String get firstAidGroupBasics => 'Lo primero';

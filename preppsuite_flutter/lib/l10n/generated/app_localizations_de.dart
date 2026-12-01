@@ -6288,7 +6288,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get firstAidDisclaimer =>
-      'Diese Anleitungen ersetzen keinen Erste-Hilfe-Kurs und keinen Notruf. Im Zweifel: 112 anrufen und am Telefon bleiben – die Leitstelle leitet dich an.';
+      'Diese Anleitungen ersetzen keinen Erste-Hilfe-Kurs, keinen Notruf und keinen ärztlichen Rat. Im Zweifel: 112 anrufen und am Telefon bleiben – die Leitstelle leitet dich an. Für alles, was über Erste Hilfe hinausgeht, eine Ärztin oder einen Arzt fragen.';
 
   @override
   String get firstAidGroupBasics => 'Zuerst';
