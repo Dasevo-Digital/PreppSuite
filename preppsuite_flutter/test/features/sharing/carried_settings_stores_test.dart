@@ -12,6 +12,7 @@ import 'package:preppsuite_flutter/features/energy/application/outage_store.dart
 import 'package:preppsuite_flutter/features/first_aid/application/first_aid_providers.dart';
 import 'package:preppsuite_flutter/features/home/application/check_in.dart';
 import 'package:preppsuite_flutter/features/home/application/drill_progress_store.dart';
+import 'package:preppsuite_flutter/features/home/application/nearby_emergency_contacts.dart';
 import 'package:preppsuite_flutter/features/inventory/application/charge_reminder_provider.dart';
 import 'package:preppsuite_flutter/features/inventory/application/expiry_reminder_provider.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/article_viewer_choice.dart';
@@ -101,6 +102,17 @@ void main() {
     await const CheckInContactStore().save(const [
       CheckInContact(name: 'Nachbarin', phone: '0'),
     ]);
+    await const NearbyEmergencyContactStore().update(
+      (_) => const [
+        NearbyEmergencyContact(
+          id: 'c1',
+          name: 'Hausarzt',
+          phone: '0',
+          address: 'Hauptstrasse 4',
+          coordinates: '52.2689, 10.5268',
+        ),
+      ],
+    );
     await const HeavyRainStore().save(
       HeavyRainHazard(
         latitude: 52,

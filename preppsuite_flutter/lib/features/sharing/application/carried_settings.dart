@@ -91,6 +91,7 @@ const _privateSettings = {
   'personalMapPlaces.v1',
   'checkInContacts.v1',
   'heavyRainHazard.v1',
+  'nearbyEmergencyContacts',
   // Where the sun is worked out for, usually home (#342). Still sent as
   // numbers and a name: only how this device keeps them changed.
   'daylightLatitude',
@@ -147,6 +148,13 @@ const carriedSettings = <String, CarriedSetting>{
   // file somebody hands over. Until 2.7.6 they travelled with every sync
   // all the same, against what the map screen says about them (#231).
   'personalMapPlaces.v1': (kind: CarriedKind.text, when: _deviceOnly),
+
+  // The neighbour, the doctor round the corner: names, numbers, addresses
+  // and coordinates typed in on the emergency directory. In no backup at
+  // all until #315. They stay on this device like the places of the map
+  // (#204): where somebody near the household lives is not something the
+  // other devices are told without a decision that it may be.
+  'nearbyEmergencyContacts': (kind: CarriedKind.text, when: _deviceOnly),
 
   // Who is told that the household is alive. Typed in once, and the
   // thing nobody wants to be typing on a second phone after the event.
