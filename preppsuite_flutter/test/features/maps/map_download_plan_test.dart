@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/maps/application/continents.dart';
 import 'package:preppsuite_flutter/features/maps/application/map_area_download.dart';
 import 'package:preppsuite_flutter/features/maps/application/map_download_plan.dart';
+import 'package:preppsuite_flutter/features/maps/application/tile_download_limits.dart';
 
 /// Boxes as Nominatim gives them, so the numbers here are the numbers a
 /// user actually gets.
@@ -16,6 +17,9 @@ MapArea box(double w, double s, double e, double n) => MapArea(
 final germany = box(5.8663, 47.2701, 15.0419, 55.0992);
 final lowerSaxony = box(6.3459, 51.2951, 11.5981, 54.1378);
 final hannover = box(9.6044, 52.3049, 9.9186, 52.4543);
+final bavaria = box(8.9771, 47.2703, 13.8396, 50.5644);
+final munich = box(11.3608, 48.0616, 11.7229, 48.2482);
+final berlin = box(13.0883, 52.3382, 13.7612, 52.6755);
 
 void main() {
   group('a single ring', () {
@@ -209,6 +213,116 @@ void main() {
         tiles.map((t) => '${t.z}/${t.x}/${t.y}').toSet(),
         hasLength(tiles.length),
       );
+    });
+  });
+
+  // OpenFreeMap's terms of 24 November 2026: at most 3,000 tiles and
+  // 50 MB a download (#427). The plan has to fit before anything is
+  // asked for, world base included.
+  group('within OpenFreeMap\'s limits', () {
+    final budget = TileDownloadLimits.openFreeMap.planBudget;
+
+    MapDownloadRing ring(String label, MapArea box) =>
+        MapDownloadRing(label: label, box: box);
+
+    final choices = {
+      'Hannover': [ring('Hannover', hannover)],
+      'Hannover mit Niedersachsen': [
+        ring('Niedersachsen', lowerSaxony),
+        ring('Hannover', hannover),
+      ],
+      'Hannover, ganzes Land': [
+        ring('Deutschland', germany),
+        ring('Niedersachsen', lowerSaxony),
+        ring('Hannover', hannover),
+      ],
+      'Hannover, ganzer Kontinent': [
+        ring('Europa', Continent.europe.areaAt(14)),
+        ring('Deutschland', germany),
+        ring('Niedersachsen', lowerSaxony),
+        ring('Hannover', hannover),
+      ],
+      'München mit Bayern': [ring('Bayern', bavaria), ring('München', munich)],
+      'Bayern': [ring('Bayern', bavaria)],
+      'Berlin': [ring('Berlin', berlin)],
+      'Berlin, ganzes Land': [
+        ring('Deutschland', germany),
+        ring('Berlin', berlin),
+      ],
+    };
+
+    test('the budget is the smaller of 3,000 tiles and 50 MB at the '
+        'estimated tile size', () {
+      expect(budget, lessThanOrEqualTo(OpenFreeMapTerms.tilesPerDownload));
+      expect(
+        budget * estimatedTileBytes,
+        lessThanOrEqualTo(OpenFreeMapTerms.bytesPerDownload),
+      );
+    });
+
+    for (final MapEntry(key: name, value: rings) in choices.entries) {
+      test('$name never exceeds 3,000 tiles or the estimated 50 MB', () {
+        final plan = staggeredPlan(rings: rings, budget: budget)!;
+
+        expect(
+          plan.tileCount,
+          lessThanOrEqualTo(OpenFreeMapTerms.tilesPerDownload),
+        );
+        expect(
+          plan.tileCount * estimatedTileBytes,
+          lessThanOrEqualTo(OpenFreeMapTerms.bytesPerDownload),
+        );
+        // Still whole when zoomed out, and still about the place.
+        expect(plan.steps.first.area.coversWholeWorld, isTrue);
+        expect(plan.steps.first.area.maxZoom, MapArea.worldBaseZoom);
+        expect(plan.steps.last.label, rings.last.label);
+        for (var i = 1; i < plan.steps.length; i++) {
+          expect(
+            plan.steps[i].area.minZoom,
+            plan.steps[i - 1].area.maxZoom + 1,
+          );
+        }
+      });
+    }
+
+    test('a town keeps its full detail; the state around it gives up '
+        'levels', () {
+      final plan = staggeredPlan(
+        rings: choices['Hannover mit Niedersachsen']!,
+        budget: budget,
+      )!;
+
+      expect(plan.steps.map((s) => s.label), [
+        'world',
+        'Niedersachsen',
+        'Hannover',
+      ]);
+      expect(plan.steps.last.area.maxZoom, 14);
+      expect(plan.steps[1].area.maxZoom, lessThan(12));
+    });
+
+    // Berlin at zoom 14 alone is more than the budget holds beside the
+    // world, so the innermost ring could not reach 14 under any cut, and
+    // there was no plan at all.
+    test('a city too large for full detail inside its country gives up a '
+        'level rather than the plan', () {
+      final plan = staggeredPlan(
+        rings: choices['Berlin, ganzes Land']!,
+        budget: budget,
+      );
+
+      expect(plan, isNotNull);
+      expect(plan!.steps.map((s) => s.label), [
+        'world',
+        'Deutschland',
+        'Berlin',
+      ]);
+      expect(plan.steps.last.area.maxZoom, lessThan(14));
+      expect(plan.tileCount, lessThanOrEqualTo(budget));
+
+      // With the user's own key the same choice reaches street level.
+      final ownKey = staggeredPlan(rings: choices['Berlin, ganzes Land']!)!;
+      expect(ownKey.steps.last.area.maxZoom, 14);
     });
   });
 }

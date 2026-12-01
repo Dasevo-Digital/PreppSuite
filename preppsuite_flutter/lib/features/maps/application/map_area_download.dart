@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'map_download_plan.dart';
 import 'pmtiles_archive.dart' show tileIdFor;
 import 'pmtiles_writer.dart';
+import 'tile_download_limits.dart';
 import 'tile_source.dart';
 import '../../../core/http_client.dart';
 
@@ -187,6 +188,48 @@ class MapDownloadException implements Exception {
   String toString() => 'MapDownloadException: $message';
 }
 
+/// Which of a provider's limits a download ran into.
+enum MapDownloadLimit {
+  /// The plan holds more tiles than one download may. Refused before the
+  /// first request.
+  tiles,
+
+  /// The tiles weighed more than one download may fetch. Stopped there,
+  /// and nothing of it kept.
+  bytes,
+}
+
+/// A download that would ask more of its provider than the provider
+/// allows (#427).
+class MapDownloadOverLimit extends MapDownloadException {
+  const MapDownloadOverLimit({
+    required this.limit,
+    required this.provider,
+    required this.limits,
+  }) : super('over the limit for one download');
+
+  final MapDownloadLimit limit;
+  final MapTileProvider provider;
+  final TileDownloadLimits limits;
+
+  @override
+  String toString() => 'MapDownloadOverLimit: ${limit.name}, ${provider.name}';
+}
+
+/// What one download from a provider may ask of it.
+extension MapTileProviderLimits on MapTileProvider {
+  /// OpenFreeMap has said what it allows ([OpenFreeMapTerms]). MapTiler
+  /// is paid for by the user's own key and keeps the app's own budget,
+  /// [MapAreaDownloader.tileLimit], four requests at a time.
+  TileDownloadLimits get downloadLimits => switch (this) {
+    MapTileProvider.openFreeMap => TileDownloadLimits.openFreeMap,
+    MapTileProvider.mapTiler => const TileDownloadLimits(
+      tiles: MapAreaDownloader.tileLimit,
+      parallelRequests: 4,
+    ),
+  };
+}
+
 /// Builds an offline map archive by fetching an area's tiles.
 ///
 /// There is no ready-made archive to download in the schema this app
@@ -195,17 +238,27 @@ class MapDownloadException implements Exception {
 /// OpenMapTiles, which is also the only way to get an extract of exactly
 /// the area someone cares about.
 class MapAreaDownloader {
-  MapAreaDownloader({http.Client? httpClient, this.concurrency = 4})
-    : _httpClient = httpClient ?? TimeoutClient();
+  MapAreaDownloader({
+    http.Client? httpClient,
+    this.concurrency = 4,
+    String? userAgent,
+  }) : _httpClient = httpClient ?? TimeoutClient(),
+       userAgent = userAgent ?? mapDownloadUserAgent();
 
   final http.Client _httpClient;
 
   /// How many tiles are in flight at once. Small on purpose: these are
   /// public servers run for other people too, and the download is
-  /// measured in thousands of requests.
+  /// measured in thousands of requests. Never more than the provider
+  /// allows ([TileDownloadLimits.parallelRequests]).
   final int concurrency;
 
-  /// Above this an area is refused rather than started.
+  /// Sent with every tile; see [mapDownloadUserAgent].
+  final String userAgent;
+
+  /// Above this an area is refused rather than started, whatever the
+  /// provider. OpenFreeMap allows far less ([OpenFreeMapTerms]); this is
+  /// the budget of a download with the user's own key.
   ///
   /// Set so that every German Bundesland fits at the deepest level the
   /// sources offer — the largest, Bayern, comes to 68,028 tiles at zoom
@@ -219,6 +272,12 @@ class MapAreaDownloader {
   /// With [resume] the tiles a previous run already stored are skipped
   /// and its scratch file is added to rather than replaced. Without it,
   /// anything half-finished in [workingDirectory] is thrown away first.
+  ///
+  /// The source's provider sets the limits ([MapTileProviderLimits]): a
+  /// plan with more tiles than one download may hold is refused before
+  /// the first request, and a download whose tiles weigh more than it may
+  /// fetch stops there with [MapDownloadOverLimit] and keeps nothing. A
+  /// resumed download counts what its earlier runs fetched.
   Stream<MapDownloadProgress> download({
     required MapDownloadPlan plan,
     required VectorTileSource source,
@@ -231,10 +290,18 @@ class MapAreaDownloader {
         'this source only goes to zoom ${source.maxZoom}',
       );
     }
+    final limits = source.provider.downloadLimits;
     final total = plan.tileCount;
-    if (total > tileLimit) {
-      throw MapDownloadException('$total tiles is more than $tileLimit');
+    if (total > limits.tiles) {
+      throw MapDownloadOverLimit(
+        limit: MapDownloadLimit.tiles,
+        provider: source.provider,
+        limits: limits,
+      );
     }
+    final byteLimit = limits.bytes;
+    final parallel = min(concurrency, limits.parallelRequests);
+    final headers = {'User-Agent': userAgent};
 
     final writer = resume
         ? await PmTilesWriter.resume(workingDirectory)
@@ -274,6 +341,7 @@ class MapAreaDownloader {
         try {
           final response = await _httpClient.get(
             source.tileUrl(tile.z, tile.x, tile.y),
+            headers: headers,
           );
 
           // The status decides first. An empty body is only "nothing to
@@ -292,6 +360,17 @@ class MapAreaDownloader {
             missing++;
           } else {
             await writer.add(tile.z, tile.x, tile.y, response.bodyBytes);
+            // Measured as the tiles are stored, compressed: that is the
+            // size they travel at from a server that sends them
+            // compressed, and what the finished map weighs. A resumed
+            // download starts from what its earlier runs fetched.
+            if (byteLimit != null && writer.fetchedLength > byteLimit) {
+              throw MapDownloadOverLimit(
+                limit: MapDownloadLimit.bytes,
+                provider: source.provider,
+                limits: limits,
+              );
+            }
           }
           done++;
         } on Object catch (error, trace) {
@@ -306,7 +385,7 @@ class MapAreaDownloader {
     try {
       var running = true;
       final workers = Future.wait([
-        for (var i = 0; i < concurrency; i++) worker(),
+        for (var i = 0; i < parallel; i++) worker(),
       ]).whenComplete(() => running = false);
 
       while (running) {
@@ -363,8 +442,20 @@ class MapAreaDownloader {
       // at their next tile. The working files stay: cancelling is how a
       // download of an hour gets paused, and throwing the tiles away
       // would make pausing the same as starting over.
+      //
+      // Except past the byte limit. Resuming would only fetch more of
+      // what the provider does not allow, and what is there is a map
+      // with its deeper levels missing, so it goes.
       next = queue.length;
-      if (!complete) await writer.close();
+      if (!complete) {
+        final overLimit = failure;
+        if (overLimit is MapDownloadOverLimit &&
+            overLimit.limit == MapDownloadLimit.bytes) {
+          await writer.abandon();
+        } else {
+          await writer.close();
+        }
+      }
     }
   }
 }

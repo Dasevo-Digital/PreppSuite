@@ -1,17 +1,27 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:preppsuite_flutter/features/maps/application/map_area_download.dart';
 import 'package:preppsuite_flutter/features/maps/application/map_download_plan.dart';
 import 'package:preppsuite_flutter/features/maps/application/pmtiles_archive.dart';
+import 'package:preppsuite_flutter/features/maps/application/pmtiles_writer.dart';
+import 'package:preppsuite_flutter/features/maps/application/tile_download_limits.dart';
 import 'package:preppsuite_flutter/features/maps/application/tile_source.dart';
 
 /// Answers every tile with its own coordinates, and nothing at all for a
 /// chosen few.
 class _TileServer extends http.BaseClient {
-  _TileServer({this.missing = const {}, this.status = 200, this.failAfter});
+  _TileServer({
+    this.missing = const {},
+    this.status = 200,
+    this.failAfter,
+    this.tileBytes,
+    this.delay = Duration.zero,
+  });
 
   final Set<String> missing;
   final int status;
@@ -20,13 +30,36 @@ class _TileServer extends http.BaseClient {
   /// dropping part-way through an hour looks from here.
   final int? failAfter;
 
+  /// Answers with this many bytes that do not compress, so a download
+  /// can be made to weigh what a test needs.
+  final int? tileBytes;
+
+  /// How long each answer takes, so requests overlap.
+  final Duration delay;
+
   final requested = <String>[];
+  final userAgents = <String?>[];
+
+  int _inFlight = 0;
+  int mostInFlight = 0;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final path = request.url.path;
     requested.add(path);
+    userAgents.add(request.headers['User-Agent']);
 
+    _inFlight++;
+    mostInFlight = max(mostInFlight, _inFlight);
+    try {
+      if (delay > Duration.zero) await Future<void>.delayed(delay);
+      return _answer(path);
+    } finally {
+      _inFlight--;
+    }
+  }
+
+  http.StreamedResponse _answer(String path) {
     final limit = failAfter;
     if (limit != null && requested.length > limit) {
       return http.StreamedResponse(const Stream.empty(), 503);
@@ -38,12 +71,22 @@ class _TileServer extends http.BaseClient {
     if (status != 200) {
       return http.StreamedResponse(const Stream.empty(), status);
     }
-    final body = utf8.encode('tile at $path');
+    final size = tileBytes;
+    final List<int> body = size == null
+        ? utf8.encode('tile at $path')
+        : _noise(size, requested.length);
     return http.StreamedResponse(
       Stream.value(body),
       200,
       contentLength: body.length,
     );
+  }
+
+  static Uint8List _noise(int length, int seed) {
+    final random = Random(seed);
+    return Uint8List.fromList([
+      for (var i = 0; i < length; i++) random.nextInt(256),
+    ]);
   }
 }
 
@@ -339,9 +382,298 @@ void main() {
       );
     });
   });
+
+  // OpenFreeMap's terms of 24 November 2026: at most 3,000 tiles and
+  // 50 MB a download, at most four requests at a time, and a User-Agent
+  // that names the app (#427).
+  group('the provider\'s limits', () {
+    late Directory dir;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('map_download_limits');
+    });
+    tearDown(() => dir.delete(recursive: true));
+
+    // Just over what OpenFreeMap allows in one download.
+    const overThreeThousand = MapArea(
+      minLongitude: 5.9,
+      minLatitude: 47.3,
+      maxLongitude: 15.0,
+      maxLatitude: 55.1,
+      minZoom: 11,
+      maxZoom: 11,
+    );
+
+    test('an OpenFreeMap plan over 3,000 tiles is refused before the first '
+        'request', () async {
+      expect(
+        overThreeThousand.tileCount,
+        greaterThan(OpenFreeMapTerms.tilesPerDownload),
+      );
+      final server = _TileServer();
+
+      await expectLater(
+        MapAreaDownloader(httpClient: server)
+            .download(
+              plan: MapDownloadPlan.single(overThreeThousand),
+              source: _source(14),
+              targetPath: '${dir.path}/refused.pmtiles',
+              workingDirectory: dir,
+            )
+            .toList(),
+        throwsA(
+          isA<MapDownloadOverLimit>()
+              .having((e) => e.limit, 'limit', MapDownloadLimit.tiles)
+              .having(
+                (e) => e.provider,
+                'provider',
+                MapTileProvider.openFreeMap,
+              ),
+        ),
+      );
+      expect(server.requested, isEmpty);
+      expect(await PmTilesWriter.scratchFileIn(dir).exists(), isFalse);
+    });
+
+    test(
+      'the same plan from MapTiler, with the user\'s own key, runs',
+      () async {
+        expect(
+          overThreeThousand.tileCount,
+          lessThan(MapAreaDownloader.tileLimit),
+        );
+        final server = _TileServer();
+        final target = '${dir.path}/maptiler.pmtiles';
+
+        final progress = await MapAreaDownloader(httpClient: server)
+            .download(
+              plan: MapDownloadPlan.single(overThreeThousand),
+              source: _source(14, provider: MapTileProvider.mapTiler),
+              targetPath: target,
+              workingDirectory: dir,
+            )
+            .last;
+
+        expect(progress.done, overThreeThousand.tileCount);
+        expect(await File(target).exists(), isTrue);
+        // MapTiler sets no byte limit of its own; the app's request budget
+        // is what bounds it.
+        expect(MapTileProvider.mapTiler.downloadLimits.bytes, isNull);
+        expect(
+          MapTileProvider.mapTiler.downloadLimits.tiles,
+          MapAreaDownloader.tileLimit,
+        );
+      },
+    );
+
+    // Sixty-four tiles of a megabyte that does not compress: the limit is
+    // crossed at the fifty-first.
+    const heavy = MapArea(
+      minLongitude: -180,
+      minLatitude: -85,
+      maxLongitude: 180,
+      maxLatitude: 85,
+      minZoom: 3,
+      maxZoom: 3,
+    );
+
+    test('past 50 MB the download stops and keeps nothing', () async {
+      expect(
+        heavy.tileCount * 1000000,
+        greaterThan(OpenFreeMapTerms.bytesPerDownload),
+      );
+      final server = _TileServer(tileBytes: 1000000);
+      final target = '${dir.path}/heavy.pmtiles';
+
+      await expectLater(
+        MapAreaDownloader(httpClient: server, concurrency: 2)
+            .download(
+              plan: MapDownloadPlan.single(heavy),
+              source: _source(14),
+              targetPath: target,
+              workingDirectory: dir,
+            )
+            .toList(),
+        throwsA(
+          isA<MapDownloadOverLimit>().having(
+            (e) => e.limit,
+            'limit',
+            MapDownloadLimit.bytes,
+          ),
+        ),
+      );
+
+      // It stopped there rather than fetching the rest...
+      expect(server.requested.length, lessThan(heavy.tileCount));
+      // ...and left no archive and nothing to resume: resuming would
+      // only fetch more of what the provider does not allow.
+      expect(await File(target).exists(), isFalse);
+      expect(await PmTilesWriter.scratchFileIn(dir).exists(), isFalse);
+      expect(await PmTilesWriter.journalFileIn(dir).exists(), isFalse);
+    });
+
+    test('the same tiles from MapTiler are not held to 50 MB', () async {
+      final target = '${dir.path}/heavy_maptiler.pmtiles';
+
+      final progress =
+          await MapAreaDownloader(
+                httpClient: _TileServer(tileBytes: 1000000),
+                concurrency: 2,
+              )
+              .download(
+                plan: MapDownloadPlan.single(heavy),
+                source: _source(14, provider: MapTileProvider.mapTiler),
+                targetPath: target,
+                workingDirectory: dir,
+              )
+              .last;
+
+      expect(progress.done, heavy.tileCount);
+      expect(await File(target).exists(), isTrue);
+    });
+
+    test('a resumed download counts what its earlier runs fetched', () async {
+      final target = '${dir.path}/resumed.pmtiles';
+
+      // Forty megabytes in the first run, cut off by the connection.
+      await expectLater(
+        MapAreaDownloader(
+              httpClient: _TileServer(tileBytes: 1000000, failAfter: 40),
+              concurrency: 1,
+            )
+            .download(
+              plan: MapDownloadPlan.single(heavy),
+              source: _source(14),
+              targetPath: target,
+              workingDirectory: dir,
+            )
+            .toList(),
+        throwsA(isNot(isA<MapDownloadOverLimit>())),
+      );
+
+      // Twenty-four more would be well within 50 MB on their own.
+      final second = _TileServer(tileBytes: 1000000);
+      await expectLater(
+        MapAreaDownloader(httpClient: second, concurrency: 1)
+            .download(
+              plan: MapDownloadPlan.single(heavy),
+              source: _source(14),
+              targetPath: target,
+              workingDirectory: dir,
+              resume: true,
+            )
+            .toList(),
+        throwsA(isA<MapDownloadOverLimit>()),
+      );
+      expect(second.requested, hasLength(lessThan(24)));
+      expect(await File(target).exists(), isFalse);
+    });
+
+    test('never more than four requests at a time', () async {
+      final server = _TileServer(delay: const Duration(milliseconds: 5));
+
+      await MapAreaDownloader(httpClient: server, concurrency: 12)
+          .download(
+            plan: MapDownloadPlan.single(_germany),
+            source: _source(8),
+            targetPath: '${dir.path}/polite.pmtiles',
+            workingDirectory: dir,
+          )
+          .drain<void>();
+
+      expect(server.mostInFlight, greaterThan(1));
+      expect(
+        server.mostInFlight,
+        lessThanOrEqualTo(OpenFreeMapTerms.parallelRequests),
+      );
+    });
+
+    test('every tile request names the app', () async {
+      final server = _TileServer();
+
+      await MapAreaDownloader(
+            httpClient: server,
+            userAgent: 'PreppSuite/9.9.9 (test)',
+          )
+          .download(
+            plan: MapDownloadPlan.single(_germany),
+            source: _source(8),
+            targetPath: '${dir.path}/named.pmtiles',
+            workingDirectory: dir,
+          )
+          .drain<void>();
+
+      expect(server.userAgents, hasLength(_germany.tileCount));
+      expect(server.userAgents.toSet(), {'PreppSuite/9.9.9 (test)'});
+    });
+
+    test('and without one given, it still does', () async {
+      final server = _TileServer();
+
+      await MapAreaDownloader(httpClient: server)
+          .download(
+            plan: MapDownloadPlan.single(_germany),
+            source: _source(8),
+            targetPath: '${dir.path}/default.pmtiles',
+            workingDirectory: dir,
+          )
+          .drain<void>();
+
+      expect(server.userAgents.toSet(), {mapDownloadUserAgent()});
+      expect(mapDownloadUserAgent(), startsWith('PreppSuite '));
+      expect(
+        mapDownloadUserAgent('3.0.4'),
+        'PreppSuite/3.0.4 (offline map download; '
+        '+https://github.com/Dasevo-Digital/PreppSuite)',
+      );
+    });
+
+    test('the TileJSON request names the app too', () async {
+      final requests = <http.BaseRequest>[];
+      final client = TileSourceClient(
+        httpClient: _JsonServer(requests),
+        userAgent: 'PreppSuite/9.9.9 (test)',
+      );
+
+      final source = await client.load(MapTileProvider.openFreeMap);
+
+      expect(requests.single.headers['User-Agent'], 'PreppSuite/9.9.9 (test)');
+      expect(source.provider, MapTileProvider.openFreeMap);
+      expect(
+        (await client.load(MapTileProvider.mapTiler, apiKey: 'k')).provider,
+        MapTileProvider.mapTiler,
+      );
+    });
+  });
 }
 
-VectorTileSource _source(int maxZoom) => VectorTileSource(
+/// A TileJSON, as both providers describe themselves.
+class _JsonServer extends http.BaseClient {
+  _JsonServer(this.requests);
+
+  final List<http.BaseRequest> requests;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    requests.add(request);
+    final body = utf8.encode(
+      jsonEncode({
+        'tiles': ['https://tiles.invalid/{z}/{x}/{y}.pbf'],
+        'minzoom': 0,
+        'maxzoom': 14,
+        'vector_layers': [
+          {'id': 'water'},
+        ],
+      }),
+    );
+    return http.StreamedResponse(Stream.value(body), 200);
+  }
+}
+
+VectorTileSource _source(
+  int maxZoom, {
+  MapTileProvider provider = MapTileProvider.openFreeMap,
+}) => VectorTileSource(
   tileTemplate: 'https://tiles.invalid/{z}/{x}/{y}.pbf',
   minZoom: 0,
   maxZoom: maxZoom,
@@ -350,4 +682,5 @@ VectorTileSource _source(int maxZoom) => VectorTileSource(
     {'id': 'transportation'},
   ],
   attribution: 'OpenStreetMap',
+  provider: provider,
 );

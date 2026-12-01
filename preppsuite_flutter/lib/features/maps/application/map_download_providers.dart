@@ -12,6 +12,7 @@ import 'map_download_plan.dart';
 import 'map_download_session.dart';
 import 'map_source_store.dart';
 import 'offline_map_providers.dart';
+import 'tile_download_limits.dart';
 import 'tile_source.dart';
 
 class MapDownloadState {
@@ -114,10 +115,11 @@ class MapDownloadController extends Notifier<MapDownloadState> {
     final plan = session.plan;
     final target = session.targetPath;
     final VectorTileSource source;
+    final userAgent = await installedMapDownloadUserAgent();
 
     try {
       const store = MapSourceStore();
-      source = await TileSourceClient().load(
+      source = await TileSourceClient(userAgent: userAgent).load(
         await store.provider(),
         apiKey: await store.apiKey(),
       );
@@ -131,7 +133,7 @@ class MapDownloadController extends Notifier<MapDownloadState> {
       return;
     }
 
-    _subscription = MapAreaDownloader()
+    _subscription = MapAreaDownloader(userAgent: userAgent)
         .download(
           plan: plan,
           source: source,
@@ -144,8 +146,16 @@ class MapDownloadController extends Notifier<MapDownloadState> {
             progress: progress,
             running: true,
           ),
-          onError: (Object error) {
+          onError: (Object error) async {
             state = MapDownloadState(error: error);
+            // Past the provider's byte limit the downloader has thrown
+            // the tiles away (#427); the session would offer to resume
+            // nothing.
+            if (error is MapDownloadOverLimit &&
+                error.limit == MapDownloadLimit.bytes) {
+              await const MapDownloadSessionStore().clear(folder);
+              ref.invalidate(unfinishedDownloadProvider);
+            }
           },
           onDone: () async {
             if (state.error != null) return;

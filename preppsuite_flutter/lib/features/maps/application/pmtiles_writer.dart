@@ -40,6 +40,7 @@ class PmTilesWriter {
 
   int _scratchLength = 0;
   int _addressedTiles = 0;
+  int _fetchedLength = 0;
 
   /// Writes are chained rather than run as they come.
   ///
@@ -117,7 +118,8 @@ class PmTilesWriter {
 
     final writer = PmTilesWriter._(handle, scratch, journal)
       .._scratchLength = end
-      .._addressedTiles = entries.length;
+      .._addressedTiles = entries.length
+      .._fetchedLength = entries.fold(0, (sum, entry) => sum + entry.length);
     writer._entries.addAll(entries);
     writer._openJournal();
     return writer;
@@ -137,6 +139,15 @@ class PmTilesWriter {
   /// How many bytes of tile data are on disk so far.
   int get dataLength => _scratchLength;
 
+  /// The compressed size of every tile added, a tile whose bytes were
+  /// already stored once counted again (#427).
+  ///
+  /// What a download has fetched, which is what a provider's limit on
+  /// one download is about; [dataLength] stores the empty sea once and
+  /// would read low. Carried over by [resume] from the journal, which
+  /// names a length for every tile.
+  int get fetchedLength => _fetchedLength;
+
   /// Adds one tile. [bytes] is the tile as the server gave it.
   ///
   /// Safe to call from several places at once; the writes are serialized
@@ -154,6 +165,7 @@ class PmTilesWriter {
     final key = _contentKey(compressed);
 
     _addressedTiles++;
+    _fetchedLength += compressed.length;
 
     final id = tileIdFor(z, x, y);
 

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../../core/http_client.dart';
+import 'tile_download_limits.dart';
 
 /// Where vector tiles can be fetched from.
 ///
@@ -17,6 +18,7 @@ class VectorTileSource {
     required this.maxZoom,
     required this.vectorLayers,
     this.attribution,
+    this.provider = MapTileProvider.openFreeMap,
   });
 
   /// Contains `{z}`, `{x}` and `{y}`.
@@ -31,6 +33,11 @@ class VectorTileSource {
   final List<Object?> vectorLayers;
 
   final String? attribution;
+
+  /// Who serves the tiles, which decides what one download may ask of
+  /// them (`downloadLimits`). A source that does not say is held to the
+  /// strictest terms there are.
+  final MapTileProvider provider;
 
   Uri tileUrl(int z, int x, int y) => Uri.parse(
     tileTemplate
@@ -61,10 +68,15 @@ class TileSourceException implements Exception {
 
 /// Reads a provider's TileJSON.
 class TileSourceClient {
-  TileSourceClient({http.Client? httpClient})
-    : _httpClient = httpClient ?? TimeoutClient();
+  TileSourceClient({http.Client? httpClient, String? userAgent})
+    : _httpClient = httpClient ?? TimeoutClient(),
+      userAgent = userAgent ?? mapDownloadUserAgent();
 
   final http.Client _httpClient;
+
+  /// Sent with the request, as with every tile of the download that
+  /// follows; see [mapDownloadUserAgent].
+  final String userAgent;
 
   static const openFreeMapUrl = 'https://tiles.openfreemap.org/planet';
   static const _mapTilerUrl = 'https://api.maptiler.com/tiles/v3/tiles.json';
@@ -87,7 +99,10 @@ class TileSourceClient {
       throw const TileSourceException('this provider needs a key');
     }
 
-    final response = await _httpClient.get(url);
+    final response = await _httpClient.get(
+      url,
+      headers: {'User-Agent': userAgent},
+    );
     if (response.statusCode != 200) {
       throw TileSourceException('the provider answered ${response.statusCode}');
     }
@@ -115,6 +130,7 @@ class TileSourceClient {
       maxZoom: (decoded['maxzoom'] as num?)?.toInt() ?? 14,
       vectorLayers: layers,
       attribution: decoded['attribution'] as String?,
+      provider: provider,
     );
   }
 }

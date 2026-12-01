@@ -179,11 +179,17 @@ class MapDownloadRing {
 /// Fits [rings] into [budget] by giving each one a band of zoom levels,
 /// coarse on the outside and deepest in the middle.
 ///
-/// [rings] runs outermost first — country, state, town. Something always
-/// reaches [deepest]; what the budget decides is how far out that detail
-/// extends. Preference runs inward-out: the ring nearest the middle is
-/// deepened first, because detail where somebody is standing is worth
-/// more than detail two states away.
+/// [rings] runs outermost first — country, state, town. Something reaches
+/// [deepest] whenever the budget allows it; what the budget decides is
+/// how far out that detail extends. Preference runs inward-out: the ring
+/// nearest the middle is deepened first, because detail where somebody is
+/// standing is worth more than detail two states away.
+///
+/// Where no arrangement lets the innermost ring reach [deepest] — a city
+/// the size of Berlin inside its country, under a provider that allows a
+/// few thousand tiles a download (#427) — the innermost ring gives up
+/// levels as well, one at a time, the way a single ring does, rather than
+/// there being no plan at all.
 ///
 /// A ring that its neighbour has already covered to the deepest level
 /// drops out — asking for a state and a town in it, with room for the
@@ -225,21 +231,18 @@ MapDownloadPlan? staggeredPlan({
     ]);
   }
 
-  MapDownloadPlan? best;
-
   // Cuts[i] is the last zoom level ring i covers. Enumerated with the
   // innermost cut most significant and counted downwards, so the first
   // arrangement that fits is the one with the most detail nearest the
   // middle.
-  for (final cuts in _cutCombinations(rings.length - 1, deepest)) {
-    final plan = _planFor(rings, cuts, deepest, base, shallowest);
-    if (plan.tileCount <= budget) {
-      best = plan;
-      break;
+  for (var inner = deepest; inner >= shallowest; inner--) {
+    for (final cuts in _cutCombinations(rings.length - 1, inner)) {
+      final plan = _planFor(rings, cuts, inner, base, shallowest);
+      if (plan.tileCount <= budget) return plan;
     }
   }
 
-  return best;
+  return null;
 }
 
 MapDownloadPlan _planFor(
