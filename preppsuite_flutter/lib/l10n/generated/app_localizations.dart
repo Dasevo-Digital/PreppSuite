@@ -3523,13 +3523,13 @@ abstract class AppLocalizations {
   /// No description provided for @folderEncryptionOff.
   ///
   /// In en, this message translates to:
-  /// **'Off. Everything in the folder is readable by anyone who can see it — including your sync provider. Photos from the inventory and the household inventory therefore stay on each device.'**
+  /// **'Off. Everything in the folder is readable by anyone who can see it — including your sync provider. Photos from the inventory and the household inventory, emergency cards and medicines in use therefore stay on each device until the folder is encrypted.'**
   String get folderEncryptionOff;
 
   /// No description provided for @folderEncryptionOn.
   ///
   /// In en, this message translates to:
-  /// **'On. The folder holds only sealed files. Photos from the inventory and the household inventory travel with them, sealed.'**
+  /// **'On. The folder holds only sealed files. Photos from the inventory and the household inventory, emergency cards and medicines in use travel with them, sealed.'**
   String get folderEncryptionOn;
 
   /// No description provided for @folderEncryptionOnPlainLeft.
@@ -4057,7 +4057,7 @@ abstract class AppLocalizations {
   /// No description provided for @emergencyCardsHealthWarning.
   ///
   /// In en, this message translates to:
-  /// **'This is health data, and it travels through the shared folder to every device. Encrypt the folder before you put it in.'**
+  /// **'This is health data. The shared folder is not encrypted, so it does not go into it and stays on this device. Encrypt the folder for it to reach your other devices.'**
   String get emergencyCardsHealthWarning;
 
   /// No description provided for @emergencyCardsHealthEncrypted.
@@ -12420,6 +12420,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is no household in this folder yet. A new one will be created and written into it.'**
   String get setupFolderEmpty;
+
+  /// No description provided for @setupFolderOpenHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Without encryption, emergency cards and medicines in use do not go through the folder. You can switch it on afterwards under Settings → Data and security.'**
+  String get setupFolderOpenHealth;
 
   /// No description provided for @setupScanHint.
   ///

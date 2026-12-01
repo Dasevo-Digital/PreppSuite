@@ -96,10 +96,11 @@ class EmergencyCardsScreen extends ConsumerWidget {
 
 /// Says what this data is and where it goes, before anyone types it in.
 ///
-/// Not a footnote: everything on this screen travels through the shared
-/// folder to every device, and until that folder is encrypted it is
-/// readable by whoever hosts it. Someone deciding whether to write down a
-/// diagnosis deserves to know that first.
+/// Not a footnote: everything on this screen is health data, and it
+/// travels through the shared folder only once that folder is sealed
+/// (#428). Until then it stays on the device it was typed on, which is
+/// what somebody expecting it on the other telephone needs to read here,
+/// before typing a diagnosis twice.
 class _HealthDataNotice extends ConsumerWidget {
   const _HealthDataNotice();
 

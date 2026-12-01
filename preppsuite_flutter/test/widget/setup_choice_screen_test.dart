@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/household/application/household_providers.dart';
 import 'package:preppsuite_flutter/features/household/presentation/setup_choice_screen.dart';
+import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
+import 'package:preppsuite_flutter/features/sharing/application/household_file.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,6 +68,37 @@ void main() {
     await tester.pumpAndSettle();
     return controller;
   }
+
+  // A folder in the clear takes no health data (#428), and the form says
+  // so before a card is typed in on a device that joins one.
+  group('joining a folder', () {
+    final l10n = lookupAppLocalizations(const Locale('de'));
+    HouseholdFile file({bool sealed = false}) => HouseholdFile(
+      householdId: 'household-1',
+      name: 'Familie Weber',
+      countryCode: 'DE',
+      createdAt: DateTime.utc(2026),
+      vault: sealed ? VaultParameters.testing : null,
+      check: sealed ? 'check' : null,
+    );
+    const note = 'Notfallkarten und Medikamente in Gebrauch';
+
+    test('an empty folder, founded in the clear, says what stays out', () {
+      final intro = folderSetupIntro(l10n, null);
+      expect(intro, startsWith(l10n.setupFolderEmpty));
+      expect(intro, contains(note));
+    });
+
+    test('a folder in the clear says it too', () {
+      final intro = folderSetupIntro(l10n, file());
+      expect(intro, contains('Familie Weber'));
+      expect(intro, contains(note));
+    });
+
+    test('a sealed folder carries them, and says nothing of it', () {
+      expect(folderSetupIntro(l10n, file(sealed: true)), isNot(contains(note)));
+    });
+  });
 
   testWidgets('joining is offered before creating is done', (tester) async {
     await show(tester);

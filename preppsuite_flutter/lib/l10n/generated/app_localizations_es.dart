@@ -2112,11 +2112,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get folderEncryptionOff =>
-      'Desactivado. Todo lo que hay en la carpeta lo puede leer quien pueda verla, incluido tu proveedor de sincronización. Por eso las fotos de las provisiones y del inventario del hogar se quedan en cada dispositivo.';
+      'Desactivado. Todo lo que hay en la carpeta lo puede leer quien pueda verla, incluido tu proveedor de sincronización. Por eso las fotos de las provisiones y del inventario del hogar, las tarjetas de emergencia y los medicamentos en uso se quedan en cada dispositivo hasta que la carpeta esté cifrada.';
 
   @override
   String get folderEncryptionOn =>
-      'Activado. La carpeta solo contiene archivos sellados. Las fotos de las provisiones y del inventario del hogar viajan también, selladas.';
+      'Activado. La carpeta solo contiene archivos sellados. Las fotos de las provisiones y del inventario del hogar, las tarjetas de emergencia y los medicamentos en uso viajan también, sellados.';
 
   @override
   String folderEncryptionOnPlainLeft(int count) {
@@ -2430,7 +2430,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emergencyCardsHealthWarning =>
-      'Son datos de salud y viajan por la carpeta compartida a todos los dispositivos. Cifra la carpeta antes de introducirlos.';
+      'Son datos de salud. La carpeta compartida no está cifrada, así que no entran en ella y se quedan en este dispositivo. Cifra la carpeta para que lleguen a los demás dispositivos.';
 
   @override
   String get emergencyCardsHealthEncrypted =>
@@ -7555,6 +7555,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get setupFolderEmpty =>
       'Aún no hay ningún hogar en esta carpeta. Se creará uno nuevo y se escribirá en ella.';
+
+  @override
+  String get setupFolderOpenHealth =>
+      'Sin cifrado, las tarjetas de emergencia y los medicamentos en uso no pasan por la carpeta. Puedes activarlo después en Ajustes → Datos y seguridad.';
 
   @override
   String get setupScanHint =>

@@ -2112,11 +2112,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get folderEncryptionOff =>
-      'Aus. Alles im Ordner ist für jeden lesbar, der ihn sehen kann – auch für deinen Anbieter. Fotos aus Vorrat und Hausratverzeichnis reisen deshalb nicht mit.';
+      'Aus. Alles im Ordner ist für jeden lesbar, der ihn sehen kann – auch für deinen Anbieter. Deshalb reisen Fotos aus Vorrat und Hausratverzeichnis, Notfallkarten und Medikamente in Gebrauch nicht mit; jedes Gerät behält seine, bis der Ordner verschlüsselt ist.';
 
   @override
   String get folderEncryptionOn =>
-      'An. Im Ordner liegen nur versiegelte Dateien. Fotos aus Vorrat und Hausratverzeichnis reisen versiegelt mit.';
+      'An. Im Ordner liegen nur versiegelte Dateien. Fotos aus Vorrat und Hausratverzeichnis, Notfallkarten und Medikamente in Gebrauch reisen versiegelt mit.';
 
   @override
   String folderEncryptionOnPlainLeft(int count) {
@@ -2430,7 +2430,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get emergencyCardsHealthWarning =>
-      'Das sind Gesundheitsdaten, und sie wandern über den gemeinsamen Ordner auf jedes Gerät. Verschlüssele den Ordner, bevor du sie hineinschreibst.';
+      'Das sind Gesundheitsdaten. Der gemeinsame Ordner ist nicht verschlüsselt, deshalb gehen sie nicht hinein und bleiben auf diesem Gerät. Verschlüssele den Ordner, damit sie die anderen Geräte erreichen.';
 
   @override
   String get emergencyCardsHealthEncrypted =>
@@ -7534,6 +7534,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupFolderEmpty =>
       'In diesem Ordner liegt noch kein Haushalt. Es wird ein neuer angelegt und hineingeschrieben.';
+
+  @override
+  String get setupFolderOpenHealth =>
+      'Ohne Verschlüsselung gehen Notfallkarten und Medikamente in Gebrauch nicht über den Ordner. Einschalten lässt sie sich danach unter Einstellungen → Daten und Sicherheit.';
 
   @override
   String get setupScanHint =>

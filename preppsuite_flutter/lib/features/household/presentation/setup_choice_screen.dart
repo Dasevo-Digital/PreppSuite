@@ -18,6 +18,25 @@ import '../../transfer/presentation/qr_receive_screen.dart';
 import '../application/household_providers.dart';
 import 'profile_setup_screen.dart';
 
+/// What the form says above itself when a device joins the folder whose
+/// `household.json` read as [found] -- null for an empty folder.
+///
+/// A folder in the clear, which is also how an empty one is founded here,
+/// takes no health data (#428), and that is said before anybody types a
+/// card in and then looks for it on the other device.
+String folderSetupIntro(AppLocalizations l10n, HouseholdFile? found) {
+  final offer = found == null
+      ? l10n.setupFolderEmpty
+      // A sealed folder's name opens only with its password (#342); this
+      // device names the household itself until then.
+      : found.nameIsSealed
+      ? l10n.setupFolderFoundSealed
+      : '${l10n.setupFolderFound(found.name)}\n\n'
+            '${l10n.setupFolderFoundBody}';
+  if (found?.isEncrypted ?? false) return offer;
+  return '$offer\n\n${l10n.setupFolderOpenHealth}';
+}
+
 /// The first question, which the app never used to ask.
 ///
 /// Setting up was a single form, written when one household meant one
@@ -215,17 +234,11 @@ class _SetupChoiceScreenState extends ConsumerState<SetupChoiceScreen> {
     if (!mounted || location == null) return;
 
     final target = location;
+    final intro = folderSetupIntro(l10n, found);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ProfileSetupScreen(
-          intro: found == null
-              ? l10n.setupFolderEmpty
-              // A sealed folder's name opens only with its password
-              // (#342); this device names the household itself until then.
-              : found.nameIsSealed
-              ? l10n.setupFolderFoundSealed
-              : '${l10n.setupFolderFound(found.name)}\n\n'
-                    '${l10n.setupFolderFoundBody}',
+          intro: intro,
           initialName: found == null || found.nameIsSealed ? null : found.name,
           initialCountryCode: found?.countryCode,
           onFilled: (profile) => _finishFolder(target, profile),

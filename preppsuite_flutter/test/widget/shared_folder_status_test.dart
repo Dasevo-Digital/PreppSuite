@@ -92,6 +92,21 @@ void main() {
     },
   );
 
+  // Health data goes into a sealed folder only (#428), and the card is
+  // where somebody missing a card on the other device looks.
+  testWidgets('a folder in the clear says the cards and the medicines in use '
+      'stay out, and offers to seal it', (tester) async {
+    await show(tester, const SharedFolderSyncResult(), encrypted: false);
+
+    expect(
+      find.textContaining(
+        'Notfallkarten und Medikamente in Gebrauch nicht mit',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Verschlüsselung einschalten'), findsOneWidget);
+  });
+
   // "Only sealed files" was said while the file of a device that no longer
   // took part lay in the folder in plain text (#342).
   group('a sealed folder', () {
@@ -101,6 +116,13 @@ void main() {
       await show(tester, const SharedFolderSyncResult(), encrypted: true);
 
       expect(find.textContaining('nur versiegelte Dateien'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Notfallkarten und Medikamente in Gebrauch reisen '
+          'versiegelt mit',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Klartextdateien löschen'), findsNothing);
     });
 
