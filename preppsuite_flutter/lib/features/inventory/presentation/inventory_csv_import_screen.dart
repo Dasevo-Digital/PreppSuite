@@ -132,7 +132,13 @@ class _InventoryCsvImportScreenState
       await ref
           .read(inventoryControllerProvider(widget.householdId))
           .addItemsBulk(validRows);
-      if (mounted) Navigator.of(context).pop(validRows.length);
+      // Only from on top of the stack: whoever left with Back while the
+      // rows were being written is already gone, and a second pop here
+      // would take the screen below with it -- on an iPad that was the
+      // home screen, and the window stayed black.
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        Navigator.of(context).pop(validRows.length);
+      }
     } catch (error) {
       if (mounted) {
         setState(
