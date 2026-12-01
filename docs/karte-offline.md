@@ -1,8 +1,15 @@
 # Karte offline
 
-Ohne eigene Karte holt die App ihre Kacheln von OpenStreetMap – also nur
-mit Verbindung. Eine PMTiles-Datei auf dem Gerät ersetzt das vollständig:
-kein Netz, kein Kachelserver, kein Schlüssel.
+Ohne eigene Karte holt die App ihre Kacheln von OpenFreeMap – dieselben
+Vektorkacheln, aus denen sie auch Karten zum Herunterladen baut, im selben
+Stil gezeichnet, aber nur mit Verbindung. Eine PMTiles-Datei auf dem Gerät
+ersetzt das vollständig: kein Netz, kein Kachelserver, kein Schlüssel.
+
+Bis einschließlich 3.0.3 kamen die Kacheln ohne Archiv von den Servern der OpenStreetMap
+Foundation. Deren Nutzungsregeln zählen eine öffentlich verteilte App als
+starke Nutzung, die ohne Vorwarnung gesperrt werden kann. OpenFreeMap
+erlaubt die Nutzung in Apps, auch kommerziell, ohne Schlüssel und ohne
+Grenze für Kartenaufrufe.
 
 ## Was die App braucht
 
@@ -256,4 +263,5 @@ App für iOS ohnehin nicht.
 
 Die Kartendaten stammen von OpenStreetMap (ODbL). Das Kartenbild stammt von
 OpenMapTiles (CC-BY 4.0) über den Renderer. Beide werden auf der Karte
-genannt, sobald ein Archiv in Benutzung ist.
+genannt. Ohne Archiv steht dort der Satz, den OpenFreeMap verlangt:
+„OpenFreeMap © OpenMapTiles Data from OpenStreetMap“.

@@ -66,7 +66,7 @@ PEGELONLINE, das BfS-ODL-Messnetz, das Umweltbundesamt und die Autobahn GmbH
 ab. Übertragen werden IP-Adresse sowie gewählte Region, Station oder Strecke.
 
 **Karten und Ortssuche.** Ohne Offline-Archiv werden Kartenkacheln von
-OpenStreetMap geladen. Orts- und Rückwärtssuche verwendet Nominatim;
+OpenFreeMap geladen. Orts- und Rückwärtssuche verwendet Nominatim;
 Schutzräume, Defibrillatoren und Notfallpunkte (Notbrunnen, Hilfspunkte,
 Sirenen) kommen über Overpass (overpass-api.de, overpass.private.coffee,
 overpass.kumi.systems), Schutzräume außerdem über WWBOTA. Antwortet der

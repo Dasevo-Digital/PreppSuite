@@ -2950,12 +2950,6 @@ abstract class AppLocalizations {
   /// **'{name} · {confidence} · {source}'**
   String shelterMarkerTooltip(String name, String confidence, String source);
 
-  /// No description provided for @shelterAttribution.
-  ///
-  /// In en, this message translates to:
-  /// **'© OpenStreetMap contributors'**
-  String get shelterAttribution;
-
   /// No description provided for @expiryReminderTitle.
   ///
   /// In en, this message translates to:
@@ -4240,6 +4234,12 @@ abstract class AppLocalizations {
   /// **'© OpenStreetMap contributors · © OpenMapTiles'**
   String get mapAttributionOffline;
 
+  /// No description provided for @mapAttributionOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenFreeMap © OpenMapTiles Data from OpenStreetMap'**
+  String get mapAttributionOnline;
+
   /// No description provided for @settingsOfflineMapTitle.
   ///
   /// In en, this message translates to:
@@ -4249,7 +4249,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineMapIntro.
   ///
   /// In en, this message translates to:
-  /// **'Without a map of your own the app fetches tiles from OpenStreetMap, so it needs a connection. A PMTiles file on the device replaces that entirely.'**
+  /// **'Without a map of your own the app fetches tiles from OpenFreeMap, so it needs a connection. A PMTiles file on the device replaces that entirely.'**
   String get offlineMapIntro;
 
   /// No description provided for @offlineMapInactive.
@@ -5329,13 +5329,13 @@ abstract class AppLocalizations {
   /// No description provided for @mapSourceOnlineDetail.
   ///
   /// In en, this message translates to:
-  /// **'Drawing tiles from OpenStreetMap. Needs a connection.'**
+  /// **'Drawing tiles from OpenFreeMap. Needs a connection.'**
   String get mapSourceOnlineDetail;
 
   /// No description provided for @mapSourceNoArchive.
   ///
   /// In en, this message translates to:
-  /// **'No map on this device yet. Until one is downloaded, the tiles come from OpenStreetMap and need a connection.'**
+  /// **'No map on this device yet. Until one is downloaded, the tiles come from OpenFreeMap and need a connection.'**
   String get mapSourceNoArchive;
 
   /// No description provided for @mapZoomIn.

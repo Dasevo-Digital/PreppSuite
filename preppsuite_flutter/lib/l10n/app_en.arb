@@ -844,7 +844,6 @@
       }
     }
   },
-  "shelterAttribution": "© OpenStreetMap contributors",
   "expiryReminderTitle": "Supply expiring soon",
   "expiryReminderBody": "{name} expires in {days} days.",
   "@expiryReminderBody": {
@@ -1408,8 +1407,9 @@
   "sharingLeaveDialogConfirm": "Stop",
   "sharingErrorDifferentHousehold": "This folder belongs to a different household. Nothing was merged — two unrelated sets of data cannot be pulled apart again.",
   "mapAttributionOffline": "© OpenStreetMap contributors · © OpenMapTiles",
+  "mapAttributionOnline": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap",
   "settingsOfflineMapTitle": "Offline map",
-  "offlineMapIntro": "Without a map of your own the app fetches tiles from OpenStreetMap, so it needs a connection. A PMTiles file on the device replaces that entirely.",
+  "offlineMapIntro": "Without a map of your own the app fetches tiles from OpenFreeMap, so it needs a connection. A PMTiles file on the device replaces that entirely.",
   "offlineMapInactive": "No map chosen. Tiles come from the network.",
   "offlineMapActive": "{name}",
   "@offlineMapActive": {
@@ -1969,8 +1969,8 @@
       }
     }
   },
-  "mapSourceOnlineDetail": "Drawing tiles from OpenStreetMap. Needs a connection.",
-  "mapSourceNoArchive": "No map on this device yet. Until one is downloaded, the tiles come from OpenStreetMap and need a connection.",
+  "mapSourceOnlineDetail": "Drawing tiles from OpenFreeMap. Needs a connection.",
+  "mapSourceNoArchive": "No map on this device yet. Until one is downloaded, the tiles come from OpenFreeMap and need a connection.",
   "mapZoomIn": "Zoom in",
   "mapZoomOut": "Zoom out",
   "supplyCalculatorHouseholdLine": "{who} — from the household",

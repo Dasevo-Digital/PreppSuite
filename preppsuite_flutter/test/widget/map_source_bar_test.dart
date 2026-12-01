@@ -140,7 +140,7 @@ void main() {
       preference: MapSourcePreference.online,
     );
 
-    expect(find.textContaining('kommen von OpenStreetMap'), findsOneWidget);
+    expect(find.textContaining('kommen von OpenFreeMap'), findsOneWidget);
     expect(find.textContaining('Gezeichnet aus'), findsNothing);
   });
 

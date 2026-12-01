@@ -5,16 +5,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
+import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vtr;
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/feature_activity.dart';
+import '../../../core/http_client.dart';
 import '../../../core/memory_pressure_listener.dart';
 import '../application/map_source_preference.dart';
 import '../application/offline_map_providers.dart';
+import '../application/online_map_tiles.dart';
 import '../application/pmtiles_tile_provider.dart';
+import '../application/vector_tile_disk_cache.dart';
 
 /// The map itself, from a local archive when there is one and from
-/// OpenStreetMap's tile servers otherwise.
+/// OpenFreeMap's tile servers otherwise (#424) -- the same vector tiles,
+/// drawn in the same style, so the two look alike.
 ///
 /// The fallback is the point: an offline map is a large download that most
 /// people will not have made, and a preparedness app whose map is blank
@@ -111,20 +116,13 @@ class _BaseMapLayerState extends ConsumerState<BaseMapLayer> {
     // stays released until this says the map is being looked at again.
     final active = FeatureActivity.of(context);
     if (!active && _released) return const SizedBox.shrink();
-    final mobile = Platform.isAndroid || Platform.isIOS;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.of(context).brightness;
     final archive = usesOfflineMap(ref)
         ? ref.watch(offlineMapProvider).value?.archive
         : null;
 
     if (archive != null) {
-      return VectorTileLayer(
-        theme: ref.watch(mapThemeProvider(Theme.of(context).brightness)),
-        // The source name is the one the built-in style refers to; the
-        // archive it reads from is local, which is the whole difference.
-        tileProviders: TileProviders({
-          'openmaptiles': PmTilesVectorTileProvider(archive),
-        }),
+      return _vectorLayer(
         // The archive is part of the key (#292). The layer compares its
         // theme and nothing about its tile providers when it is handed new
         // ones, and its caches keep the provider they were made with: a map
@@ -132,51 +130,83 @@ class _BaseMapLayerState extends ConsumerState<BaseMapLayer> {
         // reading the one just closed, and every tile not yet in memory
         // stayed blank.
         key: ValueKey((_cacheGeneration, archive)),
-        // A map keeps its renderer while it is on screen and for
-        // [BaseMapLayer.releaseGrace] after. Pressure recreates it with a smaller
-        // budget, or drops it outright where it is not on screen; the map
-        // camera remains in its parent either way.
-        memoryTileCacheMaxSize:
-            (_lowMemory
-                ? 8
-                : mobile
-                ? 16
-                : 48) *
-            1024 *
-            1024,
-        memoryTileDataCacheMaxSize: _lowMemory
-            ? 16
-            : mobile
-            ? 32
-            : 80,
-        // Show a coarser tile rather than nothing while the right one is
-        // still being read — and where there is no right one at all. A
-        // staggered download deliberately stops at a shallower zoom
-        // outside the chosen region, and 3 is the most the library allows.
-        maximumTileSubstitutionDifference: 3,
-        concurrency: _lowMemory
-            ? 1
-            : mobile
-            ? 2
-            : _renderConcurrency,
+        theme: ref.watch(mapThemeProvider(brightness)),
+        tiles: PmTilesVectorTileProvider(archive),
       );
     }
 
-    return TileLayer(
-      key: ValueKey(_cacheGeneration),
-      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      userAgentPackageName: 'de.dasevo.preppsuite',
-      // OpenStreetMap serves one set of tiles and they are light. The
-      // offline map is turned at the style, which keeps a park green;
-      // there is no style here to turn, only finished pictures, so this
-      // is the library's own filter over them. Not as good, and better
-      // than the brightest rectangle on a dark screen.
-      tileBuilder: dark ? darkModeTileBuilder : null,
-      // A tile server that refuses leaves an empty square and says
-      // nothing. On a map that is mostly there, that reads as a bug in
-      // the app rather than as a connection that did not hold — and
-      // whoever sees it goes looking in the wrong place.
-      errorTileCallback: (_, _, _) => onlineTileFailures.report(),
+    // Nothing to draw until OpenFreeMap has said where its tiles are; the
+    // notice above the map says why, and [onlineMapReadyProvider] keeps
+    // asking.
+    if (!ref.watch(onlineMapReadyProvider).hasValue) {
+      return const SizedBox.shrink();
+    }
+
+    // The network, through the same renderer and the same style: dark
+    // where the app is dark, because the style is turned, not the
+    // pictures. Its own theme id and its own folder keep what it draws and
+    // fetches apart from the archive's; see [onlineMapThemeProvider] and
+    // [onlineVectorTileCacheFolder].
+    return _vectorLayer(
+      key: ValueKey(('online', _cacheGeneration)),
+      theme: ref.watch(onlineMapThemeProvider(brightness)),
+      tiles: ref.watch(onlineMapTilesProvider),
+      cacheFolder: onlineVectorTileCacheFolder,
+      // OpenFreeMap builds the planet about once a week, and the file names
+      // in the cache do not say which build a tile is from.
+      fileCacheTtl: const Duration(days: 7),
+    );
+  }
+
+  /// One renderer for both sources, with the budgets below.
+  Widget _vectorLayer({
+    required Key key,
+    required vtr.Theme theme,
+    required VectorTileProvider tiles,
+    Future<Directory> Function()? cacheFolder,
+    Duration fileCacheTtl = VectorTileLayer.defaultCacheTtl,
+  }) {
+    final mobile = Platform.isAndroid || Platform.isIOS;
+    return VectorTileLayer(
+      key: key,
+      theme: theme,
+      // The source name is the one the built-in style refers to; whether
+      // the tiles behind it come from a file or a server is the whole
+      // difference between the two maps.
+      tileProviders: TileProviders({'openmaptiles': tiles}),
+      // The library types this through a conditional import, and the
+      // analyzer reads its web stub, where a folder is a String. On every
+      // platform this app is built for it is dart:io's Directory, which is
+      // what this hands over.
+      cacheFolder: cacheFolder as dynamic,
+      fileCacheTtl: fileCacheTtl,
+      // A map keeps its renderer while it is on screen and for
+      // [BaseMapLayer.releaseGrace] after. Pressure recreates it with a smaller
+      // budget, or drops it outright where it is not on screen; the map
+      // camera remains in its parent either way.
+      memoryTileCacheMaxSize:
+          (_lowMemory
+              ? 8
+              : mobile
+              ? 16
+              : 48) *
+          1024 *
+          1024,
+      memoryTileDataCacheMaxSize: _lowMemory
+          ? 16
+          : mobile
+          ? 32
+          : 80,
+      // Show a coarser tile rather than nothing while the right one is
+      // still being read or fetched — and where there is no right one at
+      // all. A staggered download deliberately stops at a shallower zoom
+      // outside the chosen region, and 3 is the most the library allows.
+      maximumTileSubstitutionDifference: 3,
+      concurrency: _lowMemory
+          ? 1
+          : mobile
+          ? 2
+          : _renderConcurrency,
     );
   }
 }
@@ -199,8 +229,8 @@ bool usesOfflineMap(WidgetRef ref) {
 /// Credit for whichever map is actually being shown.
 ///
 /// Both sources ask for it in their terms, and they are not the same
-/// sentence: the offline map adds OpenMapTiles, whose schema and style the
-/// renderer uses.
+/// sentence: OpenFreeMap asks for its own, „OpenFreeMap © OpenMapTiles
+/// Data from OpenStreetMap“, wherever its tiles are drawn (#424).
 class BaseMapAttribution extends ConsumerWidget {
   const BaseMapAttribution({super.key, required this.l10n});
 
@@ -213,12 +243,58 @@ class BaseMapAttribution extends ConsumerWidget {
     return RichAttributionWidget(
       attributions: [
         TextSourceAttribution(
-          offline ? l10n.mapAttributionOffline : l10n.shelterAttribution,
+          offline ? l10n.mapAttributionOffline : l10n.mapAttributionOnline,
+          // The strings carry their own „©“, in the places the sources
+          // ask for it. The widget's default puts one more in front, which
+          // made „© © OpenStreetMap contributors“ and would credit
+          // OpenFreeMap with a copyright it does not claim.
+          prependCopyright: false,
         ),
       ],
     );
   }
 }
+
+/// The one tile provider every online map shares, so the description is
+/// read once and the connection kept, rather than per map on screen.
+final onlineMapTilesProvider = Provider<OpenFreeMapTileProvider>((ref) {
+  final client = TimeoutClient();
+  ref.onDispose(client.close);
+  return OpenFreeMapTileProvider(
+    httpClient: client,
+    // A server that refuses leaves an empty square and says nothing. On a
+    // map that is mostly there, that reads as a bug in the app rather than
+    // as a connection that did not hold — and whoever sees it goes looking
+    // in the wrong place.
+    onFailure: onlineTileFailures.report,
+  );
+});
+
+/// How long a map without its description waits before asking again.
+///
+/// Shorter than [OnlineTileFailures.window], so the notice does not lapse
+/// between two attempts that both fail.
+const onlineMapRetry = Duration(seconds: 15);
+
+/// Whether the online map has its description and can be drawn.
+///
+/// Until it has, no renderer is set up and the notice says that the tiles
+/// did not arrive — once, rather than once per tile. While it fails it is
+/// asked again every [onlineMapRetry], so a map left open while the
+/// connection comes back fills in by itself; a renderer's failed tile only
+/// comes back once it has been panned out of view. Only while an online
+/// map is built: with none, or with the archive drawing, nothing is asked.
+final onlineMapReadyProvider = FutureProvider.autoDispose<void>((ref) async {
+  final tiles = ref.watch(onlineMapTilesProvider);
+  try {
+    await tiles.describe();
+  } on Object {
+    onlineTileFailures.report();
+    final retry = Timer(onlineMapRetry, ref.invalidateSelf);
+    ref.onDispose(retry.cancel);
+    rethrow;
+  }
+});
 
 /// When a tile last failed to arrive from the network.
 ///

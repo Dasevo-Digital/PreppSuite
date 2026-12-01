@@ -25,3 +25,16 @@ Future<void> clearVectorTileDiskCache() async {
     // Nothing worth telling anybody about.
   }
 }
+
+/// Where the online map keeps what it fetched (#424).
+///
+/// Not the library's default folder, which is the offline map's. The files
+/// there are named by coordinates and source alone, and both maps read a
+/// source of the same name, so in one folder a tile fetched from the
+/// network would come back as part of the archive -- past its edge, where
+/// the archive has nothing -- and the archive's tile as the network's.
+/// [clearVectorTileDiskCache] leaves this folder alone, which is right:
+/// nothing in it came from an archive.
+Future<Directory> onlineVectorTileCacheFolder() async => Directory(
+  p.join((await getTemporaryDirectory()).path, '.vector_map_online'),
+);

@@ -1728,9 +1728,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get shelterAttribution => '© OpenStreetMap contributors';
-
-  @override
   String get expiryReminderTitle => 'Vorrat läuft bald ab';
 
   @override
@@ -2531,11 +2528,15 @@ class AppLocalizationsDe extends AppLocalizations {
       '© OpenStreetMap contributors · © OpenMapTiles';
 
   @override
+  String get mapAttributionOnline =>
+      'OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
+
+  @override
   String get settingsOfflineMapTitle => 'Karte offline';
 
   @override
   String get offlineMapIntro =>
-      'Ohne eigene Karte holt die App ihre Kacheln von OpenStreetMap – also nur mit Verbindung. Eine PMTiles-Datei auf dem Gerät ersetzt das vollständig.';
+      'Ohne eigene Karte holt die App ihre Kacheln von OpenFreeMap – also nur mit Verbindung. Eine PMTiles-Datei auf dem Gerät ersetzt das vollständig.';
 
   @override
   String get offlineMapInactive =>
@@ -3210,11 +3211,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mapSourceOnlineDetail =>
-      'Die Kacheln kommen von OpenStreetMap. Dafür braucht es eine Verbindung.';
+      'Die Kacheln kommen von OpenFreeMap. Dafür braucht es eine Verbindung.';
 
   @override
   String get mapSourceNoArchive =>
-      'Noch keine Karte auf dem Gerät. Bis eine geladen ist, kommen die Kacheln von OpenStreetMap und brauchen eine Verbindung.';
+      'Noch keine Karte auf dem Gerät. Bis eine geladen ist, kommen die Kacheln von OpenFreeMap und brauchen eine Verbindung.';
 
   @override
   String get mapZoomIn => 'Hineinzoomen';

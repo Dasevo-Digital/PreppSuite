@@ -440,7 +440,8 @@ Karte einstellen, Detailstufe wählen, laden. Fertig ist ein
 PMTiles-Archiv auf dem Gerät, und die Karte braucht kein Netz mehr. Die
 Kacheln kommen von OpenFreeMap, frei und ohne Schlüssel, wahlweise auch von
 MapTiler mit eigenem Konto. Eine selbst gebaute Datei geht weiterhin. Ohne
-Archiv kommen die Kacheln wie bisher von OpenStreetMap. Einzelheiten in
+Archiv kommen dieselben Kacheln online von OpenFreeMap, im selben Stil
+gezeichnet. Einzelheiten in
 [`docs/karte-offline.md`](docs/karte-offline.md).
 
 **Wissen offline.** Eine ZIM-Datei – Wikipedia von Kiwix, eine
@@ -872,11 +873,11 @@ Das gilt ab Version 2.3.5. Bis einschließlich 2.3.4 stand der Code unter
 der MIT-Lizenz; für diese Fassungen bleibt es dabei.
 
 Die Daten stammen aus fremden Quellen und stehen unter deren eigenen
-Bedingungen: Kartenkacheln und Schutzraum-Einträge von OpenStreetMap
+Bedingungen: Kartendaten und Schutzraum-Einträge von OpenStreetMap
 (ODbL-1.0, Namensnennung in der Karte), Produktdaten von Open Food Facts
 (ODbL-1.0), Warnungen vom BBK und von MeteoAlarm, Ortssuche über Nominatim.
-Das Kartenbild der Offline-Karte stammt von OpenMapTiles (CC-BY-4.0),
-abgeleitet von OSM Liberty.
+Die Kartenkacheln kommen von OpenFreeMap, das Kartenbild stammt von
+OpenMapTiles (CC-BY-4.0), abgeleitet von OSM Liberty.
 Die mitgelieferte Schrift Noto Sans steht unter OFL-1.1
 (`preppsuite_flutter/assets/fonts/OFL.txt`).
 Weitere Quellen und mitgelieferte Komponenten sind in

@@ -1731,9 +1731,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get shelterAttribution => '© colaboradores de OpenStreetMap';
-
-  @override
   String get expiryReminderTitle => 'Provisión a punto de caducar';
 
   @override
@@ -2531,11 +2528,15 @@ class AppLocalizationsEs extends AppLocalizations {
       '© colaboradores de OpenStreetMap · © OpenMapTiles';
 
   @override
+  String get mapAttributionOnline =>
+      'OpenFreeMap © OpenMapTiles Datos de OpenStreetMap';
+
+  @override
   String get settingsOfflineMapTitle => 'Mapa sin conexión';
 
   @override
   String get offlineMapIntro =>
-      'Sin un mapa propio, la app obtiene las teselas de OpenStreetMap, así que necesita conexión. Un archivo PMTiles en el dispositivo lo sustituye por completo.';
+      'Sin un mapa propio, la app obtiene las teselas de OpenFreeMap, así que necesita conexión. Un archivo PMTiles en el dispositivo lo sustituye por completo.';
 
   @override
   String get offlineMapInactive =>
@@ -3210,11 +3211,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapSourceOnlineDetail =>
-      'Dibujando teselas de OpenStreetMap. Necesita conexión.';
+      'Dibujando teselas de OpenFreeMap. Necesita conexión.';
 
   @override
   String get mapSourceNoArchive =>
-      'Aún no hay ningún mapa en este dispositivo. Hasta que se descargue uno, las teselas vienen de OpenStreetMap y necesitan conexión.';
+      'Aún no hay ningún mapa en este dispositivo. Hasta que se descargue uno, las teselas vienen de OpenFreeMap y necesitan conexión.';
 
   @override
   String get mapZoomIn => 'Acercar';

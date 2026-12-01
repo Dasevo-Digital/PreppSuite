@@ -8,6 +8,9 @@ import 'package:preppsuite_flutter/features/maps/application/map_source_preferen
 import 'package:preppsuite_flutter/features/maps/application/offline_map_providers.dart';
 import 'package:preppsuite_flutter/features/maps/presentation/base_map_layer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vector_map_tiles/vector_map_tiles.dart';
+
+import '../features/maps/online_tiles_fixture.dart';
 
 class _NoOfflineMap extends OfflineMapController {
   @override
@@ -37,6 +40,9 @@ void main() {
         overrides: [
           offlineMapProvider.overrideWith(_NoOfflineMap.new),
           mapSourceProvider.overrideWith(_Online.new),
+          // A renderer is only set up once the online map knows where its
+          // tiles are, so the description has to arrive (#424).
+          onlineMapTilesProvider.overrideWithValue(fakeOnlineTiles()),
         ],
         child: MaterialApp(
           home: ValueListenableBuilder<bool>(
@@ -58,7 +64,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   }
 
-  bool rendererPresent() => find.byType(TileLayer).evaluate().isNotEmpty;
+  bool rendererPresent() => find.byType(VectorTileLayer).evaluate().isNotEmpty;
+
+  /// The renderer tidies its file cache three seconds after it is set up,
+  /// on a timer of its own that would otherwise outlive the test.
+  Future<void> letItTidyUp(WidgetTester tester) =>
+      tester.pump(const Duration(seconds: 3));
 
   testWidgets('the map on screen has its renderer', (tester) async {
     final active = ValueNotifier(true);
@@ -66,6 +77,7 @@ void main() {
     await show(tester, active);
 
     expect(rendererPresent(), isTrue);
+    await letItTidyUp(tester);
   });
 
   testWidgets('leaving the tab does not drop it straight away', (
@@ -79,6 +91,7 @@ void main() {
     await tester.pump();
 
     expect(rendererPresent(), isTrue);
+    await letItTidyUp(tester);
   });
 
   testWidgets('coming straight back keeps the warm renderer', (tester) async {
@@ -125,5 +138,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(rendererPresent(), isTrue);
+    await letItTidyUp(tester);
   });
 }
