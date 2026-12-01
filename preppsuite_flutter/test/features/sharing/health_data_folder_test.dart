@@ -335,6 +335,29 @@ void main() {
       expect(kept.quantity, 30);
     });
 
+    test('takes its own file back from what a version before wrote', () async {
+      // The phone has run here before the update: its file holds the
+      // card in plain text, and every row is clean. Nothing else would
+      // make it write the file again.
+      await writeHousehold(phone);
+      await sync(phone, 'phone');
+      folder.deviceFiles['phone'] = (await readHouseholdSnapshot(
+        phone,
+        deviceId: 'phone',
+        householdId: householdId,
+      )).encode();
+      expect(folder.deviceFiles['phone'], contains('Penicillin'));
+
+      final first = await sync(phone, 'phone');
+
+      expect(first.published, isTrue);
+      expect(folder.deviceFiles['phone'], isNot(contains('Penicillin')));
+      expect(folder.deviceFiles['phone'], isNot(contains('Ramipril')));
+      expect(folder.deviceFiles['phone'], contains('Trinkwasser'));
+      // Once is enough.
+      expect((await sync(phone, 'phone')).published, isFalse);
+    });
+
     test('ignores the health data an older version still writes', () async {
       // An app before #428 writes everything into the folder, plain.
       final older = AppDatabase.forTesting(NativeDatabase.memory());

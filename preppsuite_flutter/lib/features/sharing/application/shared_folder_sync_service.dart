@@ -261,6 +261,33 @@ class SharedFolderSyncService {
   static final _applied =
       Expando<Map<String, ({int length, int hash, int rows})>>();
 
+  /// This device's own files in the clear, by length and hash, that were
+  /// read once and hold no health data -- per database, like [_applied],
+  /// so that the check below decodes a file once and not every run.
+  static final _healthFree = Expando<Set<(int, int)>>();
+
+  /// Whether [raw], this device's own file in a folder in the clear,
+  /// still holds health data (#428).
+  ///
+  /// What a version before #428 wrote there: every card and every
+  /// medicine, in plain text. Nothing else would make this device write
+  /// its file again -- the rows are clean, and the ones it holds back do
+  /// not count -- so the file stayed as it was, in iCloud Drive as often
+  /// as not, until somebody changed something. A file that cannot be
+  /// read is left to the rules for that.
+  bool _holdsHealthData(String raw) {
+    final known = _healthFree[_db] ??= {};
+    final print = (raw.length, raw.hashCode);
+    if (known.contains(print)) return false;
+    final snapshot = DeviceSnapshot.decode(raw);
+    if (snapshot == null) return false;
+    final holds =
+        snapshot.householdMembers.isNotEmpty ||
+        snapshot.inventoryItems.any(inventoryJsonIsHealthData);
+    if (!holds) known.add(print);
+    return holds;
+  }
+
   Future<SharedFolderSyncResult> sync() async {
     try {
       if (!await _folder.isWritable()) {
@@ -385,6 +412,11 @@ class SharedFolderSyncService {
             ourFileExists: ourFile != null,
             ourFileIsPlain:
                 _sealing && ourFile != null && !looksEncrypted(ourFile),
+            ourFileHoldsHealthData:
+                !_sealing &&
+                ourFile != null &&
+                !looksEncrypted(ourFile) &&
+                _holdsHealthData(ourFile),
           );
 
       // Only after a run that read every file in the folder. A file still
@@ -610,11 +642,16 @@ class SharedFolderSyncService {
   /// what a device leaves behind from before encryption was switched on,
   /// and since the others no longer read plain files, the rows in it
   /// reach nobody until it is.
+  ///
+  /// So is a file of our own in a folder in the clear that still holds
+  /// health data (#428), written by a version before that left it out:
+  /// it lies in plain text where the folder lies until it is rewritten.
   Future<bool> _publishIfNeeded({
     required bool ownFileWasKnown,
     required bool learnedSomething,
     required bool ourFileExists,
     required bool ourFileIsPlain,
+    required bool ourFileHoldsHealthData,
   }) async {
     // Re-offer clean rows once after upgrading the conflict rule. The old
     // second-granularity acknowledgement could mark an unpublished edit
@@ -642,6 +679,7 @@ class SharedFolderSyncService {
 
     if (!republish &&
         !ourFileIsPlain &&
+        !ourFileHoldsHealthData &&
         !needsRepair &&
         !learnedSomething &&
         ourFileExists &&
