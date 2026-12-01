@@ -25,6 +25,7 @@ import '../../tour/application/app_tour.dart';
 import '../../transfer/presentation/transfer_card.dart';
 import 'app_lock_card.dart';
 import 'backup_card.dart';
+import 'licenses_card.dart';
 import 'local_encryption_card.dart';
 import 'reset_card.dart';
 import 'support_card.dart';
@@ -208,10 +209,12 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 /// What "Über PreppSuite" shows. The support link stays out of an
-/// app-store build (#197), see [storeBuild].
+/// app-store build (#197), see [storeBuild]; the licences are in every
+/// build (#354).
 @visibleForTesting
 List<Widget> aboutCards({bool store = storeBuild}) => [
   const VersionInfoCard(),
+  const LicensesCard(),
   const ErrorLogCard(),
   // In every build: App Store review asks for it inside the app (#425).
   const PrivacyPolicyCard(),

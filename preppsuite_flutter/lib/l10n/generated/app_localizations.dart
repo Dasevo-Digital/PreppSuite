@@ -2299,7 +2299,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCategoryAboutBody.
   ///
   /// In en, this message translates to:
-  /// **'Versions, error log and supporting the app'**
+  /// **'Versions, licences, error log and supporting the app'**
   String get settingsCategoryAboutBody;
 
   /// No description provided for @themeSystemOption.
@@ -7581,6 +7581,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unavailable'**
   String get settingsVersionInfoUnavailable;
+
+  /// No description provided for @settingsLicensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get settingsLicensesTitle;
+
+  /// No description provided for @settingsLicensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Libraries, fonts and data by others that PreppSuite contains or shows, with their licence texts'**
+  String get settingsLicensesHint;
+
+  /// No description provided for @settingsLicensesLegalese.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright (c) 2026 Dasevo Digital and superkuh. The code of PreppSuite is under the PolyForm Strict License 1.0.0. Libraries, fonts and data by others keep their own licences; they are listed here.'**
+  String get settingsLicensesLegalese;
 
   /// No description provided for @readinessOpenDashboard.
   ///

@@ -1324,7 +1324,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsCategoryAboutBody =>
-      'Versiones, registro de errores y apoyo';
+      'Versiones, licencias, registro de errores y apoyo';
 
   @override
   String get themeSystemOption => 'Sistema';
@@ -4588,6 +4588,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVersionInfoUnavailable => 'No disponible';
+
+  @override
+  String get settingsLicensesTitle => 'Licencias';
+
+  @override
+  String get settingsLicensesHint =>
+      'Bibliotecas, fuentes y datos de terceros que PreppSuite contiene o muestra, con sus textos de licencia';
+
+  @override
+  String get settingsLicensesLegalese =>
+      'Copyright (c) 2026 Dasevo Digital and superkuh. El código de PreppSuite está bajo la PolyForm Strict License 1.0.0. Las bibliotecas, fuentes y datos de terceros conservan sus propias licencias; figuran aquí.';
 
   @override
   String get readinessOpenDashboard => 'Comprobar la preparación';
