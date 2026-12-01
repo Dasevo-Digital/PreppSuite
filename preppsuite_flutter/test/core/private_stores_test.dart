@@ -11,6 +11,9 @@ import 'package:preppsuite_flutter/features/preparedness/application/preparednes
 import 'package:preppsuite_flutter/features/sharing/application/carried_settings.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_key_store.dart';
+import 'package:preppsuite_flutter/features/shelters/application/geo_bounds.dart';
+import 'package:preppsuite_flutter/features/shelters/application/shelter_cache.dart';
+import 'package:preppsuite_flutter/features/shelters/application/shelter_classification.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_store.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
@@ -176,6 +179,34 @@ void main() {
       await expectSealed('nearbyEmergencyContacts', clear: 'Hauptstrasse');
     }, skip: _skip);
   });
+
+  test('where they looked for shelter (#342)', () async {
+    const bounds = GeoBoundingBox(
+      west: 10.50,
+      south: 52.20,
+      east: 10.60,
+      north: 52.30,
+    );
+    await const ShelterCache().save(bounds, const [
+      ClassifiedShelter(
+        id: 'osm:42',
+        name: 'Testschutzraum',
+        lat: 52.25,
+        lon: 10.55,
+        confidence: ShelterConfidence.yellow,
+        sourceLabel: 'OpenStreetMap',
+      ),
+    ]);
+
+    await expectSealed('shelterCache.v3', clear: 'Testschutzraum');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('shelterCache.v3'), isNot(contains('52.2')));
+    expect(prefs.getKeys().where((key) => key.contains('52.2')), isEmpty);
+    expect(
+      (await const ShelterCache().load(bounds))!.shelters.single.name,
+      'Testschutzraum',
+    );
+  }, skip: _skip);
 
   test('a handover carries the value, not this device envelope', () async {
     // The far side has a different key. Carrying the envelope would hand

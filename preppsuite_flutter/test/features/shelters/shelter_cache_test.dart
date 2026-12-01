@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/shelters/application/geo_bounds.dart';
 import 'package:preppsuite_flutter/features/shelters/application/shelter_cache.dart';
@@ -64,10 +66,13 @@ void main() {
       north: 52.1,
     );
 
-    Future<int> cachedAreas() async => (await SharedPreferences.getInstance())
-        .getKeys()
-        .where((key) => key.startsWith('shelterCache.v2.'))
-        .length;
+    // No key store in these tests, so the one value is plain JSON here.
+    Future<int> cachedAreas() async {
+      final raw = (await SharedPreferences.getInstance()).getString(
+        'shelterCache.v3',
+      );
+      return raw == null ? 0 : (jsonDecode(raw) as Map).length;
+    }
 
     test('at most ten areas, the newest', () async {
       const cache = ShelterCache();
@@ -114,5 +119,46 @@ void main() {
         'me',
       );
     });
+  });
+
+  // Each area was a key of its own, named after the box to a metre, with
+  // the answer beside it in the clear (#342).
+  group('where somebody looked', () {
+    test('names no key', () async {
+      const cache = ShelterCache();
+      await cache.save(bounds, const []);
+      await cache.save(
+        const GeoBoundingBox(west: 9.9, south: 53.5, east: 10.0, north: 53.6),
+        const [],
+      );
+
+      expect((await SharedPreferences.getInstance()).getKeys(), {
+        'shelterCache.v3',
+      });
+      expect(await const ShelterCache().load(bounds), isNotNull);
+    });
+
+    test(
+      'kept in the clear before is taken in, and the old key goes',
+      () async {
+        final recent = DateTime.now()
+            .toUtc()
+            .subtract(const Duration(days: 2))
+            .millisecondsSinceEpoch;
+        SharedPreferences.setMockInitialValues({
+          'shelterCache.v2.52.20000:10.50000:52.30000:10.60000':
+              '{"savedAt":$recent,"shelters":[{"id":"osm:42",'
+              '"name":"Testschutzraum","lat":52.25,"lon":10.55,'
+              '"confidence":"yellow","source":"OpenStreetMap"}]}',
+        });
+
+        final entry = await const ShelterCache().load(bounds);
+
+        expect(entry!.shelters.single.name, 'Testschutzraum');
+        expect(entry.savedAt.millisecondsSinceEpoch, recent);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getKeys(), {'shelterCache.v3'});
+      },
+    );
   });
 }

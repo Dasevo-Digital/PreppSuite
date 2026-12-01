@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/private_preferences.dart';
 import 'geo_bounds.dart';
 import 'shelter_classification.dart';
 
@@ -21,111 +22,154 @@ class ShelterCacheEntry {
 class ShelterCache {
   const ShelterCache();
 
-  /// `v2` since bus stops stopped counting as shelters (#338). What `v1`
-  /// held still names them as bunkers, so it goes the next time anything
-  /// is saved or cleared rather than being shown for another week.
-  static const _prefix = 'shelterCache.v2.';
+  /// Every cached area, in one value kept sealed like the other private
+  /// settings (#342).
+  ///
+  /// Until then each area was a key of its own -- the box to five
+  /// decimals behind `shelterCache.v2.` -- with the answer beside it in
+  /// the clear: the preferences file said to a metre where somebody had
+  /// looked for shelter, usually around home. A key cannot be sealed, so
+  /// the areas moved inside the value. What the old keys hold is taken in
+  /// the first time the cache is used, and the keys go.
+  static const _key = 'shelterCache.v3';
+
+  /// The last form kept in the clear, `v2` since bus stops stopped
+  /// counting as shelters (#338).
+  static const _plainPrefix = 'shelterCache.v2.';
+
+  /// What `v1` held still names bus stops as bunkers, so it goes rather
+  /// than being shown for another week.
   static const _retiredPrefix = 'shelterCache.v1.';
 
   /// A week is long enough to bridge a public-service outage, while the UI
   /// always says when this answer was last confirmed.
   static const maxAge = Duration(days: 7);
 
-  /// How many search areas are kept at most, the newest. Each is a whole
-  /// list in the preferences, which are read in full at every start and
-  /// written in full at every change; until #255 nothing ever removed one,
-  /// so every square kilometre and radius ever searched stayed for good.
+  /// How many search areas are kept at most, the newest. They are read and
+  /// written as one value, the whole of it on every change; until #255
+  /// nothing ever removed one, so every square kilometre and radius ever
+  /// searched stayed for good.
   static const maxAreas = 10;
 
   Future<ShelterCacheEntry?> load(GeoBoundingBox bounds) async {
-    final raw = (await SharedPreferences.getInstance()).getString(
-      _prefix + _keyFor(bounds),
+    final json = (await _areas())[_keyFor(bounds)];
+    if (json is! Map<String, Object?>) return null;
+    final savedAt = _savedAt(json);
+    if (savedAt == null) return null;
+    if (DateTime.now().toUtc().difference(savedAt) > maxAge) return null;
+    final values = json['shelters'];
+    if (values is! List) return null;
+    return ShelterCacheEntry(
+      savedAt: savedAt,
+      shelters: [
+        for (final value in values)
+          if (value is Map<String, Object?>) _shelterFromJson(value),
+      ].whereType<ClassifiedShelter>().toList(growable: false),
     );
-    if (raw == null) return null;
-
-    try {
-      final json = jsonDecode(raw);
-      if (json is! Map<String, Object?> || json['savedAt'] is! int) {
-        return null;
-      }
-      final savedAt = DateTime.fromMillisecondsSinceEpoch(
-        json['savedAt'] as int,
-        isUtc: true,
-      );
-      if (DateTime.now().toUtc().difference(savedAt) > maxAge) return null;
-      final values = json['shelters'];
-      if (values is! List) return null;
-      return ShelterCacheEntry(
-        savedAt: savedAt,
-        shelters: [
-          for (final value in values)
-            if (value is Map<String, Object?>) _shelterFromJson(value),
-        ].whereType<ClassifiedShelter>().toList(growable: false),
-      );
-    } on FormatException {
-      return null;
-    }
   }
 
   Future<void> save(
     GeoBoundingBox bounds,
     List<ClassifiedShelter> shelters,
-  ) async {
-    final raw = jsonEncode({
-      'savedAt': DateTime.now().toUtc().millisecondsSinceEpoch,
-      'shelters': shelters.map(_shelterToJson).toList(growable: false),
-    });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefix + _keyFor(bounds), raw);
-    await _prune(prefs);
-  }
+  ) => _update(
+    (areas) => _pruned({
+      ...areas,
+      _keyFor(bounds): {
+        'savedAt': DateTime.now().toUtc().millisecondsSinceEpoch,
+        'shelters': shelters.map(_shelterToJson).toList(growable: false),
+      },
+    }),
+  );
 
-  /// Every cached area, for a household that is deleted (#255): the keys
-  /// say, to a square kilometre, where somebody searched.
+  /// Every cached area, for a household that is deleted (#255): they say,
+  /// to a square kilometre, where somebody searched.
   Future<void> clear() async {
+    await const PrivatePreferences().remove(_key);
+    await _dropPlainKeys(await SharedPreferences.getInstance());
+  }
+
+  /// The areas, read without writing -- unless keys from before #342 are
+  /// still there to be taken in.
+  Future<Map<String, Object?>> _areas() async {
     final prefs = await SharedPreferences.getInstance();
-    for (final key in prefs.getKeys().where(
-      (k) => k.startsWith(_prefix) || k.startsWith(_retiredPrefix),
-    )) {
+    if (_plainKeys(prefs).isNotEmpty) return _update(_pruned);
+    return _decode(await const PrivatePreferences().getString(_key));
+  }
+
+  /// Reads the areas, hands them to [change] and writes what comes back,
+  /// in one go and in the value's own turn. Areas still kept in the clear
+  /// are taken in first, and their keys go once the sealed value holds
+  /// them.
+  Future<Map<String, Object?>> _update(
+    Map<String, Object?> Function(Map<String, Object?> areas) change,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    var changed = const <String, Object?>{};
+    await const PrivatePreferences().updateString(_key, (raw) {
+      final areas = _decode(raw);
+      for (final key in _plainKeys(prefs)) {
+        if (!key.startsWith(_plainPrefix)) continue;
+        final value = _plainArea(prefs.get(key));
+        if (value != null) {
+          areas.putIfAbsent(key.substring(_plainPrefix.length), () => value);
+        }
+      }
+      changed = change(areas);
+      return changed.isEmpty ? null : jsonEncode(changed);
+    });
+    await _dropPlainKeys(prefs);
+    return changed;
+  }
+
+  static List<String> _plainKeys(SharedPreferences prefs) => [
+    for (final key in prefs.getKeys())
+      if (key.startsWith(_plainPrefix) || key.startsWith(_retiredPrefix)) key,
+  ];
+
+  static Future<void> _dropPlainKeys(SharedPreferences prefs) async {
+    for (final key in _plainKeys(prefs)) {
       await prefs.remove(key);
     }
   }
 
-  /// Drops what has run out and all but the [maxAreas] newest.
-  static Future<void> _prune(SharedPreferences prefs) async {
-    for (final key in prefs.getKeys().where(
-      (k) => k.startsWith(_retiredPrefix),
-    )) {
-      await prefs.remove(key);
+  static Map<String, Object?> _decode(String? raw) {
+    if (raw == null) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, Object?> ? {...decoded} : {};
+    } on FormatException {
+      return {};
     }
+  }
+
+  static Map<String, Object?>? _plainArea(Object? raw) {
+    if (raw is! String) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, Object?> ? decoded : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Without what has run out, and without all but the [maxAreas] newest.
+  static Map<String, Object?> _pruned(Map<String, Object?> areas) {
     final now = DateTime.now().toUtc();
     final kept = <({String key, DateTime savedAt})>[];
-    for (final key in prefs.getKeys().where((k) => k.startsWith(_prefix))) {
-      final savedAt = _savedAt(prefs.get(key));
-      if (savedAt == null || now.difference(savedAt) > maxAge) {
-        await prefs.remove(key);
-      } else {
+    for (final MapEntry(:key, :value) in areas.entries) {
+      final savedAt = value is Map ? _savedAt(value) : null;
+      if (savedAt != null && now.difference(savedAt) <= maxAge) {
         kept.add((key: key, savedAt: savedAt));
       }
     }
     kept.sort((a, b) => b.savedAt.compareTo(a.savedAt));
-    for (final old in kept.skip(maxAreas)) {
-      await prefs.remove(old.key);
-    }
+    return {for (final area in kept.take(maxAreas)) area.key: areas[area.key]};
   }
 
-  static DateTime? _savedAt(Object? raw) {
-    if (raw is! String) return null;
-    try {
-      final json = jsonDecode(raw);
-      if (json is! Map || json['savedAt'] is! int) return null;
-      return DateTime.fromMillisecondsSinceEpoch(
-        json['savedAt'] as int,
-        isUtc: true,
-      );
-    } on FormatException {
-      return null;
-    }
+  static DateTime? _savedAt(Map<dynamic, dynamic> json) {
+    final savedAt = json['savedAt'];
+    if (savedAt is! int) return null;
+    return DateTime.fromMillisecondsSinceEpoch(savedAt, isUtc: true);
   }
 
   /// Five decimals are approximately a metre. This is deliberate: the map
