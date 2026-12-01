@@ -296,14 +296,20 @@ verlangt, jede Verarbeitung zu nennen.
 
 **Tracking:** keines. Die Privacy-Manifeste von App und Widget sagen
 `NSPrivacyTracking` = false, und eine Abfrage nach App Tracking
-Transparency braucht es nicht.
+Transparency braucht es nicht. Entschieden am 01.12.: angegeben wird der
+Suchverlauf. Das Manifest der App sagt dasselbe
+(`NSPrivacyCollectedDataTypeSearchHistory`, nicht verknüpft, kein
+Tracking, für die Funktion der App); das Widget erhebt nichts.
+`test/ios_privacy_manifest_test.dart` hält beides fest.
 
 **Datenschutzerklärung.** Pflicht ist eine öffentlich erreichbare URL in
 App Store Connect **und ein leicht erreichbarer Link in der App**
-(Richtlinie 5.1.1(i)). Den Link in der App gibt es noch nicht
-(Abschnitt 7). Als Text dient [`datenschutz.md`](datenschutz.md). Die
-Datei ist aber auf dem Stand von 2.3.4 und muss vorher ergänzt werden,
-siehe Abschnitt 7. Eine URL für Datenschutzoptionen ist freiwillig.
+(Richtlinie 5.1.1(i)). Den Eintrag in der App gibt es seit #425; er
+zeigt den Text offline und verlinkt die öffentliche Fassung, wenn der Bau
+`PREPPSUITE_PRIVACY_URL` kennt. Als Text dient [`datenschutz.md`](datenschutz.md),
+eine Kopie von `preppsuite_flutter/assets/privacy/de.md`. Vor der
+Veröffentlichung kommt der Verantwortliche mit Kontakt in die Fassung
+außerhalb des Repositorys.
 
 ## 3. Altersfreigabe
 
@@ -629,12 +635,12 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 | 3.1.1 Zahlungen | Trinkgeld nur per In-App-Kauf, außer im US-Store | `SupportCard` fehlt, wenn mit `--dart-define=PREPPSUITE_STORE=true` gebaut wird (#197). `tool/ios_testflight.sh` baut jedes Archiv so und prüft das in `Generated.xcconfig` nach (#426). | – |
 | 4.0 Design, 2.4.1 iPad | brauchbar auf jedem unterstützten Gerät | iPhone und iPad, alle Ausrichtungen auf dem iPad, ab etwa 1140 px Breite mehrspaltig (`AdaptiveColumns`). `UIRequiresFullScreen` fehlt, also muss die App mit geteiltem Bildschirm und frei skalierbaren Fenstern unter iPadOS 26 umgehen. | vor der Einreichung auf iPad 13″ und 11″ prüfen, im Hoch- und Querformat und im geteilten Bildschirm |
 | 4.2.3 Downloads | Größe nennen, vorher fragen | Nichts muss beim ersten Start geladen werden. Jeder Download nennt seine Größe vorher. | – |
-| 5.1.1 Datenschutz | Datenschutzerklärung als URL und in der App; Zweck jeder Berechtigung; Datensparsamkeit | Berechtigungstexte auf Deutsch, Englisch und Spanisch (#411). Kein Konto, also keine Kontolöschung nötig. Standort wird gerundet, wo die genaue Position nicht gebraucht wird. | **Kein Link auf die Datenschutzerklärung in der App.** `datenschutz.md` ist veraltet und unvollständig (Abschnitt 7). |
+| 5.1.1 Datenschutz | Datenschutzerklärung als URL und in der App; Zweck jeder Berechtigung; Datensparsamkeit | Berechtigungstexte auf Deutsch, Englisch und Spanisch (#411). Kein Konto, also keine Kontolöschung nötig. Standort wird gerundet, wo die genaue Position nicht gebraucht wird. | Erledigt (#425): Eintrag „Datenschutz“ in der App, Text auf dem Stand des Codes. Offen: veröffentlichte Fassung mit dem Verantwortlichen (Abschnitt 7, Punkt 11). |
 | 5.1.2 Weitergabe | Weitergabe an Dritte offenlegen, vorher zustimmen lassen | Die App gibt Daten nur weiter, um eine Anfrage zu beantworten. Kein Tracking, keine Analyse. Die Starkregenprüfung läuft nur auf Knopfdruck und nennt dabei das BKG, für die Hochwasserkarten die Länder Niedersachsen, Bayern und Nordrhein-Westfalen und die BfG, dazu OpenStreetMap (`heavyRainPrivacy`, seit #426 mit den Hochwasserdiensten). | – |
 | 5.1.3(ii) Gesundheitsdaten | keine persönlichen Gesundheitsdaten in iCloud | Datenbank und Datensicherung sind verschlüsselt. | Die **Notfallkarten** (Gesundheitsdaten) gehen auch in einen **offenen** gemeinsamen Ordner, und der kann in iCloud Drive liegen. Dann liegen sie dort im Klartext. Der Bildschirm warnt davor, aber für die Store-Fassung sollte ein verschlüsselter Ordner Pflicht sein, oder die Karten bleiben aus offenen Ordnern heraus. |
 | 5.1.4, 1.3 Kinder | Kinder-Kategorie nur mit ihren Regeln; Metadaten nicht auf Kinder ausrichten | nicht in der Kinder-Kategorie; der Comic ist Teil der App; keine Daten von Kindern | Texte nach Abschnitt 4 |
 | 5.1.5 Standort | Ortungsdienste nicht zum Erbringen von Notdiensten | Die App zeigt die eigene Position zum Vorlesen am Telefon. Der Anruf geht über die Telefon-App, und die App meldet nichts an eine Leitstelle. | in den Notizen erklärt |
-| 5.2 Rechte Dritter | keine fremden Marken und Inhalte ohne Recht | Behörden und Quellen nur als Quelle, ohne Logos; Lizenzen in `THIRD_PARTY_NOTICES.md` | Die App zeigt keine Lizenzhinweise der mitgelieferten Bibliotheken; die Datei liegt nur im Repository. |
+| 5.2 Rechte Dritter | keine fremden Marken und Inhalte ohne Recht | Behörden und Quellen nur als Quelle, ohne Logos; Lizenzen in `THIRD_PARTY_NOTICES.md` | Erledigt (#354): Lizenzseite in der App, `THIRD_PARTY_NOTICES.md` nennt dieselben Texte. |
 
 ## 7. Was vor der ersten Einreichung im Repository fehlt
 
@@ -661,7 +667,10 @@ beim Punkt.
    schlägt an, sobald der Code einen Task der Processing-Art einreicht.
 4. **Datenschutzerklärung in der App:** ein Eintrag unter *Einstellungen →
    Über PreppSuite*, der die öffentliche Seite öffnet. Offline sollte er
-   die Kurzfassung zeigen.
+   die Kurzfassung zeigen. Erledigt (#425): Der Eintrag „Datenschutz“
+   zeigt den ganzen Text offline auf Deutsch, Englisch und Spanisch und
+   verlinkt die öffentliche Fassung, wenn der Bau sie mit
+   `PREPPSUITE_PRIVACY_URL` kennt.
 5. **`datenschutz.md` ergänzen:**
    - Stand und Fassung aktualisieren.
    - Den Absatz zur Mac-Signatur streichen; seit 3.0.3 sind die Mac-Pakete
@@ -673,6 +682,11 @@ beim Punkt.
    - Den Verantwortlichen mit Kontakt eintragen.
    - Sagen, dass die angefragten Dienste eigenständige Anbieter mit
      eigenen Bedingungen sind (5.1.1(i)).
+
+   Erledigt (#425) bis auf den Verantwortlichen: Der steht als Platzhalter
+   im Repository und kommt erst in die veröffentlichte Fassung außerhalb.
+   `test/features/settings/privacy_policy_text_test.dart` verlangt, dass
+   jeder Dienst, den der Code anfragt, in allen drei Sprachen genannt ist.
 6. **`heavyRainPrivacy`** um die Hochwasserdienste erweitern. Erledigt
    (#426): Der Hinweis nennt die Länder mit eigenem Dienst und die BfG,
    wie die Datenschutzerklärung; `test/l10n/store_review_texts_test.dart`
@@ -686,7 +700,8 @@ beim Punkt.
 9. **Notfallkarten und offene Ordner** in der Store-Fassung, siehe
    5.1.3(ii) in Abschnitt 6.
 10. **Lizenzhinweise in der App**, etwa über Flutters `showLicensePage`
-    unter *Über PreppSuite*.
+    unter *Über PreppSuite*. Erledigt (#354): Eintrag „Lizenzen“ mit den
+    nativen Bibliotheken, der Schrift und den Datenquellen je Plattform.
 11. **Support-Seite und Datenschutzseite** außerhalb des Repositorys,
     mit den Kontaktangaben aus Abschnitt 5.
 

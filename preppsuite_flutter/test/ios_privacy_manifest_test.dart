@@ -55,7 +55,7 @@ void main() {
     });
   });
 
-  test('neither tracks nor collects', () {
+  test('neither tracks, and the widget collects nothing', () {
     for (final path in [
       'ios/Runner/PrivacyInfo.xcprivacy',
       'ios/PreppSuiteWidget/PrivacyInfo.xcprivacy',
@@ -66,14 +66,35 @@ void main() {
         matches(RegExp(r'<key>NSPrivacyTracking</key>\s*<false/>')),
         reason: path,
       );
-      expect(
-        text,
-        matches(
-          RegExp(r'<key>NSPrivacyCollectedDataTypes</key>\s*<array/>'),
-        ),
-        reason: path,
-      );
     }
+    expect(
+      File('ios/PreppSuiteWidget/PrivacyInfo.xcprivacy').readAsStringSync(),
+      matches(RegExp(r'<key>NSPrivacyCollectedDataTypes</key>\s*<array/>')),
+    );
+  });
+
+  test('the app declares the one thing the App Store label names: search '
+      'history, unlinked, for its own function (#426)', () {
+    // The barcode lookup goes to Open Food Facts through its library;
+    // docs/app-store.md, section 2, and the decision of 1 December.
+    final text = File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
+    final collected = RegExp(
+      r'<key>NSPrivacyCollectedDataType</key>\s*<string>([^<]+)</string>',
+    ).allMatches(text).map((m) => m.group(1)).toList();
+    expect(collected, ['NSPrivacyCollectedDataTypeSearchHistory']);
+    expect(
+      text,
+      matches(
+        RegExp(r'<key>NSPrivacyCollectedDataTypeLinked</key>\s*<false/>'),
+      ),
+    );
+    expect(
+      text,
+      matches(
+        RegExp(r'<key>NSPrivacyCollectedDataTypeTracking</key>\s*<false/>'),
+      ),
+    );
+    expect(text, contains('NSPrivacyCollectedDataTypePurposeAppFunctionality'));
   });
 
   test('the app answers the export compliance question itself (#426)', () {
