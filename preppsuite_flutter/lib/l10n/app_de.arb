@@ -2461,6 +2461,45 @@
     }
   },
   "firstAidOpenPacer": "Taktgeber starten",
+  "firstAidImageOpen": "Bild vergrößern",
+  "firstAidImageCredit": "Bild: {author}, {licence}",
+  "@firstAidImageCredit": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "licence": {
+        "type": "String"
+      }
+    }
+  },
+  "firstAidImageCprCompressions": "Herzdruckmassage von der Seite: Arme gestreckt, die Hände übereinander auf der Mitte des Brustkorbs.",
+  "firstAidImageCprHandPosition": "Die Hände von oben gesehen: Finger verschränkt, auf der Mitte des Brustkorbs.",
+  "firstAidImageAedDevice": "Defibrillator mit Einschaltknopf, Schockknopf und zwei Elektroden, auf denen ihre Klebestelle abgebildet ist.",
+  "firstAidImageAedElectrodes": "Lage der Elektroden: eine unter dem rechten Schlüsselbein, eine seitlich unter der linken Achsel.",
+  "firstAidImageRecoveryPosition": "Stabile Seitenlage: auf der Seite, eine Hand unter der Wange, das obere Bein in Hüfte und Knie angewinkelt.",
+  "firstAidImageChoking": "Zwei Bilder: Schläge zwischen die Schulterblätter bei vorgebeugtem Oberkörper, dann Oberbauchkompression von hinten.",
+  "firstAidImageNosebleed": "Der Kopf nach vorn geneigt, die Nasenflügel zusammengedrückt.",
+  "firstAidImageTickRemoval": "Eine Pinzette fasst die Zecke dicht an der Haut und zieht sie gerade heraus.",
+  "firstAidImageStrokeFace": "Ein Gesicht mit hängendem Mundwinkel auf einer Seite.",
+  "firstAidImageHeartAttack": "Halb sitzend, von hinten gestützt, der Oberkörper hoch.",
+  "firstAidPictogramPhone": "Symbol: Telefonhörer",
+  "firstAidPictogramRingBuoy": "Symbol: Rettungsring",
+  "firstAidPictogramBurn": "Symbol: Hand mit Flamme",
+  "firstAidPictogramSling": "Symbol: Arm in einer Schlinge",
+  "firstAidPictogramSpine": "Symbol: Wirbelsäule",
+  "firstAidPictogramHead": "Symbol: Kopf",
+  "firstAidPictogramPlaster": "Symbol: Pflaster",
+  "firstAidPictogramMosquito": "Symbol: Mücke",
+  "firstAidPictogramSnake": "Symbol: Schlange",
+  "firstAidPictogramJellyfish": "Symbol: Qualle",
+  "firstAidPictogramTooth": "Symbol: Zahn",
+  "firstAidPictogramEye": "Symbol: Auge",
+  "firstAidPictogramInhaler": "Symbol: Asthmaspray",
+  "firstAidPictogramSugar": "Symbol: Zuckerwürfel",
+  "firstAidPictogramThermometer": "Symbol: Fieberthermometer",
+  "firstAidPictogramPregnant": "Symbol: schwangere Frau",
+  "firstAidPictogramPoison": "Symbol: Giftflasche",
   "firstAidVideos": "Videos",
   "firstAidVideosNone": "Zu dieser Anleitung ist kein Video installiert.",
   "firstAidVideoManage": "Videopaket verwalten",

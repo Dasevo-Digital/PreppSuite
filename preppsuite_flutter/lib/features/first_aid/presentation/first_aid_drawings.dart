@@ -17,6 +17,10 @@ import '../application/first_aid_guide.dart';
 ///
 /// And it costs nothing: a few hundred bytes of code each against tens of
 /// kilobytes per raster image, times every screen density.
+///
+/// Where a guide has action pictures by others (`first_aid_images.dart`),
+/// they are shown in the drawing's place: they show the same thing, with
+/// hands and faces (#172). The drawings stay for every guide without one.
 class FirstAidDrawingView extends StatelessWidget {
   const FirstAidDrawingView({
     super.key,

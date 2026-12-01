@@ -6335,6 +6335,105 @@ class AppLocalizationsDe extends AppLocalizations {
   String get firstAidOpenPacer => 'Taktgeber starten';
 
   @override
+  String get firstAidImageOpen => 'Bild vergrößern';
+
+  @override
+  String firstAidImageCredit(String author, String licence) {
+    return 'Bild: $author, $licence';
+  }
+
+  @override
+  String get firstAidImageCprCompressions =>
+      'Herzdruckmassage von der Seite: Arme gestreckt, die Hände übereinander auf der Mitte des Brustkorbs.';
+
+  @override
+  String get firstAidImageCprHandPosition =>
+      'Die Hände von oben gesehen: Finger verschränkt, auf der Mitte des Brustkorbs.';
+
+  @override
+  String get firstAidImageAedDevice =>
+      'Defibrillator mit Einschaltknopf, Schockknopf und zwei Elektroden, auf denen ihre Klebestelle abgebildet ist.';
+
+  @override
+  String get firstAidImageAedElectrodes =>
+      'Lage der Elektroden: eine unter dem rechten Schlüsselbein, eine seitlich unter der linken Achsel.';
+
+  @override
+  String get firstAidImageRecoveryPosition =>
+      'Stabile Seitenlage: auf der Seite, eine Hand unter der Wange, das obere Bein in Hüfte und Knie angewinkelt.';
+
+  @override
+  String get firstAidImageChoking =>
+      'Zwei Bilder: Schläge zwischen die Schulterblätter bei vorgebeugtem Oberkörper, dann Oberbauchkompression von hinten.';
+
+  @override
+  String get firstAidImageNosebleed =>
+      'Der Kopf nach vorn geneigt, die Nasenflügel zusammengedrückt.';
+
+  @override
+  String get firstAidImageTickRemoval =>
+      'Eine Pinzette fasst die Zecke dicht an der Haut und zieht sie gerade heraus.';
+
+  @override
+  String get firstAidImageStrokeFace =>
+      'Ein Gesicht mit hängendem Mundwinkel auf einer Seite.';
+
+  @override
+  String get firstAidImageHeartAttack =>
+      'Halb sitzend, von hinten gestützt, der Oberkörper hoch.';
+
+  @override
+  String get firstAidPictogramPhone => 'Symbol: Telefonhörer';
+
+  @override
+  String get firstAidPictogramRingBuoy => 'Symbol: Rettungsring';
+
+  @override
+  String get firstAidPictogramBurn => 'Symbol: Hand mit Flamme';
+
+  @override
+  String get firstAidPictogramSling => 'Symbol: Arm in einer Schlinge';
+
+  @override
+  String get firstAidPictogramSpine => 'Symbol: Wirbelsäule';
+
+  @override
+  String get firstAidPictogramHead => 'Symbol: Kopf';
+
+  @override
+  String get firstAidPictogramPlaster => 'Symbol: Pflaster';
+
+  @override
+  String get firstAidPictogramMosquito => 'Symbol: Mücke';
+
+  @override
+  String get firstAidPictogramSnake => 'Symbol: Schlange';
+
+  @override
+  String get firstAidPictogramJellyfish => 'Symbol: Qualle';
+
+  @override
+  String get firstAidPictogramTooth => 'Symbol: Zahn';
+
+  @override
+  String get firstAidPictogramEye => 'Symbol: Auge';
+
+  @override
+  String get firstAidPictogramInhaler => 'Symbol: Asthmaspray';
+
+  @override
+  String get firstAidPictogramSugar => 'Symbol: Zuckerwürfel';
+
+  @override
+  String get firstAidPictogramThermometer => 'Symbol: Fieberthermometer';
+
+  @override
+  String get firstAidPictogramPregnant => 'Symbol: schwangere Frau';
+
+  @override
+  String get firstAidPictogramPoison => 'Symbol: Giftflasche';
+
+  @override
   String get firstAidVideos => 'Videos';
 
   @override

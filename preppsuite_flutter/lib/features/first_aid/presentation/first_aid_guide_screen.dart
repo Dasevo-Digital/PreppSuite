@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/adaptive_columns.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/first_aid_guides.dart';
+import '../application/first_aid_images.dart';
 import '../application/step_speech.dart';
 import '../application/first_aid_providers.dart';
 import '../application/first_aid_video_pack.dart';
 import 'compression_pacer_screen.dart';
 import 'first_aid_drawings.dart';
+import 'first_aid_pictures.dart';
 import 'first_aid_screen.dart' show EmergencyCallBar;
 import 'first_aid_video_screen.dart';
 import 'first_aid_videos_screen.dart';
@@ -42,6 +44,8 @@ class FirstAidGuideScreen extends ConsumerWidget {
     final videos =
         ref.watch(installedFirstAidPackProvider).value?.forGuide(guide.id) ??
         const <FirstAidVideo>[];
+    final images = firstAidActionImagesFor(guide.id);
+    final pictogram = firstAidPictogramFor(guide.id);
 
     return Scaffold(
       appBar: AppBar(title: Text(guide.title)),
@@ -55,12 +59,31 @@ class FirstAidGuideScreen extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(guide.when, style: theme.textTheme.titleMedium),
+                    if (pictogram != null)
+                      Row(
+                        children: [
+                          FirstAidPictogramView(image: pictogram),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              guide.when,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Text(guide.when, style: theme.textTheme.titleMedium),
                     if (guide.callFirst) ...[
                       const SizedBox(height: 12),
                       _CallFirstBanner(l10n: l10n),
                     ],
-                    if (guide.drawing case final drawing?) ...[
+                    // The pictures, where a guide has them, take the
+                    // drawing's place: they show the same thing.
+                    if (images.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      FirstAidImageStrip(images: images, title: guide.title),
+                    ] else if (guide.drawing case final drawing?) ...[
                       const SizedBox(height: 16),
                       FirstAidDrawingView(drawing: drawing),
                     ],

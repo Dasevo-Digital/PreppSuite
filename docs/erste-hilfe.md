@@ -1,7 +1,7 @@
 # Erste Hilfe
 
-Anleitungen, Zeichnungen und ein Taktgeber für die Herzdruckmassage.
-Alles davon ist beim ersten Start da, ohne Netz, ohne Download und ohne
+Anleitungen, Zeichnungen, Bilder und ein Taktgeber für die
+Herzdruckmassage. Alles davon ist beim ersten Start da, ohne Netz, ohne Download und ohne
 eine einzige Einstellung.
 
 Videos sind ein eigener, nachladbarer Zusatz. Warum, steht weiter unten.
@@ -262,6 +262,71 @@ Außerdem stimmt es in beiden Erscheinungsbildern: eine eingescannte
 Zeichnung auf weißem Papier ist um drei Uhr nachts ein weißes Rechteck.
 Und es kostet ein paar hundert Byte statt zehn Kilobyte mal jede
 Bildschirmdichte.
+
+Wo eine Anleitung ein Handlungsbild hat (unten), steht das Bild an Stelle
+der Zeichnung: Wiederbelebung, stabile Seitenlage, Ersticken und
+Schlaganfall. Die Zeichnung bleibt für die starke Blutung.
+
+## Die Bilder
+
+Seit Dezember 2026 (#172) zeigen die Anleitungen Bilder anderer Urheber
+unter freien Lizenzen. Sie tragen keinen Text und erscheinen deshalb bei
+den deutschen und den englischen Anleitungen gleich, also auch in der
+spanischen Oberfläche. Welche Anleitung welches Bild zeigt, steht in
+`lib/features/first_aid/application/first_aid_images.dart`; Herkunft,
+Urheber, Lizenz und Bearbeitung jeder Datei in
+`assets/first_aid/SOURCES.md`.
+
+Zwei Arten:
+
+- **Handlungsbilder** zeigen, was die Hände tun. Sie stehen über den
+  Schritten, dort, wo sonst die Strichzeichnung steht, und ersetzen sie;
+  ein Tippen öffnet das Bild groß, zum Hineinzoomen, mit Urheber und
+  Lizenz darunter. Mehrere Bilder einer Anleitung stehen in einer Reihe
+  nebeneinander. Sie stehen auf Weiß, auch im dunklen Erscheinungsbild:
+  sie sind für Papier gezeichnet, und ihre dunklen Umrisse verschwänden
+  sonst auf dem dunklen Grund. Es gibt sie für Wiederbelebung
+  (Erwachsene), Defibrillator, stabile Seitenlage, Ersticken,
+  Nasenbluten, Zeckenstich, Schlaganfall und Herzinfarkt.
+- **Piktogramme** sagen nur, worum es geht: klein, neben der ersten
+  Zeile, auf dem weichen Quadrat, auf dem in der App die Zeilensymbole
+  stehen. Die einfarbigen Health Icons (CC0) nimmt die App in ihre eigene
+  Farbe, damit sie im Dunkeln hell sind; die OpenMoji-Bilder (Qualle,
+  Rettungsring) stehen unter CC BY-SA und behalten ihre Farben. Kein
+  Piktogramm trägt ein rotes Kreuz oder einen roten Halbmond.
+
+Alle übrigen Anleitungen haben kein Bild, die zur seelischen Not mit
+Absicht. Für die Wiederbelebung von Kindern gibt es kein freies Bild mit
+dem Zwei-Daumen-Griff am Säugling, für die starke Blutung keine freie
+Zeichnung eines Tourniquets; dort bleibt es bei der Zeichnung der App
+oder bei gar keinem Bild. Für den Schock war ein Bild vorgesehen; es hebt
+die Oberschenkel senkrecht und ohne Unterlage an, die Anleitung die Beine
+etwa 30 cm. Es ist nicht übernommen.
+
+Geprüft wird das Bild gegen den Text, nicht umgekehrt, wie zuvor bei den
+Bildtafeln: jedes Bild ist vor der Aufnahme angesehen und mit den
+Schritten verglichen worden; was dabei auffiel, steht in `SOURCES.md`.
+Ein Bild, das eine andere Haltung, Handstellung oder Technik zeigt als der
+Text, kommt nicht hinein. Der Text bleibt maßgeblich; ein Bild zeigt nur
+einen Schritt.
+
+Jedes Bild hat eine Beschreibung für Bildschirmleser, in allen drei
+Sprachen der Oberfläche (`firstAidImage…` und `firstAidPictogram…` in den
+ARB-Dateien). Sie sagt, was zu sehen ist, nicht was zu tun ist.
+
+Unter „Einstellungen“ → „Über PreppSuite“ → „Lizenzen“ steht jedes Bild
+mit Urheber, Quelle und Lizenz unter „Abbildungen Erste Hilfe“, dazu die
+Lizenztexte von CC BY-SA 3.0 und 4.0. Bilder unter CC BY-SA sind nur
+verkleinert und als WebP gespeichert; zuschneiden, umfärben oder
+beschriften hieße, sie zu bearbeiten.
+
+**Offen vor der Einreichung im App Store:** Die drei Bilder von Francesca
+Moretti (Herzdruckmassage, Defibrillator) stehen auf Commons unter CC0,
+hochgeladen aber nicht von ihr selbst, und ohne VRT-Ticket. Die Freigabe
+muss bestätigt werden; gelingt das nicht, gehen die drei Bilder wieder
+heraus (Einzelheiten in `SOURCES.md`).
+
+Zusammen sind die Bilder rund 0,7 MB groß; die Bildtafeln waren 11 MB.
 
 ## Die Bildtafeln (entfernt)
 

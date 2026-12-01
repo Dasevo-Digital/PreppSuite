@@ -261,6 +261,11 @@ flutter:
     # The pictures of the children's comic, cut from its PDF edition by
     # tool/comic/cut_panels.py.
     - assets/comic/
+    # Free-licensed pictures beside the first aid guides (#172). Where each
+    # comes from, and under which licence, is in assets/first_aid/SOURCES.md
+    # (not bundled) and on the licence page.
+    - assets/first_aid/images/
+    - assets/first_aid/pictograms/
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
   # "family" key with the font family name, and a "fonts" key with a

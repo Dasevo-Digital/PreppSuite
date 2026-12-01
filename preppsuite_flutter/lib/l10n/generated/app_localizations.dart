@@ -10438,6 +10438,180 @@ abstract class AppLocalizations {
   /// **'Start the pacer'**
   String get firstAidOpenPacer;
 
+  /// No description provided for @firstAidImageOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge the picture'**
+  String get firstAidImageOpen;
+
+  /// No description provided for @firstAidImageCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture: {author}, {licence}'**
+  String firstAidImageCredit(String author, String licence);
+
+  /// No description provided for @firstAidImageCprCompressions.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest compressions seen from the side: arms straight, one hand on top of the other in the centre of the chest.'**
+  String get firstAidImageCprCompressions;
+
+  /// No description provided for @firstAidImageCprHandPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'The hands seen from above: fingers interlocked, in the centre of the chest.'**
+  String get firstAidImageCprHandPosition;
+
+  /// No description provided for @firstAidImageAedDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Defibrillator with an on button, a shock button and two pads, each showing where it goes.'**
+  String get firstAidImageAedDevice;
+
+  /// No description provided for @firstAidImageAedElectrodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the pads go: one below the right collarbone, one on the side below the left armpit.'**
+  String get firstAidImageAedElectrodes;
+
+  /// No description provided for @firstAidImageRecoveryPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery position: on the side, one hand under the cheek, the upper leg bent at hip and knee.'**
+  String get firstAidImageRecoveryPosition;
+
+  /// No description provided for @firstAidImageChoking.
+  ///
+  /// In en, this message translates to:
+  /// **'Two pictures: blows between the shoulder blades with the upper body bent forward, then abdominal thrusts from behind.'**
+  String get firstAidImageChoking;
+
+  /// No description provided for @firstAidImageNosebleed.
+  ///
+  /// In en, this message translates to:
+  /// **'The head tilted forward, the soft part of the nose pinched.'**
+  String get firstAidImageNosebleed;
+
+  /// No description provided for @firstAidImageTickRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'Tweezers grip the tick close to the skin and pull it straight out.'**
+  String get firstAidImageTickRemoval;
+
+  /// No description provided for @firstAidImageStrokeFace.
+  ///
+  /// In en, this message translates to:
+  /// **'A face with one corner of the mouth drooping.'**
+  String get firstAidImageStrokeFace;
+
+  /// No description provided for @firstAidImageHeartAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Half sitting, supported from behind, the upper body raised.'**
+  String get firstAidImageHeartAttack;
+
+  /// No description provided for @firstAidPictogramPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: telephone handset'**
+  String get firstAidPictogramPhone;
+
+  /// No description provided for @firstAidPictogramRingBuoy.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: lifebuoy'**
+  String get firstAidPictogramRingBuoy;
+
+  /// No description provided for @firstAidPictogramBurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: hand with a flame'**
+  String get firstAidPictogramBurn;
+
+  /// No description provided for @firstAidPictogramSling.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: arm in a sling'**
+  String get firstAidPictogramSling;
+
+  /// No description provided for @firstAidPictogramSpine.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: spine'**
+  String get firstAidPictogramSpine;
+
+  /// No description provided for @firstAidPictogramHead.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: head'**
+  String get firstAidPictogramHead;
+
+  /// No description provided for @firstAidPictogramPlaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: plaster'**
+  String get firstAidPictogramPlaster;
+
+  /// No description provided for @firstAidPictogramMosquito.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: mosquito'**
+  String get firstAidPictogramMosquito;
+
+  /// No description provided for @firstAidPictogramSnake.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: snake'**
+  String get firstAidPictogramSnake;
+
+  /// No description provided for @firstAidPictogramJellyfish.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: jellyfish'**
+  String get firstAidPictogramJellyfish;
+
+  /// No description provided for @firstAidPictogramTooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: tooth'**
+  String get firstAidPictogramTooth;
+
+  /// No description provided for @firstAidPictogramEye.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: eye'**
+  String get firstAidPictogramEye;
+
+  /// No description provided for @firstAidPictogramInhaler.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: inhaler'**
+  String get firstAidPictogramInhaler;
+
+  /// No description provided for @firstAidPictogramSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: sugar cubes'**
+  String get firstAidPictogramSugar;
+
+  /// No description provided for @firstAidPictogramThermometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: thermometer'**
+  String get firstAidPictogramThermometer;
+
+  /// No description provided for @firstAidPictogramPregnant.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: pregnant woman'**
+  String get firstAidPictogramPregnant;
+
+  /// No description provided for @firstAidPictogramPoison.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol: poison bottle'**
+  String get firstAidPictogramPoison;
+
   /// No description provided for @firstAidVideos.
   ///
   /// In en, this message translates to:

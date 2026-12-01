@@ -119,9 +119,16 @@ void main() {
           'Marian',
           'PCRE2',
           'OpenStreetMap',
+          'Abbildungen Erste Hilfe',
         ]) {
           expect(entries[package], isNotNull, reason: package);
         }
+        // #172: the first aid pictures, each credited, and the share-alike
+        // licences they are under in full.
+        final pictures = entries['Abbildungen Erste Hilfe']!;
+        expect(pictures, contains('Author: TenarAiuola'));
+        expect(pictures, contains('Attribution-ShareAlike 3.0 Unported'));
+        expect(pictures, contains('Attribution-ShareAlike 4.0 International'));
         expect(entries['PDFium'], contains('The PDFium Authors'));
         expect(entries['PCRE2'], contains('PCRE2 LICENCE'));
         expect(entries['Noto Sans'], contains('SIL OPEN FONT LICENSE'));

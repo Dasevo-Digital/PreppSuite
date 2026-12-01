@@ -12,6 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 import 'package:preppsuite_flutter/core/emergency_access.dart';
 import 'package:preppsuite_flutter/core/local_database_encryption.dart';
+import 'package:preppsuite_flutter/features/first_aid/application/first_aid_images.dart';
 import 'package:preppsuite_flutter/features/kids_comic/application/kids_comic.dart';
 import 'package:preppsuite_flutter/features/kids_comic/application/kids_comic_de.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/zstd_stream.dart';
@@ -168,18 +169,22 @@ void main() {
     expect(find.textContaining('Bewusstlose Person'), findsWidgets);
   });
 
-  testWidgets('the comic’s pictures decode', (
+  testWidgets('the comic’s pictures and the first aid pictures decode', (
     tester,
   ) async {
     // They are WebP. An engine that cannot read it would show grey boxes
     // where the pictures belong, and no test on this Mac would notice.
-    final images = [
-      kidsComicAsset(kidsComicCover),
+    // A first aid picture names its own size (#172); a comic panel is
+    // only known to be large.
+    final images = <(String, int?)>[
+      (kidsComicAsset(kidsComicCover), null),
       for (final chapter in kidsComicDe.chapters)
-        for (final panel in chapter.panels) panel.asset,
+        for (final panel in chapter.panels) (panel.asset, null),
+      for (final picture in FirstAidImage.values)
+        (picture.asset, picture.width),
     ];
     await tester.runAsync(() async {
-      for (final image in images) {
+      for (final (image, width) in images) {
         final data = await rootBundle.load(image);
         // The engine's own image decoder reads the format and its size.
         // An engine without WebP fails here, on every machine.
@@ -187,7 +192,11 @@ void main() {
           data.buffer.asUint8List(),
         );
         final descriptor = await ui.ImageDescriptor.encoded(buffer);
-        expect(descriptor.width, greaterThan(900), reason: image);
+        expect(
+          descriptor.width,
+          width ?? greaterThan(900),
+          reason: image,
+        );
         // The whole picture as well, where there is a GPU to put it on.
         // The Windows build machine runs this over ssh with no desktop,
         // and there a decoded frame has nowhere to go: "No Impeller

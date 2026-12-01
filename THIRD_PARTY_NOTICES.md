@@ -15,7 +15,8 @@ Flutters Lizenzübersicht. Darin stehen zwei Arten von Einträgen:
 - Alles andere trägt die App beim Start ein
   (`preppsuite_flutter/lib/core/third_party_licenses.dart`), mit dem
   vollständigen Text aus `preppsuite_flutter/assets/licenses/`. Das sind
-  die nativen Bibliotheken, die Schrift und die Hinweise zu Daten. Ein
+  die nativen Bibliotheken, die Schrift, die Abbildungen der Erste Hilfe
+  und die Hinweise zu Daten. Ein
   Eintrag, der nur zu einer Plattform gehört, erscheint nur dort. Unten
   steht jeder unter dem Namen, unter dem die App ihn einträgt.
 
@@ -143,6 +144,36 @@ jeden dieser Einträge an.
 
 Jeweilige Paketlizenz; Flutter trägt sie in seine Lizenzübersicht ein.
 
+## Abbildungen Erste Hilfe
+
+Die Erste-Hilfe-Anleitungen zeigen Bilder anderer Urheber unter freien
+Lizenzen (#172), in allen Paketen. Jede Datei steht mit Original,
+Urheber, Lizenz und Bearbeitung in
+`preppsuite_flutter/assets/first_aid/SOURCES.md`. In der App stehen sie
+unter „Abbildungen Erste Hilfe“: die Liste je Bild in
+`first-aid-images.txt`, dazu die Lizenztexte `cc-by-sa-3.0.txt` und
+`cc-by-sa-4.0.txt`.
+
+- Herzdruckmassage und Defibrillator: Francesca Moretti, über Wikimedia
+  Commons — CC0 1.0
+- Lage der Defibrillator-Elektroden: Hariadhi, über Wikimedia Commons —
+  CC BY-SA 4.0
+- Stabile Seitenlage: Laboratoires Servier (Servier Medical Art), über
+  Wikimedia Commons — CC BY-SA 3.0
+- Ersticken, Nasenbluten, Herzinfarkt: TenarAiuola, über Wikimedia
+  Commons — CC BY-SA 3.0
+- Zecke entfernen: CDC, Vektorfassung von Pixelsquid nach Doc James, über
+  Wikimedia Commons — gemeinfrei
+- Schlaganfall: Another-anon-artist-234, über Wikimedia Commons — CC0 1.0
+- 15 Piktogramme: Health Icons von Resolve to Save Lives — CC0 1.0
+- Piktogramme Qualle und Rettungsring: OpenMoji – the open-source emoji
+  and icon project — CC BY-SA 4.0
+
+Die Bilder sind nur verkleinert und als WebP gespeichert, die SVG-Vorlagen
+in ihren eigenen Maßen gerastert; nichts ist beschnitten, umgefärbt oder
+beschriftet. Nur die einfarbigen, gemeinfreien Health-Icons-Piktogramme
+färbt die App in ihre eigene Farbe.
+
 ## Karten und Datenbanken
 
 Die App zeigt die Quelle jeweils dort, wo sie Daten anzeigt. In der
@@ -189,7 +220,8 @@ Nicht von Dritten und deshalb nicht in der Lizenzübersicht:
   der App.
 - Der Metronomton `assets/sounds/metronome_click.wav`, selbst erzeugt
   (`docs/erste-hilfe.md`), und die Strichzeichnungen der Erste Hilfe, die
-  im Code gezeichnet werden.
+  im Code gezeichnet werden. Die Bilder neben den Anleitungen sind nicht
+  eigene Inhalte; sie stehen oben unter „Abbildungen Erste Hilfe“.
 
 ## Frühere Fassungen
 

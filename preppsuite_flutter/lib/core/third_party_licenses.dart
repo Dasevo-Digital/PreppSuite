@@ -23,7 +23,9 @@ import 'package:flutter/services.dart';
 /// Ciphers' from its tag and the headers of the cipher code inside;
 /// Tesseract4Android's from its tag, which names the versions of
 /// Leptonica, libjpeg and libpng; the WebView2 SDK's from its NuGet
-/// package. The notes on data and on the Android and Windows runtimes are
+/// package; the Creative Commons licences from the `legalcode.txt` beside
+/// each licence on creativecommons.org. The notes on data and on the
+/// Android and Windows runtimes, and the list of first aid pictures, are
 /// this project's own wording and say only what the repository documents
 /// or the packages show.
 @immutable
@@ -77,6 +79,18 @@ const thirdPartyLicenses = <ThirdPartyLicense>[
   ThirdPartyLicense(['SQLite3 Multiple Ciphers'], ['$_dir/sqlite3mc.txt']),
   ThirdPartyLicense(['PDFium'], ['$_dir/pdfium.txt']),
   ThirdPartyLicense(['Noto Sans'], ['assets/fonts/OFL.txt']),
+  // The pictures beside the first aid guides (#172): each one with its
+  // author, source and licence, then the two share-alike licences in
+  // full. The list is held to features/first_aid/application/
+  // first_aid_images.dart by first_aid_images_test.dart.
+  ThirdPartyLicense(
+    ['Abbildungen Erste Hilfe'],
+    [
+      '$_dir/first-aid-images.txt',
+      '$_dir/cc-by-sa-3.0.txt',
+      '$_dir/cc-by-sa-4.0.txt',
+    ],
+  ),
 
   // The offline translator, native/translate.
   ThirdPartyLicense(['Mozilla Translations'], ['$_dir/mpl-2.0.txt']),

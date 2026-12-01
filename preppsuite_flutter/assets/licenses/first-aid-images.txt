@@ -1,0 +1,142 @@
+Pictures in the first aid guides (Abbildungen Erste Hilfe)
+
+The first aid guides show pictures made by others, each under the licence named here. They are shown as published: scaled down and stored as WebP, the SVG originals rendered to pixels in their own proportions. Nothing is cropped, recoloured or written on, except that the single-colour Health Icons pictograms, which are in the public domain, are drawn in the app's colours. The texts of the Creative Commons Attribution-ShareAlike licences follow below.
+
+Action pictures
+
+cpr-compressions.webp: chest compressions, seen from the side
+  Author: Francesca Moretti
+  Source: https://commons.wikimedia.org/wiki/File:CPR_10.png
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+cpr-hand-position.webp: hand position for chest compressions
+  Author: Francesca Moretti
+  Source: https://commons.wikimedia.org/wiki/File:CPR_5.png
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+aed-device.webp: automated external defibrillator
+  Author: Francesca Moretti
+  Source: https://commons.wikimedia.org/wiki/File:AED_1.png
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+aed-electrodes.webp: where the defibrillator pads go
+  Author: Hariadhi
+  Source: https://commons.wikimedia.org/wiki/File:Defibrilation_electrode_position_svg_hariadhi.svg
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+recovery-position.webp: recovery position
+  Author: Laboratoires Servier (Servier Medical Art)
+  Source: https://commons.wikimedia.org/wiki/File:People_-_Recovery_position_--_Smart-Servier.png
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+choking.webp: back blows and abdominal thrusts
+  Author: TenarAiuola
+  Source: https://commons.wikimedia.org/wiki/File:AbdominalThrust_HeimlichManoeuvre.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+nosebleed.webp: first aid for a nosebleed
+  Author: TenarAiuola
+  Source: https://commons.wikimedia.org/wiki/File:BleedingNose.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+tick-removal.webp: removing a tick with tweezers
+  Author: CDC; vector version by Pixelsquid after Doc James
+  Source: https://commons.wikimedia.org/wiki/File:Tickremoval.svg
+  Licence: Public domain
+
+stroke-facial-droop.webp: facial droop in a stroke
+  Author: Another-anon-artist-234
+  Source: https://commons.wikimedia.org/wiki/File:Stroke-facial-droop.jpg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+heart-attack.webp: half-sitting position for a heart attack
+  Author: TenarAiuola
+  Source: https://commons.wikimedia.org/wiki/File:HeartAttack.jpg
+  Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+
+Pictograms
+
+phone.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/objects/phone.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+ring-buoy.webp
+  Author: OpenMoji – the open-source emoji and icon project
+  Source: https://github.com/hfg-gmuend/openmoji/blob/master/color/618x618/1F6DF.png
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+burn.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/conditions/burn.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+sling.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/devices/sling.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+spine.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/body/spine.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+head.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/body/head.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+bandage-adhesive.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/objects/bandage-adhesive.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+mosquito.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/zoonoses/mosquito.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+animal-snake.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/zoonoses/animal-snake.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+jellyfish.webp
+  Author: OpenMoji – the open-source emoji and icon project
+  Source: https://github.com/hfg-gmuend/openmoji/blob/master/color/618x618/1FABC.png
+  Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+tooth.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/body/tooth.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+eye.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/body/eye.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+asthma-inhaler.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/devices/asthma-inhaler.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+sugar.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/nutrition/sugar.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+thermometer.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/devices/thermometer.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+pregnant.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/people/pregnant.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+
+poison.webp
+  Author: Resolve to Save Lives (Health Icons)
+  Source: https://github.com/resolvetosavelives/healthicons/blob/main/public/icons/svg/filled/symbols/poison.svg
+  Licence: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/

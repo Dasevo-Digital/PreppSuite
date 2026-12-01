@@ -67,6 +67,13 @@ dem Bildschirm, nach Dringlichkeit.
 | `pacer` | `true`, wenn die Anleitung den Takt für die Herzdruckmassage anbietet. Sonst weglassen. |
 | `source` | Quelle, wird auf dem Bildschirm genannt. Pflicht. |
 
+Bilder stehen nicht hier. Sie tragen keinen Text und gelten für alle
+Sprachen gleich; welche Anleitung welches Bild zeigt, steht in
+`lib/features/first_aid/application/first_aid_images.dart`, woher es
+kommt in `assets/first_aid/SOURCES.md`. Ein Bild kommt nur hinein, wenn
+nichts darin der Anleitung widerspricht. Das frühere Feld `chart` gibt es
+nicht mehr (#172).
+
 - **`### steps`**: nummerierte Schritte, lückenlos ab 1. Eine eingerückte
   Zeile (drei Leerzeichen) direkt darunter ist die Erläuterung zum Schritt:
   Zahl, Tiefe, Anzahl.
