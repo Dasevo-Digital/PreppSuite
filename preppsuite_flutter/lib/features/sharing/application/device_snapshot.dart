@@ -6,6 +6,7 @@ import '../../../core/photo_hashes.dart';
 import '../../../local_db/database.dart';
 import '../../inventory/application/inventory_numbers.dart';
 import '../../inventory/application/package_nutrition.dart';
+import 'health_data.dart';
 import 'settings_sync.dart';
 
 /// Everything one device knows, as one file.
@@ -72,7 +73,8 @@ class DeviceSnapshot {
 
   /// The people, and what an ambulance would want to know about
   /// them. Health data — see [HouseholdMembers] and the note on
-  /// encryption in `folder_crypto.dart`.
+  /// encryption in `folder_crypto.dart` — which a folder in the clear
+  /// never holds ([withoutHealthData]).
   final List<Map<String, Object?>> householdMembers;
 
   /// What the household owns, for an insurer rather than for the supply
@@ -114,6 +116,31 @@ class DeviceSnapshot {
     householdPlans: householdPlans,
     householdMembers: householdMembers,
     possessions: [for (final row in possessions) withoutPhotoList(row)],
+    neighbourOffers: neighbourOffers,
+    settings: settings,
+  );
+
+  /// This snapshot as a folder in the clear may hold it (#428): without
+  /// the emergency cards and without a medicine somebody takes, live or
+  /// deleted. See `health_data.dart`.
+  ///
+  /// A row left out is not a row deleted. The merge only ever takes rows
+  /// that are there and newer, so a device reading this keeps whatever it
+  /// holds of them; a deletion travels as a tombstone, and the tombstone
+  /// of such a row stays out with it.
+  DeviceSnapshot withoutHealthData() => DeviceSnapshot(
+    deviceId: deviceId,
+    householdId: householdId,
+    writtenAt: writtenAt,
+    inventoryItems: [
+      for (final row in inventoryItems)
+        if (!inventoryJsonIsHealthData(row)) row,
+    ],
+    checklistTemplates: checklistTemplates,
+    checklistItems: checklistItems,
+    budgetEntries: budgetEntries,
+    householdPlans: householdPlans,
+    possessions: possessions,
     neighbourOffers: neighbourOffers,
     settings: settings,
   );

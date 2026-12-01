@@ -4,6 +4,7 @@ import '../../../local_db/database.dart';
 import '../../checklists/application/checklist_seeder.dart';
 import '../../inventory/application/inventory_numbers.dart';
 import 'device_snapshot.dart';
+import 'health_data.dart';
 import 'settings_sync.dart';
 
 /// Reading a household out of the database and merging one back in.
@@ -193,47 +194,61 @@ Future<int> countOwnEntries(AppDatabase db, String householdId) async {
 /// nothing unpublished and A heard of C's rows only once B changed
 /// something. Only the folder itself passes false: what it reads there
 /// the others have, and a run that learned something publishes anyway.
+///
+/// [healthData] false is for a device file the folder holds in the clear
+/// (#428), where health data does not belong and where an older version
+/// still writes it. Its emergency cards are left out, and so is a stock
+/// row that is a medicine somebody takes -- in the file, or here. The
+/// second half matters as much as the first: the other device's copy of
+/// a row that became such a medicine here is the stock it was before, and
+/// once edited there it is newer. Taken in, it would switch off the dose,
+/// the card and the prescription reminder this device holds, for a row
+/// whose current version the other device never got to see.
 Future<int> applyHouseholdSnapshot(
   AppDatabase db,
   DeviceSnapshot snapshot, {
   bool replacing = false,
   bool passOn = true,
+  bool healthData = true,
 }) {
+  final taken = healthData ? snapshot : snapshot.withoutHealthData();
   final dirty = Value(passOn);
   final inventory = [
-    for (final json in snapshot.inventoryItems)
+    for (final json in taken.inventoryItems)
       ?incomingRow(json, decodeInventoryItem(json)?.copyWith(dirty: dirty)),
   ];
   final templates = [
-    for (final json in snapshot.checklistTemplates)
+    for (final json in taken.checklistTemplates)
       ?incomingRow(json, decodeChecklistTemplate(json)?.copyWith(dirty: dirty)),
   ];
   final items = [
-    for (final json in snapshot.checklistItems)
+    for (final json in taken.checklistItems)
       ?incomingRow(json, decodeChecklistItem(json)?.copyWith(dirty: dirty)),
   ];
   final budget = [
-    for (final json in snapshot.budgetEntries)
+    for (final json in taken.budgetEntries)
       ?incomingRow(json, decodeBudgetEntry(json)?.copyWith(dirty: dirty)),
   ];
   final plans = [
-    for (final json in snapshot.householdPlans)
+    for (final json in taken.householdPlans)
       ?incomingRow(json, decodeHouseholdPlan(json)?.copyWith(dirty: dirty)),
   ];
   final members = [
-    for (final json in snapshot.householdMembers)
+    for (final json in taken.householdMembers)
       ?incomingRow(json, decodeHouseholdMember(json)?.copyWith(dirty: dirty)),
   ];
   final owned = [
-    for (final json in snapshot.possessions)
+    for (final json in taken.possessions)
       ?incomingRow(json, decodePossession(json)?.copyWith(dirty: dirty)),
   ];
   final offers = [
-    for (final json in snapshot.neighbourOffers)
+    for (final json in taken.neighbourOffers)
       ?incomingRow(json, decodeNeighbourOffer(json)?.copyWith(dirty: dirty)),
   ];
-  Future<int> merge() => db.mergeIncomingRows(
-    inventory: inventory,
+  Future<int> merge() async => db.mergeIncomingRows(
+    inventory: healthData
+        ? inventory
+        : await _withoutMedicineTakenHere(db, inventory),
     templates: templates,
     items: items,
     budget: budget,
@@ -242,7 +257,8 @@ Future<int> applyHouseholdSnapshot(
     owned: owned,
     offers: offers,
   );
-  if (!replacing) return merge();
+  // One transaction where what is held here decides what is taken in.
+  if (!replacing) return healthData ? merge() : db.transaction(merge);
 
   Set<String> ids<C>(List<IncomingRow<C>> rows) => {
     for (final row in rows) row.clientId,
@@ -262,6 +278,24 @@ Future<int> applyHouseholdSnapshot(
     );
     return merge();
   });
+}
+
+/// [rows] without those this device holds as a medicine somebody takes
+/// (#428); see [applyHouseholdSnapshot]. By client id across every
+/// household, as the merge matches them.
+Future<List<IncomingRow<InventoryItemsCompanion>>> _withoutMedicineTakenHere(
+  AppDatabase db,
+  List<IncomingRow<InventoryItemsCompanion>> rows,
+) async {
+  if (rows.isEmpty) return rows;
+  final takenHere = {
+    for (final row in await db.select(db.inventoryItems).get())
+      if (inventoryItemIsHealthData(row)) row.clientId,
+  };
+  return [
+    for (final row in rows)
+      if (!takenHere.contains(row.clientId)) row,
+  ];
 }
 
 /// Lifts the two fields the merge compares out of the raw JSON, so the

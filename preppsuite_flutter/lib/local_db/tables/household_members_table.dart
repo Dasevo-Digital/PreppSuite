@@ -8,9 +8,11 @@ import 'package:drift/drift.dart';
 /// purpose, because the profile is device-local settings and this is
 /// household data that has to reach every device.
 ///
-/// **This is health data.** It travels through the shared folder like
-/// everything else, which is why the folder can be encrypted — see
-/// `folder_crypto.dart`. Every field below is optional: a card with a
+/// **This is health data.** It travels through a sealed shared folder
+/// only — see `folder_crypto.dart` — and a folder in the clear leaves
+/// every card out, live or deleted (#428, `health_data.dart`). Handover,
+/// QR chain and backup carry it as before. Every field below is
+/// optional: a card with a
 /// name and an allergy is worth having, and a form that demanded a blood
 /// type would get no card at all.
 @TableIndex(name: 'household_members_household', columns: {#householdId})

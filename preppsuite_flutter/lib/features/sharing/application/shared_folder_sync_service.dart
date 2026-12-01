@@ -11,6 +11,7 @@ import '../../inventory/application/inventory_photo_service.dart';
 import '../../inventory/application/photo_content_index.dart';
 import 'device_snapshot.dart';
 import 'folder_photos.dart';
+import 'health_data.dart';
 import 'snapshot_exchange.dart';
 import 'settings_sync.dart';
 import 'settings_sync_store.dart';
@@ -341,7 +342,12 @@ class SharedFolderSyncService {
         }
         if (snapshot.householdId != householdId) continue;
 
-        received += await _apply(snapshot);
+        // Health data only out of a sealed file (#428): one in the clear
+        // may still carry it from an older version, which wrote it there.
+        received += await _apply(
+          snapshot,
+          sealed: raw != null && looksEncrypted(raw),
+        );
         applied[memo] = (
           length: raw!.length,
           hash: raw.hashCode,
@@ -573,8 +579,17 @@ class SharedFolderSyncService {
 
   /// Rows first, settings after. The rows are the payload; a setting
   /// that could not be stored must never cost them.
-  Future<int> _apply(DeviceSnapshot snapshot) async {
-    final rows = await applyHouseholdSnapshot(_db, snapshot, passOn: false);
+  ///
+  /// The health data of a file that was not [sealed] stays out, and so
+  /// does any row that is health data here (#428): see
+  /// [applyHouseholdSnapshot].
+  Future<int> _apply(DeviceSnapshot snapshot, {required bool sealed}) async {
+    final rows = await applyHouseholdSnapshot(
+      _db,
+      snapshot,
+      passOn: false,
+      healthData: sealed,
+    );
     await applySyncedSettings(snapshot.settings);
     return rows;
   }
@@ -631,7 +646,7 @@ class SharedFolderSyncService {
         !learnedSomething &&
         ourFileExists &&
         !settingsChanged &&
-        !await _hasUnpublishedRows()) {
+        !await _hasUnpublishedRows(healthData: _sealing)) {
       return false;
     }
 
@@ -649,19 +664,28 @@ class SharedFolderSyncService {
     );
 
     final folderKey = key;
+    final sealing = _sealing;
     // Belt and braces against publishing in the clear: the run is already
     // stopped with `locked` when the folder is sealed and no key is held,
     // and this refuses to write rather than fall back if that ever fails.
-    if (_sealing && folderKey == null) return false;
+    if (sealing && folderKey == null) return false;
+    final written = sealing
+        ? snapshot
+        // No pictures go into a plain folder, and so no hashes of them
+        // either (#376): with a copy of a picture, anybody who can read
+        // the folder could confirm it is in this household. No health
+        // data either (#428): the emergency cards and the medicines
+        // somebody takes wait here until the folder is sealed, and the
+        // first sealed run writes them, as it writes everything.
+        : snapshot.withoutPhotoLists().withoutHealthData();
     await _folder.writeDeviceFile(
       deviceId,
-      _sealing
-          ? await encryptForFolder(snapshot.encode(), folderKey!)
-          // No pictures go into a plain folder, and so no hashes of them
-          // either (#376): with a copy of a picture, anybody who can read
-          // the folder could confirm it is in this household.
-          : snapshot.withoutPhotoLists().encode(),
+      sealing
+          ? await encryptForFolder(written.encode(), folderKey!)
+          : written.encode(),
     );
+    // What went into the file, and nothing else: a row left out stays
+    // dirty, as the rule for acknowledging says.
     List<PublishedRow> versions(List<Map<String, Object?>> rows) => [
       for (final row in rows)
         (
@@ -671,14 +695,14 @@ class SharedFolderSyncService {
     ];
     await _db.markHouseholdPublished(
       householdId,
-      inventory: versions(snapshot.inventoryItems),
-      templates: versions(snapshot.checklistTemplates),
-      items: versions(snapshot.checklistItems),
-      budget: versions(snapshot.budgetEntries),
-      plans: versions(snapshot.householdPlans),
-      members: versions(snapshot.householdMembers),
-      owned: versions(snapshot.possessions),
-      offers: versions(snapshot.neighbourOffers),
+      inventory: versions(written.inventoryItems),
+      templates: versions(written.checklistTemplates),
+      items: versions(written.checklistItems),
+      budget: versions(written.budgetEntries),
+      plans: versions(written.householdPlans),
+      members: versions(written.householdMembers),
+      owned: versions(written.possessions),
+      offers: versions(written.neighbourOffers),
     );
     await _db.setLastPulledAt(_publishedEntity, DateTime.now().toUtc());
     await _rememberPublishedSettings(settingsKey, settingsPrint);
@@ -724,13 +748,22 @@ class SharedFolderSyncService {
     }
   }
 
-  Future<bool> _hasUnpublishedRows() async {
-    return (await _db.dirtyInventoryItems(householdId)).isNotEmpty ||
+  /// Whether a row waits to be written that this folder would hold.
+  ///
+  /// Without [healthData], a folder in the clear (#428), health data is
+  /// not counted: it stays dirty, because it was never written, and
+  /// counted it would make every run write the same file again -- every
+  /// two minutes, waking every device.
+  Future<bool> _hasUnpublishedRows({required bool healthData}) async {
+    bool travels(InventoryItem row) =>
+        healthData || !inventoryItemIsHealthData(row);
+    return (await _db.dirtyInventoryItems(householdId)).any(travels) ||
         (await _db.dirtyChecklistTemplates(householdId)).isNotEmpty ||
         (await _db.dirtyChecklistItems(householdId)).isNotEmpty ||
         (await _db.dirtyBudgetEntries(householdId)).isNotEmpty ||
         (await _db.dirtyHouseholdPlans(householdId)).isNotEmpty ||
-        (await _db.dirtyHouseholdMembers(householdId)).isNotEmpty ||
+        (healthData &&
+            (await _db.dirtyHouseholdMembers(householdId)).isNotEmpty) ||
         (await _db.dirtyPossessions(householdId)).isNotEmpty ||
         (await _db.dirtyNeighbourOffers(householdId)).isNotEmpty;
   }

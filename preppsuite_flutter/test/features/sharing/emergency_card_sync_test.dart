@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
 import 'package:preppsuite_flutter/features/sharing/application/household_file.dart';
 import 'package:preppsuite_flutter/features/sharing/application/shared_folder_sync_service.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
@@ -8,19 +9,32 @@ import 'package:preppsuite_flutter/local_db/database.dart';
 import 'in_memory_sync_folder.dart';
 
 /// Emergency cards across devices.
+///
+/// Through a sealed folder: a folder in the clear does not carry them at
+/// all (#428, `health_data_folder_test.dart`).
 void main() {
   const householdId = 'household-1';
 
   late InMemorySyncFolder folder;
   late AppDatabase phone;
   late AppDatabase laptop;
+  late FolderKey key;
+  late HouseholdFile identity;
 
-  final identity = HouseholdFile(
-    householdId: householdId,
-    name: 'Familie',
-    countryCode: 'DE',
-    createdAt: DateTime.utc(2026),
-  );
+  setUpAll(() async {
+    key = await deriveFolderKey(
+      'gemeinsames-kennwort',
+      VaultParameters.testing,
+    );
+    identity = HouseholdFile(
+      householdId: householdId,
+      name: 'Familie',
+      countryCode: 'DE',
+      createdAt: DateTime.utc(2026),
+      vault: VaultParameters.testing,
+      check: await buildCheckValue(key),
+    );
+  });
 
   setUp(() {
     folder = InMemorySyncFolder()..householdFile = identity.encode();
@@ -39,6 +53,7 @@ void main() {
         folder: folder,
         deviceId: deviceId,
         identity: identity,
+        key: key,
       );
 
   Future<void> writeCard(
@@ -168,11 +183,13 @@ void main() {
   test('a card without a name is refused rather than half-merged', () async {
     // A card is a person; a nameless one is a row nobody can act on.
     await serviceFor(phone, 'phone').sync();
-    folder.deviceFiles['ghost'] =
-        '{"version":1,"deviceId":"ghost","householdId":"$householdId",'
-        '"writtenAt":"2026-03-01T00:00:00Z","householdMembers":'
-        '[{"clientId":"x","householdId":"$householdId",'
-        '"updatedAt":"2026-03-01T00:00:00Z"}]}';
+    folder.deviceFiles['ghost'] = await encryptForFolder(
+      '{"version":1,"deviceId":"ghost","householdId":"$householdId",'
+      '"writtenAt":"2026-03-01T00:00:00Z","householdMembers":'
+      '[{"clientId":"x","householdId":"$householdId",'
+      '"updatedAt":"2026-03-01T00:00:00Z"}]}',
+      key,
+    );
 
     await serviceFor(laptop, 'laptop').sync();
 
