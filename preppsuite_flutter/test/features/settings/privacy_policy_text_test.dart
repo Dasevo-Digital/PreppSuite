@@ -21,11 +21,6 @@ const notAsked = {
   'opds-spec.org': 'link relations in the Kiwix catalogue',
   'github.com': 'only the address in the user agent Open Food Facts gets',
   'ko-fi.com': 'opened in the browser on a tap, and not in store builds (#197)',
-  // The online map moves to OpenFreeMap, which the notes already describe.
-  // Once tile.openstreetmap.org is gone from lib/, the stale check below
-  // asks for this line to go too; should it stay as a fallback, name it in
-  // the notes instead.
-  'tile.openstreetmap.org': 'the online map until it moves to OpenFreeMap',
 };
 
 /// Hosts the notes name that are not written in `lib/`, each with where
