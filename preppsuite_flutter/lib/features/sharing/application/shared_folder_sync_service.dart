@@ -89,6 +89,45 @@ class SharedFolderSyncResult {
   bool get succeeded => error == null;
 }
 
+/// Whether the household [householdId] can be read out of [folder] here:
+/// true when no device has written there yet, or when at least one
+/// device's file opens and is that household's (#313).
+///
+/// Asked before "replace" discards this device's own rows for that
+/// household. A sealed folder joined without the password used to delete
+/// them first and stop at `locked` afterwards, and whoever did not know
+/// the password had neither household any more. [key] is the folder's key
+/// where [sealed]; a plain file in a sealed folder does not count, for
+/// the reason [SharedFolderSyncService.sync] never reads one.
+Future<bool> folderHouseholdReadable(
+  SyncFolder folder, {
+  required String householdId,
+  required bool sealed,
+  FolderKey? key,
+}) async {
+  final deviceIds = await folder.listDeviceIds();
+  if (deviceIds.isEmpty) return true;
+  for (final id in deviceIds) {
+    try {
+      final raw = await folder.readDeviceFile(id);
+      if (raw == null) continue;
+      final String? opened;
+      if (looksEncrypted(raw)) {
+        opened = key == null ? null : await decryptFromFolder(raw, key);
+      } else {
+        opened = sealed ? null : raw;
+      }
+      if (opened == null) continue;
+      if (DeviceSnapshot.decode(opened)?.householdId == householdId) {
+        return true;
+      }
+    } on Object {
+      // That file, not the answer: the next one may open.
+    }
+  }
+  return false;
+}
+
 /// Merges a household's data through a folder that several devices can
 /// see.
 ///

@@ -172,6 +172,19 @@ class _Body extends ConsumerWidget {
       if (!context.mounted) return;
     }
 
+    // A sealed folder this device's own data is to make way for: opened
+    // with its password first, and nothing deleted before (#313).
+    if (error == SharedFolderJoinError.needsUnlock) {
+      final passphrase = await askFolderPassphrase(
+        context,
+        enabling: false,
+        intro: l10n.sharingUnlockBeforeReplaceIntro,
+      );
+      if (passphrase == null || !context.mounted) return;
+      error = await join(passphrase: passphrase);
+      if (!context.mounted) return;
+    }
+
     if (error != null) {
       _tell(context, sharingJoinErrorText(l10n, error));
       return;
@@ -272,6 +285,9 @@ String sharingJoinErrorText(
   SharedFolderJoinError.incomplete => l10n.sharingErrorIncomplete,
   SharedFolderJoinError.needsPassphrase => l10n.sharingErrorNeedsPassphrase,
   SharedFolderJoinError.notEncrypted => l10n.sharingErrorNotEncrypted,
+  SharedFolderJoinError.needsUnlock => l10n.sharingErrorLocked,
+  SharedFolderJoinError.wrongPassphrase => l10n.folderEncryptionWrong,
+  SharedFolderJoinError.nothingReadable => l10n.sharingErrorNothingReadable,
 };
 
 /// What the last run did, in one or two lines.

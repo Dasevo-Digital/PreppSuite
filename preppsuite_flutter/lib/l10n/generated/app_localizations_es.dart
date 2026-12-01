@@ -2486,11 +2486,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'En esta carpeta hay un hogar sin cifrar, y el tuyo se comparte cifrado. Para que nada quede ahí sin cifrar, no se ha adoptado la carpeta. Elige una carpeta vacía y PreppSuite la creará cifrada.';
 
   @override
+  String get sharingErrorNothingReadable =>
+      'Esta carpeta contiene archivos de un hogar, pero ninguno se puede leer aquí. Por eso no se han borrado tus propios datos. Espera a que la carpeta termine de cargarse e inténtalo de nuevo.';
+
+  @override
   String get sharingFoundSealedTitle => 'Crear la carpeta cifrada';
 
   @override
   String get sharingFoundSealedIntro =>
       'La carpeta está vacía. Tu hogar ya se compartió cifrado antes, así que PreppSuite también crea esta carpeta cifrada. Elige una frase de contraseña para ella.';
+
+  @override
+  String get sharingUnlockBeforeReplaceIntro =>
+      'La carpeta está cifrada. Tus propios datos de este dispositivo solo se borran cuando la frase de contraseña la abre y el otro hogar se puede leer.';
 
   @override
   String get sharingErrorVersion =>

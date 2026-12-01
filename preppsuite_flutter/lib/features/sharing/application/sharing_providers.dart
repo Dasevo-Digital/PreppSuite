@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_database_providers.dart';
 import '../../../model/household_profile.dart';
 import '../../household/application/household_providers.dart';
+import 'folder_crypto.dart';
 import 'folder_encryption.dart';
 import 'household_file.dart';
 import 'shared_folder_access.dart';
 import 'shared_folder_store.dart';
 import 'folder_key_store.dart';
 import 'shared_folder_sync_service.dart';
+import 'sync_folder.dart';
 
 /// Why a folder could not be joined.
 enum SharedFolderJoinError {
@@ -37,6 +39,20 @@ enum SharedFolderJoinError {
   /// The folder holds a household in the clear, and this one is shared
   /// encrypted. Its rows would land there unsealed, so nothing is joined.
   notEncrypted,
+
+  /// The folder is sealed, this device holds no key for it, and joining
+  /// it would discard this device's own rows (#313). They go only once a
+  /// password has opened the folder: ask for it and join again with it.
+  needsUnlock,
+
+  /// The password given for [needsUnlock] does not open the folder.
+  /// Nothing was changed.
+  wrongPassphrase,
+
+  /// Devices have written into the folder, and not one of their files
+  /// can be read here. "Replace" does not discard this device's own rows
+  /// for a household it cannot read (#313).
+  nothingReadable,
 }
 
 class SharedFolderState {
@@ -124,11 +140,12 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
   ///
   /// [discardOwnRows] is the answer "replace" to the conflict question:
   /// this device's rows are deleted instead of re-stamped — but only once
-  /// the folder has been checked and is known to hold a household, so a
-  /// join that fails leaves them where they were.
+  /// the folder has been checked, opened and a state of its household
+  /// read here (#313), so a join that fails leaves them where they were.
   ///
   /// [passphrase] is the answer to [SharedFolderJoinError.needsPassphrase]
-  /// and is used for nothing else.
+  /// and to [SharedFolderJoinError.needsUnlock], and is used for nothing
+  /// else.
   Future<SharedFolderJoinError?> joinFolder(
     SharedFolderLocation location, {
     required HouseholdProfile profile,
@@ -175,6 +192,14 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
       }
 
       if (existing.householdId != profile.id) {
+        if (discardOwnRows) {
+          final error = await _readableBeforeDiscarding(
+            folder,
+            existing,
+            passphrase: passphrase,
+          );
+          if (error != null) return error;
+        }
         await ref
             .read(householdProfileProvider.notifier)
             .moveInto(
@@ -194,6 +219,56 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
     _restartTimer(active: true);
     await syncNow();
     return null;
+  }
+
+  /// What "replace" waits for before this device's own rows go: the
+  /// folder opened here and a state of [existing] read out of it (#313).
+  ///
+  /// A sealed folder was joined without a word about its password. The
+  /// rows were deleted in the move, the first run then stopped at
+  /// `locked`, and whoever did not know the password had neither the old
+  /// household nor the new one. Now a key this device already holds has
+  /// to open the folder, or [passphrase] has to; a passphrase that does
+  /// is kept, as unlocking would keep it. Merging does not wait: it loses
+  /// nothing, and the card offers the password after the join.
+  Future<SharedFolderJoinError?> _readableBeforeDiscarding(
+    SyncFolder folder,
+    HouseholdFile existing, {
+    String? passphrase,
+  }) async {
+    try {
+      FolderKey? key;
+      if (existing.isEncrypted) {
+        key = await const FolderKeyStore().read(existing.householdId);
+        if (key == null || !await checkFolderKey(key, existing.check!)) {
+          if (passphrase == null) return SharedFolderJoinError.needsUnlock;
+          final error = await FolderEncryption(
+            folder: folder,
+          ).unlock(householdId: existing.householdId, passphrase: passphrase);
+          if (error == FolderEncryptionError.wrongPassphrase) {
+            return SharedFolderJoinError.wrongPassphrase;
+          }
+          if (error != null) return SharedFolderJoinError.incomplete;
+          key = await const FolderKeyStore().read(existing.householdId);
+          if (key == null) return SharedFolderJoinError.incomplete;
+        }
+      }
+      final readable = await folderHouseholdReadable(
+        folder,
+        householdId: existing.householdId,
+        sealed: existing.isEncrypted,
+        key: key,
+      );
+      return readable ? null : SharedFolderJoinError.nothingReadable;
+    } on Object catch (error, stack) {
+      developer.log(
+        'the folder could not be read before discarding',
+        name: 'preppsuite.sharing',
+        error: error,
+        stackTrace: stack,
+      );
+      return SharedFolderJoinError.incomplete;
+    }
   }
 
   /// Stops sharing on this device.

@@ -2486,11 +2486,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Im Ordner liegt ein unverschlüsselter Haushalt, deiner wird aber verschlüsselt geteilt. Damit nichts unverschlüsselt dort landet, wurde der Ordner nicht übernommen. Wähle einen leeren Ordner, PreppSuite legt ihn dann verschlüsselt an.';
 
   @override
+  String get sharingErrorNothingReadable =>
+      'Im Ordner liegen Dateien eines Haushalts, aber keine davon lässt sich hier lesen. Deine eigenen Daten wurden deshalb nicht gelöscht. Warte, bis der Ordner ganz geladen ist, und versuche es noch einmal.';
+
+  @override
   String get sharingFoundSealedTitle => 'Ordner verschlüsselt anlegen';
 
   @override
   String get sharingFoundSealedIntro =>
       'Der Ordner ist leer. Dein Haushalt wurde schon einmal verschlüsselt geteilt, deshalb legt PreppSuite auch diesen Ordner nur verschlüsselt an. Wähle dafür ein Kennwort.';
+
+  @override
+  String get sharingUnlockBeforeReplaceIntro =>
+      'Der Ordner ist verschlüsselt. Deine eigenen Daten auf diesem Gerät werden erst gelöscht, wenn das Kennwort ihn öffnet und sich der andere Haushalt lesen lässt.';
 
   @override
   String get sharingErrorVersion =>

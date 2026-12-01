@@ -2471,11 +2471,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is a household in this folder without encryption, and yours is shared encrypted. So that nothing lands there unencrypted, the folder was not taken over. Pick an empty folder and PreppSuite sets it up encrypted.';
 
   @override
+  String get sharingErrorNothingReadable =>
+      'This folder holds a household\'s files, but none of them can be read here. Your own data was therefore not deleted. Wait until the folder has finished loading and try again.';
+
+  @override
   String get sharingFoundSealedTitle => 'Set up the folder encrypted';
 
   @override
   String get sharingFoundSealedIntro =>
       'The folder is empty. Your household has been shared encrypted before, so PreppSuite sets up this folder encrypted too. Choose a passphrase for it.';
+
+  @override
+  String get sharingUnlockBeforeReplaceIntro =>
+      'The folder is encrypted. Your own data on this device is deleted only once the passphrase opens it and the other household can be read.';
 
   @override
   String get sharingErrorVersion =>
