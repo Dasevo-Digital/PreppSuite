@@ -13996,7 +13996,7 @@ abstract class AppLocalizations {
   /// No description provided for @heavyRainPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'For the check, the coordinates go to the BKG map service, and a position rounded to about a kilometre goes to OpenStreetMap to find the state.'**
+  /// **'For the check, the coordinates go to the BKG map service. For river floods they go to the state in Lower Saxony, Bavaria and North Rhine-Westphalia, and in the other states and as a fallback to the Federal Institute of Hydrology. A position rounded to about a kilometre goes to OpenStreetMap to find the state.'**
   String get heavyRainPrivacy;
 
   /// No description provided for @checkInTitle.

@@ -8528,7 +8528,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get heavyRainPrivacy =>
-      'Für die Abfrage gehen die Koordinaten an den Kartendienst des BKG, für das Bundesland eine auf etwa einen Kilometer gerundete Position an OpenStreetMap.';
+      'Für die Abfrage gehen die Koordinaten an den Kartendienst des BKG. Für Hochwasser an Flüssen gehen sie in Niedersachsen, Bayern und Nordrhein-Westfalen an das Land, in den übrigen Ländern und ersatzweise an die Bundesanstalt für Gewässerkunde. Für das Bundesland geht eine auf etwa einen Kilometer gerundete Position an OpenStreetMap.';
 
   @override
   String get checkInTitle => 'Lebenszeichen senden';

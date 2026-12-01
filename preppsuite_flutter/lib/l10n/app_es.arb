@@ -2313,7 +2313,7 @@
   "heavyRainChangePlace": "Consultar otro lugar",
   "heavyRainRefresh": "Volver a consultar",
   "heavyRainSource": "Fuente: Hinweiskarte Starkregengefahren, © BKG {year}, dl-de/by-2-0",
-  "heavyRainPrivacy": "Para la consulta, las coordenadas se envían al servicio de mapas del BKG y una posición redondeada a un kilómetro a OpenStreetMap para saber el estado federado.",
+  "heavyRainPrivacy": "Para la consulta, las coordenadas se envían al servicio de mapas del BKG. Para las crecidas de ríos se envían al propio estado en Baja Sajonia, Baviera y Renania del Norte-Westfalia, y en los demás estados y como alternativa al Instituto Federal de Hidrología. Una posición redondeada a un kilómetro se envía a OpenStreetMap para saber el estado federado.",
   "checkInTitle": "Enviar señal de vida",
   "checkInEntryHint": "Decir por SMS que estás bien. Un SMS suele llegar aunque los datos móviles estén saturados.",
   "checkInStatusLabel": "¿Qué debe llegar?",

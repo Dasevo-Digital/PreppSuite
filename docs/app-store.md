@@ -630,7 +630,7 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 | 4.0 Design, 2.4.1 iPad | brauchbar auf jedem unterstützten Gerät | iPhone und iPad, alle Ausrichtungen auf dem iPad, ab etwa 1140 px Breite mehrspaltig (`AdaptiveColumns`). `UIRequiresFullScreen` fehlt, also muss die App mit geteiltem Bildschirm und frei skalierbaren Fenstern unter iPadOS 26 umgehen. | vor der Einreichung auf iPad 13″ und 11″ prüfen, im Hoch- und Querformat und im geteilten Bildschirm |
 | 4.2.3 Downloads | Größe nennen, vorher fragen | Nichts muss beim ersten Start geladen werden. Jeder Download nennt seine Größe vorher. | – |
 | 5.1.1 Datenschutz | Datenschutzerklärung als URL und in der App; Zweck jeder Berechtigung; Datensparsamkeit | Berechtigungstexte auf Deutsch, Englisch und Spanisch (#411). Kein Konto, also keine Kontolöschung nötig. Standort wird gerundet, wo die genaue Position nicht gebraucht wird. | **Kein Link auf die Datenschutzerklärung in der App.** `datenschutz.md` ist veraltet und unvollständig (Abschnitt 7). |
-| 5.1.2 Weitergabe | Weitergabe an Dritte offenlegen, vorher zustimmen lassen | Die App gibt Daten nur weiter, um eine Anfrage zu beantworten. Kein Tracking, keine Analyse. Die Starkregenprüfung läuft nur auf Knopfdruck und nennt dabei das BKG und OpenStreetMap (`heavyRainPrivacy`). | Derselbe Punkt geht für die Hochwasserkarten an BfG und Landesämter; der Hinweis nennt sie nicht. |
+| 5.1.2 Weitergabe | Weitergabe an Dritte offenlegen, vorher zustimmen lassen | Die App gibt Daten nur weiter, um eine Anfrage zu beantworten. Kein Tracking, keine Analyse. Die Starkregenprüfung läuft nur auf Knopfdruck und nennt dabei das BKG, für die Hochwasserkarten die Länder Niedersachsen, Bayern und Nordrhein-Westfalen und die BfG, dazu OpenStreetMap (`heavyRainPrivacy`, seit #426 mit den Hochwasserdiensten). | – |
 | 5.1.3(ii) Gesundheitsdaten | keine persönlichen Gesundheitsdaten in iCloud | Datenbank und Datensicherung sind verschlüsselt. | Die **Notfallkarten** (Gesundheitsdaten) gehen auch in einen **offenen** gemeinsamen Ordner, und der kann in iCloud Drive liegen. Dann liegen sie dort im Klartext. Der Bildschirm warnt davor, aber für die Store-Fassung sollte ein verschlüsselter Ordner Pflicht sein, oder die Karten bleiben aus offenen Ordnern heraus. |
 | 5.1.4, 1.3 Kinder | Kinder-Kategorie nur mit ihren Regeln; Metadaten nicht auf Kinder ausrichten | nicht in der Kinder-Kategorie; der Comic ist Teil der App; keine Daten von Kindern | Texte nach Abschnitt 4 |
 | 5.1.5 Standort | Ortungsdienste nicht zum Erbringen von Notdiensten | Die App zeigt die eigene Position zum Vorlesen am Telefon. Der Anruf geht über die Telefon-App, und die App meldet nichts an eine Leitstelle. | in den Notizen erklärt |
@@ -673,7 +673,10 @@ beim Punkt.
    - Den Verantwortlichen mit Kontakt eintragen.
    - Sagen, dass die angefragten Dienste eigenständige Anbieter mit
      eigenen Bedingungen sind (5.1.1(i)).
-6. **`heavyRainPrivacy`** um die Hochwasserdienste erweitern.
+6. **`heavyRainPrivacy`** um die Hochwasserdienste erweitern. Erledigt
+   (#426): Der Hinweis nennt die Länder mit eigenem Dienst und die BfG,
+   wie die Datenschutzerklärung; `test/l10n/store_review_texts_test.dart`
+   leitet die Länder aus `RiverFloodClient` ab.
 7. **`firstAidDisclaimer`** um den ärztlichen Rat ergänzen. Erledigt
    (#426); `test/l10n/store_review_texts_test.dart` hält es in allen drei
    Sprachen fest.

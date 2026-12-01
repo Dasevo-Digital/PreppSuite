@@ -8558,7 +8558,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get heavyRainPrivacy =>
-      'Para la consulta, las coordenadas se envían al servicio de mapas del BKG y una posición redondeada a un kilómetro a OpenStreetMap para saber el estado federado.';
+      'Para la consulta, las coordenadas se envían al servicio de mapas del BKG. Para las crecidas de ríos se envían al propio estado en Baja Sajonia, Baviera y Renania del Norte-Westfalia, y en los demás estados y como alternativa al Instituto Federal de Hidrología. Una posición redondeada a un kilómetro se envía a OpenStreetMap para saber el estado federado.';
 
   @override
   String get checkInTitle => 'Enviar señal de vida';

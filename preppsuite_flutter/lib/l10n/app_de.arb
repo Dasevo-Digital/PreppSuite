@@ -3587,7 +3587,7 @@
   "heavyRainChangePlace": "Anderen Ort abfragen",
   "heavyRainRefresh": "Erneut abfragen",
   "heavyRainSource": "Quelle: Hinweiskarte Starkregengefahren, © BKG {year}, dl-de/by-2-0",
-  "heavyRainPrivacy": "Für die Abfrage gehen die Koordinaten an den Kartendienst des BKG, für das Bundesland eine auf etwa einen Kilometer gerundete Position an OpenStreetMap.",
+  "heavyRainPrivacy": "Für die Abfrage gehen die Koordinaten an den Kartendienst des BKG. Für Hochwasser an Flüssen gehen sie in Niedersachsen, Bayern und Nordrhein-Westfalen an das Land, in den übrigen Ländern und ersatzweise an die Bundesanstalt für Gewässerkunde. Für das Bundesland geht eine auf etwa einen Kilometer gerundete Position an OpenStreetMap.",
   "checkInTitle": "Lebenszeichen senden",
   "checkInEntryHint": "Per SMS sagen, dass es dir gut geht. Eine SMS kommt oft auch im überlasteten Netz durch.",
   "checkInStatusLabel": "Was soll ankommen?",

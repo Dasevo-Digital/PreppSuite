@@ -152,8 +152,9 @@ void main() {
     expect(find.text('keine Karte für dieses Szenario'), findsOneWidget);
     expect(find.textContaining('nicht überflutet'), findsNothing);
     expect(find.text('überflutet, Tiefe nicht angegeben'), findsOneWidget);
+    // The source line; the note on where the point goes names the BfG too.
     expect(
-      find.textContaining('Bundesanstalt für Gewässerkunde'),
+      find.textContaining('zusammengeführt von der Bundesanstalt'),
       findsOneWidget,
     );
   });
@@ -263,12 +264,9 @@ void main() {
         top('Extremer Starkregen'),
         greaterThan(top('Außergewöhnlicher Starkregen')),
       );
+      // The small print last. Its wording is store_review_texts_test's.
       expect(
-        top(
-          'Für die Abfrage gehen die Koordinaten an den Kartendienst des BKG, '
-          'für das Bundesland eine auf etwa einen Kilometer gerundete Position '
-          'an OpenStreetMap.',
-        ),
+        top(lookupAppLocalizations(const Locale('de')).heavyRainPrivacy),
         greaterThan(top('Extremer Starkregen')),
       );
     },
