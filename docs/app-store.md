@@ -23,8 +23,9 @@ Entscheiden muss, wer das Konto führt:
 1. Einzelperson oder Organisation als Anbieter (Abschnitt 5).
 2. Händler im Sinne des Digital Services Act oder nicht (Abschnitt 5).
 3. In welchen Ländern die App erscheint. Empfehlung: zunächst ohne
-   Frankreich (Abschnitt 1).
-4. Die Antworten zur Verschlüsselung (Abschnitt 1).
+   Frankreich (Abschnitt 1). Am 1. Dezember 2026 so entschieden.
+4. Die Antworten zur Verschlüsselung (Abschnitt 1). Folgen aus 3; die
+   `Info.plist` sagt `NO`.
 5. Die Datenschutzangaben, vor allem zu Open Food Facts (Abschnitt 2).
 6. Wie häufig medizinische Inhalte sind; davon hängt die Altersfreigabe
    ab (Abschnitt 3).
@@ -117,8 +118,9 @@ Sinn, und verschlüsselt wird der Haushalt.
 ### Was daraus folgt
 
 **Ohne Frankreich.** Standardverfahren und keine Verfügbarkeit in
-Frankreich heißt: keine Unterlagen in App Store Connect. In die
-`ios/Runner/Info.plist` kommt dann:
+Frankreich heißt: keine Unterlagen in App Store Connect. So ist es am
+1. Dezember 2026 entschieden, und in der `ios/Runner/Info.plist` steht
+deshalb (#426), mit einem Kommentar, der auf diesen Abschnitt verweist:
 
 ```xml
 <key>ITSAppUsesNonExemptEncryption</key>
@@ -635,8 +637,8 @@ Händler. Eine Rechtsform mit Geschäftstätigkeit spricht eher dafür.
 
 ## 7. Was vor der ersten Einreichung im Repository fehlt
 
-Keiner dieser Punkte ist mit dieser Datei erledigt; jeder ist eine
-eigene Aufgabe.
+Jeder Punkt ist eine eigene Aufgabe. Wo einer erledigt ist, steht es
+beim Punkt.
 
 1. **Ein Bau für den App Store.** `tool/ios_testflight.sh` lädt mit
    `testFlightInternalTestingOnly` hoch; solche Bauten lassen sich nicht
@@ -645,7 +647,8 @@ eigene Aufgabe.
    `flutter build ios --config-only`. Ein Store-Bau braucht beides: das
    Flag und kein `testFlightInternalTestingOnly`.
 2. **`ITSAppUsesNonExemptEncryption`** in `ios/Runner/Info.plist` nach
-   der Entscheidung aus Abschnitt 1, ohne Frankreich `false`.
+   der Entscheidung aus Abschnitt 1, ohne Frankreich `false`. Erledigt
+   (#426); `test/ios_privacy_manifest_test.dart` hält den Wert fest.
 3. **`processing` aus `UIBackgroundModes` streichen**, solange nichts einen
    `BGProcessingTask` einreicht. `test/ios_background_poll_test.dart`
    verlangt nur `fetch`.

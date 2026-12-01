@@ -40,17 +40,15 @@ davon steht im Repository.
    kommt mit beidem zurecht und prüft, dass ein privater Schlüssel
    herauskommt. Danach die `.p8`-Datei an einem sicheren Ort ablegen oder
    löschen.
-4. **Verschlüsselung.** App Store Connect fragt zu jedem Bau nach der
-   Exportkontrolle. Bis die Frage beantwortet ist, steht der Bau auf
-   „Fehlende Compliance“ und lässt sich auch intern nicht installieren.
-   PreppSuite verschlüsselt die Datenbank, die Datensicherung und den
-   gemeinsamen Ordner mit üblichen Verfahren. Die Antwort gibt, wer das
-   Konto führt. Steht sie fest, kann sie in die `Info.plist`: Mit
-   `ITSAppUsesNonExemptEncryption` = NO, wenn die Verschlüsselung
-   ausgenommen ist, fragt App Store Connect nicht mehr. Mit YES braucht es
-   zusätzlich den Code aus der Exportgenehmigung
-   (`ITSEncryptionExportComplianceCode`). Welche Antworten zum Code
-   passen und was aus ihnen folgt, steht in
+4. **Verschlüsselung.** Nichts zu tun. Ohne Antwort zur Exportkontrolle
+   stünde jeder Bau auf „Fehlende Compliance“ und ließe sich auch intern
+   nicht installieren. Die `Info.plist` gibt die Antwort deshalb selbst:
+   `ITSAppUsesNonExemptEncryption` = NO (#426). PreppSuite verschlüsselt
+   nur mit veröffentlichten Standardverfahren, und NO stimmt dafür nur,
+   solange die App nicht in Frankreich erscheint. Kommt Frankreich dazu,
+   braucht es YES und den Code aus der französischen Erklärung
+   (`ITSEncryptionExportComplianceCode`). Warum, und was vorher zu tun
+   ist, steht in
    [`app-store.md`](app-store.md#1-exportkontrolle-und-verschlüsselung).
 5. **Tester.** Wer testen soll, wird unter *Benutzer und Zugriff* ins
    Team eingeladen und in TestFlight einer internen Gruppe zugeordnet.

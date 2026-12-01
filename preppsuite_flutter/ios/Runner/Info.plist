@@ -99,5 +99,19 @@
 		<string>preppsuite.warningPoll.periodic</string>
 		<string>preppsuite.warningPoll</string>
 	</array>
+	<!-- Export compliance (#426), answered here so App Store Connect does
+	     not hold every build, TestFlight ones included, until somebody
+	     answers it by hand. The app encrypts with published standard
+	     algorithms only (SQLite3 Multiple Ciphers, the Dart cryptography
+	     package, TLS in the Dart runtime), for its own user and nobody
+	     else, and is free for anyone to download: mass market, with no
+	     documents to file, as long as it is not offered in France. France
+	     wants a declaration for any encryption that is not the operating
+	     system's own. So the App Store availability leaves France out, and
+	     before France is added the declaration has to be approved and this
+	     has to become YES, with the ITSEncryptionExportComplianceCode App
+	     Store Connect issues for it. See docs/app-store.md, section 1. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// What the privacy manifests declare, and why (#379). App Store Connect
 /// reads them on upload; a category that code in the bundle uses and no
 /// manifest names comes back as a warning on the upload, and as a
-/// rejection once the app goes to review.
+/// rejection once the app goes to review. The same upload reads the
+/// answer to the export compliance question from `Info.plist` (#426).
 ///
 /// The app's manifest also speaks for the libraries that bring none of
 /// their own: home_widget, which writes the widget's data into the app
@@ -73,5 +74,22 @@ void main() {
         reason: path,
       );
     }
+  });
+
+  test('the app answers the export compliance question itself (#426)', () {
+    // Without the key App Store Connect holds every build, TestFlight ones
+    // included, until somebody answers by hand. NO holds for standard
+    // encryption only while the App Store leaves France out
+    // (docs/app-store.md, section 1). With France it becomes YES, and YES
+    // needs the code App Store Connect issues for the French declaration.
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    final answer = RegExp(
+      r'<key>ITSAppUsesNonExemptEncryption</key>\s*<(true|false)/>',
+    ).firstMatch(plist)?.group(1);
+    expect(answer, 'false');
+    expect(
+      plist,
+      isNot(contains('<key>ITSEncryptionExportComplianceCode</key>')),
+    );
   });
 }
