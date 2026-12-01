@@ -29,6 +29,7 @@ import '../../transfer/application/handover_photos.dart';
 import '../application/backup_container.dart';
 import '../application/backup_files.dart';
 import '../application/backup_service.dart';
+import '../application/restored_documents.dart';
 
 /// The screens around a format 3 backup (#114): what goes in, how far it
 /// has got, and what comes back.
@@ -631,38 +632,28 @@ Future<BackupFilesRestored?> restoreBackupFilesWithProgress(
       householdId: householdId,
       photos: photos,
     ),
-    addDocument: (location, label, entry) async {
-      // An entry of the same name that could not be opened -- which is
-      // why this one is being restored -- makes way for it rather than
-      // standing beside it as a second, broken copy.
-      for (final stale in await const PersonalDocumentStore().load()) {
-        if (stale.label == label && stale.location != location) {
-          await PersonalDocumentIndexer().remove(stale.id);
-          await const PersonalDocumentStore().remove(stale.id);
-        }
-      }
-      final documents = await const PersonalDocumentStore().add(
-        location: location,
-        label: label,
-      );
-      final document = documents.firstWhere((d) => d.location == location);
-      await const PersonalDocumentStore().restoreDeadline(
-        document,
-        entry.meta['documentDeadline'],
-      );
-      // Indexed again where it was indexed before, so a search finds it
-      // as it did. The index itself is not in the backup: it is derived
-      // from the file and sealed with this device's key.
-      if (entry.meta['indexed'] != true) return;
-      final fingerprint = await documentFingerprint(location);
-      final result = await PersonalDocumentIndexer().index(document);
-      await const PersonalDocumentStore().updateIndex(
-        document.id,
-        status: result.status.name,
-        characters: result.characters,
-        fingerprint: fingerprint,
-      );
-    },
+    // A document of the same name that still opens stays as it is, with
+    // its dates and its text (#315); see `takeRestoredDocument`.
+    addDocument: (location, label, entry) => takeRestoredDocument(
+      location,
+      label,
+      entry,
+      opens: _opens,
+      forget: (stale) async {
+        await PersonalDocumentIndexer().remove(stale.id);
+        await const PersonalDocumentStore().remove(stale.id);
+      },
+      index: (document) async {
+        final fingerprint = await documentFingerprint(document.location);
+        final result = await PersonalDocumentIndexer().index(document);
+        await const PersonalDocumentStore().updateIndex(
+          document.id,
+          status: result.status.name,
+          characters: result.characters,
+          fingerprint: fingerprint,
+        );
+      },
+    ),
     useMap: (location, label) async {
       await ref.read(offlineMapProvider.future);
       await ref
