@@ -4276,6 +4276,12 @@ abstract class AppLocalizations {
   /// **'OpenFreeMap © OpenMapTiles Data from OpenStreetMap'**
   String get mapAttributionOnline;
 
+  /// No description provided for @mapAttributionMapTiler.
+  ///
+  /// In en, this message translates to:
+  /// **'© MapTiler © OpenStreetMap contributors · © OpenMapTiles'**
+  String get mapAttributionMapTiler;
+
   /// No description provided for @settingsOfflineMapTitle.
   ///
   /// In en, this message translates to:

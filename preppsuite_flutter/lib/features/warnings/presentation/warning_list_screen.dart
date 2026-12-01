@@ -900,21 +900,39 @@ class _WarningMapPreviewState extends State<_WarningMapPreview> {
                 ],
               ),
             ),
+            // The map's credit, which the preview had none of: its tiles
+            // are OpenStreetMap's, or the downloaded archive's (#427).
             Positioned(
+              left: 8,
               right: 8,
               bottom: 8,
-              child: FilledButton.tonalIcon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => _WarningAreaMap(
-                      title: widget.title,
-                      polygons: widget.polygons,
-                      colors: widget.colors,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: BaseMapAttribution(
+                        l10n: AppLocalizations.of(context)!,
+                        compact: true,
+                      ),
                     ),
                   ),
-                ),
-                icon: const Icon(Icons.fullscreen),
-                label: Text(widget.expandLabel),
+                  const SizedBox(width: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => _WarningAreaMap(
+                          title: widget.title,
+                          polygons: widget.polygons,
+                          colors: widget.colors,
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.fullscreen),
+                    label: Text(widget.expandLabel),
+                  ),
+                ],
               ),
             ),
           ],

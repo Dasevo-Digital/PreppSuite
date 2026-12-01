@@ -1428,6 +1428,7 @@
   "sharingErrorDifferentHousehold": "This folder belongs to a different household. Nothing was merged — two unrelated sets of data cannot be pulled apart again.",
   "mapAttributionOffline": "© OpenStreetMap contributors · © OpenMapTiles",
   "mapAttributionOnline": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap",
+  "mapAttributionMapTiler": "© MapTiler © OpenStreetMap contributors · © OpenMapTiles",
   "settingsOfflineMapTitle": "Offline map",
   "offlineMapIntro": "Without a map of your own the app fetches tiles from OpenFreeMap, so it needs a connection. A PMTiles file on the device replaces that entirely.",
   "offlineMapInactive": "No map chosen. Tiles come from the network.",

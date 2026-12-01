@@ -218,6 +218,14 @@ class MapDownloadOverLimit extends MapDownloadException {
 
 /// What one download from a provider may ask of it.
 extension MapTileProviderLimits on MapTileProvider {
+  /// The credit the provider's terms ask for, for an archive whose source
+  /// named none of its own.
+  String get credit => switch (this) {
+    MapTileProvider.openFreeMap =>
+      'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+    MapTileProvider.mapTiler => '© MapTiler © OpenStreetMap contributors',
+  };
+
   /// OpenFreeMap has said what it allows ([OpenFreeMapTerms]). MapTiler
   /// is paid for by the user's own key and keeps the app's own budget,
   /// [MapAreaDownloader.tileLimit], four requests at a time.
@@ -426,7 +434,9 @@ class MapAreaDownloader {
               '${plan.minLongitude},${plan.minLatitude},'
               '${plan.maxLongitude},${plan.maxLatitude}',
           'vector_layers': source.vectorLayers,
-          if (source.attribution != null) 'attribution': source.attribution,
+          // The source's own credit, which the map shows (#427); where a
+          // source gave none, the one its terms ask for.
+          'attribution': source.attribution ?? source.provider.credit,
         },
       );
       complete = true;

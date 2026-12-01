@@ -696,6 +696,7 @@
   "sharingErrorDifferentHousehold": "Esta carpeta pertenece a otro hogar. No se ha fusionado nada: dos conjuntos de datos sin relación no se pueden volver a separar.",
   "mapAttributionOffline": "© colaboradores de OpenStreetMap · © OpenMapTiles",
   "mapAttributionOnline": "OpenFreeMap © OpenMapTiles Datos de OpenStreetMap",
+  "mapAttributionMapTiler": "© MapTiler © colaboradores de OpenStreetMap · © OpenMapTiles",
   "settingsOfflineMapTitle": "Mapa sin conexión",
   "offlineMapIntro": "Sin un mapa propio, la app obtiene las teselas de OpenFreeMap, así que necesita conexión. Un archivo PMTiles en el dispositivo lo sustituye por completo.",
   "offlineMapInactive": "No hay mapa elegido. Las teselas vienen de la red.",

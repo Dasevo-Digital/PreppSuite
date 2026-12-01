@@ -628,6 +628,40 @@ void main() {
       );
     });
 
+    // MapTiler's TileJSON names MapTiler in its attribution, and the map
+    // shows what the archive says. A source that said nothing still gets
+    // the credit its provider's terms ask for (#427).
+    test('the archive carries its provider\'s credit', () async {
+      final target = '${dir.path}/credited.pmtiles';
+      final source = VectorTileSource(
+        tileTemplate: 'https://tiles.invalid/{z}/{x}/{y}.pbf',
+        minZoom: 0,
+        maxZoom: 14,
+        vectorLayers: const [
+          {'id': 'water'},
+        ],
+        provider: MapTileProvider.mapTiler,
+      );
+
+      await MapAreaDownloader(httpClient: _TileServer())
+          .download(
+            plan: MapDownloadPlan.single(_germany),
+            source: source,
+            targetPath: target,
+            workingDirectory: dir,
+          )
+          .drain<void>();
+
+      final archive = await PmTilesArchive.open(
+        await FileByteRangeSource.open(File(target)),
+      );
+      addTearDown(archive.close);
+      expect(
+        (await archive.metadata())['attribution'],
+        '© MapTiler © OpenStreetMap contributors',
+      );
+    });
+
     test('the TileJSON request names the app too', () async {
       final requests = <http.BaseRequest>[];
       final client = TileSourceClient(

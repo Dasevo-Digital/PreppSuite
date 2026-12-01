@@ -226,15 +226,30 @@ bool usesOfflineMap(WidgetRef ref) {
   return ref.watch(offlineMapProvider).value?.isReady ?? false;
 }
 
-/// Credit for whichever map is actually being shown.
+/// The credit for whichever map is actually being shown.
 ///
-/// Both sources ask for it in their terms, and they are not the same
+/// Every source asks for it in its terms, and they are not the same
 /// sentence: OpenFreeMap asks for its own, „OpenFreeMap © OpenMapTiles
-/// Data from OpenStreetMap“, wherever its tiles are drawn (#424).
+/// Data from OpenStreetMap“, wherever its tiles are drawn (#424). An
+/// archive names who served its tiles as well (#427): one downloaded from
+/// OpenFreeMap gets OpenFreeMap's sentence, one from MapTiler the
+/// „© MapTiler © OpenStreetMap contributors“ MapTiler's terms ask for,
+/// and any other the OpenStreetMap and OpenMapTiles credit.
+String baseMapCredit(AppLocalizations l10n, WidgetRef ref) {
+  if (!usesOfflineMap(ref)) return l10n.mapAttributionOnline;
+  return switch (ref.watch(offlineMapProvider).value?.credit) {
+    MapCredit.mapTiler => l10n.mapAttributionMapTiler,
+    MapCredit.openFreeMap => l10n.mapAttributionOnline,
+    MapCredit.openMapTiles || null => l10n.mapAttributionOffline,
+  };
+}
+
+/// Credit for whichever map is actually being shown; see [baseMapCredit].
 class BaseMapAttribution extends ConsumerWidget {
   const BaseMapAttribution({
     super.key,
     required this.l10n,
+    this.compact = false,
     this.alignment = AttributionAlignment.bottomRight,
   });
 
@@ -243,15 +258,40 @@ class BaseMapAttribution extends ConsumerWidget {
   /// Bottom left where a screen keeps its own button bottom right.
   final AttributionAlignment alignment;
 
+  /// Written out small rather than behind a button, for a map that is
+  /// only looked at: a preview has neither the room for the button's
+  /// popup nor the gestures to open it, and a credit nobody can reach is
+  /// no credit. Placed by the caller, outside the map (#427).
+  final bool compact;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final offline = usesOfflineMap(ref);
+    final credit = baseMapCredit(l10n, ref);
+
+    if (compact) {
+      final theme = Theme.of(context);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface.withValues(alpha: .85),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Text(
+            credit,
+            style: theme.textTheme.labelSmall,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      );
+    }
 
     return RichAttributionWidget(
       alignment: alignment,
       attributions: [
         TextSourceAttribution(
-          offline ? l10n.mapAttributionOffline : l10n.mapAttributionOnline,
+          credit,
           // The strings carry their own „©“, in the places the sources
           // ask for it. The widget's default puts one more in front, which
           // made „© © OpenStreetMap contributors“ and would credit

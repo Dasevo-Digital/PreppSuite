@@ -247,6 +247,65 @@ void main() {
       expect(await state.archive!.tile(1, 0, 0), isNotNull);
     });
   });
+
+  // MapTiler's terms ask for "© MapTiler © OpenStreetMap contributors"
+  // wherever its tiles are shown; a map downloaded from it showed only
+  // OpenStreetMap and OpenMapTiles (#427).
+  group('the credit an archive asks for', () {
+    test('is read from the attribution its source wrote into it', () {
+      expect(
+        mapCreditOf({
+          'attribution':
+              '<a href="https://www.maptiler.com/copyright/">&copy; MapTiler</a> '
+              '<a href="https://www.openstreetmap.org/copyright">&copy; '
+              'OpenStreetMap contributors</a>',
+        }),
+        MapCredit.mapTiler,
+      );
+      expect(
+        mapCreditOf({
+          'attribution':
+              '<a href="https://openfreemap.org">OpenFreeMap</a> '
+              '<a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> '
+              'Data from <a href="https://www.openstreetmap.org/copyright">'
+              'OpenStreetMap</a>',
+        }),
+        MapCredit.openFreeMap,
+      );
+      // A file built with Planetiler, or one that says nothing.
+      expect(
+        mapCreditOf({
+          'attribution':
+              '<a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a>',
+        }),
+        MapCredit.openMapTiles,
+      );
+      expect(mapCreditOf(const {}), MapCredit.openMapTiles);
+    });
+
+    test('is known once the archive is in use', () async {
+      final path = archiveFile(
+        'maptiler.pmtiles',
+        () => buildArchive(
+          maxZoom: 6,
+          tiles: {(1, 0, 0): 'x'},
+          metadata: {'attribution': '© MapTiler © OpenStreetMap contributors'},
+        ),
+      );
+
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await container.read(offlineMapProvider.future);
+      await container
+          .read(offlineMapProvider.notifier)
+          .useArchive(location: path, label: 'maptiler.pmtiles');
+
+      expect(
+        container.read(offlineMapProvider).requireValue.credit,
+        MapCredit.mapTiler,
+      );
+    });
+  });
 }
 
 typedef Uint8ListBuilder = List<int> Function();

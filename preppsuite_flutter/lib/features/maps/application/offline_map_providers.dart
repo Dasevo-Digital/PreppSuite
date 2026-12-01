@@ -37,8 +37,41 @@ enum OfflineMapProblem {
   unknownSchema,
 }
 
+/// Whose tiles an archive holds, as far as the credit on the map goes.
+enum MapCredit {
+  /// OpenStreetMap data in the OpenMapTiles schema, from a source that
+  /// asks for nothing beyond that: a file built with Planetiler, say.
+  openMapTiles,
+
+  /// Downloaded from OpenFreeMap, which is glad to be named as well.
+  openFreeMap,
+
+  /// Downloaded from MapTiler, whose terms ask for "© MapTiler ©
+  /// OpenStreetMap contributors" wherever its tiles are shown.
+  mapTiler,
+}
+
+/// The credit [metadata] asks for, read from the source's own
+/// `attribution` that the download copies into the archive.
+///
+/// MapTiler's names MapTiler and OpenFreeMap's names OpenFreeMap, and so
+/// does what the app writes when a source gave none. An archive from
+/// MapTiler built before the credit was shown (#427) is recognised the
+/// same way: its metadata has carried MapTiler's own words all along.
+MapCredit mapCreditOf(Map<String, Object?> metadata) {
+  final attribution = '${metadata['attribution'] ?? ''}'.toLowerCase();
+  if (attribution.contains('maptiler')) return MapCredit.mapTiler;
+  if (attribution.contains('openfreemap')) return MapCredit.openFreeMap;
+  return MapCredit.openMapTiles;
+}
+
 class OfflineMapState {
-  const OfflineMapState({this.label, this.archive, this.problem});
+  const OfflineMapState({
+    this.label,
+    this.archive,
+    this.problem,
+    this.credit = MapCredit.openMapTiles,
+  });
 
   /// What to call the chosen file in the settings screen.
   final String? label;
@@ -47,6 +80,9 @@ class OfflineMapState {
   final PmTilesArchive? archive;
 
   final OfflineMapProblem? problem;
+
+  /// What the map has to say about where its tiles came from.
+  final MapCredit credit;
 
   /// Whether the map can be drawn from the file rather than the network.
   bool get isReady => archive != null;
@@ -141,7 +177,11 @@ class OfflineMapController extends AsyncNotifier<OfflineMapState> {
         return OfflineMapState(label: label, problem: problem);
       }
 
-      return OfflineMapState(label: label, archive: archive);
+      return OfflineMapState(
+        label: label,
+        archive: archive,
+        credit: mapCreditOf(await archive.metadata()),
+      );
     } on Object {
       await archive?.close();
       return OfflineMapState(

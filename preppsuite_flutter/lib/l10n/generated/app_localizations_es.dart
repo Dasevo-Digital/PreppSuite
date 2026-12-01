@@ -2570,6 +2570,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'OpenFreeMap © OpenMapTiles Datos de OpenStreetMap';
 
   @override
+  String get mapAttributionMapTiler =>
+      '© MapTiler © colaboradores de OpenStreetMap · © OpenMapTiles';
+
+  @override
   String get settingsOfflineMapTitle => 'Mapa sin conexión';
 
   @override
