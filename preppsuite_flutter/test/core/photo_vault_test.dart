@@ -130,6 +130,55 @@ void main() {
     expect(await const PhotoVault().read(file('nothing.jpg')), isNull);
   });
 
+  // Whether a picture opens here, without opening all of it where the
+  // first block says enough: "there is a file" was the answer before, and
+  // a picture sealed under a key lost before "Neu einrichten" counted as
+  // held for ever (#315).
+  group('opens', () {
+    test('a picture sealed here, and a plain one', () async {
+      await const PhotoVault().write(file('sealed.jpg'), picture);
+      file('plain.jpg').writeAsBytesSync(picture);
+
+      expect(await const PhotoVault().opens(file('sealed.jpg')), isTrue);
+      expect(await const PhotoVault().opens(file('plain.jpg')), isTrue);
+      expect(await const PhotoVault().opens(file('nothing.jpg')), isFalse);
+    });
+
+    test('not one sealed under another key', () async {
+      final other = LocalDatabaseEncryption(storage: _MemoryKeyStorage());
+      final otherDirectory = await Directory.systemTemp.createTemp('vault-b-');
+      addTearDown(() => otherDirectory.delete(recursive: true));
+      await other.initialize(directory: otherDirectory);
+      await PhotoVault(other).write(file('theirs.jpg'), picture);
+      PhotoVault.forgetDerivedKey();
+
+      expect(await const PhotoVault().opens(file('theirs.jpg')), isFalse);
+    });
+
+    test(
+      'decides by the first block where that begins like a picture',
+      () async {
+        // Damage past the first block is what only the whole read sees;
+        // that it goes unseen here shows the first block decided.
+        final target = file('damaged.jpg');
+        await const PhotoVault().write(target, picture);
+        final bytes = target.readAsBytesSync();
+        bytes[bytes.length - 20] ^= 0xff;
+        target.writeAsBytesSync(bytes);
+
+        expect(await const PhotoVault().read(target), isNull);
+        expect(await const PhotoVault().opens(target), isTrue);
+      },
+    );
+
+    test('opens the whole file where the first block says nothing', () async {
+      final notAPicture = Uint8List.fromList(List.generate(64, (i) => i));
+      await const PhotoVault().write(file('other.bin'), notAPicture);
+
+      expect(await const PhotoVault().opens(file('other.bin')), isTrue);
+    });
+  });
+
   group('in a carried folder (#392)', () {
     Future<void> carry() async {
       await startPortableData(

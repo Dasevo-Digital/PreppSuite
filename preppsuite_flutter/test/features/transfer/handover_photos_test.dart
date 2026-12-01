@@ -6,9 +6,27 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:preppsuite_flutter/core/local_database_encryption.dart';
+import 'package:preppsuite_flutter/core/photo_vault.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_photo_service.dart';
 import 'package:preppsuite_flutter/features/transfer/application/handover_photos.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MemoryKeyStorage implements LocalDatabaseKeyStorage {
+  final values = <String, String>{};
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
+  }
+}
 
 /// The pictures of the stock, crossing to a second device.
 ///
@@ -637,5 +655,102 @@ void main() {
         await Future.wait([first, sweep]);
       },
     );
+  });
+
+  // After a lost key and "Neu einrichten" the pictures stay behind, sealed
+  // under the old one. A restore brings each back under its own name: it
+  // was skipped as already there, counted as restored, and the row pointed
+  // at a file that never opened again; the next backup no longer had it
+  // (#315).
+  group('a picture left behind under a lost key', () {
+    late LocalDatabaseEncryption original;
+    late Directory keys;
+
+    setUp(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      original = LocalDatabaseEncryption.instance;
+      keys = await Directory.systemTemp.createTemp('preppsuite-keys');
+    });
+
+    tearDown(() async {
+      LocalDatabaseEncryption.instance = original;
+      PhotoVault.forgetDerivedKey();
+      await keys.delete(recursive: true);
+    });
+
+    Future<LocalDatabaseEncryption> keyIn(String name) async {
+      final directory = Directory(p.join(keys.path, name))..createSync();
+      final encryption = LocalDatabaseEncryption(storage: _MemoryKeyStorage());
+      await encryption.initialize(directory: directory);
+      return encryption;
+    }
+
+    Uint8List jpeg(int fill) =>
+        Uint8List.fromList([0xff, 0xd8, 0xff, ...List.filled(61, fill)]);
+
+    /// `a.jpg` as "Neu einrichten" leaves it in [directory]: sealed under
+    /// the key before, with a new key in use since.
+    Future<File> leftBehind(Directory directory) async {
+      final file = File(p.join(directory.path, 'a.jpg'));
+      await PhotoVault(await keyIn('before')).write(file, jpeg(1));
+      PhotoVault.forgetDerivedKey();
+      LocalDatabaseEncryption.instance = await keyIn('now');
+      expect(await const PhotoVault().read(file), isNull);
+      return file;
+    }
+
+    HandoverPhoto restored() => HandoverPhoto(
+      owner: PhotoOwner.inventory,
+      clientId: 'beans',
+      name: 'a.jpg',
+      bytes: jpeg(2),
+    );
+
+    test('a restored picture of the same name is written over it', () async {
+      final db = await database();
+      await addItem(db, clientId: 'beans');
+      final file = await leftBehind(there);
+
+      final taken = await applyHouseholdPhotos(
+        db,
+        householdId: household,
+        photos: [restored()],
+        into: there,
+      );
+
+      expect(taken, 1);
+      expect(await const PhotoVault().read(file), jpeg(2));
+      expect(await photoOf(db, 'beans'), file.path);
+    });
+
+    test('a row that points at it takes the picture that arrives', () async {
+      final db = await database();
+      final file = await leftBehind(there);
+      await addItem(db, clientId: 'beans', photoPath: file.path);
+
+      final taken = await applyHouseholdPhotos(
+        db,
+        householdId: household,
+        photos: [restored()],
+        into: there,
+      );
+
+      expect(taken, 1);
+      expect(await const PhotoVault().read(file), jpeg(2));
+    });
+
+    test('is not named as held, so the other side sends it', () async {
+      final db = await database();
+      final file = await leftBehind(here);
+      await addItem(db, clientId: 'beans', photoPath: file.path);
+      await addItem(
+        db,
+        clientId: 'rice',
+        photoPath: await picture(here, 'b.jpg', 3),
+      );
+
+      expect(await localPhotoNames(db, householdId: household), {'b.jpg'});
+    });
   });
 }

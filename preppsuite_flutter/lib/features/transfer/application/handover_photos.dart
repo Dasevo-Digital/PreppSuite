@@ -163,7 +163,12 @@ Future<PhotoRequest> localPhotoNames(
   final names = <String>{};
   for (final stored in await _photoPaths(db, householdId: householdId)) {
     final file = InventoryPhotoService.resolvePhotoPath(stored.path);
-    if (await File(file).exists()) names.add(p.basename(file));
+    // Opened, not just found (#315): a file sealed under a key lost before
+    // "Neu einrichten" is there and still no picture, and named here it
+    // was never sent again.
+    if (await const PhotoVault().opens(File(file))) {
+      names.add(p.basename(file));
+    }
   }
   return names;
 }
@@ -221,7 +226,8 @@ Future<List<HandoverPhoto>> readHouseholdPhotos(
 /// them. Answers how many pictures the household gained.
 ///
 /// A row that already has a picture on this machine keeps it, place by
-/// place (#211). The alternative — letting whichever device spoke last
+/// place (#211) -- a picture this device can open, not merely a file
+/// (#315). The alternative — letting whichever device spoke last
 /// decide — would mean a photo somebody replaced here coming back on the
 /// next handover. A picture the row already shows in another place is not
 /// taken a second time: somebody here moved it, and a restored backup asks
@@ -260,7 +266,7 @@ Future<int> _applyHouseholdPhotos(
   final shown = <(PhotoOwner, String), Set<String>>{};
   for (final row in held) {
     final file = File(InventoryPhotoService.resolvePhotoPath(row.path));
-    if (!await file.exists()) continue;
+    if (!await const PhotoVault().opens(file)) continue;
     (shown[(row.owner, row.clientId)] ??= {}).add(p.basename(file.path));
   }
 
@@ -278,16 +284,23 @@ Future<int> _applyHouseholdPhotos(
     if (deleted.contains((photo.owner, photo.clientId))) continue;
     final place = existing[(photo.owner, photo.clientId, photo.slot)];
     if (place != null &&
-        await File(InventoryPhotoService.resolvePhotoPath(place)).exists()) {
+        await const PhotoVault().opens(
+          File(InventoryPhotoService.resolvePhotoPath(place)),
+        )) {
       continue;
     }
     if (shown[(photo.owner, photo.clientId)]?.contains(photo.name) ?? false) {
       continue;
     }
 
+    // A file of the same name that does not open is written over (#315).
+    // After a lost key and "Neu einrichten" the pictures stay behind
+    // under the old one, and a restore brings each back under its own
+    // name: it was skipped as already there, counted as restored, and
+    // the row pointed at a file that never opened again.
     final target = File(p.join(directory.path, photo.name));
     try {
-      if (!await target.exists()) {
+      if (!await const PhotoVault().opens(target)) {
         await const PhotoVault().write(target, photo.bytes);
       }
     } on Object {

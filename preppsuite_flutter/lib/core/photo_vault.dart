@@ -159,6 +159,75 @@ class PhotoVault {
     return clear;
   }
 
+  /// Whether [file] holds a picture this installation can open (#315).
+  ///
+  /// The answer [read] gives, without opening the whole file where that
+  /// can be avoided: [read] costs the file's length in AES-GCM, in pure
+  /// Dart, and a household's pictures ran to seconds for a list of names
+  /// another device is waiting for. Missing is no. A plain picture is yes,
+  /// as [read] would hand it out. A sealed one is opened only as far as
+  /// its first block, which with this installation's key begins the way
+  /// a picture begins; one sealed under another key -- the key lost
+  /// before "Neu einrichten" -- begins with noise, and only then is the
+  /// whole file tried. What the first block cannot show is damage further
+  /// in, which [read] still refuses.
+  Future<bool> opens(File file) async {
+    final Uint8List head;
+    try {
+      final open = await file.open();
+      try {
+        head = await open.read(_magic.length + _nonceLength + 16);
+      } finally {
+        await open.close();
+      }
+    } on FileSystemException {
+      return false;
+    }
+    // Plain: [read] hands it out as it is.
+    if (!isSealed(head)) return true;
+    final key = await _openingKey();
+    if (key == null) return false;
+    final nonce = Uint8List.sublistView(
+      head,
+      _magic.length,
+      _magic.length + _nonceLength,
+    );
+    // AES-GCM with a 96-bit nonce encrypts its first block under the
+    // counter nonce || 2; one block of AES-CBC from a zero IV is that
+    // block's key stream.
+    final counter = Uint8List(16)
+      ..setAll(0, nonce)
+      ..[15] = 2;
+    final stream = await AesCbc.with256bits(
+      macAlgorithm: MacAlgorithm.empty,
+    ).encrypt(counter, secretKey: SecretKey(key), nonce: Uint8List(16));
+    final first = Uint8List.fromList([
+      for (var i = 0; i < 16; i++)
+        head[_magic.length + _nonceLength + i] ^ stream.cipherText[i],
+    ]);
+    if (_beginsLikeAPicture(first)) return true;
+    return await read(file) != null;
+  }
+
+  /// The first bytes of JPEG, PNG, GIF, WebP, HEIF, BMP and TIFF.
+  static bool _beginsLikeAPicture(Uint8List b) {
+    bool at(int offset, List<int> bytes) {
+      for (var i = 0; i < bytes.length; i++) {
+        if (b[offset + i] != bytes[i]) return false;
+      }
+      return true;
+    }
+
+    return at(0, const [0xff, 0xd8, 0xff]) ||
+        at(0, const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) ||
+        at(0, 'GIF8'.codeUnits) ||
+        (at(0, 'RIFF'.codeUnits) && at(8, 'WEBP'.codeUnits)) ||
+        at(4, 'ftyp'.codeUnits) ||
+        at(0, 'BM'.codeUnits) ||
+        at(0, const [0x49, 0x49, 0x2a, 0x00]) ||
+        at(0, const [0x4d, 0x4d, 0x00, 0x2a]);
+  }
+
   /// Writes [bytes] to [file], sealed where there is a key.
   ///
   /// Through a temporary file and a rename, so a picture is either the old
