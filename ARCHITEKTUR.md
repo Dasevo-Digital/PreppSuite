@@ -5684,3 +5684,57 @@ eigenem Hochwasserdienst; der Test nimmt sie aus `RiverFloodClient`, ein
 neuer Landesdienst gehört also auch in den Hinweis und in
 `assets/privacy/*.md`. `sharingErrorUnwritable` nennt keine Plattform mehr
 (2.3.10).
+
+### Nach 3.0.5 (#433)
+
+**Ein Regionalschlüssel wird so genommen, wie man ihn findet, und
+gespeichert wird der Kreis** (#433). Einrichtung und „Meine Region“ nahmen
+genau 5 oder 12 Ziffern, „Weitere Orte“ nur 5; abgewiesen wurden gerade die
+Formen, die man im Netz findet: der achtstellige Gemeindeschlüssel
+(`02000000`) und Schreibweisen mit Leerzeichen (`02 0 00 000`). Die drei
+Felder sind jetzt ein Widget (`RegionKeyField`) und lesen über
+`readRegionKey`: Leerzeichen, Punkte, Striche und andere Trenner fallen weg,
+5, 8 oder 12 Ziffern gelten, und gespeichert wird der Kreis, die ersten fünf
+Ziffern, geprüft gegen `germanDistrictKeys`. Das Format bleibt: Fünf Ziffern
+waren immer erlaubt, gespeicherte zwölfstellige Schlüssel gelten weiter, und
+„Meine Region“ lässt einen gespeicherten Schlüssel desselben Kreises, wie er
+ist. Falsche Länge, ein Name ohne gewählten Ort und ein Schlüssel, den kein
+Kreis hat, bekommen je eine eigene Meldung; die letzte nennt weiter die
+Postleitzahl.
+
+**Ein Ortsname sucht in der Warnzellentabelle, und die Bezirke der
+Stadtstaaten führen auf die Stadt** (#433). Hamburg-Harburg ist ein Bezirk
+der kreisfreien Stadt Hamburg ohne eigenen Schlüssel; der Kreis Harburg in
+Niedersachsen (03353) ist ein anderer Ort, und wer ihn wählt, bekommt die
+Warnungen des falschen Kreises. Buchstaben im Feld suchen in
+`DwdAreas.rows` (`RegionPlaceSearch`, einmal je Tabelle gebaut): Groß- und
+Kleinschreibung, Umlaute und Akzente zählen nicht, verglichen wird mit
+Wortanfängen, der Name selbst steht vorn. Jeder Vorschlag nennt Kreis, Land
+und Schlüssel; Antippen trägt den Schlüssel ein, in „Weitere Orte“ auch die
+Bezeichnung, wenn sie leer ist. Die Tabelle lässt Hamburgs Bezirke und
+Berlins Ortsteile ohne Kreisschlüssel; `cityStateDistrictKey` setzt 02000
+und 11000, in Bremen nur, wo der Name den Kreis sagt (Bremen-Nord 04011,
+Bremerhaven 04012). Alles andere ohne Schlüssel -- die Alster, Seen, Berge,
+Küsten, Regionen und die Stadtteile anderer Städte wie
+„München-Schwabing-West“ -- wird nicht angeboten, weil kein Kreis dahinter
+steht oder der Name ihn nicht sicher nennt; wer das ändert, ändert
+`region_place_search_test` mit.
+
+**Region Hannover heißt Region Hannover** (#433). `_districtNameFrom` nahm
+für einen Kreis ohne „Kreis“-Zeile den kürzesten „Stadt“-Namen. Für die drei
+Regionen war das eine Stadt darin: 03241 hieß in „Meine Region“ „Stadt
+Lehrte“, 10041 „Stadt Püttlingen“. Ein Name, der mit „Region“,
+„StädteRegion“ oder „Regionalverband“ beginnt, kommt jetzt vor den Städten;
+`dwd_area_placement_test` hält die drei fest.
+
+**Unter jedem Schlüsselfeld verlinkt ein Infofeld das amtliche
+Gemeindeverzeichnis** (#433). Aufgeklappt sagt es, was der Schlüssel ist,
+dass die Warnungen nach dem Kreis gehen und welchen Schlüssel Hamburg und
+Berlin haben. Der Knopf darunter öffnet
+`www.statistikportal.de/de/gemeindeverzeichnis` im Browser, nur auf
+Tippen und mit der Adresse als Beschriftung. Dort sucht man eine Gemeinde
+nach Namen und sieht ihren achtstelligen Gemeindeschlüssel; die Seite des
+Statistischen Bundesamts zum Gemeindeverzeichnis verweist für einzelne
+Gemeinden dorthin. Wie die anderen amtlichen Seiten, die die App öffnet,
+steht der Host im Absatz „Links“ der Datenschutzhinweise und nicht in
+`notAsked`. Tests ersetzen `registerLauncherProvider`.
