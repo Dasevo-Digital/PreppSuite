@@ -20,7 +20,7 @@ import '../../warnings/application/warning_region_filter.dart'
 /// district. Letters search the DWD's table instead ([RegionPlaceSearch]),
 /// and picking a suggestion puts its key into the field. Under it,
 /// [RegionKeyInfo] says what the key is and where to look one up.
-class RegionKeyField extends StatelessWidget {
+class RegionKeyField extends StatefulWidget {
   const RegionKeyField({
     super.key,
     required this.controller,
@@ -49,40 +49,54 @@ class RegionKeyField extends StatelessWidget {
   /// Called after a suggestion has put its key into the field.
   final ValueChanged<RegionPlace>? onPicked;
 
+  @override
+  State<RegionKeyField> createState() => _RegionKeyFieldState();
+}
+
+class _RegionKeyFieldState extends State<RegionKeyField> {
+  final _field = GlobalKey<FormFieldState<String>>();
+
   void _pick(RegionPlace place) {
     final key = place.districtKey;
-    controller.value = TextEditingValue(
+    widget.controller.value = TextEditingValue(
       text: key,
       selection: TextSelection.collapsed(offset: key.length),
     );
-    onChanged?.call(key);
-    onPicked?.call(place);
+    // A form's "pick a place" stays until it is checked again; with a
+    // place picked, it is answered.
+    if (_field.currentState?.hasError ?? false) {
+      _field.currentState!.validate();
+    }
+    widget.onChanged?.call(key);
+    widget.onPicked?.call(place);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final controller = widget.controller;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextFormField(
+          key: _field,
           controller: controller,
           decoration: InputDecoration(
-            labelText: labelText,
-            helperText: helperText,
+            labelText: widget.labelText,
+            helperText: widget.helperText,
             hintText: l10n.regionKeyHint,
             helperMaxLines: 3,
             errorMaxLines: 3,
           ),
-          forceErrorText: errorText,
-          validator: validator,
+          forceErrorText: widget.errorText,
+          validator: widget.validator,
           // Letters as well as digits: a place's name is typed here too.
           keyboardType: TextInputType.text,
           textCapitalization: TextCapitalization.words,
           autocorrect: false,
           enableSuggestions: false,
-          onChanged: onChanged,
+          onChanged: widget.onChanged,
         ),
         const SizedBox(height: 8),
         // Follows the field while it is typed: the point of naming the

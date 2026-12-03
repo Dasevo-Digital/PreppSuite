@@ -412,6 +412,13 @@ void main() {
         await save(tester);
         expect(stored(controller), isNull);
         expect(find.text(de.regionKeyPickSuggestion), findsOneWidget);
+
+        // Picking one answers it, also where a form keeps its errors
+        // until it is checked again.
+        await pick(tester, 'Hamburg-Harburg');
+        expect(find.text(de.regionKeyPickSuggestion), findsNothing);
+        await save(tester);
+        expect(stored(controller), '02000');
       });
 
       testWidgets('says so when no place has the name', (tester) async {
