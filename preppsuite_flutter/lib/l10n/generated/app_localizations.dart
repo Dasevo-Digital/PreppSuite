@@ -412,6 +412,30 @@ abstract class AppLocalizations {
   /// **'{area}, key {key}'**
   String regionSuggestionDistrict(String area, String key);
 
+  /// No description provided for @regionKeyInfoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the regional key?'**
+  String get regionKeyInfoButton;
+
+  /// No description provided for @regionKeyInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every municipality in Germany has an official key: 12 digits as the regional key (Regionalschlüssel), 8 as the municipality key (Gemeindeschlüssel). The first five digits are the district, and warnings go by the district alone. The boroughs of Hamburg and Berlin have their city\'s key: Hamburg 02000, Berlin 11000. So Hamburg-Harburg is 02000; the district of Harburg in Lower Saxony is a different place (03353).'**
+  String get regionKeyInfoBody;
+
+  /// No description provided for @regionKeyInfoRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Every key is listed in the municipality directory of the Federal and State Statistical Offices. It opens in the browser.'**
+  String get regionKeyInfoRegister;
+
+  /// No description provided for @regionKeyRegisterOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not be opened. The address is {address}.'**
+  String regionKeyRegisterOpenFailed(String address);
+
   /// No description provided for @createButton.
   ///
   /// In en, this message translates to:

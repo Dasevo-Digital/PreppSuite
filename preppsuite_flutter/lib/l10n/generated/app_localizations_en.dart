@@ -193,6 +193,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get regionKeyInfoButton => 'What is the regional key?';
+
+  @override
+  String get regionKeyInfoBody =>
+      'Every municipality in Germany has an official key: 12 digits as the regional key (Regionalschlüssel), 8 as the municipality key (Gemeindeschlüssel). The first five digits are the district, and warnings go by the district alone. The boroughs of Hamburg and Berlin have their city\'s key: Hamburg 02000, Berlin 11000. So Hamburg-Harburg is 02000; the district of Harburg in Lower Saxony is a different place (03353).';
+
+  @override
+  String get regionKeyInfoRegister =>
+      'Every key is listed in the municipality directory of the Federal and State Statistical Offices. It opens in the browser.';
+
+  @override
+  String regionKeyRegisterOpenFailed(String address) {
+    return 'The browser could not be opened. The address is $address.';
+  }
+
+  @override
   String get createButton => 'Create';
 
   @override

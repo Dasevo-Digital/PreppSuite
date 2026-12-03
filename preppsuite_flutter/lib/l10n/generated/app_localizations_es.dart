@@ -194,6 +194,22 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get regionKeyInfoButton => '¿Qué es la clave regional?';
+
+  @override
+  String get regionKeyInfoBody =>
+      'Cada municipio de Alemania tiene una clave oficial: 12 cifras como clave regional (Regionalschlüssel), 8 como clave municipal (Gemeindeschlüssel). Las cinco primeras cifras son el distrito, y los avisos se rigen solo por él. Los distritos de Hamburgo y Berlín tienen la clave de su ciudad: Hamburgo 02000, Berlín 11000. Así, Hamburg-Harburg es 02000; el distrito de Harburg, en Baja Sajonia, es otro lugar (03353).';
+
+  @override
+  String get regionKeyInfoRegister =>
+      'Todas las claves figuran en el directorio de municipios de las oficinas estadísticas de la Federación y de los estados federados. Se abre en el navegador.';
+
+  @override
+  String regionKeyRegisterOpenFailed(String address) {
+    return 'No se pudo abrir el navegador. La dirección es $address.';
+  }
+
+  @override
   String get createButton => 'Crear';
 
   @override

@@ -7,6 +7,7 @@ import 'package:preppsuite_flutter/features/household/application/household_prov
 import 'package:preppsuite_flutter/features/household/presentation/profile_setup_screen.dart';
 import 'package:preppsuite_flutter/features/settings/presentation/additional_regions_card.dart';
 import 'package:preppsuite_flutter/features/settings/presentation/my_region_card.dart';
+import 'package:preppsuite_flutter/features/settings/presentation/region_key_field.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas_provider.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
@@ -65,7 +66,15 @@ void main() {
   );
   final de = lookupAppLocalizations(const Locale('de'));
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  /// What the info under the field asked the browser to open.
+  final opened = <Uri>[];
+  var browserOpens = true;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    opened.clear();
+    browserOpens = true;
+  });
 
   HouseholdProfile profile({String? regionKey}) => HouseholdProfile(
     id: 'h1',
@@ -88,6 +97,10 @@ void main() {
         overrides: [
           householdProfileProvider.overrideWith(() => controller),
           dwdAreasProvider.overrideWith((ref) async => areas),
+          registerLauncherProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return browserOpens;
+          }),
         ],
         child: MaterialApp(
           locale: const Locale('de'),
@@ -453,6 +466,86 @@ void main() {
         await pick(tester, 'Hamburg-Harburg');
         expect(fieldText(tester, field), '02000');
         expect(tester.takeException(), isNull);
+      });
+
+      // ---- what the key is, and where to look it up ----
+
+      Future<void> unfoldInfo(WidgetTester tester) async {
+        final button = find.text(de.regionKeyInfoButton);
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('the info says what the key is, and opens nothing', (
+        tester,
+      ) async {
+        await open(tester);
+        expect(find.text(de.regionKeyInfoBody), findsNothing);
+
+        await unfoldInfo(tester);
+        expect(find.text(de.regionKeyInfoBody), findsOneWidget);
+        expect(find.textContaining('Hamburg 02000, Berlin 11000'), findsOne);
+        expect(
+          find.text('statistikportal.de/de/gemeindeverzeichnis'),
+          findsOneWidget,
+        );
+        expect(opened, isEmpty, reason: 'only a tap on the link opens it');
+      });
+
+      testWidgets('a tap on the link opens the official register', (
+        tester,
+      ) async {
+        await open(tester);
+        await unfoldInfo(tester);
+        final link = find.text('statistikportal.de/de/gemeindeverzeichnis');
+        await tester.ensureVisible(link);
+        await tester.pumpAndSettle();
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+
+        // The literal, not RegionKeyInfo.register: a changed link should
+        // make this test say so.
+        expect(opened, [
+          Uri.parse('https://www.statistikportal.de/de/gemeindeverzeichnis'),
+        ]);
+        expect(find.textContaining('ließ sich nicht öffnen'), findsNothing);
+      });
+
+      testWidgets('a browser that does not open names the address', (
+        tester,
+      ) async {
+        browserOpens = false;
+        await open(tester);
+        await unfoldInfo(tester);
+        final link = find.text('statistikportal.de/de/gemeindeverzeichnis');
+        await tester.ensureVisible(link);
+        await tester.pumpAndSettle();
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            de.regionKeyRegisterOpenFailed(
+              'statistikportal.de/de/gemeindeverzeichnis',
+            ),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('the info meets the guidelines and fits a telephone', (
+        tester,
+      ) async {
+        useLargeText(tester);
+        await open(tester);
+        await tester.binding.setSurfaceSize(const Size(360, 780));
+        await tester.pumpAndSettle();
+        await unfoldInfo(tester);
+        expect(tester.takeException(), isNull);
+        await tester.binding.setSurfaceSize(const Size(500, 1400));
+        await tester.pumpAndSettle();
+        await expectAccessible(tester);
       });
     });
   }

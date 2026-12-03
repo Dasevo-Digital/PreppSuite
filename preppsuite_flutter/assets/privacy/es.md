@@ -1,6 +1,6 @@
 # Información sobre privacidad de PreppSuite
 
-Fecha: 1 de diciembre de 2026
+Fecha: 3 de diciembre de 2026
 
 Esta información se aplica a PreppSuite en iPhone y iPad, Android, macOS, Windows y Linux. Describe qué guarda la app en el dispositivo, a qué servicios consulta y cuándo, y qué averiguan esos servicios. La versión alemana es la que prevalece.
 
@@ -76,7 +76,7 @@ Todas las consultas van por HTTPS directamente desde el dispositivo al servicio 
 
 **Vídeos de primeros auxilios.** Un paquete de vídeos viene de la dirección que introduces tú, o de un archivo. El operador de esa dirección ve qué archivos se descargan.
 
-**Enlaces.** Algunos botones abren una página web en el navegador o un lugar en la app de mapas del sistema: la fuente de un aviso (`warnung.bund.de`, `meteoalarm.org`), OpenStreetMap (`www.openstreetmap.org`), Apple Mapas (`maps.apple.com`), las emisoras públicas (`ndr.de`, `wdr.de`, `br.de`, `swr.de`, `hr.de`, `mdr.de`, `rbb-online.de`, `sr.de`, `radiobremen.de`, `deutschlandfunk.de`), la Agencia Federal de Redes (`bundesnetzagentur.de`), el club de radioaficionados DARC (`darc.de`), el Consejo Europeo de Resucitación (`erc.edu`) y el portal federal de previsión alimentaria (`ernaehrungsvorsorge.de`). En el caso de un desfibrilador o un punto de emergencia se envía su posición, no la tuya. Desde que se abren, rigen las condiciones del navegador, de la app de mapas y de la página web.
+**Enlaces.** Algunos botones abren una página web en el navegador o un lugar en la app de mapas del sistema: la fuente de un aviso (`warnung.bund.de`, `meteoalarm.org`), OpenStreetMap (`www.openstreetmap.org`), Apple Mapas (`maps.apple.com`), las emisoras públicas (`ndr.de`, `wdr.de`, `br.de`, `swr.de`, `hr.de`, `mdr.de`, `rbb-online.de`, `sr.de`, `radiobremen.de`, `deutschlandfunk.de`), la Agencia Federal de Redes (`bundesnetzagentur.de`), el club de radioaficionados DARC (`darc.de`), el Consejo Europeo de Resucitación (`erc.edu`), el portal federal de previsión alimentaria (`ernaehrungsvorsorge.de`) y el directorio de municipios de las oficinas estadísticas de la Federación y de los estados federados (`statistikportal.de`). En el caso de un desfibrilador o un punto de emergencia se envía su posición, no la tuya. Desde que se abren, rigen las condiciones del navegador, de la app de mapas y de la página web.
 
 ### Servicios fuera de la UE
 

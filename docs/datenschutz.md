@@ -18,7 +18,7 @@
 
 # Datenschutzhinweise für PreppSuite
 
-Stand: 1. Dezember 2026
+Stand: 3. Dezember 2026
 
 Diese Hinweise gelten für PreppSuite auf iPhone und iPad, Android, macOS, Windows und Linux. Sie beschreiben, was die App auf dem Gerät speichert, welche Dienste sie wann fragt und was diese dabei erfahren.
 
@@ -94,7 +94,7 @@ Alle Abfragen gehen über HTTPS direkt vom Gerät an den jeweiligen Dienst. Jede
 
 **Videos zur Ersten Hilfe.** Ein Videopaket kommt von der Adresse, die man selbst einträgt, oder von einer Datei. Der Betreiber dieser Adresse sieht, welche Dateien geladen werden.
 
-**Links.** Einige Knöpfe öffnen eine Webseite im Browser oder einen Ort in der Karten-App des Systems: die Quelle einer Warnung (`warnung.bund.de`, `meteoalarm.org`), OpenStreetMap (`www.openstreetmap.org`), Apple Karten (`maps.apple.com`), die Rundfunkanstalten (`ndr.de`, `wdr.de`, `br.de`, `swr.de`, `hr.de`, `mdr.de`, `rbb-online.de`, `sr.de`, `radiobremen.de`, `deutschlandfunk.de`), die Bundesnetzagentur (`bundesnetzagentur.de`), der DARC (`darc.de`), der European Resuscitation Council (`erc.edu`) und das Ernährungsvorsorge-Portal des Bundes (`ernaehrungsvorsorge.de`). Bei einem Defibrillator oder Notfallpunkt geht dabei dessen Position mit, nicht die eigene. Ab dem Öffnen gelten die Bedingungen von Browser, Karten-App und Webseite.
+**Links.** Einige Knöpfe öffnen eine Webseite im Browser oder einen Ort in der Karten-App des Systems: die Quelle einer Warnung (`warnung.bund.de`, `meteoalarm.org`), OpenStreetMap (`www.openstreetmap.org`), Apple Karten (`maps.apple.com`), die Rundfunkanstalten (`ndr.de`, `wdr.de`, `br.de`, `swr.de`, `hr.de`, `mdr.de`, `rbb-online.de`, `sr.de`, `radiobremen.de`, `deutschlandfunk.de`), die Bundesnetzagentur (`bundesnetzagentur.de`), der DARC (`darc.de`), der European Resuscitation Council (`erc.edu`), das Ernährungsvorsorge-Portal des Bundes (`ernaehrungsvorsorge.de`) und das Gemeindeverzeichnis der Statistischen Ämter des Bundes und der Länder (`statistikportal.de`). Bei einem Defibrillator oder Notfallpunkt geht dabei dessen Position mit, nicht die eigene. Ab dem Öffnen gelten die Bedingungen von Browser, Karten-App und Webseite.
 
 ### Dienste außerhalb der EU
 

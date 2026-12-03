@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../warnings/application/dwd_areas_provider.dart';
@@ -17,7 +18,8 @@ import '../../warnings/application/warning_region_filter.dart'
 /// them a key written the way it is printed, nor a place's name. What is
 /// typed is read by [readRegionKey]; what the caller stores is its
 /// district. Letters search the DWD's table instead ([RegionPlaceSearch]),
-/// and picking a suggestion puts its key into the field.
+/// and picking a suggestion puts its key into the field. Under it,
+/// [RegionKeyInfo] says what the key is and where to look one up.
 class RegionKeyField extends StatelessWidget {
   const RegionKeyField({
     super.key,
@@ -96,6 +98,107 @@ class RegionKeyField extends StatelessWidget {
                 )
               : RegionKeyPreview(regionKey: controller.text, l10n: l10n),
         ),
+        const RegionKeyInfo(),
+      ],
+    );
+  }
+}
+
+/// Opens a page in the browser; replaced in tests.
+final registerLauncherProvider = Provider<Future<bool> Function(Uri uri)>(
+  (ref) =>
+      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+);
+
+/// What a Regionalschlüssel is, and where anyone can look one up (#433).
+///
+/// Folded away under the field until asked for: the field is in a dialog
+/// on a telephone, and most people never need it. Opened, it says that
+/// the warnings go by the district, that Hamburg's and Berlin's Bezirke
+/// have the city's key, and links to the official municipality directory
+/// of the statistical offices of the Bund and the Länder, where a person
+/// searches a municipality by name and sees its key. The app fetches
+/// nothing there; the page opens in the browser on a tap, and the button
+/// names the address, so nobody has to trust a label.
+class RegionKeyInfo extends ConsumerStatefulWidget {
+  const RegionKeyInfo({super.key});
+
+  static final Uri register = Uri.https(
+    'www.statistikportal.de',
+    '/de/gemeindeverzeichnis',
+  );
+
+  /// The address as it reads, without the scheme.
+  static String get shownRegister => 'statistikportal.de${register.path}';
+
+  @override
+  ConsumerState<RegionKeyInfo> createState() => _RegionKeyInfoState();
+}
+
+class _RegionKeyInfoState extends ConsumerState<RegionKeyInfo> {
+  bool _open = false;
+  bool _failed = false;
+
+  Future<void> _openRegister() async {
+    final launch = ref.read(registerLauncherProvider);
+    bool opened;
+    try {
+      opened = await launch(RegionKeyInfo.register);
+    } on Object {
+      opened = false;
+    }
+    if (mounted) setState(() => _failed = !opened);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          expanded: _open,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _open = !_open),
+            icon: Icon(_open ? Icons.expand_less : Icons.info_outline),
+            label: Text(l10n.regionKeyInfoButton),
+          ),
+        ),
+        if (_open)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.regionKeyInfoBody, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.regionKeyInfoRegister,
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _openRegister,
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text(RegionKeyInfo.shownRegister),
+                ),
+                if (_failed) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.regionKeyRegisterOpenFailed(
+                      RegionKeyInfo.shownRegister,
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
       ],
     );
   }

@@ -197,6 +197,22 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get regionKeyInfoButton => 'Was ist der Regionalschlüssel?';
+
+  @override
+  String get regionKeyInfoBody =>
+      'Jede Gemeinde in Deutschland hat einen amtlichen Schlüssel: 12 Ziffern als Regionalschlüssel, 8 als Gemeindeschlüssel. Die ersten fünf Ziffern sind der Kreis, und nur nach ihm richten sich die Warnungen. Die Bezirke von Hamburg und Berlin haben den Schlüssel ihrer Stadt: Hamburg 02000, Berlin 11000. Hamburg-Harburg ist also 02000; der Landkreis Harburg in Niedersachsen ist ein anderer Ort (03353).';
+
+  @override
+  String get regionKeyInfoRegister =>
+      'Jeden Schlüssel nennt das Gemeindeverzeichnis der Statistischen Ämter des Bundes und der Länder. Es öffnet sich im Browser.';
+
+  @override
+  String regionKeyRegisterOpenFailed(String address) {
+    return 'Der Browser ließ sich nicht öffnen. Die Adresse lautet $address.';
+  }
+
+  @override
   String get createButton => 'Erstellen';
 
   @override

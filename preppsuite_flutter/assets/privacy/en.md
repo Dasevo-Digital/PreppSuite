@@ -1,6 +1,6 @@
 # Privacy notes for PreppSuite
 
-As of 1 December 2026
+As of 3 December 2026
 
 These notes apply to PreppSuite on iPhone and iPad, Android, macOS, Windows and Linux. They describe what the app stores on the device, which services it asks and when, and what those services learn. The German version is the authoritative one.
 
@@ -76,7 +76,7 @@ All requests go over HTTPS directly from the device to the service concerned. Ea
 
 **First aid videos.** A video pack comes from the address you enter yourself, or from a file. The operator of that address sees which files are loaded.
 
-**Links.** Some buttons open a web page in the browser or a place in the system's maps app: the source of a warning (`warnung.bund.de`, `meteoalarm.org`), OpenStreetMap (`www.openstreetmap.org`), Apple Maps (`maps.apple.com`), the public broadcasters (`ndr.de`, `wdr.de`, `br.de`, `swr.de`, `hr.de`, `mdr.de`, `rbb-online.de`, `sr.de`, `radiobremen.de`, `deutschlandfunk.de`), the Federal Network Agency (`bundesnetzagentur.de`), the DARC amateur radio club (`darc.de`), the European Resuscitation Council (`erc.edu`) and the federal food preparedness portal (`ernaehrungsvorsorge.de`). For a defibrillator or emergency point its position goes along, not yours. From the moment it opens, the terms of the browser, maps app and web page apply.
+**Links.** Some buttons open a web page in the browser or a place in the system's maps app: the source of a warning (`warnung.bund.de`, `meteoalarm.org`), OpenStreetMap (`www.openstreetmap.org`), Apple Maps (`maps.apple.com`), the public broadcasters (`ndr.de`, `wdr.de`, `br.de`, `swr.de`, `hr.de`, `mdr.de`, `rbb-online.de`, `sr.de`, `radiobremen.de`, `deutschlandfunk.de`), the Federal Network Agency (`bundesnetzagentur.de`), the DARC amateur radio club (`darc.de`), the European Resuscitation Council (`erc.edu`), the federal food preparedness portal (`ernaehrungsvorsorge.de`) and the municipality directory of the Federal and State Statistical Offices (`statistikportal.de`). For a defibrillator or emergency point its position goes along, not yours. From the moment it opens, the terms of the browser, maps app and web page apply.
 
 ### Services outside the EU
 
