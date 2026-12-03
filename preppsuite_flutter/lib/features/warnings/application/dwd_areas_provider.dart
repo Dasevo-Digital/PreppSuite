@@ -36,10 +36,13 @@ String? regionKeyProblem(
   bool required = false,
 }) {
   final reading = readRegionKey(key);
-  if (reading.isEmpty) return required ? l10n.settingsRegionKeyInvalid : null;
+  if (reading.isEmpty) return required ? l10n.regionKeyPickSuggestion : null;
   return switch (reading.problem) {
     null => null,
     RegionKeyProblem.shape => l10n.settingsRegionKeyInvalid,
+    // A name typed to search with, and no suggestion picked: what to do
+    // is pick one, not learn how many digits a key has.
+    RegionKeyProblem.name => l10n.regionKeyPickSuggestion,
     RegionKeyProblem.noDistrict => l10n.regionKeyUnknown,
   };
 }

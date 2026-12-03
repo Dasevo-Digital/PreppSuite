@@ -81,8 +81,36 @@
   "householdNameLabel": "Household name",
   "countryLabel": "Country",
   "regionKeyLabel": "Regional key (optional)",
-  "regionKeyHelper": "Germany only, for more precise warnings. 5, 8 or 12 digits, not a postcode.",
+  "regionKeyHelper": "Germany only, for more precise warnings. Type a place and pick it, or enter the key; not a postcode.",
   "regionKeyUnknown": "No district has this key. Enter the regional key, not a postcode.",
+  "regionKeyHint": "Place or key, e.g. Braunschweig or 03101",
+  "regionKeyPickSuggestion": "Tap a place in the list or enter the key.",
+  "regionSearchPick": "Tap a place to fill in its key:",
+  "regionSearchNone": "No place of this name found. Try another spelling or enter the key.",
+  "regionSuggestionPartOf": "part of {area}, key {key}",
+  "@regionSuggestionPartOf": {
+    "description": "Read aloud for a suggested place that lies in a district, e.g. Hamburg-Harburg in Hamburg.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "regionSuggestionDistrict": "{area}, key {key}",
+  "@regionSuggestionDistrict": {
+    "description": "Read aloud for a suggested place that is a district itself.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "createButton": "Create",
   "fieldRequired": "This field is required.",
   "errorGeneric": "An unexpected error occurred. Please try again.",
@@ -633,7 +661,7 @@
   "settingsRegionTypeKreis": "District (Kreis)",
   "settingsRegionTypeBundesland": "State (Bundesland)",
   "settingsKreisSchluesselLabel": "Regional key",
-  "settingsKreisSchluesselHelper": "5, 8 or 12 digits, e.g. 03241 for the Hannover region.",
+  "settingsKreisSchluesselHelper": "Type a place and pick it, or enter the key, e.g. 03241 for the Hannover region.",
   "settingsBundeslandLabel": "Federal state",
   "settingsBundeslandRequired": "Choose a federal state.",
   "settingsWarningReadinessTitle": "Warning readiness",

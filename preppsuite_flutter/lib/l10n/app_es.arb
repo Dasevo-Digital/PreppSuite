@@ -44,8 +44,34 @@
   "householdNameLabel": "Nombre del hogar",
   "countryLabel": "País",
   "regionKeyLabel": "Clave regional (opcional)",
-  "regionKeyHelper": "Solo en Alemania, para avisos más precisos. 5, 8 o 12 cifras, no el código postal.",
+  "regionKeyHelper": "Solo en Alemania, para avisos más precisos. Escribe un lugar y elígelo, o introduce la clave; no el código postal.",
   "regionKeyUnknown": "Ningún distrito tiene esta clave. Introduce la clave regional, no el código postal.",
+  "regionKeyHint": "Lugar o clave, p. ej. Braunschweig o 03101",
+  "regionKeyPickSuggestion": "Toca un lugar de la lista o introduce la clave.",
+  "regionSearchPick": "Toca un lugar para poner su clave:",
+  "regionSearchNone": "No se ha encontrado ningún lugar con este nombre. Prueba otra grafía o introduce la clave.",
+  "regionSuggestionPartOf": "pertenece a {area}, clave {key}",
+  "@regionSuggestionPartOf": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "regionSuggestionDistrict": "{area}, clave {key}",
+  "@regionSuggestionDistrict": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "createButton": "Crear",
   "fieldRequired": "Este campo es obligatorio.",
   "errorGeneric": "Se ha producido un error inesperado. Inténtalo de nuevo.",
@@ -378,7 +404,7 @@
   "settingsRegionTypeKreis": "Distrito (Kreis)",
   "settingsRegionTypeBundesland": "Estado federado (Bundesland)",
   "settingsKreisSchluesselLabel": "Clave regional",
-  "settingsKreisSchluesselHelper": "5, 8 o 12 cifras, p. ej. 03241 para la región de Hannover.",
+  "settingsKreisSchluesselHelper": "Escribe un lugar y elígelo, o introduce la clave, p. ej. 03241 para la región de Hannover.",
   "settingsBundeslandLabel": "Estado federado",
   "settingsBundeslandRequired": "Elige un estado federado.",
   "settingsWarningReadinessTitle": "Preparación para avisos",

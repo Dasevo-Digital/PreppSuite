@@ -163,11 +163,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get regionKeyHelper =>
-      'Solo en Alemania, para avisos más precisos. 5, 8 o 12 cifras, no el código postal.';
+      'Solo en Alemania, para avisos más precisos. Escribe un lugar y elígelo, o introduce la clave; no el código postal.';
 
   @override
   String get regionKeyUnknown =>
       'Ningún distrito tiene esta clave. Introduce la clave regional, no el código postal.';
+
+  @override
+  String get regionKeyHint => 'Lugar o clave, p. ej. Braunschweig o 03101';
+
+  @override
+  String get regionKeyPickSuggestion =>
+      'Toca un lugar de la lista o introduce la clave.';
+
+  @override
+  String get regionSearchPick => 'Toca un lugar para poner su clave:';
+
+  @override
+  String get regionSearchNone =>
+      'No se ha encontrado ningún lugar con este nombre. Prueba otra grafía o introduce la clave.';
+
+  @override
+  String regionSuggestionPartOf(String area, String key) {
+    return 'pertenece a $area, clave $key';
+  }
+
+  @override
+  String regionSuggestionDistrict(String area, String key) {
+    return '$area, clave $key';
+  }
 
   @override
   String get createButton => 'Crear';
@@ -1362,7 +1386,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsKreisSchluesselHelper =>
-      '5, 8 o 12 cifras, p. ej. 03241 para la región de Hannover.';
+      'Escribe un lugar y elígelo, o introduce la clave, p. ej. 03241 para la región de Hannover.';
 
   @override
   String get settingsBundeslandLabel => 'Estado federado';

@@ -150,7 +150,8 @@ Stadt Worms;07319;RP
   ) async {
     // Five letters passed the `length >= 5` test the region filter uses,
     // so typing a town's name switched filtering on and then matched
-    // nothing at all.
+    // nothing at all. Since #433 a name searches, and saving it without
+    // picking a place asks for one.
     await pump(tester, myRegion('031010000000'));
 
     await tester.tap(find.byIcon(Icons.edit_outlined));
@@ -161,7 +162,7 @@ Stadt Worms;07319;RP
     await tester.tap(find.text('Speichern'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('5, 8 oder 12 Ziffern'), findsOneWidget);
+    expect(find.textContaining('Ort aus der Liste'), findsOneWidget);
   });
 
   testWidgets('the name follows the field while it is being typed', (

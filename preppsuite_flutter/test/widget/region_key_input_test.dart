@@ -14,6 +14,8 @@ import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'accessibility.dart';
+
 /// Records what the screens hand over instead of writing it anywhere.
 class _Recording extends HouseholdProfileController {
   _Recording(this.initial);
@@ -267,4 +269,229 @@ void main() {
       expect(find.text(de.settingsRegionKeyInvalid), findsOneWidget);
     });
   });
+
+  // ---- a place found by its name ----
+
+  /// Opens the screen or dialog and returns the field the key goes in.
+  final screens = <String, Future<Finder> Function(WidgetTester tester)>{
+    'the household setup': (tester) async {
+      await pump(tester, (_) => const ProfileSetupScreen());
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Familie Muster',
+      );
+      return setupKeyField();
+    },
+    '"Meine Region"': (tester) async {
+      final shown = profile(regionKey: '03101');
+      await pump(tester, (context) => myRegion(context, shown), initial: shown);
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pumpAndSettle();
+      return find.widgetWithText(TextFormField, de.regionKeyLabel);
+    },
+    '"Weitere Orte"': (tester) async {
+      final shown = profile(regionKey: '03101');
+      await pump(
+        tester,
+        (context) => AdditionalRegionsCard(
+          profile: shown,
+          l10n: AppLocalizations.of(context)!,
+        ),
+        initial: shown,
+      );
+      await tester.tap(find.text(de.settingsAddRegionButton));
+      await tester.pumpAndSettle();
+      return find.widgetWithText(
+        TextFormField,
+        de.settingsKreisSchluesselLabel,
+      );
+    },
+  };
+
+  /// Saves whatever the screen holds, the way its own button does.
+  Future<void> save(WidgetTester tester) async {
+    final button = find
+        .ancestor(
+          of: find.textContaining(
+            RegExp(
+              '^(${de.profileSetupSubmit}|${de.saveButton}|'
+              '${de.settingsAddRegionButton})\$',
+            ),
+          ),
+          matching: find.byType(FilledButton),
+        )
+        .last;
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  String? stored(_Recording controller) =>
+      controller.created?.regionKey ??
+      controller.saved?.regionKey ??
+      controller.added?.value;
+
+  String fieldText(WidgetTester tester, Finder field) =>
+      tester.widget<TextFormField>(field).controller!.text;
+
+  Future<void> pick(WidgetTester tester, String name) async {
+    final tile = find.widgetWithText(ListTile, name);
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+  }
+
+  for (final MapEntry(key: screen, value: open) in screens.entries) {
+    group(screen, () {
+      testWidgets('offers both Harburgs and the one in Schwaben, each placed', (
+        tester,
+      ) async {
+        final field = await open(tester);
+        await tester.enterText(field, 'Harburg');
+        await tester.pumpAndSettle();
+
+        expect(find.text('Hamburg-Harburg'), findsOneWidget);
+        expect(find.text('→ Hamburg (02000)'), findsOneWidget);
+        expect(find.text('Kreis Harburg'), findsOneWidget);
+        expect(find.text('Niedersachsen (03353)'), findsOneWidget);
+        expect(find.text('Stadt Harburg (Schwaben)'), findsOneWidget);
+        expect(
+          find.text('→ Kreis Donau-Ries · Bayern (09779)'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a picked place fills in its key, and that is stored', (
+        tester,
+      ) async {
+        final field = await open(tester);
+        await tester.enterText(field, 'Harburg');
+        await tester.pumpAndSettle();
+        await pick(tester, 'Hamburg-Harburg');
+
+        expect(fieldText(tester, field), '02000');
+        expect(find.text('Kreis Harburg'), findsNothing, reason: 'list gone');
+        expect(find.text('Stadt Hamburg · Hamburg'), findsOneWidget);
+
+        final controller = await _recorded(tester);
+        await save(tester);
+        expect(stored(controller), '02000');
+      });
+
+      testWidgets('a Berlin Ortsteil fills in Berlin', (tester) async {
+        final field = await open(tester);
+        await tester.enterText(field, 'Adlershof');
+        await tester.pumpAndSettle();
+        expect(find.text('→ Berlin (11000)'), findsOneWidget);
+        await pick(tester, 'Berl. - Adlershof');
+        expect(fieldText(tester, field), '11000');
+      });
+
+      testWidgets('a name saved without picking a place asks for one', (
+        tester,
+      ) async {
+        final field = await open(tester);
+        await tester.enterText(field, 'Harburg');
+        await tester.pumpAndSettle();
+        final controller = await _recorded(tester);
+        await save(tester);
+        expect(stored(controller), isNull);
+        expect(find.text(de.regionKeyPickSuggestion), findsOneWidget);
+      });
+
+      testWidgets('says so when no place has the name', (tester) async {
+        final field = await open(tester);
+        await tester.enterText(field, 'Xyzzy');
+        await tester.pumpAndSettle();
+        expect(find.text(de.regionSearchNone), findsOneWidget);
+      });
+
+      testWidgets('reads each suggestion out with where it leads', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        final field = await open(tester);
+        await tester.enterText(field, 'Harburg');
+        await tester.pumpAndSettle();
+        expect(
+          find.bySemanticsLabel(
+            RegExp('Hamburg-Harburg\\s+gehört zu Hamburg, Schlüssel 02000'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(
+            RegExp('Kreis Harburg\\s+Niedersachsen, Schlüssel 03353'),
+          ),
+          findsOneWidget,
+        );
+        handle.dispose();
+      });
+
+      testWidgets('the suggestions meet the accessibility guidelines', (
+        tester,
+      ) async {
+        final field = await open(tester);
+        await tester.enterText(field, 'Harburg');
+        await tester.pumpAndSettle();
+        await expectAccessible(tester);
+      });
+
+      testWidgets('the suggestions fit a telephone at twice the font size', (
+        tester,
+      ) async {
+        useLargeText(tester);
+        await tester.binding.setSurfaceSize(const Size(360, 780));
+        final field = await open(tester);
+        await tester.binding.setSurfaceSize(const Size(360, 780));
+        await tester.pumpAndSettle();
+        await tester.enterText(field, 'Harburg');
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await pick(tester, 'Hamburg-Harburg');
+        expect(fieldText(tester, field), '02000');
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
+
+  testWidgets('"Weitere Orte" names a picked place after it, if unnamed', (
+    tester,
+  ) async {
+    final field = await screens['"Weitere Orte"']!(tester);
+    await tester.enterText(field, 'Harburg');
+    await tester.pumpAndSettle();
+    await pick(tester, 'Hamburg-Harburg');
+    final controller = await _recorded(tester);
+    await save(tester);
+    expect(controller.added?.value, '02000');
+    expect(controller.added?.label, 'Hamburg-Harburg');
+  });
+
+  testWidgets('"Weitere Orte" keeps a name the household gave', (
+    tester,
+  ) async {
+    final field = await screens['"Weitere Orte"']!(tester);
+    await tester.enterText(
+      find.widgetWithText(TextField, de.settingsRegionLabel),
+      'Oma',
+    );
+    await tester.enterText(field, 'Harburg');
+    await tester.pumpAndSettle();
+    await pick(tester, 'Kreis Harburg');
+    final controller = await _recorded(tester);
+    await save(tester);
+    expect(controller.added?.value, '03353');
+    expect(controller.added?.label, 'Oma');
+  });
+}
+
+/// The controller the screen under test writes to.
+Future<_Recording> _recorded(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  return container.read(householdProfileProvider.notifier) as _Recording;
 }

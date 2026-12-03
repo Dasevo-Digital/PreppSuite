@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../warnings/application/dwd_areas_provider.dart';
 import '../../warnings/application/region_key_input.dart';
+import '../../warnings/application/region_place_search.dart';
 import '../../warnings/application/warning_region_filter.dart'
     show isGermanRegionKey;
 
@@ -13,8 +14,10 @@ import '../../warnings/application/warning_region_filter.dart'
 ///
 /// They used to be three fields with two rules: setup and "Meine Region"
 /// took five or twelve digits, "Weitere Orte" only five, and none of
-/// them a key written the way it is printed. What is typed is read by
-/// [readRegionKey]; what the caller stores is its district.
+/// them a key written the way it is printed, nor a place's name. What is
+/// typed is read by [readRegionKey]; what the caller stores is its
+/// district. Letters search the DWD's table instead ([RegionPlaceSearch]),
+/// and picking a suggestion puts its key into the field.
 class RegionKeyField extends StatelessWidget {
   const RegionKeyField({
     super.key,
@@ -24,6 +27,7 @@ class RegionKeyField extends StatelessWidget {
     this.errorText,
     this.validator,
     this.onChanged,
+    this.onPicked,
   });
 
   final TextEditingController controller;
@@ -36,8 +40,22 @@ class RegionKeyField extends StatelessWidget {
   /// For a field inside a [Form].
   final FormFieldValidator<String>? validator;
 
-  /// Called on every edit, so the caller can clear [errorText].
+  /// Called on every edit, also a picked suggestion, so the caller can
+  /// clear [errorText].
   final ValueChanged<String>? onChanged;
+
+  /// Called after a suggestion has put its key into the field.
+  final ValueChanged<RegionPlace>? onPicked;
+
+  void _pick(RegionPlace place) {
+    final key = place.districtKey;
+    controller.value = TextEditingValue(
+      text: key,
+      selection: TextSelection.collapsed(offset: key.length),
+    );
+    onChanged?.call(key);
+    onPicked?.call(place);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +69,17 @@ class RegionKeyField extends StatelessWidget {
           decoration: InputDecoration(
             labelText: labelText,
             helperText: helperText,
+            hintText: l10n.regionKeyHint,
             helperMaxLines: 3,
             errorMaxLines: 3,
           ),
           forceErrorText: errorText,
           validator: validator,
-          keyboardType: TextInputType.number,
+          // Letters as well as digits: a place's name is typed here too.
+          keyboardType: TextInputType.text,
+          textCapitalization: TextCapitalization.words,
+          autocorrect: false,
+          enableSuggestions: false,
           onChanged: onChanged,
         ),
         const SizedBox(height: 8),
@@ -65,9 +88,79 @@ class RegionKeyField extends StatelessWidget {
         // place before saving.
         ListenableBuilder(
           listenable: controller,
-          builder: (context, _) =>
-              RegionKeyPreview(regionKey: controller.text, l10n: l10n),
+          builder: (context, _) => isPlaceNameInput(controller.text)
+              ? RegionPlaceSuggestions(
+                  query: controller.text,
+                  l10n: l10n,
+                  onPicked: _pick,
+                )
+              : RegionKeyPreview(regionKey: controller.text, l10n: l10n),
         ),
+      ],
+    );
+  }
+}
+
+/// The places a typed name could mean, each with where it leads.
+///
+/// Each says the district and the state beside the name: the Kreis
+/// Harburg in Niedersachsen and Hamburg-Harburg are both "Harburg", and
+/// picking the wrong one brings the warnings for the wrong place.
+class RegionPlaceSuggestions extends ConsumerWidget {
+  const RegionPlaceSuggestions({
+    super.key,
+    required this.query,
+    required this.l10n,
+    required this.onPicked,
+  });
+
+  final String query;
+  final AppLocalizations l10n;
+  final ValueChanged<RegionPlace> onPicked;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final areas = ref.watch(dwdAreasProvider).value;
+    // Still loading, or the table could not be read: the key can still
+    // be typed, and saying "nothing found" would be untrue.
+    if (areas == null) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final places = RegionPlaceSearch.of(areas).search(query);
+    if (places.isEmpty) {
+      // One letter is too little to search with, and too little to say
+      // nothing was found.
+      if (withoutKeySeparators(query).length < 2) {
+        return const SizedBox.shrink();
+      }
+      return Semantics(
+        liveRegion: true,
+        child: Text(l10n.regionSearchNone, style: theme.textTheme.bodySmall),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(l10n.regionSearchPick, style: theme.textTheme.bodySmall),
+        ),
+        for (final place in places)
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+            title: Text(place.name),
+            subtitle: Text(
+              place.isDistrict
+                  ? '${place.area} (${place.districtKey})'
+                  : '→ ${place.area} (${place.districtKey})',
+              semanticsLabel: place.isDistrict
+                  ? l10n.regionSuggestionDistrict(place.area, place.districtKey)
+                  : l10n.regionSuggestionPartOf(place.area, place.districtKey),
+            ),
+            onTap: () => onPicked(place),
+          ),
       ],
     );
   }

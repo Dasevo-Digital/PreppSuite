@@ -367,7 +367,7 @@ abstract class AppLocalizations {
   /// No description provided for @regionKeyHelper.
   ///
   /// In en, this message translates to:
-  /// **'Germany only, for more precise warnings. 5, 8 or 12 digits, not a postcode.'**
+  /// **'Germany only, for more precise warnings. Type a place and pick it, or enter the key; not a postcode.'**
   String get regionKeyHelper;
 
   /// No description provided for @regionKeyUnknown.
@@ -375,6 +375,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No district has this key. Enter the regional key, not a postcode.'**
   String get regionKeyUnknown;
+
+  /// No description provided for @regionKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place or key, e.g. Braunschweig or 03101'**
+  String get regionKeyHint;
+
+  /// No description provided for @regionKeyPickSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a place in the list or enter the key.'**
+  String get regionKeyPickSuggestion;
+
+  /// No description provided for @regionSearchPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a place to fill in its key:'**
+  String get regionSearchPick;
+
+  /// No description provided for @regionSearchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No place of this name found. Try another spelling or enter the key.'**
+  String get regionSearchNone;
+
+  /// Read aloud for a suggested place that lies in a district, e.g. Hamburg-Harburg in Hamburg.
+  ///
+  /// In en, this message translates to:
+  /// **'part of {area}, key {key}'**
+  String regionSuggestionPartOf(String area, String key);
+
+  /// Read aloud for a suggested place that is a district itself.
+  ///
+  /// In en, this message translates to:
+  /// **'{area}, key {key}'**
+  String regionSuggestionDistrict(String area, String key);
 
   /// No description provided for @createButton.
   ///
@@ -2371,7 +2407,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKreisSchluesselHelper.
   ///
   /// In en, this message translates to:
-  /// **'5, 8 or 12 digits, e.g. 03241 for the Hannover region.'**
+  /// **'Type a place and pick it, or enter the key, e.g. 03241 for the Hannover region.'**
   String get settingsKreisSchluesselHelper;
 
   /// No description provided for @settingsBundeslandLabel.

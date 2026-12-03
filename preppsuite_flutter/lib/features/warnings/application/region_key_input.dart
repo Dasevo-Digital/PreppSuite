@@ -17,6 +17,10 @@ enum RegionKeyProblem {
   /// that belong in no key.
   shape,
 
+  /// Letters: a place name, typed to search for one, and none of the
+  /// suggestions picked.
+  name,
+
   /// Five, eight or twelve digits, but no district begins with them: a
   /// postcode, typically (#349).
   noDistrict,
@@ -52,6 +56,9 @@ String withoutKeySeparators(String input) => input.replaceAll(_separators, '');
 RegionKeyReading readRegionKey(String input) {
   final digits = withoutKeySeparators(input);
   if (digits.isEmpty) return const RegionKeyReading._();
+  if (isPlaceNameInput(input)) {
+    return const RegionKeyReading._(problem: RegionKeyProblem.name);
+  }
   if (!RegExp(r'^\d+$').hasMatch(digits) ||
       !regionKeyLengths.contains(digits.length)) {
     return const RegionKeyReading._(problem: RegionKeyProblem.shape);
@@ -61,6 +68,12 @@ RegionKeyReading readRegionKey(String input) {
   }
   return RegionKeyReading._(district: digits.substring(0, 5));
 }
+
+/// Whether [input] holds a letter, which makes it a place to search for
+/// rather than a key.
+bool isPlaceNameInput(String input) => _letter.hasMatch(input);
+
+final _letter = RegExp(r'\p{L}', unicode: true);
 
 /// The district the first five digits of [input] would name, while it is
 /// still being typed: so the name can appear under the field as soon as

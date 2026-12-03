@@ -251,6 +251,14 @@ class _AddRegionDialogState extends ConsumerState<_AddRegionDialog> {
                 onChanged: (_) {
                   if (_error != null) setState(() => _error = null);
                 },
+                // The place picked is what the household called it, and
+                // it says more in the list than the district does:
+                // "Hamburg-Harburg", not "Stadt Hamburg".
+                onPicked: (place) {
+                  if (_labelController.text.trim().isEmpty) {
+                    _labelController.text = place.name;
+                  }
+                },
               ),
             ] else
               DropdownButtonFormField<GermanState>(

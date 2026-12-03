@@ -81,8 +81,34 @@
   "householdNameLabel": "Name des Haushalts",
   "countryLabel": "Land",
   "regionKeyLabel": "Amtlicher Regionalschlüssel (optional)",
-  "regionKeyHelper": "Nur für Deutschland, für genauere Warnungen. 5, 8 oder 12 Ziffern, keine Postleitzahl.",
+  "regionKeyHelper": "Nur für Deutschland, für genauere Warnungen. Ort tippen und wählen oder Schlüssel eingeben, keine Postleitzahl.",
   "regionKeyUnknown": "Diesen Schlüssel hat kein Kreis. Bitte den Regionalschlüssel eingeben, keine Postleitzahl.",
+  "regionKeyHint": "Ort oder Schlüssel, z. B. Braunschweig oder 03101",
+  "regionKeyPickSuggestion": "Bitte einen Ort aus der Liste antippen oder den Schlüssel eingeben.",
+  "regionSearchPick": "Ort antippen, um seinen Schlüssel einzutragen:",
+  "regionSearchNone": "Kein Ort mit diesem Namen gefunden. Anders schreiben oder den Schlüssel eingeben.",
+  "regionSuggestionPartOf": "gehört zu {area}, Schlüssel {key}",
+  "@regionSuggestionPartOf": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "regionSuggestionDistrict": "{area}, Schlüssel {key}",
+  "@regionSuggestionDistrict": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "createButton": "Erstellen",
   "fieldRequired": "Dieses Feld darf nicht leer sein.",
   "errorGeneric": "Es ist ein unerwarteter Fehler aufgetreten. Versuch es noch einmal.",
@@ -417,7 +443,7 @@
   "settingsRegionTypeKreis": "Kreis",
   "settingsRegionTypeBundesland": "Bundesland",
   "settingsKreisSchluesselLabel": "Regionalschlüssel",
-  "settingsKreisSchluesselHelper": "5, 8 oder 12 Ziffern, z. B. 03241 für die Region Hannover.",
+  "settingsKreisSchluesselHelper": "Ort tippen und wählen oder Schlüssel eingeben, z. B. 03241 für die Region Hannover.",
   "settingsBundeslandLabel": "Bundesland",
   "settingsBundeslandRequired": "Bitte ein Bundesland auswählen.",
   "settingsWarningReadinessTitle": "Warnbereitschaft",

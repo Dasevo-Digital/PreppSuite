@@ -164,11 +164,37 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get regionKeyHelper =>
-      'Nur für Deutschland, für genauere Warnungen. 5, 8 oder 12 Ziffern, keine Postleitzahl.';
+      'Nur für Deutschland, für genauere Warnungen. Ort tippen und wählen oder Schlüssel eingeben, keine Postleitzahl.';
 
   @override
   String get regionKeyUnknown =>
       'Diesen Schlüssel hat kein Kreis. Bitte den Regionalschlüssel eingeben, keine Postleitzahl.';
+
+  @override
+  String get regionKeyHint =>
+      'Ort oder Schlüssel, z. B. Braunschweig oder 03101';
+
+  @override
+  String get regionKeyPickSuggestion =>
+      'Bitte einen Ort aus der Liste antippen oder den Schlüssel eingeben.';
+
+  @override
+  String get regionSearchPick =>
+      'Ort antippen, um seinen Schlüssel einzutragen:';
+
+  @override
+  String get regionSearchNone =>
+      'Kein Ort mit diesem Namen gefunden. Anders schreiben oder den Schlüssel eingeben.';
+
+  @override
+  String regionSuggestionPartOf(String area, String key) {
+    return 'gehört zu $area, Schlüssel $key';
+  }
+
+  @override
+  String regionSuggestionDistrict(String area, String key) {
+    return '$area, Schlüssel $key';
+  }
 
   @override
   String get createButton => 'Erstellen';
@@ -1358,7 +1384,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsKreisSchluesselHelper =>
-      '5, 8 oder 12 Ziffern, z. B. 03241 für die Region Hannover.';
+      'Ort tippen und wählen oder Schlüssel eingeben, z. B. 03241 für die Region Hannover.';
 
   @override
   String get settingsBundeslandLabel => 'Bundesland';

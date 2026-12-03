@@ -143,7 +143,7 @@ void main() {
     test('ask for a key where one is required and nothing is typed', () {
       expect(
         regionKeyProblem(' ', l10n: l10n, required: true),
-        l10n.settingsRegionKeyInvalid,
+        l10n.regionKeyPickSuggestion,
       );
       expect(regionKeyProblem(' ', l10n: l10n), isNull);
     });
@@ -213,10 +213,25 @@ void main() {
     });
 
     test('characters that belong in no key make it none', () {
-      for (final input in ['02000x', '0200O', '02+000', '#02000']) {
+      for (final input in ['02+000', '#02000', '02000*']) {
         expect(
           readRegionKey(input).problem,
           RegionKeyProblem.shape,
+          reason: input,
+        );
+      }
+    });
+
+    test('letters are a name to search for, not a key', () {
+      for (final input in ['Harburg', '02000x', 'Hamburg 02000', 'Prüm']) {
+        expect(
+          readRegionKey(input).problem,
+          RegionKeyProblem.name,
+          reason: input,
+        );
+        expect(
+          regionKeyProblem(input, l10n: l10n),
+          l10n.regionKeyPickSuggestion,
           reason: input,
         );
       }
