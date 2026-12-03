@@ -164,7 +164,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get regionKeyHelper =>
-      'Nur für Deutschland, für genauere Warnmeldungen. Keine Postleitzahl.';
+      'Nur für Deutschland, für genauere Warnungen. 5, 8 oder 12 Ziffern, keine Postleitzahl.';
 
   @override
   String get regionKeyUnknown =>
@@ -1354,15 +1354,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsRegionTypeBundesland => 'Bundesland';
 
   @override
-  String get settingsKreisSchluesselLabel => 'Kreisschlüssel (5-stellig)';
-
-  @override
-  String get settingsKreisSchluesselInvalid =>
-      'Bitte einen 5-stelligen Kreisschlüssel eingeben.';
+  String get settingsKreisSchluesselLabel => 'Regionalschlüssel';
 
   @override
   String get settingsKreisSchluesselHelper =>
-      'Fünf Ziffern, z. B. 03241 für die Region Hannover.';
+      '5, 8 oder 12 Ziffern, z. B. 03241 für die Region Hannover.';
 
   @override
   String get settingsBundeslandLabel => 'Bundesland';
@@ -4824,7 +4820,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRegionKeyInvalid =>
-      'Bitte fünf oder zwölf Ziffern eingeben (z. B. 03101).';
+      'Ein Regionalschlüssel hat 5, 8 oder 12 Ziffern, z. B. 03101.';
 
   @override
   String get shelterOverpassBusyMessage =>

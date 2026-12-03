@@ -4,7 +4,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../household/application/german_states.dart';
 import 'dwd_areas.dart';
 import 'german_district_keys.dart' show germanDistrictKeys;
-import 'warning_region_filter.dart' show isGermanRegionKey;
+import 'region_key_input.dart';
 
 /// The DWD's warncell table, for the screens that want to name a region
 /// rather than print its number.
@@ -22,28 +22,34 @@ final dwdAreasProvider = FutureProvider<DwdAreas?>((ref) async {
   }
 });
 
+/// Why [key] cannot be stored as a region, or null when it can (#349).
+/// Empty is allowed unless [required]: it means "show me everything".
+///
+/// Read leniently (#433, `readRegionKey`): five, eight or twelve digits,
+/// with spaces, dots or dashes in between. A key whose first five digits
+/// are no district is refused: a postcode, typically. Checked against
+/// [germanDistrictKeys], which is there without loading anything, so
+/// neither a slow start nor a missing table lets one through.
+String? regionKeyProblem(
+  String key, {
+  required AppLocalizations l10n,
+  bool required = false,
+}) {
+  final reading = readRegionKey(key);
+  if (reading.isEmpty) return required ? l10n.settingsRegionKeyInvalid : null;
+  return switch (reading.problem) {
+    null => null,
+    RegionKeyProblem.shape => l10n.settingsRegionKeyInvalid,
+    RegionKeyProblem.noDistrict => l10n.regionKeyUnknown,
+  };
+}
+
 /// A five- or twelve-digit Kreisschluessel written out, or null when it
 /// cannot be placed.
 ///
 /// What this is for: `031010000000` is unverifiable — it is exactly as
 /// plausible as the key for somewhere else entirely, and somebody
 /// checking whether their region is right has nothing to check against.
-/// Why [key] cannot be stored as the household's region, or null when it
-/// can (#349). Empty is allowed: it means "show me everything".
-///
-/// A key whose first five digits are no district is refused: a postcode,
-/// typically. Checked against [germanDistrictKeys], which is there without
-/// loading anything, so neither a slow start nor a missing table lets one
-/// through.
-String? regionKeyProblem(String key, {required AppLocalizations l10n}) {
-  if (key.isEmpty) return null;
-  if (!RegExp(r'^\d{5}(\d{7})?$').hasMatch(key)) {
-    return l10n.settingsRegionKeyInvalid;
-  }
-  if (!isGermanRegionKey(key)) return l10n.regionKeyUnknown;
-  return null;
-}
-
 String? describeRegionKey(DwdAreas? areas, String? regionKey) {
   if (areas == null || regionKey == null) return null;
 

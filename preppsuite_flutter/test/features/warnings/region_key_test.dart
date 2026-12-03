@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas_provider.dart';
 import 'package:preppsuite_flutter/features/warnings/application/german_district_keys.dart';
+import 'package:preppsuite_flutter/features/warnings/application/region_key_input.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations_de.dart';
 
@@ -130,10 +131,129 @@ void main() {
     });
 
     test('refuse what has the wrong shape', () {
+      for (final key in ['1234', '031010', '0310100', '0310100000', '#3101']) {
+        expect(
+          regionKeyProblem(key, l10n: l10n),
+          l10n.settingsRegionKeyInvalid,
+          reason: key,
+        );
+      }
+    });
+
+    test('ask for a key where one is required and nothing is typed', () {
       expect(
-        regionKeyProblem('1234', l10n: l10n),
+        regionKeyProblem(' ', l10n: l10n, required: true),
         l10n.settingsRegionKeyInvalid,
       );
+      expect(regionKeyProblem(' ', l10n: l10n), isNull);
+    });
+
+    test('tell a key of the wrong shape from one no district has', () {
+      // A postcode with a space in it is still five digits: the problem
+      // is the district, and the message says it is no postcode (#349).
+      expect(regionKeyProblem('21 073', l10n: l10n), l10n.regionKeyUnknown);
+      expect(regionKeyProblem('21073000', l10n: l10n), l10n.regionKeyUnknown);
+      expect(
+        regionKeyProblem('2107', l10n: l10n),
+        l10n.settingsRegionKeyInvalid,
+      );
+    });
+  });
+
+  // Hamburg-Harburg's key could not be given in the forms in which it is
+  // found: as the Gemeindeschlüssel, or printed with spaces (#433).
+  group('a typed key is read leniently', () {
+    String? district(String input) => readRegionKey(input).district;
+
+    test('five, eight and twelve digits name their district', () {
+      expect(district('03101'), '03101');
+      expect(district('03101000'), '03101');
+      expect(district('031010000000'), '03101');
+      expect(district('083170001001'), '08317', reason: 'a municipality ARS');
+      expect(district('09779139'), '09779', reason: 'Harburg (Schwaben)');
+    });
+
+    test('every way Hamburg is written is Hamburg', () {
+      for (final hamburg in [
+        '02000',
+        '02000000',
+        '020000000000',
+        '02 0 00 000',
+        '02 0 00 0000 000',
+        ' 02 000 ',
+        '02.0.00.000',
+        '02-0-00-0000-000',
+        '02 0 00 000',
+        '02 0 00 000',
+        '02–000–000',
+        '02/000/000',
+      ]) {
+        final reading = readRegionKey(hamburg);
+        expect(reading.district, '02000', reason: hamburg);
+        expect(reading.problem, isNull, reason: hamburg);
+        expect(regionKeyProblem(hamburg, l10n: l10n), isNull, reason: hamburg);
+      }
+    });
+
+    test('other lengths are no key', () {
+      for (final input in [
+        '0200',
+        '020000',
+        '0200000',
+        '020000000',
+        '02000000000',
+        '0200000000000',
+      ]) {
+        expect(
+          readRegionKey(input).problem,
+          RegionKeyProblem.shape,
+          reason: input,
+        );
+      }
+    });
+
+    test('characters that belong in no key make it none', () {
+      for (final input in ['02000x', '0200O', '02+000', '#02000']) {
+        expect(
+          readRegionKey(input).problem,
+          RegionKeyProblem.shape,
+          reason: input,
+        );
+      }
+    });
+
+    test('a postcode is refused however it is written', () {
+      // 21073 is Hamburg-Harburg's postcode, and no district begins so.
+      for (final postcode in ['21073', '21 073', '77756', '04109', '10115']) {
+        expect(
+          readRegionKey(postcode).problem,
+          RegionKeyProblem.noDistrict,
+          reason: postcode,
+        );
+      }
+    });
+
+    test('a district that does not exist is refused at every length', () {
+      for (final key in ['09999', '09999000', '099990000000', '17000']) {
+        expect(
+          readRegionKey(key).problem,
+          RegionKeyProblem.noDistrict,
+          reason: key,
+        );
+      }
+    });
+
+    test('nothing typed is nothing, not a problem', () {
+      for (final input in ['', '  ', ' . - ']) {
+        expect(readRegionKey(input).isEmpty, isTrue, reason: input);
+      }
+    });
+
+    test('the name appears from the fifth digit on', () {
+      expect(districtKeyBeingTyped('0200'), isNull);
+      expect(districtKeyBeingTyped('02 0 00'), '02000');
+      expect(districtKeyBeingTyped('02 0 00 00'), '02000');
+      expect(districtKeyBeingTyped('Harburg'), isNull);
     });
   });
 }

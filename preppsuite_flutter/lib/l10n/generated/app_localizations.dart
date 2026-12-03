@@ -367,7 +367,7 @@ abstract class AppLocalizations {
   /// No description provided for @regionKeyHelper.
   ///
   /// In en, this message translates to:
-  /// **'Germany only, for more precise warnings. Not a postcode.'**
+  /// **'Germany only, for more precise warnings. 5, 8 or 12 digits, not a postcode.'**
   String get regionKeyHelper;
 
   /// No description provided for @regionKeyUnknown.
@@ -2365,19 +2365,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKreisSchluesselLabel.
   ///
   /// In en, this message translates to:
-  /// **'District key (Kreisschlüssel, 5 digits)'**
+  /// **'Regional key'**
   String get settingsKreisSchluesselLabel;
-
-  /// No description provided for @settingsKreisSchluesselInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a 5-digit district key.'**
-  String get settingsKreisSchluesselInvalid;
 
   /// No description provided for @settingsKreisSchluesselHelper.
   ///
   /// In en, this message translates to:
-  /// **'Five digits, e.g. 03241 for the Hannover region.'**
+  /// **'5, 8 or 12 digits, e.g. 03241 for the Hannover region.'**
   String get settingsKreisSchluesselHelper;
 
   /// No description provided for @settingsBundeslandLabel.
@@ -7885,7 +7879,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRegionKeyInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter five or twelve digits (for example 03101).'**
+  /// **'A regional key has 5, 8 or 12 digits, for example 03101.'**
   String get settingsRegionKeyInvalid;
 
   /// No description provided for @shelterOverpassBusyMessage.

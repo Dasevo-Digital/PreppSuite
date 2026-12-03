@@ -6,6 +6,8 @@ import '../../../model/household_profile.dart';
 import '../../household/application/household_providers.dart';
 import '../../household/application/warning_feed_countries.dart';
 import '../../warnings/application/dwd_areas_provider.dart';
+import '../../warnings/application/region_key_input.dart';
+import 'region_key_field.dart';
 
 /// The household's own country and region.
 ///
@@ -99,22 +101,31 @@ class _EditRegionDialogState extends ConsumerState<_EditRegionDialog> {
   }
 
   Future<void> _save() async {
-    final region = _regionKeyController.text.trim();
+    final typed = _regionKeyController.text;
+    final german = _countryCode == 'DE';
 
     // Empty clears the region, which is a legitimate choice — it means
     // "show me everything". A key the preview below already marks as
     // unknown is refused too: stored, it hid the warnings for the own
     // district and state (#349).
-    final problem = _countryCode == 'DE'
-        ? regionKeyProblem(
-            region,
-            l10n: AppLocalizations.of(context)!,
-          )
+    final problem = german
+        ? regionKeyProblem(typed, l10n: AppLocalizations.of(context)!)
         : null;
     if (problem != null) {
       setState(() => _error = problem);
       return;
     }
+
+    // What is stored is the district (#433), the one part of any key the
+    // warnings go by. A stored key of the same district stays as it was,
+    // so saving without a change changes nothing.
+    final stored = widget.profile.regionKey;
+    final district = german ? readRegionKey(typed).district : null;
+    final region = district == null
+        ? typed.trim()
+        : (stored != null && districtKeyBeingTyped(stored) == district
+              ? stored
+              : district);
 
     await ref
         .read(householdProfileProvider.notifier)
@@ -159,23 +170,14 @@ class _EditRegionDialogState extends ConsumerState<_EditRegionDialog> {
             ),
             if (_countryCode == 'DE') ...[
               const SizedBox(height: 16),
-              TextField(
+              RegionKeyField(
                 controller: _regionKeyController,
-                decoration: InputDecoration(
-                  labelText: l10n.regionKeyLabel,
-                  helperText: l10n.regionKeyHelper,
-                  errorText: _error,
-                ),
-                keyboardType: TextInputType.number,
-                // Rebuilds so the name below the field follows what is
-                // being typed: the point of showing it at all is that the
-                // person can see they have the right place before saving.
-                onChanged: (_) => setState(() => _error = null),
-              ),
-              const SizedBox(height: 8),
-              RegionKeyPreview(
-                regionKey: _regionKeyController.text.trim(),
-                l10n: l10n,
+                labelText: l10n.regionKeyLabel,
+                helperText: l10n.regionKeyHelper,
+                errorText: _error,
+                onChanged: (_) {
+                  if (_error != null) setState(() => _error = null);
+                },
               ),
             ],
           ],
@@ -187,50 +189,6 @@ class _EditRegionDialogState extends ConsumerState<_EditRegionDialog> {
           child: Text(l10n.cancelButton),
         ),
         FilledButton(onPressed: _save, child: Text(l10n.saveButton)),
-      ],
-    );
-  }
-}
-
-/// What the key in the field currently names.
-class RegionKeyPreview extends ConsumerWidget {
-  const RegionKeyPreview({
-    super.key,
-    required this.regionKey,
-    required this.l10n,
-  });
-
-  final String regionKey;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (regionKey.isEmpty) return const SizedBox.shrink();
-
-    final theme = Theme.of(context);
-    final described = describeRegionKey(
-      ref.watch(dwdAreasProvider).value,
-      regionKey,
-    );
-
-    return Row(
-      children: [
-        Icon(
-          described == null ? Icons.help_outline : Icons.place_outlined,
-          size: 18,
-          color: described == null
-              ? theme.colorScheme.error
-              : theme.colorScheme.primary,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            described ?? l10n.settingsRegionUnknownKey,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: described == null ? theme.colorScheme.error : null,
-            ),
-          ),
-        ),
       ],
     );
   }

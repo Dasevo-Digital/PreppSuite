@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../model/household_profile.dart';
-import '../../settings/presentation/my_region_card.dart';
+import '../../settings/presentation/region_key_field.dart';
 import '../../warnings/application/dwd_areas_provider.dart';
+import '../../warnings/application/region_key_input.dart';
 import '../application/household_providers.dart';
 import '../application/warning_feed_countries.dart';
 import 'count_tile.dart';
@@ -72,13 +73,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
 
-    final region = _regionController.text.trim();
+    // The district (#433): whatever form the key was typed in, the first
+    // five digits are all the warnings go by.
+    final region = _countryCode == 'DE'
+        ? readRegionKey(_regionController.text).district
+        : null;
     final profile = await ref
         .read(householdProfileProvider.notifier)
         .create(
           name: _nameController.text.trim(),
           countryCode: _countryCode,
-          regionKey: region.isEmpty ? null : region,
+          regionKey: region,
           personCount: _personCount,
           children: _children,
           dogs: _dogs,
@@ -151,25 +156,14 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     // asking an Austrian household for one would be noise.
                     if (isGerman) ...[
                       const SizedBox(height: 16),
-                      TextFormField(
+                      // A postcode typed here used to be stored as it was
+                      // and hid the warnings for the own district (#349).
+                      RegionKeyField(
                         controller: _regionController,
-                        decoration: InputDecoration(
-                          labelText: l10n.regionKeyLabel,
-                          helperText: l10n.regionKeyHelper,
-                        ),
-                        keyboardType: TextInputType.number,
-                        // A postcode typed here used to be stored as it was
-                        // and hid the warnings for the own district (#349).
-                        validator: (value) => regionKeyProblem(
-                          (value ?? '').trim(),
-                          l10n: l10n,
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: 8),
-                      RegionKeyPreview(
-                        regionKey: _regionController.text.trim(),
-                        l10n: l10n,
+                        labelText: l10n.regionKeyLabel,
+                        helperText: l10n.regionKeyHelper,
+                        validator: (value) =>
+                            regionKeyProblem(value ?? '', l10n: l10n),
                       ),
                     ],
                     const SizedBox(height: 24),

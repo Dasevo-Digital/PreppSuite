@@ -162,7 +162,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get regionKeyHelper =>
-      'Germany only, for more precise warnings. Not a postcode.';
+      'Germany only, for more precise warnings. 5, 8 or 12 digits, not a postcode.';
 
   @override
   String get regionKeyUnknown =>
@@ -1352,15 +1352,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRegionTypeBundesland => 'State (Bundesland)';
 
   @override
-  String get settingsKreisSchluesselLabel =>
-      'District key (Kreisschlüssel, 5 digits)';
-
-  @override
-  String get settingsKreisSchluesselInvalid => 'Enter a 5-digit district key.';
+  String get settingsKreisSchluesselLabel => 'Regional key';
 
   @override
   String get settingsKreisSchluesselHelper =>
-      'Five digits, e.g. 03241 for the Hannover region.';
+      '5, 8 or 12 digits, e.g. 03241 for the Hannover region.';
 
   @override
   String get settingsBundeslandLabel => 'Federal state';
@@ -4799,7 +4795,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRegionKeyInvalid =>
-      'Enter five or twelve digits (for example 03101).';
+      'A regional key has 5, 8 or 12 digits, for example 03101.';
 
   @override
   String get shelterOverpassBusyMessage =>

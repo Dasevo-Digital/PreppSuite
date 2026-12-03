@@ -161,7 +161,7 @@ Stadt Worms;07319;RP
     await tester.tap(find.text('Speichern'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('fünf oder zwölf Ziffern'), findsOneWidget);
+    expect(find.textContaining('5, 8 oder 12 Ziffern'), findsOneWidget);
   });
 
   testWidgets('the name follows the field while it is being typed', (
