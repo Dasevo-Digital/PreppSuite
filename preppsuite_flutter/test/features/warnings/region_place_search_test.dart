@@ -52,6 +52,12 @@ void main() {
     });
   });
 
+  test('a town in a Region is shown in the Region, not in another town', () {
+    final hannover = named(search.search('Hannover'), 'Stadt Hannover');
+    expect(hannover?.districtKey, '03241');
+    expect(hannover?.area, 'Region Hannover · Niedersachsen');
+  });
+
   test('a Berlin Ortsteil leads to Berlin, however it is written', () {
     for (final query in [
       'Adlershof',

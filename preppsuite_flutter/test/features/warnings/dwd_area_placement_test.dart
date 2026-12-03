@@ -156,6 +156,15 @@ Stadt Neustadt;09573;BY
       expect(real.describeDistrict('07232')?.name, 'Eifelkreis Bitburg-Prüm');
       expect(real.describeDistrict('09184')?.name, 'Kreis München');
       expect(real.describeDistrict('11000')?.name, 'Stadt Berlin');
+      // The three regions, which have no "Kreis" row either, and were
+      // named after their shortest town until #433: 03241 read "Stadt
+      // Lehrte".
+      expect(real.describeDistrict('03241')?.name, 'Region Hannover');
+      expect(real.describeDistrict('05334')?.name, 'StädteRegion Aachen');
+      expect(
+        real.describeDistrict('10041')?.name,
+        'Regionalverband Saarbrücken',
+      );
 
       expect(real.describeDistrict('03101')?.state, 'NI');
       expect(real.describeDistrict('07319')?.state, 'RP');

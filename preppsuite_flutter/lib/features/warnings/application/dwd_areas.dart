@@ -110,9 +110,14 @@ class DwdAreas {
   /// district's own ("Kreis Borken", but also "Westerwaldkreis" and
   /// "Eifelkreis Bitburg-Prum", which is why this is a search and not a
   /// prefix); the shortest of those is the district and not a town in it.
-  /// Only a kreisfreie Stadt has no such name, and there "Stadt X" is the
-  /// district. Checked against all 401 districts in the table: 291 take
-  /// the first branch, 110 the second, none the third.
+  /// Three districts are regions instead, and their own name says so:
+  /// "Region Hannover", "StädteRegion Aachen", "Regionalverband
+  /// Saarbrücken". Until #433 they fell to the shortest town, and 03241
+  /// read as "Stadt Lehrte" -- in "Meine Region" and in every suggestion
+  /// for a town around Hannover. Only a kreisfreie Stadt has neither, and
+  /// there "Stadt X" is the district. Checked against all 401 districts in
+  /// the table: 291 take the first branch, 3 the second, 107 the third,
+  /// none the last.
   static String _districtNameFrom(List<String> names) {
     String? shortest(bool Function(String) accepts) {
       String? best;
@@ -128,9 +133,14 @@ class DwdAreas {
     }
 
     return shortest((name) => name.toLowerCase().contains('kreis')) ??
+        shortest(_regionalDistrict.hasMatch) ??
         shortest((name) => name.startsWith('Stadt ')) ??
         shortest((_) => true)!;
   }
+
+  static final _regionalDistrict = RegExp(
+    r'^(Region|StädteRegion|Regionalverband) ',
+  );
 
   /// The area behind a MeteoAlarm `areaDesc`, or null for a name the list
   /// does not know.
