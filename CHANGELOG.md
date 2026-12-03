@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.0.6 – 2026-12-03
+
 ### Warnorte und Regionalschlüssel
 
 - Der Regionalschlüssel lässt sich in allen drei Feldern (Einrichtung,
