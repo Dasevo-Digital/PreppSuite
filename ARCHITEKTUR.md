@@ -3952,6 +3952,19 @@ liegt nur im Speicher; ein Neustart beginnt ohne ihn.
 
 ## Conventions
 
+### Jede Änderung kommt sofort in CHANGELOG.md
+
+Wer eine Änderung auf `main` bringt, die man in der App bemerkt, schreibt
+sie im selben Zug unter „Unveröffentlicht“ in `CHANGELOG.md`: ein Satz, was
+sich für die Nutzer ändert, mit Issue-Nummer, nach Bereich gruppiert. Reine
+Werkzeug-, Test- und Doku-Arbeit kommt nicht hinein. Bei der Veröffentlichung
+wird der Abschnitt zu „<Fassung> – <Datum>“ (im selben Commit wie die
+Versionsnummer), darüber beginnt ein neuer, leerer „Unveröffentlicht“, und
+aus dem Abschnitt der Fassung entstehen der Release-Text und die Neuigkeiten
+für den App Store. `test/changelog_test.dart` verlangt, dass
+„Unveröffentlicht“ oben steht und die Fassung aus `pubspec.yaml` einen
+Abschnitt mit Datum hat.
+
 ### Document deadlines and offline checks
 
 Personal documents can carry an expiry date, a reminder date, the date of
