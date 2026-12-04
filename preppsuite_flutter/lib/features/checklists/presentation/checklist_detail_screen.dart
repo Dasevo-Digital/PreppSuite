@@ -43,13 +43,44 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
     super.dispose();
   }
 
-  void _addItem() {
+  Future<void> _addItem() async {
     final title = _newItemController.text.trim();
     if (title.isEmpty) return;
-    ref
-        .read(checklistControllerProvider(widget.householdId))
-        .addItem(templateClientId: widget.template.clientId, title: title);
+    // Emptied at once, so that Enter pressed twice is one line, and given
+    // back when the line was not stored rather than lost with the write --
+    // unless something new has been typed meanwhile.
     _newItemController.clear();
+    final stored = await _write(
+      () => ref
+          .read(checklistControllerProvider(widget.householdId))
+          .addItem(templateClientId: widget.template.clientId, title: title),
+    );
+    if (!stored && mounted && _newItemController.text.isEmpty) {
+      _newItemController.text = title;
+    }
+  }
+
+  /// Runs a write somebody asked for, and says so when it fails (#435).
+  ///
+  /// Adding and ticking were started and not waited for, linking and
+  /// deleting waited for with nothing to catch them: a database that
+  /// refused the line put it into the error log, and the list went on as
+  /// if it were stored. The messenger is taken before the write, because
+  /// the screen may have been closed by the time it fails, and the
+  /// message belongs on whatever is showing then.
+  Future<bool> _write(Future<void> Function() write) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await write();
+      return true;
+    } catch (error) {
+      Feel.failed();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(describeError(l10n, error))));
+      return false;
+    }
   }
 
   /// A list about food: the BLE's groups per person, which the
@@ -109,11 +140,15 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
                       value: complete,
                       onChanged: supplied
                           ? null
-                          : (_) {
+                          : (_) async {
                               // Packing a Notgepäck is one hand on the
-                              // phone and one in a cupboard.
-                              Feel.chose();
-                              controller.toggleItem(item);
+                              // phone and one in a cupboard. Felt once the
+                              // tick is stored, not before.
+                              if (await _write(
+                                () => controller.toggleItem(item),
+                              )) {
+                                Feel.chose();
+                              }
                             },
                       title: Text(
                         item.titleIn(language),
@@ -143,15 +178,17 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
                                 item.linkedInventoryItemId,
                                 l10n,
                               );
-                              if (id != null) {
-                                await controller.linkInventoryItem(
-                                  item,
-                                  id == _unlinkStock ? null : id,
+                              if (id != null && mounted) {
+                                await _write(
+                                  () => controller.linkInventoryItem(
+                                    item,
+                                    id == _unlinkStock ? null : id,
+                                  ),
                                 );
                               }
                               break;
                             case _ItemAction.delete:
-                              await controller.deleteItem(item);
+                              await _write(() => controller.deleteItem(item));
                               break;
                           }
                         },

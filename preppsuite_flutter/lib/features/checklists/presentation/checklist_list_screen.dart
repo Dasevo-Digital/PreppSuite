@@ -173,6 +173,8 @@ class ChecklistListScreen extends ConsumerWidget {
     final titleController = TextEditingController();
     var category = ChecklistCategory.custom;
     var kind = initialKind;
+    var saving = false;
+    final messenger = ScaffoldMessenger.of(context);
 
     await showDialog<void>(
       context: context,
@@ -233,18 +235,42 @@ class ChecklistListScreen extends ConsumerWidget {
               ),
             ),
             FilledButton(
-              onPressed: () {
-                final title = titleController.text.trim();
-                if (title.isEmpty) return;
-                ref
-                    .read(checklistControllerProvider(householdId))
-                    .createTemplate(
-                      title: title,
-                      category: category,
-                      kind: kind,
-                    );
-                Navigator.of(dialogContext).pop();
-              },
+              onPressed: saving
+                  ? null
+                  : () async {
+                      final title = titleController.text.trim();
+                      if (title.isEmpty) return;
+                      setState(() => saving = true);
+                      try {
+                        await ref
+                            .read(checklistControllerProvider(householdId))
+                            .createTemplate(
+                              title: title,
+                              category: category,
+                              kind: kind,
+                            );
+                      } catch (error) {
+                        // Closed only once the list is stored (#435). It
+                        // was closed at once, and a list the database
+                        // refused was simply not there afterwards; now
+                        // the dialog stays, with what was typed in it.
+                        Feel.failed();
+                        if (dialogContext.mounted) {
+                          setState(() => saving = false);
+                        }
+                        messenger
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(describeError(l10n, error)),
+                            ),
+                          );
+                        return;
+                      }
+                      if (dialogContext.mounted) {
+                        Navigator.of(dialogContext).pop();
+                      }
+                    },
               child: Text(l10n.createButton),
             ),
           ],
@@ -423,18 +449,35 @@ class _TemplateTile extends ConsumerWidget {
               ],
             ),
       trailing: PopupMenuButton<_TemplateAction>(
-        onSelected: (action) {
+        onSelected: (action) async {
           final controller = ref.read(
             checklistControllerProvider(householdId),
           );
-          switch (action) {
-            case _TemplateAction.duplicate:
-              controller.duplicateTemplate(template, languageCode: language);
-            case _TemplateAction.delete:
-              // No dialog and no undo behind this one: it happens on a
-              // menu tap and the list is simply gone.
-              Feel.removed();
-              controller.deleteTemplate(template);
+          // Taken before the write: a deleted list takes this row with it.
+          final messenger = ScaffoldMessenger.of(context);
+          try {
+            switch (action) {
+              case _TemplateAction.duplicate:
+                await controller.duplicateTemplate(
+                  template,
+                  languageCode: language,
+                );
+              case _TemplateAction.delete:
+                await controller.deleteTemplate(template);
+                // No dialog and no undo behind this one: it happens on a
+                // menu tap and the list is simply gone -- felt once it
+                // is, not before.
+                Feel.removed();
+            }
+          } catch (error) {
+            // Both were started and not waited for (#435): a refused
+            // write went into the error log and nowhere else.
+            Feel.failed();
+            messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(content: Text(describeError(l10n, error))),
+              );
           }
         },
         itemBuilder: (context) => [
