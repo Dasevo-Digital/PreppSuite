@@ -13,6 +13,40 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Warnungen
+
+- Wer in der Übersicht die Zahl der Erwachsenen, Kinder oder Tiere
+  änderte, löste mit jedem Tipp einen vollständigen Warnabruf aus, und
+  mehrere liefen gleichzeitig. Jetzt ruft die App nur neu ab, wenn sich
+  Land, eigene Region oder ein weiterer Ort ändert (#452).
+
+### Speichern und Fehlermeldungen
+
+- Scheitert das Speichern, sagt die App es jetzt auf dem Bildschirm, statt
+  so zu tun, als sei alles gesichert: in den Checklisten (Zeile hinzufügen,
+  abhaken, neue Liste, kopieren, löschen), in der Nachbarschaft (löschen,
+  rückgängig, übernehmen), in den eigenen Dokumenten (entfernen, neu
+  durchsuchen, Ordner und Vorschläge übernehmen, Suchindex leeren), im
+  Vorsorgeplan, bei der Wahl der Artikelanzeige und der Kartenquelle (#435).
+- Die Nachbarschaft meldet „gelöscht“ erst, wenn das Angebot wirklich
+  gelöscht ist (#435).
+- Ein Dokument, dessen Durchsuchen scheitert, bleibt nicht mehr dauerhaft
+  auf „wird durchsucht“ stehen, und ein gescheiterter Ordnerimport hält
+  seine Fortschrittsanzeige nicht mehr fest (#435).
+- Der Vorsorgeplan springt nach einem gescheiterten Speichern auf den
+  gespeicherten Stand zurück; eine neue Checkliste schließt ihren Dialog
+  erst, wenn sie gespeichert ist (#435).
+
+### Nach dem Schließen eines Bildschirms
+
+- Wurde ein Bildschirm geschlossen, während er noch speicherte, konnte die
+  App an mehreren Stellen einen Fehler werfen oder einen alten Stand
+  behalten: Treffpunkte auf der Karte folgen jetzt dem gespeicherten
+  Haushaltsplan, ein importiertes oder entferntes Erste-Hilfe-Videopaket
+  und eine gewählte Kartenquelle kommen im Rest der App an (#436).
+- Die Tageskopie der Datenbank wird zurückgespielt, auch wenn ihr Angebot
+  währenddessen neu aufgebaut wird; vorher scheiterte das still (#436).
+
 ## 3.0.6 – 2026-12-03
 
 ### Warnorte und Regionalschlüssel
