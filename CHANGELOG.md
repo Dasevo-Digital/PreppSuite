@@ -25,9 +25,13 @@ stehen bei den Releases auf GitHub.
 - Scheitert das Speichern, sagt die App es jetzt auf dem Bildschirm, statt
   so zu tun, als sei alles gesichert: in den Checklisten (Zeile hinzufügen,
   abhaken, neue Liste, kopieren, löschen), in der Nachbarschaft (löschen,
-  rückgängig, übernehmen), in den eigenen Dokumenten (entfernen, neu
-  durchsuchen, Ordner und Vorschläge übernehmen, Suchindex leeren), im
-  Vorsorgeplan, bei der Wahl der Artikelanzeige und der Kartenquelle (#435).
+  rückgängig, übernehmen), in den eigenen Dokumenten (hinzufügen,
+  entfernen, neu durchsuchen, Ordner und Vorschläge übernehmen oder
+  verwerfen, Suchindex leeren), im Vorsorgeplan, beim Hinzufügen eines
+  Wissensarchivs, bei der Wahl der Artikelanzeige und der Kartenquelle
+  (#435).
+- „Kopiert.“ unter „Meine Position“ erscheint erst, wenn das System die
+  Koordinaten wirklich in die Zwischenablage übernommen hat (#435).
 - Die Nachbarschaft meldet „gelöscht“ erst, wenn das Angebot wirklich
   gelöscht ist (#435).
 - Ein Dokument, dessen Durchsuchen scheitert, bleibt nicht mehr dauerhaft
