@@ -22,10 +22,11 @@ class WarningBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Keeps the warning poll alive for as long as any screen is showing
-    // (this widget lives above all tabs in HomeShell). Keyed by the whole
-    // household rather than its id: the poll needs the country and the
-    // region to know what to fetch.
-    ref.watch(warningSyncControllerProvider(profile));
+    // (this widget lives above all tabs in HomeShell). Keyed by what the
+    // household follows rather than its id: the poll needs the country
+    // and the regions to know what to fetch, and a new person in the
+    // household is no reason to fetch again (#452).
+    ref.watch(warningSyncControllerProvider(profile.warningFilter));
     final l10n = AppLocalizations.of(context)!;
     final warningsAsync = ref.watch(activeWarningsProvider);
 

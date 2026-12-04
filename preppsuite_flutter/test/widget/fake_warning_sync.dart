@@ -11,7 +11,7 @@ import 'package:preppsuite_flutter/features/warnings/application/warning_sync_co
 /// for a run that failed with [error].
 class FakeWarningSync extends WarningSyncController {
   FakeWarningSync(
-    super.profile, {
+    super.filter, {
     this.result = const WarningPollResult(
       fetched: 0,
       newsworthy: [],

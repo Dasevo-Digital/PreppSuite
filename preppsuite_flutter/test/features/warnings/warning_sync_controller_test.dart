@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/app_database_providers.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_freshness.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_service.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_sync_controller.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
@@ -24,6 +25,9 @@ class _CountingPoll extends WarningPollService {
   /// The district each poll asked for, in order.
   final asked = <String?>[];
 
+  /// The followed districts each poll asked for, in order.
+  final askedExtra = <List<String>>[];
+
   @override
   Future<WarningPollResult> poll({
     required String countryCode,
@@ -32,6 +36,7 @@ class _CountingPoll extends WarningPollService {
   }) async {
     polls++;
     asked.add(kreisSchluessel);
+    askedExtra.add(extraKreisSchluessel.toList());
     await gate?.future;
     return const WarningPollResult(
       fetched: 0,
@@ -58,7 +63,7 @@ void main() {
       ],
     );
     final keepAlive = container.listen(
-      warningSyncControllerProvider(profile),
+      warningSyncControllerProvider(profile.warningFilter),
       (_, _) {},
     );
 
@@ -89,18 +94,20 @@ void main() {
       ],
     );
     final keepAlive = container.listen(
-      warningSyncControllerProvider(profile),
+      warningSyncControllerProvider(profile.warningFilter),
       (_, _) {},
     );
     await tester.pump();
     expect(service.polls, 1);
     expect(
-      container.read(warningSyncControllerProvider(profile)).isLoading,
+      container
+          .read(warningSyncControllerProvider(profile.warningFilter))
+          .isLoading,
       isTrue,
     );
 
     final controller = container.read(
-      warningSyncControllerProvider(profile).notifier,
+      warningSyncControllerProvider(profile.warningFilter).notifier,
     );
     final first = controller.syncNow();
     final second = controller.syncNow();
@@ -111,7 +118,9 @@ void main() {
     expect(results.every((r) => r?.complete == true), isTrue);
     expect(service.polls, 1);
     expect(
-      container.read(warningSyncControllerProvider(profile)).hasValue,
+      container
+          .read(warningSyncControllerProvider(profile.warningFilter))
+          .hasValue,
       isTrue,
     );
 
@@ -162,7 +171,7 @@ void main() {
         ],
       );
       final keepAlive = container.listen(
-        warningSyncControllerProvider(profile),
+        warningSyncControllerProvider(profile.warningFilter),
         (_, _) {},
       );
       await tester.pump();
@@ -196,7 +205,7 @@ void main() {
         ],
       );
       final keepAlive = container.listen(
-        warningSyncControllerProvider(profile),
+        warningSyncControllerProvider(profile.warningFilter),
         (_, _) {},
       );
       final status = container.listen(warningPollStatusProvider, (_, _) {});
@@ -252,14 +261,14 @@ void main() {
     );
 
     final before = container.listen(
-      warningSyncControllerProvider(braunschweig),
+      warningSyncControllerProvider(braunschweig.warningFilter),
       (_, _) {},
     );
     await tester.pump();
     // The shell now shows the new profile and lets go of the old one.
     before.close();
     final after = container.listen(
-      warningSyncControllerProvider(muenchen),
+      warningSyncControllerProvider(muenchen.warningFilter),
       (_, _) {},
     );
     await tester.pump();
@@ -280,5 +289,174 @@ void main() {
     after.close();
     container.dispose();
     await database.close();
+  });
+
+  group('what is a new key (#452)', () {
+    /// Braunschweig, with Wolfsburg followed.
+    const household = HouseholdProfile(
+      id: 'h',
+      name: 'Zuhause',
+      countryCode: 'DE',
+      regionKey: '031010000000',
+      personCount: 2,
+      extraRegions: [
+        WarningRegion(
+          kind: WarningRegionKind.kreis,
+          value: '03103',
+          label: 'Oma',
+        ),
+      ],
+    );
+
+    ProviderContainer containerFor(
+      AppDatabase database,
+      WarningPollService service,
+    ) => ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        warningPollServiceProvider.overrideWithValue(service),
+      ],
+    );
+
+    testWidgets('another person or pet is the same controller, and no '
+        'second poll', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      // The first poll is still out while the counts are tapped, as a
+      // full poll over a slow connection is.
+      final service = _CountingPoll(database)..gate = Completer<void>();
+      final container = containerFor(database, service);
+
+      var shown = container.listen(
+        warningSyncControllerProvider(household.warningFilter),
+        (_, _) {},
+      );
+      await tester.pump();
+      expect(service.polls, 1);
+      final controller = container.read(
+        warningSyncControllerProvider(household.warningFilter).notifier,
+      );
+
+      // What the household overview's plus buttons save, one after the
+      // other. Each is a new profile; the last one is read back from
+      // storage, so not even the followed place is the same object.
+      final taps = [
+        household.copyWith(personCount: 3),
+        household.copyWith(personCount: 3, children: 1),
+        household.copyWith(personCount: 3, children: 1, dogs: 1),
+        HouseholdProfile.fromJson(
+          household
+              .copyWith(personCount: 3, children: 1, dogs: 1, cats: 2)
+              .toJson(),
+        )!,
+      ];
+      for (final next in taps) {
+        // The banner watches the new key before it lets go of the old.
+        final following = container.listen(
+          warningSyncControllerProvider(next.warningFilter),
+          (_, _) {},
+        );
+        shown.close();
+        shown = following;
+        await tester.pump();
+        expect(
+          container.read(
+            warningSyncControllerProvider(next.warningFilter).notifier,
+          ),
+          same(controller),
+        );
+      }
+      expect(service.polls, 1, reason: 'one poll, not one more for each tap');
+
+      service.gate!.complete();
+      await tester.pump();
+      service.gate = null;
+      expect(service.polls, 1);
+      // The one controller keeps its rhythm.
+      await tester.pump(warningForegroundPollInterval);
+      expect(service.polls, 2);
+
+      shown.close();
+      container.dispose();
+      await database.close();
+    });
+
+    for (final (change, changed, own, followed) in [
+      (
+        'another own region',
+        household.copyWith(regionKey: '091620000000'),
+        '09162',
+        ['03103'],
+      ),
+      (
+        'another place to follow',
+        household.copyWith(
+          extraRegions: [
+            ...household.extraRegions,
+            const WarningRegion(
+              kind: WarningRegionKind.kreis,
+              value: '03157',
+              label: 'Arbeit',
+            ),
+          ],
+        ),
+        '03101',
+        ['03103', '03157'],
+      ),
+    ]) {
+      testWidgets('$change is a new controller that polls once, and the old '
+          'one is gone', (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final database = AppDatabase.forTesting(NativeDatabase.memory());
+        final service = _CountingPoll(database);
+        final container = containerFor(database, service);
+
+        final before = container.listen(
+          warningSyncControllerProvider(household.warningFilter),
+          (_, _) {},
+        );
+        await tester.pump();
+        expect(service.polls, 1);
+        final old = container.read(
+          warningSyncControllerProvider(household.warningFilter).notifier,
+        );
+
+        final after = container.listen(
+          warningSyncControllerProvider(changed.warningFilter),
+          (_, _) {},
+        );
+        before.close();
+        await tester.pump();
+
+        expect(service.polls, 2, reason: 'the new key polls at once');
+        expect(service.asked.last, own);
+        expect(service.askedExtra.last, followed);
+        expect(
+          container.read(
+            warningSyncControllerProvider(changed.warningFilter).notifier,
+          ),
+          isNot(same(old)),
+        );
+        // Riverpod lets go of a key nobody watches on a timer of its own.
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(
+          container.exists(
+            warningSyncControllerProvider(household.warningFilter),
+          ),
+          isFalse,
+          reason: 'the old controller is disposed',
+        );
+
+        // And its timer with it: only the new one polls.
+        await tester.pump(warningForegroundPollInterval);
+        await tester.pump();
+        expect(service.polls, 3);
+        expect(service.asked.last, own);
+
+        after.close();
+        container.dispose();
+        await database.close();
+      });
+    }
   });
 }

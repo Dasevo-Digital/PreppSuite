@@ -89,11 +89,13 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
   Future<void> _refresh() async {
     final l10n = AppLocalizations.of(context)!;
     final controller = ref.read(
-      warningSyncControllerProvider(profile).notifier,
+      warningSyncControllerProvider(profile.warningFilter).notifier,
     );
     final result = await controller.syncNow();
     if (!mounted) return;
-    final error = ref.read(warningSyncControllerProvider(profile)).error;
+    final error = ref
+        .read(warningSyncControllerProvider(profile.warningFilter))
+        .error;
     final message = result == null
         ? l10n.warningsRefreshFailed(
             error == null ? '' : describeError(l10n, error),
@@ -111,7 +113,7 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
     final l10n = AppLocalizations.of(context)!;
     final warningsAsync = ref.watch(allWarningsProvider);
     final fetching = ref
-        .watch(warningSyncControllerProvider(profile))
+        .watch(warningSyncControllerProvider(profile.warningFilter))
         .isLoading;
 
     return Scaffold(
@@ -216,7 +218,10 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
             freshness: fresh.freshness,
             at: fresh.at,
             now: clock,
-            onRetry: ref.watch(warningSyncControllerProvider(profile)).isLoading
+            onRetry:
+                ref
+                    .watch(warningSyncControllerProvider(profile.warningFilter))
+                    .isLoading
                 ? null
                 : _refresh,
           );

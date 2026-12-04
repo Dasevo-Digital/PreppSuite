@@ -111,6 +111,33 @@ class WarningRegionFilter {
 
   final List<WarningRegion> extraRegions;
 
+  /// Equal when the same country, own key and followed places are asked
+  /// for, the places in the same order.
+  ///
+  /// A place counts by [WarningRegion.kind] and [WarningRegion.value], as
+  /// in its own `==`: its name is only shown, never asked for.
+  ///
+  /// This is the key of `warningSyncControllerProvider`, which says why
+  /// (#452).
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! WarningRegionFilter ||
+        other.countryCode != countryCode ||
+        other.ownRegionKey != ownRegionKey ||
+        other.extraRegions.length != extraRegions.length) {
+      return false;
+    }
+    for (var i = 0; i < extraRegions.length; i++) {
+      if (other.extraRegions[i] != extraRegions[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(countryCode, ownRegionKey, Object.hashAll(extraRegions));
+
   /// Whether the device has said anything about where it is. When it has
   /// not, every warning in the country is shown — the safe reading for a
   /// civil-protection alert.

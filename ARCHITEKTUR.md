@@ -574,12 +574,17 @@ backup check, the last warning poll and the places as they were at its
 first opening (#241), and a language list that failed once left the
 Kiwix library's language field dead (#242).
 
-A provider family keyed by an object that every change replaces -- the
-household profile -- is `autoDispose`. Kept alive, every old key goes on
-running: `warningSyncControllerProvider` kept one controller per profile
-the run had seen, each with its fifteen-minute timer, polling the old
-region, writing it back for the background worker and announcing its
-warnings (#249).
+A provider family whose key changes with what it works on is
+`autoDispose`. Kept alive, every old key goes on running:
+`warningSyncControllerProvider` kept one controller per profile the run
+had seen, each with its fifteen-minute timer, polling the old region,
+writing it back for the background worker and announcing its warnings
+(#249). And the key is only what the provider needs, compared by value.
+Keyed by the household profile, which compares by identity, every tap on
+the number of adults, children or pets was a new controller and a full
+poll beside the one still running (#452). It is keyed by
+`profile.warningFilter`: a new country, region or followed place is a
+new key, a new count or a renamed place is not.
 
 A provider that depends on the download folder watches
 `downloadFolderProvider`, which the settings card invalidates when the

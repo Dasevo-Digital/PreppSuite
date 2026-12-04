@@ -19,7 +19,7 @@ import 'package:preppsuite_flutter/model/household_profile.dart';
 /// showing. A widget test has no network and wants none, so the poll is
 /// replaced by a notifier that schedules nothing.
 class _IdleSync extends WarningSyncController {
-  _IdleSync(super.profile);
+  _IdleSync(super.filter);
 
   @override
   AsyncValue<void> build() => const AsyncData(null);

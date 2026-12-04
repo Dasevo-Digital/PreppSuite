@@ -5,6 +5,7 @@ import 'package:preppsuite_flutter/features/warnings/application/warning_freshne
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_service.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_status_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_providers.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
 import 'package:preppsuite_flutter/features/warnings/presentation/warning_list_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
@@ -47,7 +48,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester,
     WarningPollStatus status, {
-    FakeWarningSync Function(HouseholdProfile profile) sync =
+    FakeWarningSync Function(WarningRegionFilter filter) sync =
         FakeWarningSync.new,
   }) async {
     await tester.pumpWidget(
@@ -132,7 +133,7 @@ void main() {
       sourceComplete: {'bbk': now.subtract(const Duration(minutes: 10))},
     );
     FakeWarningSync? fake;
-    FakeWarningSync Function(HouseholdProfile) remembering({
+    FakeWarningSync Function(WarningRegionFilter) remembering({
       WarningPollResult? result = const WarningPollResult(
         fetched: 3,
         newsworthy: [],
@@ -141,8 +142,8 @@ void main() {
       ),
       Object? error,
     }) =>
-        (profile) =>
-            fake = FakeWarningSync(profile, result: result, error: error);
+        (filter) =>
+            fake = FakeWarningSync(filter, result: result, error: error);
 
     testWidgets('the button fetches and says so', (tester) async {
       await pump(tester, current, sync: remembering());

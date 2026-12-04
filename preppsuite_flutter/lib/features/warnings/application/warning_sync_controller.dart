@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../model/household_profile.dart';
-
 import '../../../core/app_database_providers.dart';
 import '../../../core/app_language.dart';
 import '../../../core/notification_service.dart';
@@ -41,9 +39,10 @@ const warningForegroundPollInterval = Duration(minutes: 15);
 /// asks every [warningForegroundPollInterval], and [syncNow] is what the
 /// warnings screen's button calls (#178).
 class WarningSyncController extends Notifier<AsyncValue<void>> {
-  WarningSyncController(this.profile);
+  WarningSyncController(this.filter);
 
-  final HouseholdProfile profile;
+  /// What the household follows, and all this needs of it.
+  final WarningRegionFilter filter;
 
   Future<WarningPollResult?>? _running;
 
@@ -116,7 +115,6 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
   Future<WarningPollResult?> _poll() async {
     if (ref.mounted) state = const AsyncLoading();
     try {
-      final filter = _currentFilter();
       // Written on every pass, so the background isolate — which cannot
       // ask anyone anything — always polls for the region the user most
       // recently had.
@@ -151,8 +149,6 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
       }
     }
   }
-
-  WarningRegionFilter _currentFilter() => profile.warningFilter;
 
   /// Announces only warnings that concern this household's region — the
   /// same relevance rule the list view sorts by, and the same one the
@@ -192,16 +188,24 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
   }
 }
 
-/// Keyed by the household as it is now, and disposed with it.
+/// Keyed by what the household follows (`profile.warningFilter`), and
+/// disposed with it.
 ///
-/// Every change to the household -- the region, another place to watch,
-/// one more person -- is a new profile and so a new key. Kept alive, the
-/// controller for the old key went on running its timer: it polled the
-/// old region every fifteen minutes, wrote it back into
-/// [WarningRegionStore] for the background worker and announced that
-/// region's warnings, one more poller for every change (#249). Disposed,
-/// its timer ends with it, and the new key polls the new region at once.
+/// Another country or region, or a place to watch added or taken away,
+/// is a new filter and so a new key. Kept alive, the controller for the
+/// old key went on running its timer: it polled the old region every
+/// fifteen minutes, wrote it back into [WarningRegionStore] for the
+/// background worker and announced that region's warnings, one more
+/// poller for every change (#249). Disposed, its timer ends with it, and
+/// the new key polls the new region at once.
+///
+/// Nothing else is a new key. It used to be the whole household profile,
+/// which compares by identity: every tap on the number of adults,
+/// children, dogs or cats was a new profile, so a new controller that
+/// polled at once while the old one's poll ran on, and three taps were
+/// three full polls at the same time (#452). The filter compares by value
+/// and holds none of that, nor a place's name.
 final warningSyncControllerProvider = NotifierProvider.autoDispose
-    .family<WarningSyncController, AsyncValue<void>, HouseholdProfile>(
+    .family<WarningSyncController, AsyncValue<void>, WarningRegionFilter>(
       WarningSyncController.new,
     );
