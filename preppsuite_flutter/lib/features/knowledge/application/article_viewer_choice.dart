@@ -42,8 +42,32 @@ class ArticleViewerChoiceStore {
     return ArticleViewerChoice.systemWindow;
   }
 
+  /// Throws when the system does not keep [choice] (#435).
+  ///
+  /// `setString` answers a refused write with `false`, not an error, and
+  /// that went unnoticed: the card showed a choice that was gone at the
+  /// next start. The value it put in its cache beforehand is dropped as
+  /// well, or this run would go on opening articles the unkept way.
   Future<void> save(ArticleViewerChoice choice) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, choice.name);
+    final bool kept;
+    try {
+      kept = await prefs.setString(_key, choice.name);
+    } catch (_) {
+      await _forgetUnkept(prefs);
+      rethrow;
+    }
+    if (!kept) {
+      await _forgetUnkept(prefs);
+      throw StateError('The article viewer choice was not stored.');
+    }
+  }
+
+  static Future<void> _forgetUnkept(SharedPreferences prefs) async {
+    try {
+      await prefs.reload();
+    } catch (_) {
+      // The write's own failure is the one to report.
+    }
   }
 }

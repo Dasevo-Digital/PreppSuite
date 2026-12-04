@@ -114,6 +114,28 @@ void main() {
     expect(group.groupValue, ArticleViewerChoice.systemWindow);
   });
 
+  testWidgets('so is one the system turns down without an error', (
+    tester,
+  ) async {
+    // `setString` answers such a write with false, and nothing read the
+    // answer: the choice looked kept, and was gone at the next start.
+    await show(tester);
+    SharedPreferencesStorePlatform.instance = _TurnedDown();
+
+    await tester.tap(find.text('In der App'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('unerwarteter Fehler'), findsOneWidget);
+    final group = tester.widget<RadioGroup<ArticleViewerChoice>>(
+      find.byType(RadioGroup<ArticleViewerChoice>),
+    );
+    expect(group.groupValue, ArticleViewerChoice.systemWindow);
+    expect(
+      await const ArticleViewerChoiceStore().load(),
+      ArticleViewerChoice.systemWindow,
+    );
+  });
+
   testWidgets('it says the fallback holds whatever is chosen', (tester) async {
     await show(tester);
 
@@ -136,4 +158,12 @@ class _RefusedWrite extends InMemorySharedPreferencesStore {
   @override
   Future<bool> setValue(String type, String key, Object value) async =>
       throw PlatformException(code: 'write-failed');
+}
+
+/// Preferences that turn a write down the quiet way, by answering false.
+class _TurnedDown extends InMemorySharedPreferencesStore {
+  _TurnedDown() : super.empty();
+
+  @override
+  Future<bool> setValue(String type, String key, Object value) async => false;
 }
