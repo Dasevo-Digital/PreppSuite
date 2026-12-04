@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/article_viewer_choice.dart';
 import 'package:preppsuite_flutter/features/settings/presentation/article_viewer_card.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'accessibility.dart';
 
@@ -94,6 +96,24 @@ void main() {
     );
   });
 
+  testWidgets('a choice the system will not store is said, and not shown '
+      'as made (#435)', (tester) async {
+    // The write was started and not waited for: a refused one went into
+    // the error log, and the card showed a choice the next article would
+    // not follow.
+    await show(tester);
+    SharedPreferencesStorePlatform.instance = _RefusedWrite();
+
+    await tester.tap(find.text('In der App'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Das System hat das abgelehnt'), findsOneWidget);
+    final group = tester.widget<RadioGroup<ArticleViewerChoice>>(
+      find.byType(RadioGroup<ArticleViewerChoice>),
+    );
+    expect(group.groupValue, ArticleViewerChoice.systemWindow);
+  });
+
   testWidgets('it says the fallback holds whatever is chosen', (tester) async {
     await show(tester);
 
@@ -107,4 +127,13 @@ void main() {
 
     await expectAccessible(tester);
   });
+}
+
+/// Preferences whose writes fail the way a platform channel fails.
+class _RefusedWrite extends InMemorySharedPreferencesStore {
+  _RefusedWrite() : super.empty();
+
+  @override
+  Future<bool> setValue(String type, String key, Object value) async =>
+      throw PlatformException(code: 'write-failed');
 }

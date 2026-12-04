@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/error_text.dart';
+import '../../../core/feel.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../knowledge/application/article_viewer_choice.dart';
 
@@ -33,6 +35,9 @@ class ArticleViewerCard extends StatefulWidget {
 class _ArticleViewerCardState extends State<ArticleViewerCard> {
   ArticleViewerChoice? _choice;
 
+  /// What the store holds, as far as this card knows.
+  ArticleViewerChoice? _stored;
+
   @override
   void initState() {
     super.initState();
@@ -41,12 +46,29 @@ class _ArticleViewerCardState extends State<ArticleViewerCard> {
 
   Future<void> _restore() async {
     final choice = await widget.store.load();
+    _stored = choice;
     if (mounted) setState(() => _choice = choice);
   }
 
+  /// Shows [choice] at once and stores it; a choice the store refuses is
+  /// said, and the card goes back to what is stored (#435). The write was
+  /// started and not waited for, and a refused one left the card showing a
+  /// choice the next article would not follow.
   Future<void> _choose(ArticleViewerChoice choice) async {
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _choice = choice);
-    await widget.store.save(choice);
+    try {
+      await widget.store.save(choice);
+      _stored = choice;
+    } catch (error) {
+      Feel.failed();
+      if (mounted && _choice == choice) setState(() => _choice = _stored);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(describeError(widget.l10n, error))),
+        );
+    }
   }
 
   @override
@@ -74,8 +96,8 @@ class _ArticleViewerCardState extends State<ArticleViewerCard> {
               // a segment has room for two words.
               RadioGroup<ArticleViewerChoice>(
                 groupValue: choice,
-                onChanged: (picked) {
-                  if (picked != null) _choose(picked);
+                onChanged: (picked) async {
+                  if (picked != null) await _choose(picked);
                 },
                 child: Column(
                   children: [
