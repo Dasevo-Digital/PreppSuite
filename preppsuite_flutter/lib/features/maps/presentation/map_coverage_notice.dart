@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/error_text.dart';
+import '../../../core/feel.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/map_source_preference.dart';
 import '../application/offline_map_coverage.dart';
@@ -99,6 +101,26 @@ class _MapCoverageNoticeState extends ConsumerState<MapCoverageNotice> {
     }
   }
 
+  /// Switches the map to [preference], and says so when the choice cannot
+  /// be kept (#435).
+  ///
+  /// The write was started and not waited for, and a refused one reached
+  /// only the error log. The map has switched either way -- that is what
+  /// was asked for, and it is on the screen; what failed is keeping it for
+  /// the next start, and the message is about that.
+  Future<void> _use(MapSourcePreference preference) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(mapSourceProvider.notifier).use(preference);
+    } catch (error) {
+      Feel.failed();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(describeError(l10n, error))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -119,9 +141,7 @@ class _MapCoverageNoticeState extends ConsumerState<MapCoverageNotice> {
             ? l10n.mapCoverageMissing
             : l10n.mapCoverageIncomplete(coverage.present, coverage.total),
         action: l10n.mapCoverageUseOnline,
-        onAction: () => ref
-            .read(mapSourceProvider.notifier)
-            .use(MapSourcePreference.online),
+        onAction: () => _use(MapSourcePreference.online),
       );
     }
 
@@ -131,9 +151,9 @@ class _MapCoverageNoticeState extends ConsumerState<MapCoverageNotice> {
       // Only where there is something to switch to. An offer that does
       // nothing is worse than no offer.
       action: hasArchive ? l10n.mapCoverageUseOffline : null,
-      onAction: () {
+      onAction: () async {
         onlineTileFailures.clear();
-        ref.read(mapSourceProvider.notifier).use(MapSourcePreference.offline);
+        await _use(MapSourcePreference.offline);
       },
     );
   }
