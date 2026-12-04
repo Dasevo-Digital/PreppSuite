@@ -238,7 +238,7 @@ class _OfferTile extends ConsumerWidget {
               )
             : null,
         trailing: PopupMenuButton<_OfferAction>(
-          onSelected: (action) {
+          onSelected: (action) async {
             switch (action) {
               case _OfferAction.code:
                 NeighbourhoodScreen._push(
@@ -254,24 +254,42 @@ class _OfferTile extends ConsumerWidget {
                   ),
                 );
               case _OfferAction.delete:
-                // Gone from every device of the household, from one tap in
-                // a menu: so it can be taken back.
-                Feel.removed();
                 final controller = ref.read(
                   neighbourOfferControllerProvider(householdId),
                 );
-                controller.delete(row);
-                ScaffoldMessenger.of(context)
+                // Taken before the write: once the deletion is stored,
+                // the row and this context are gone from the list.
+                final messenger = ScaffoldMessenger.of(context);
+                void tell(SnackBar message) => messenger
                   ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.neighbourhoodDeleted),
-                      action: SnackBarAction(
-                        label: l10n.undoAction,
-                        onPressed: () => controller.restore(row),
-                      ),
+                  ..showSnackBar(message);
+                // "Gelöscht" only once it is (#435). It was said at once,
+                // while the write went on unwatched: an offer the database
+                // refused to delete was announced as gone and stayed.
+                Future<bool> stored(Future<void> Function() write) async {
+                  try {
+                    await write();
+                    return true;
+                  } catch (error) {
+                    Feel.failed();
+                    tell(SnackBar(content: Text(describeError(l10n, error))));
+                    return false;
+                  }
+                }
+
+                if (!await stored(() => controller.delete(row))) return;
+                // Gone from every device of the household, from one tap in
+                // a menu: so it can be taken back.
+                Feel.removed();
+                tell(
+                  SnackBar(
+                    content: Text(l10n.neighbourhoodDeleted),
+                    action: SnackBarAction(
+                      label: l10n.undoAction,
+                      onPressed: () => stored(() => controller.restore(row)),
                     ),
-                  );
+                  ),
+                );
             }
           },
           itemBuilder: (_) => [

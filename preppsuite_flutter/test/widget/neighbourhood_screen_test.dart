@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/app_database_providers.dart';
 import 'package:preppsuite_flutter/features/neighbourhood/application/neighbour_offer_code.dart';
+import 'package:preppsuite_flutter/features/neighbourhood/application/neighbour_offer_controller.dart';
 import 'package:preppsuite_flutter/features/neighbourhood/presentation/neighbour_offer_code_screen.dart';
 import 'package:preppsuite_flutter/features/neighbourhood/presentation/neighbourhood_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
@@ -201,5 +202,70 @@ void main() {
   testScreen('the screen survives twice the font size', (tester) async {
     useLargeText(tester);
     await show(tester, camera: true);
+  });
+
+  group('a deletion the database refuses (#435)', () {
+    /// Every change to an offer from here on is refused, as SQLite
+    /// refuses one: with an exception from the database itself.
+    Future<void> refuseWrites(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        for (final write in ['INSERT', 'UPDATE']) {
+          await db.customStatement(
+            'CREATE TRIGGER refuse_$write BEFORE $write ON neighbour_offers '
+            "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+          );
+        }
+      });
+    }
+
+    Future<void> showOwnOffer(WidgetTester tester) async {
+      await tester.runAsync(
+        () => NeighbourOfferController(
+          database: db,
+          householdId: 'h',
+        ).saveOwn(kind: NeighbourOfferKind.water, body: '20 l Trinkwasser'),
+      );
+      await show(tester);
+    }
+
+    Future<void> delete(WidgetTester tester) async {
+      final menu = MaterialLocalizations.of(
+        tester.element(find.byType(NeighbourhoodScreen)),
+      ).showMenuTooltip;
+      await tester.tap(find.byTooltip(menu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.neighbourhoodDelete));
+      await settle(tester);
+    }
+
+    testScreen('is said, and the offer is not announced as gone', (
+      tester,
+    ) async {
+      // "Gelöscht" with "Rückgängig" came at once, while the write went
+      // on unwatched: an offer the database kept was announced as gone.
+      await showOwnOffer(tester);
+      await refuseWrites(tester);
+
+      await delete(tester);
+
+      expect(find.text(l10n.errorDatabase), findsOneWidget);
+      expect(find.text(l10n.neighbourhoodDeleted), findsNothing);
+      expect(find.text('20 l Trinkwasser'), findsOneWidget);
+      expect(await stored(tester), hasLength(1));
+    });
+
+    testScreen('and so is an undo the database refuses', (tester) async {
+      await showOwnOffer(tester);
+      await delete(tester);
+      expect(find.text(l10n.neighbourhoodDeleted), findsOneWidget);
+      expect(await stored(tester), isEmpty);
+
+      await refuseWrites(tester);
+      await tester.tap(find.text(l10n.undoAction));
+      await settle(tester);
+
+      expect(find.text(l10n.errorDatabase), findsOneWidget);
+      expect(find.text('20 l Trinkwasser'), findsNothing);
+    });
   });
 }
