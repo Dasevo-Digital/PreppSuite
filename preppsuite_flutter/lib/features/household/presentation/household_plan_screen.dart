@@ -221,14 +221,21 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
       return;
     }
 
+    // Taken before the first wait (#436). The plan is written even when
+    // the screen is closed meanwhile, and the names on the map have to
+    // follow it then too; the closed screen's `ref` threw instead, and the
+    // catch below kept that to itself.
+    final providers = ProviderScope.containerOf(context, listen: false);
+    final labels = _placeLabels(l10n);
+
     setState(() => _saving = true);
     try {
       await ref
           .read(householdPlanControllerProvider(widget.householdId))
           .save(draft);
       // The places on the map take the names the plan now has.
-      await ref.read(meetingPointStoreProvider).relabel(_placeLabels(l10n));
-      ref.invalidate(meetingPointPlacesProvider);
+      await providers.read(meetingPointStoreProvider).relabel(labels);
+      providers.invalidate(meetingPointPlacesProvider);
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(l10n.householdPlanSaved)));
     } catch (error) {
@@ -266,6 +273,7 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
   ) async {
     final current = places[point];
     final label = _placeLabels(l10n)[point]!;
+    final providers = ProviderScope.containerOf(context, listen: false);
     final chosen = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(
         builder: (_) => PlacePickerScreen(
@@ -278,23 +286,34 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
     );
     if (chosen == null) return;
     await _changePlaces(
+      providers,
       l10n,
       (store) => store.put(point, chosen, label: label),
     );
   }
 
   Future<void> _removePlace(MeetingPoint point, AppLocalizations l10n) =>
-      _changePlaces(l10n, (store) => store.remove(point));
+      _changePlaces(
+        ProviderScope.containerOf(context, listen: false),
+        l10n,
+        (store) => store.remove(point),
+      );
 
   /// Writes the points and says so when that fails. The store now passes
   /// a failed write on instead of keeping quiet (#235); unanswered here it
   /// was an error nobody saw, and the point simply did not move.
+  ///
+  /// [providers] is taken by the caller before its first wait (#436): the
+  /// screen may be closed by the time this runs or ends, and the points
+  /// are written and shown anew all the same. Only the message needs the
+  /// screen.
   Future<bool> _changePlaces(
+    ProviderContainer providers,
     AppLocalizations l10n,
     Future<void> Function(MeetingPointPlaces store) change,
   ) async {
     try {
-      await change(ref.read(meetingPointStoreProvider));
+      await change(providers.read(meetingPointStoreProvider));
       return true;
     } catch (error) {
       if (mounted) {
@@ -304,7 +323,7 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
       }
       return false;
     } finally {
-      if (mounted) ref.invalidate(meetingPointPlacesProvider);
+      providers.invalidate(meetingPointPlacesProvider);
     }
   }
 
@@ -327,12 +346,14 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
     );
     if (confirmed != true || !mounted) return;
     Feel.removed();
+    final providers = ProviderScope.containerOf(context, listen: false);
 
     await ref
         .read(householdPlanControllerProvider(widget.householdId))
         .clear(plan);
-    // The points belong to the plan; this device's go with it.
-    final placesGone = await _changePlaces(l10n, (store) async {
+    // The points belong to the plan; this device's go with it, also when
+    // the screen was closed while the plan went (#436).
+    final placesGone = await _changePlaces(providers, l10n, (store) async {
       for (final point in MeetingPoint.values) {
         await store.remove(point);
       }

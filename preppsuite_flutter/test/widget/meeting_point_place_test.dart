@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +61,33 @@ class _RefusingStore extends _MemoryStore {
   Future<List<PersonalPlace>> update(
     List<PersonalPlace> Function(List<PersonalPlace>) change,
   ) async => throw StateError('Preference write failed');
+}
+
+/// A plan whose writes wait until the test lets them through.
+class _HeldPlan extends HouseholdPlanController {
+  _HeldPlan(AppDatabase db) : super(database: db, householdId: 'h');
+
+  final release = Completer<void>();
+
+  @override
+  Future<void> save(HouseholdPlanDraft draft) => release.future;
+
+  @override
+  Future<void> clear(HouseholdPlan existing) => release.future;
+}
+
+/// What stays below the plan, as the emergency screen does: the name of
+/// the near meeting point on the map.
+class _PlacesBelow extends ConsumerWidget {
+  const _PlacesBelow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final places = ref.watch(meetingPointPlacesProvider).value;
+    return Scaffold(
+      body: Text(places?[MeetingPoint.near]?.label ?? 'kein Treffpunkt'),
+    );
+  }
 }
 
 class _FixedPosition extends GeolocationService {
@@ -179,6 +208,99 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.text('52.26890, 10.52680'), findsOneWidget);
       expect(store.places, [near]);
+    });
+
+    group('closed before the plan is written (#436)', () {
+      const near = PersonalPlace(
+        id: 'meetingPoint.near',
+        label: 'Vor der Garage',
+        latitude: 52.2689,
+        longitude: 10.5268,
+      );
+      late _HeldPlan plan;
+
+      /// The plan on top of a screen that shows the map's meeting point.
+      Future<void> open(WidgetTester tester, {HouseholdPlan? stored}) async {
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        store = _MemoryStore(const [near]);
+        plan = _HeldPlan(db);
+        await tester.pumpWidget(
+          _app(
+            const _PlacesBelow(),
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              householdPlanProvider('h')
+                  .overrideWith((ref) => Stream.value(stored)),
+              householdPlanControllerProvider('h').overrideWith((ref) => plan),
+              meetingPointStoreProvider.overrideWithValue(
+                MeetingPointPlaces(store),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Vor der Garage'), findsOneWidget);
+        unawaited(
+          tester
+              .state<NavigatorState>(find.byType(Navigator))
+              .push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const HouseholdPlanScreen(householdId: 'h'),
+                ),
+              ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      /// Closes the plan while its write waits, then lets the write end.
+      Future<void> closeThenRelease(WidgetTester tester) async {
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpAndSettle();
+        expect(find.byType(HouseholdPlanScreen), findsNothing);
+        plan.release.complete();
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('saved, the point on the map takes the new name', (
+        tester,
+      ) async {
+        await open(tester);
+        await tester.enterText(find.byType(TextField).first, 'Am Spielplatz');
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pump();
+
+        await closeThenRelease(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(store.places.single.label, 'Am Spielplatz');
+        // Read again below, not left at the name it had.
+        expect(find.text('Am Spielplatz'), findsOneWidget);
+      });
+
+      testWidgets('cleared, the point comes off the map', (tester) async {
+        await open(
+          tester,
+          stored: HouseholdPlan(
+            clientId: 'h',
+            householdId: 'h',
+            meetingPointNear: 'Vor der Garage',
+            updatedAt: DateTime.utc(2026, 12, 1),
+            dirty: false,
+          ),
+        );
+        await tester.tap(find.byTooltip('Plan entfernen'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
+        await tester.pumpAndSettle();
+
+        await closeThenRelease(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(store.places, isEmpty);
+        expect(find.text('kein Treffpunkt'), findsOneWidget);
+      });
     });
   });
 
