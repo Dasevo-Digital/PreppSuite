@@ -158,7 +158,11 @@ void main() {
           .setEnabled(false);
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(pending.keys, unorderedEquals([90407, 90408, 90409]));
+      // Switched off, nothing at all stays pending, the three single
+      // reminders included: their own schedulers cancel them only at the
+      // moment of switching off, which on Windows took one copy of many
+      // (#343). Planning above, switched on, left them alone.
+      expect(pending, isEmpty);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
