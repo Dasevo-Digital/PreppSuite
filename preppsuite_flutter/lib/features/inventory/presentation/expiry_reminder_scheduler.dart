@@ -229,25 +229,21 @@ class _ExpiryReminderSchedulerState
       refills,
       title: l10n.refillReminderTitle,
       body: refillBody,
-      replace: false,
     );
     await NotificationService.instance.scheduleDeviceChargeReminders(
       charges,
       title: l10n.deviceChargeReminderTitle,
       body: chargeBody,
-      replace: false,
     );
     await NotificationService.instance.scheduleDocumentReminders(
       documents,
       title: l10n.documentReminderTitle,
       body: l10n.documentReminderBody,
-      replace: false,
     );
     await NotificationService.instance.scheduleExpiryReminders(
       reminders,
       title: (_) => l10n.expiryReminderTitle,
       body: expiryBody,
-      replace: false,
     );
     _scheduled = plan;
   }

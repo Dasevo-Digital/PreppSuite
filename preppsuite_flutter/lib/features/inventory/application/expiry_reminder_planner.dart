@@ -63,7 +63,9 @@ class ExpiryReminder {
   /// Notification id. Derived from the item and lead time so the same
   /// reminder keeps its id within a run; it is deliberately *not* relied
   /// on across restarts — [NotificationService] cancels previously
-  /// scheduled reminders by their payload, not by recomputing ids.
+  /// scheduled reminders by their payload, not by recomputing ids (on
+  /// Windows, which lists none, as every pending one but the single
+  /// reminders; #343).
   final int id;
 
   final String itemClientId;

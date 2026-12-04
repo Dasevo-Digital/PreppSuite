@@ -1300,6 +1300,22 @@ tree; the test suite deliberately targets that layer rather than the UI.
   gates both, and the settings screen explains rather than offering a
   switch that cannot work. Warnings still arrive there; they are shown,
   not scheduled.
+- **Windows lists a pending reminder by its id alone, and schedules a
+  second one under the same id beside the first** (#343). The plugin
+  reads `GetScheduledToastNotifications` back as bare tags, without
+  payload; `AddToSchedule` never replaces (measured on TestWindows
+  2026-12-04: three times the same tag, three toasts); its cancel removes
+  the first match and stops. Matching by payload therefore cancelled
+  nothing, and every start added the whole set again. There every
+  scheduled notification is a reminder, so `cancelReminders` takes every
+  pending id except the three single reminders, once per listed entry,
+  and those three are cleared before they are scheduled again.
+  `pendingNotificationsKeepPayload` and `schedulingReplacesSameId` say
+  where this applies; `test/core/notification_windows_reminders_test.dart`
+  drives the service against a fake built from the plugin's C++. A new
+  kind of *scheduled* notification on Windows would be taken for a
+  planned reminder: give it a fixed id in `_singleReminderIds` or think
+  again.
 - iOS needs a deployment target of at least 14.0 — `workmanager-apple`
   brings the floor. It lives in three places in `project.pbxproj` plus
   `ios/Podfile`.

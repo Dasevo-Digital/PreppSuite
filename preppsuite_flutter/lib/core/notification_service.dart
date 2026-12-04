@@ -377,7 +377,8 @@ class NotificationService {
   static const _warningDayId = 90408;
   static const _backupReminderId = 90409;
 
-  /// Replaces all pending expiry reminders with [reminders].
+  /// Adds the expiry reminders [reminders]; [cancelReminders] clears the
+  /// old ones first.
   ///
   /// Rescheduling wholesale rather than diffing: the planner already
   /// produces the complete set that should be pending, and an item's
@@ -386,14 +387,11 @@ class NotificationService {
   /// reminder behind for an item that no longer expires then.
   ///
   /// [title] and [body] build the user-facing text, so this stays free of
-  /// localization concerns — see `expiry_reminder_controller.dart`.
+  /// localization concerns — see `expiry_reminder_scheduler.dart`.
   Future<void> scheduleExpiryReminders(
     List<ExpiryReminder> reminders, {
     required String Function(ExpiryReminder) title,
     required String Function(ExpiryReminder) body,
-
-    /// False when [cancelReminders] has just cleared the way.
-    bool replace = true,
   }) async {
     // Nothing to schedule with where the platform cannot hold a
     // notification until a date. Returning quietly rather than throwing:
@@ -403,7 +401,6 @@ class NotificationService {
     if (!supportsScheduledNotifications) return;
 
     await _ensureInitialized();
-    if (replace) await cancelExpiryReminders();
 
     for (final reminder in reminders) {
       await _plugin.zonedSchedule(
@@ -435,48 +432,96 @@ class NotificationService {
   /// Cancels every pending reminder the inventory and the documents plan
   /// -- expiry, prescription, device battery, document deadline -- with
   /// one look at what is pending rather than one per kind.
+  ///
+  /// The four `schedule…Reminders` below only add; this clears the way for
+  /// them. Until #343 each kind could also clear itself, by payload, and
+  /// nothing used that any more -- and on Windows it could not work.
   Future<void> cancelReminders() async {
     if (!supportsScheduledNotifications) return;
 
     await _ensureInitialized();
-    const prefixes = [
-      expiryPayloadPrefix,
-      refillPayloadPrefix,
-      deviceChargePayloadPrefix,
-      documentPayloadPrefix,
-    ];
-    for (final request in await _plugin.pendingNotificationRequests()) {
-      final payload = request.payload ?? '';
-      if (prefixes.any(payload.startsWith)) {
-        await _plugin.cancel(id: request.id);
-      }
-    }
-  }
-
-  /// Cancels every pending expiry reminder, leaving other notifications
-  /// untouched. Identified by payload rather than by recomputing ids, so
-  /// it still works for reminders scheduled by an earlier app run.
-  Future<void> cancelExpiryReminders() async {
-    if (!supportsScheduledNotifications) return;
-
-    await _ensureInitialized();
     final pending = await _plugin.pendingNotificationRequests();
-    for (final request in pending) {
-      if (request.payload?.startsWith(expiryPayloadPrefix) ?? false) {
-        await _plugin.cancel(id: request.id);
-      }
+    for (final id in plannedReminderIds(
+      pending,
+      payloadsKept: pendingNotificationsKeepPayload,
+    )) {
+      await _plugin.cancel(id: id);
     }
   }
 
+  static const _plannedPayloadPrefixes = [
+    expiryPayloadPrefix,
+    refillPayloadPrefix,
+    deviceChargePayloadPrefix,
+    documentPayloadPrefix,
+  ];
+
+  /// The reminders with one fixed id each, which their own schedulers
+  /// look after and [cancelReminders] leaves alone.
+  static const _singleReminderIds = {
+    _chargeReminderId,
+    _warningDayId,
+    _backupReminderId,
+  };
+
+  /// The ids [cancelReminders] cancels out of [pending], once per entry
+  /// (#343).
+  ///
+  /// Told apart by payload rather than by recomputing ids: the ids are
+  /// hashes that differ from one run to the next, and the reminders were
+  /// scheduled by an earlier one. Where [payloadsKept] is false -- Windows
+  /// -- a pending entry is a bare id. There every scheduled notification
+  /// is a reminder (warnings are shown, never scheduled), so every one
+  /// that is not a [_singleReminderIds] is a planned one. An id listed
+  /// twice is cancelled twice: Windows keeps a second toast under the same
+  /// id, and its cancel removes one per call. Until #343 nothing matched
+  /// there, and each start scheduled the whole set once more.
+  @visibleForTesting
+  static List<int> plannedReminderIds(
+    Iterable<PendingNotificationRequest> pending, {
+    required bool payloadsKept,
+  }) => [
+    for (final request in pending)
+      if (payloadsKept
+          ? _plannedPayloadPrefixes.any(
+              (request.payload ?? '').startsWith,
+            )
+          : !_singleReminderIds.contains(request.id))
+        request.id,
+  ];
+
+  /// Cancels the notification [id], as often as it is pending.
+  ///
+  /// One call where scheduling replaces the same id. On Windows each call
+  /// removes one of possibly several toasts under it (#343), so it is
+  /// called once per pending entry, and [atLeast] times regardless: one
+  /// call also takes a notification already shown off the screen.
+  Future<void> _cancelEvery(int id, {int atLeast = 1}) async {
+    var times = atLeast;
+    if (!schedulingReplacesSameId) {
+      final pending = await _plugin.pendingNotificationRequests();
+      final listed = pending.where((request) => request.id == id).length;
+      if (listed > times) times = listed;
+    }
+    for (var i = 0; i < times; i++) {
+      await _plugin.cancel(id: id);
+    }
+  }
+
+  /// Schedules under [id] only after taking what is pending under it off,
+  /// where scheduling would otherwise add a second one (#343).
+  Future<void> _clearForFixedId(int id) async {
+    if (!schedulingReplacesSameId) await _cancelEvery(id, atLeast: 0);
+  }
+
+  /// Adds [reminders]; [cancelReminders] clears the old ones first.
   Future<void> scheduleDocumentReminders(
     List<DocumentReminder> reminders, {
     required String title,
     required String body,
-    bool replace = true,
   }) async {
     if (!supportsScheduledNotifications) return;
     await _ensureInitialized();
-    if (replace) await cancelDocumentReminders();
     for (final reminder in reminders) {
       await _plugin.zonedSchedule(
         id: reminder.id,
@@ -501,28 +546,17 @@ class NotificationService {
     }
   }
 
-  Future<void> cancelDocumentReminders() async {
-    if (!supportsScheduledNotifications) return;
-    await _ensureInitialized();
-    for (final request in await _plugin.pendingNotificationRequests()) {
-      if (request.payload?.startsWith(documentPayloadPrefix) ?? false) {
-        await _plugin.cancel(id: request.id);
-      }
-    }
-  }
-
-  /// Replaces all pending prescription reminders with [reminders] (#150).
-  /// Wholesale, like [scheduleExpiryReminders], and for the same reason.
+  /// Adds prescription reminders (#150); [cancelReminders] clears the old
+  /// ones first. Wholesale, like [scheduleExpiryReminders], and for the
+  /// same reason.
   Future<void> scheduleRefillReminders(
     List<RefillReminder> reminders, {
     required String title,
     required String Function(RefillReminder) body,
-    bool replace = true,
   }) async {
     if (!supportsScheduledNotifications) return;
 
     await _ensureInitialized();
-    if (replace) await cancelRefillReminders();
 
     for (final reminder in reminders) {
       await _plugin.zonedSchedule(
@@ -547,31 +581,17 @@ class NotificationService {
     }
   }
 
-  /// Cancels every pending prescription reminder, by payload.
-  Future<void> cancelRefillReminders() async {
-    if (!supportsScheduledNotifications) return;
-
-    await _ensureInitialized();
-    final pending = await _plugin.pendingNotificationRequests();
-    for (final request in pending) {
-      if (request.payload?.startsWith(refillPayloadPrefix) ?? false) {
-        await _plugin.cancel(id: request.id);
-      }
-    }
-  }
-
-  /// Replaces all pending battery checks for single devices (#179).
-  /// Wholesale, like [scheduleExpiryReminders], and for the same reason.
+  /// Adds battery checks for single devices (#179); [cancelReminders]
+  /// clears the old ones first. Wholesale, like [scheduleExpiryReminders],
+  /// and for the same reason.
   Future<void> scheduleDeviceChargeReminders(
     List<DeviceChargeReminder> reminders, {
     required String title,
     required String Function(DeviceChargeReminder) body,
-    bool replace = true,
   }) async {
     if (!supportsScheduledNotifications) return;
 
     await _ensureInitialized();
-    if (replace) await cancelDeviceChargeReminders();
 
     for (final reminder in reminders) {
       await _plugin.zonedSchedule(
@@ -596,19 +616,6 @@ class NotificationService {
     }
   }
 
-  /// Cancels every pending battery check for a single device, by payload.
-  Future<void> cancelDeviceChargeReminders() async {
-    if (!supportsScheduledNotifications) return;
-
-    await _ensureInitialized();
-    final pending = await _plugin.pendingNotificationRequests();
-    for (final request in pending) {
-      if (request.payload?.startsWith(deviceChargePayloadPrefix) ?? false) {
-        await _plugin.cancel(id: request.id);
-      }
-    }
-  }
-
   /// Schedules the next routine check for rechargeable emergency equipment.
   /// Its fixed id means selecting another interval replaces the old check.
   Future<void> scheduleChargeReminder({
@@ -618,6 +625,7 @@ class NotificationService {
   }) async {
     if (!supportsScheduledNotifications) return;
     await _ensureInitialized();
+    await _clearForFixedId(_chargeReminderId);
     await _plugin.zonedSchedule(
       id: _chargeReminderId,
       title: title,
@@ -641,7 +649,7 @@ class NotificationService {
   Future<void> cancelChargeReminder() async {
     if (!supportsScheduledNotifications) return;
     await _ensureInitialized();
-    await _plugin.cancel(id: _chargeReminderId);
+    await _cancelEvery(_chargeReminderId);
   }
 
   /// Schedules the reminder to write a backup again (#122). One fixed id,
@@ -653,6 +661,7 @@ class NotificationService {
   }) async {
     if (!supportsScheduledNotifications) return;
     await _ensureInitialized();
+    await _clearForFixedId(_backupReminderId);
     await _plugin.zonedSchedule(
       id: _backupReminderId,
       title: title,
@@ -676,7 +685,7 @@ class NotificationService {
   Future<void> cancelBackupReminder() async {
     if (!supportsScheduledNotifications) return;
     await _ensureInitialized();
-    await _plugin.cancel(id: _backupReminderId);
+    await _cancelEvery(_backupReminderId);
   }
 
   /// Schedules the reminder for the nationwide warning day.
@@ -684,6 +693,7 @@ class NotificationService {
   /// One fixed id, like the charge check: rescheduling replaces rather
   /// than piles up, and the date is worked out from a rule, so every
   /// launch computes the same instant and writes over its own reminder.
+  /// On Windows only because the old one is taken off first (#343).
   Future<void> scheduleWarningDayReminder({
     required DateTime fireAt,
     required String title,
@@ -691,6 +701,7 @@ class NotificationService {
   }) async {
     if (!supportsScheduledNotifications) return;
     await _ensureInitialized();
+    await _clearForFixedId(_warningDayId);
     await _plugin.zonedSchedule(
       id: _warningDayId,
       title: title,
@@ -714,7 +725,7 @@ class NotificationService {
   Future<void> cancelWarningDayReminder() async {
     if (!supportsScheduledNotifications) return;
     await _ensureInitialized();
-    await _plugin.cancel(id: _warningDayId);
+    await _cancelEvery(_warningDayId);
   }
 
   /// Every reminder this app has planned, of all seven kinds (#336).

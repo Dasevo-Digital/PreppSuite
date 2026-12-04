@@ -13,6 +13,15 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Erinnerungen unter Windows
+
+- Unter Windows häuften sich die Erinnerungen: Jeder Start der App und
+  jede Änderung plante sie noch einmal dazu, und eine Erinnerung kam so oft,
+  wie sie geplant worden war. Ausgeschaltete Erinnerungen und gelöschte
+  Vorräte meldeten sich weiter. Jetzt ist jede Erinnerung nur einmal
+  geplant, und was frühere Fassungen angehäuft haben, räumt der nächste
+  Start ab (#343).
+
 ## 3.0.7 – 2026-12-04
 
 ### Warnungen
