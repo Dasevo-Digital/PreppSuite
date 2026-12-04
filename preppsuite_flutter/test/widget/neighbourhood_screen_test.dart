@@ -204,7 +204,7 @@ void main() {
     await show(tester, camera: true);
   });
 
-  group('a deletion the database refuses (#435)', () {
+  group('a write the database refuses (#435)', () {
     /// Every change to an offer from here on is refused, as SQLite
     /// refuses one: with an exception from the database itself.
     Future<void> refuseWrites(WidgetTester tester) async {
@@ -238,7 +238,7 @@ void main() {
       await settle(tester);
     }
 
-    testScreen('is said, and the offer is not announced as gone', (
+    testScreen('a deletion is said, and the offer is not announced as gone', (
       tester,
     ) async {
       // "Gelöscht" with "Rückgängig" came at once, while the write went
@@ -254,7 +254,21 @@ void main() {
       expect(await stored(tester), hasLength(1));
     });
 
-    testScreen('and so is an undo the database refuses', (tester) async {
+    testScreen('so is a neighbour\'s offer that is not taken in', (
+      tester,
+    ) async {
+      await show(tester);
+      await refuseWrites(tester);
+      await paste(tester, neighbour);
+      await tester.tap(find.text(l10n.neighbourhoodReceiveConfirm));
+      await settle(tester);
+
+      expect(find.text(l10n.errorDatabase), findsOneWidget);
+      expect(find.text(l10n.neighbourhoodReceived), findsNothing);
+      expect(find.text(l10n.neighbourhoodReceivedEmpty), findsOneWidget);
+    });
+
+    testScreen('and so is an undo', (tester) async {
       await showOwnOffer(tester);
       await delete(tester);
       expect(find.text(l10n.neighbourhoodDeleted), findsOneWidget);

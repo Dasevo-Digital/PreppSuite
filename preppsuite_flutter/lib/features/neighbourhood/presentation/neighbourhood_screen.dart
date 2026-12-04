@@ -191,9 +191,18 @@ class NeighbourhoodScreen extends ConsumerWidget {
       ),
     );
     if (take != true || !context.mounted) return;
-    final added = await ref
-        .read(neighbourOfferControllerProvider(householdId))
-        .receive(offer);
+    final bool added;
+    try {
+      added = await ref
+          .read(neighbourOfferControllerProvider(householdId))
+          .receive(offer);
+    } catch (error) {
+      // Waited for, with nothing to catch it (#435): the dialog closed,
+      // and an offer the database refused was not there and no word said.
+      Feel.failed();
+      if (context.mounted) _tell(context, describeError(l10n, error));
+      return;
+    }
     if (!context.mounted) return;
     if (added) Feel.chose();
     _tell(
