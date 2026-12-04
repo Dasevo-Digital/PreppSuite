@@ -4139,7 +4139,10 @@ Argon2id bleibt bei 64 MiB und drei Durchläufen. Eingelesene Parameter sind auf
 128 MiB, sechs Durchläufe, vier parallele Bahnen und ein kombiniertes Budget von
 393.216 KiB-Durchläufen begrenzt; Salze haben 8 bis 64 Bytes. Die Ableitung läuft
 in einem beendbaren Worker, höchstens eine Minute. Nicht unterstützte Parameter
-werden vor der Speicherbelegung abgelehnt, nicht heruntergesetzt.
+werden vor der Speicherbelegung abgelehnt, nicht heruntergesetzt. Die
+App-Sperre ruft Argon2id direkt auf, weil `cryptography` die Durchläufe auf
+nativen Plattformen schon in einem eigenen Isolate rechnet, mit Speicher
+außerhalb des Dart-Heaps (#453); ein Test in `app_lock_test.dart` wacht darüber.
 
 Private Einstellungen bleiben auch in den Vergleichsdaten des Abgleichs
 verschlüsselt. Lesen samt Altdatenmigration, Schreiben und Löschen sind je

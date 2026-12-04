@@ -184,6 +184,93 @@ void main() {
     });
   });
 
+  group('the key derivation at the installed cost (#453)', () {
+    const passphrase = 'ein-langer-test-schluessel';
+    final salt = Uint8List.fromList(List.generate(16, (i) => 16 - i));
+
+    test('leaves the calling isolate its time', () async {
+      // What the lock screen needs: its isolate keeps turning while a code
+      // is checked. Today the cryptography package provides that itself:
+      // above 800 KiB it runs the passes in a helper isolate, with memory
+      // from malloc outside the Dart heap (argon2_impl_default.dart), and
+      // #453 measured it. A loop here works a millisecond at a time and
+      // yields; it kept 0.92 or more of the wall time, 0.82 or more with
+      // every core busy, and about half when the passes ran on this
+      // isolate. Should an update of the package change that, this fails.
+      final wall = Stopwatch()..start();
+      var done = false;
+      final enabling = AppLockStore(
+        storage: _MemoryStorage(),
+      ).enable(passphrase).whenComplete(() => done = true);
+      var busy = 0;
+      while (!done) {
+        final slice = Stopwatch()..start();
+        while (slice.elapsedMicroseconds < 1000) {}
+        busy += slice.elapsedMicroseconds;
+        await Future<void>.delayed(Duration.zero);
+      }
+      await enabling;
+
+      expect(busy / wall.elapsedMicroseconds, greaterThan(0.7));
+    });
+
+    /// A verifier with the installed parameters as the app wrote it:
+    /// without its parameters up to 3.0.3, with them from 3.0.4 on (#422).
+    Future<void> writeLegacy(
+      _MemoryStorage storage, {
+      required bool named,
+    }) async {
+      final key = await Argon2id(
+        memory: legacyLockParameters.memory,
+        iterations: legacyLockParameters.iterations,
+        parallelism: legacyLockParameters.parallelism,
+        hashLength: 32,
+      ).deriveKeyFromPassword(password: passphrase, nonce: salt);
+      final box = await AesGcm.with256bits().encrypt(
+        utf8.encode('preppsuite-app-lock-v1'),
+        secretKey: key,
+      );
+      storage.values
+        ..['appLock.enabled.v1'] = 'true'
+        ..['appLock.salt.v1'] = base64Encode(salt)
+        ..['appLock.check.v1'] = jsonEncode({
+          if (named) ...{
+            'kdf': 'argon2id',
+            'm': legacyLockParameters.memory,
+            't': legacyLockParameters.iterations,
+            'p': legacyLockParameters.parallelism,
+            'salt': base64Encode(salt),
+          },
+          'nonce': base64Encode(box.nonce),
+          'data': base64Encode(box.cipherText),
+          'mac': base64Encode(box.mac.bytes),
+        });
+    }
+
+    test('a lock from 3.0.3 with the legacy parameters still opens', () async {
+      final storage = _MemoryStorage();
+      await writeLegacy(storage, named: false);
+
+      expect(await AppLockStore(storage: storage).verify(passphrase), isTrue);
+      // And is written again with its parameters named.
+      final check = jsonDecode(
+        storage.values['appLock.check.v1']!,
+      ) as Map<String, Object?>;
+      expect(check, containsPair('kdf', 'argon2id'));
+      expect(check, containsPair('m', legacyLockParameters.memory));
+      expect(check, containsPair('salt', base64Encode(salt)));
+    });
+
+    test('a lock from 3.0.4 to 3.0.6 still opens and stays as it is', () async {
+      final storage = _MemoryStorage();
+      await writeLegacy(storage, named: true);
+      final written = Map.of(storage.values);
+
+      expect(await AppLockStore(storage: storage).verify(passphrase), isTrue);
+      expect(storage.values, written);
+    });
+  });
+
   group('when the key store will not answer', () {
     for (final value in [null, 'false', 'invalid']) {
       test(
