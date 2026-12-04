@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.0.7 – 2026-12-04
+
 ### Warnungen
 
 - Wer in der Übersicht die Zahl der Erwachsenen, Kinder oder Tiere
@@ -27,18 +29,18 @@ stehen bei den Releases auf GitHub.
   abhaken, neue Liste, kopieren, löschen), in der Nachbarschaft (löschen,
   rückgängig, übernehmen), in den eigenen Dokumenten (hinzufügen,
   entfernen, neu durchsuchen, Ordner und Vorschläge übernehmen oder
-  verwerfen, Suchindex leeren), im Vorsorgeplan, beim Hinzufügen eines
+  verwerfen, Suchindex leeren), in der Krisenorganisation, beim Hinzufügen eines
   Wissensarchivs, bei der Wahl der Artikelanzeige und der Kartenquelle
   (#435).
-- „Kopiert.“ unter „Meine Position“ erscheint erst, wenn das System die
+- „Kopiert.“ unter „Mein Standort“ erscheint erst, wenn das System die
   Koordinaten wirklich in die Zwischenablage übernommen hat (#435).
 - Die Nachbarschaft meldet „gelöscht“ erst, wenn das Angebot wirklich
   gelöscht ist (#435).
 - Ein Dokument, dessen Durchsuchen scheitert, bleibt nicht mehr dauerhaft
   auf „wird durchsucht“ stehen, und ein gescheiterter Ordnerimport hält
   seine Fortschrittsanzeige nicht mehr fest (#435).
-- Der Vorsorgeplan springt nach einem gescheiterten Speichern auf den
-  gespeicherten Stand zurück; eine neue Checkliste schließt ihren Dialog
+- Die Krisenorganisation springt nach einem gescheiterten Speichern auf
+  den gespeicherten Stand zurück; eine neue Checkliste schließt ihren Dialog
   erst, wenn sie gespeichert ist (#435).
 
 ### Nach dem Schließen eines Bildschirms
