@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/maps/application/map_source_preference.dart';
@@ -9,6 +10,7 @@ import 'package:preppsuite_flutter/features/maps/application/pmtiles_archive.dar
 import 'package:preppsuite_flutter/features/maps/presentation/map_source_bar.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../features/maps/pmtiles_fixture.dart';
 
@@ -21,6 +23,15 @@ class _FixedOfflineMap extends OfflineMapController {
 
   @override
   Future<OfflineMapState> build() async => fixed;
+}
+
+/// Preferences whose writes fail the way a platform channel fails.
+class _RefusedWrite extends InMemorySharedPreferencesStore {
+  _RefusedWrite() : super.empty();
+
+  @override
+  Future<bool> setValue(String type, String key, Object value) async =>
+      throw PlatformException(code: 'write-failed');
 }
 
 class _FixedSource extends MapSourceController {
@@ -142,6 +153,18 @@ void main() {
 
     expect(find.textContaining('kommen von OpenFreeMap'), findsOneWidget);
     expect(find.textContaining('Gezeichnet aus'), findsNothing);
+  });
+
+  testWidgets('a switch that cannot be kept is said (#435)', (tester) async {
+    // The choice was written and not waited for: a refused write reached
+    // only the error log.
+    await show(tester, state: await openArchive(tester, 'Niedersachsen'));
+    SharedPreferencesStorePlatform.instance = _RefusedWrite();
+
+    await tester.tap(find.text('Online'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Das System hat das abgelehnt'), findsOneWidget);
   });
 
   testWidgets('the source bar meets the accessibility guidelines', (

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/error_text.dart';
+import '../../../core/feel.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/map_source_preference.dart';
 import '../application/offline_map_providers.dart';
@@ -61,8 +63,25 @@ class MapSourceBar extends ConsumerWidget {
               selected: {
                 archive == null ? MapSourcePreference.online : preference,
               },
-              onSelectionChanged: (selection) =>
-                  ref.read(mapSourceProvider.notifier).use(selection.single),
+              onSelectionChanged: (selection) async {
+                // Waited for, and a choice that cannot be kept is said
+                // (#435). The map switches either way; what fails is
+                // keeping it for the next start, which reached only the
+                // error log.
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  await ref
+                      .read(mapSourceProvider.notifier)
+                      .use(selection.single);
+                } catch (error) {
+                  Feel.failed();
+                  messenger
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(content: Text(describeError(l10n, error))),
+                    );
+                }
+              },
             ),
           ],
         ),
