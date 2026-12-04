@@ -31,6 +31,7 @@ class PersonalDocumentsScreen extends StatefulWidget {
     this.textRecognizer,
     this.pageSource,
     this.pickFile,
+    this.pickFolder,
   });
 
   /// Where to look for documents to suggest (#33); the system's Downloads
@@ -47,6 +48,10 @@ class PersonalDocumentsScreen extends StatefulWidget {
   /// What asks for a file once more where the app lost its way to one
   /// (#66); the system's panel unless a test says.
   final Future<PickedStorage?> Function()? pickFile;
+
+  /// What asks for a folder to take in; the system's panel unless a test
+  /// says.
+  final Future<PickedStorage?> Function()? pickFolder;
 
   @override
   State<PersonalDocumentsScreen> createState() =>
@@ -401,7 +406,7 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
       _documents = Future.value(updated);
       _suggestions = _loadSuggestions();
     });
-    await _index(document);
+    await _indexOrRestore(document);
   }
 
   Future<void> _dismissSuggestion(DownloadSuggestion suggestion) async {
@@ -485,9 +490,11 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
   /// question, it is an obstacle.
   Future<void> _addFolder() async {
     final l10n = AppLocalizations.of(context)!;
-    final folder = await pickDocumentFolder(
-      dialogTitle: l10n.knowledgeDocumentAddFolder,
-    );
+    final folder =
+        await (widget.pickFolder ??
+            () => pickDocumentFolder(
+              dialogTitle: l10n.knowledgeDocumentAddFolder,
+            ))();
     if (folder == null) return;
 
     final DocumentFolderContents contents;
@@ -526,12 +533,17 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
 
     // One at a time. Each run reads a whole document into memory, and
     // several at once on a laptop is the same peak several times over.
-    for (var done = 0; done < result.added.length; done++) {
-      if (!mounted) return;
-      setState(() => _import = (done: done, total: result.added.length));
-      await _index(result.added[done], quiet: true);
+    // A run that throws ends the import, and the progress with it: left
+    // standing, it kept the folder button off for good (#435).
+    try {
+      for (var done = 0; done < result.added.length; done++) {
+        if (!mounted) return;
+        setState(() => _import = (done: done, total: result.added.length));
+        await _indexOrRestore(result.added[done], quiet: true);
+      }
+    } finally {
+      if (mounted) setState(() => _import = null);
     }
-    if (mounted) setState(() => _import = null);
   }
 
   Future<bool?> _askToImport(
@@ -661,16 +673,17 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
     if (found != null && mounted) await _open(found);
   }
 
-  /// Runs what a document's menu asked for, and says so when it fails
+  /// Runs what somebody asked of the library, and says so when it fails
   /// (#435).
   ///
-  /// Indexing again and removing were started and not waited for: a
-  /// refused write went into the error log, and the list went on showing
-  /// what it had hoped for -- a removed document still there with no word
-  /// why, or, where the write that failed was the list itself, a spinner
-  /// for good. Afterwards the list is read again, so that it shows what is
-  /// stored.
-  Future<void> _fromMenu(Future<void> Function() action) async {
+  /// Indexing again, removing, taking in a suggestion or a folder and
+  /// clearing the index were started with nothing to catch what failed in
+  /// them: a refused write went into the error log, and the list went on
+  /// showing what it had hoped for -- a removed document still there with
+  /// no word why, a folder import whose progress never ended, or, where
+  /// the write that failed was the list itself, a spinner for good.
+  /// Afterwards the list is read again, so that it shows what is stored.
+  Future<void> _attempt(Future<void> Function() action) async {
     final l10n = AppLocalizations.of(context)!;
     try {
       await action();
@@ -684,17 +697,20 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
     }
   }
 
-  /// [_index] from the menu, putting back what the document said before
-  /// when the run throws.
+  /// [_index], putting back what the document said before when the run
+  /// throws.
   ///
   /// Left "being indexed", the row would offer no new run, and the index
   /// it had is still the one there: what throws out of a run is the store
   /// or the index database refusing -- the indexer answers "failed" by
   /// itself for a file it cannot read -- and the index is replaced in one
   /// transaction or not at all.
-  Future<void> _reindex(PersonalDocument document) async {
+  Future<void> _indexOrRestore(
+    PersonalDocument document, {
+    bool quiet = false,
+  }) async {
     try {
-      await _index(document);
+      await _index(document, quiet: quiet);
     } catch (_) {
       try {
         await _store.updateIndex(
@@ -740,11 +756,16 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
       ),
     );
     if (confirmed != true) return;
-    Feel.removed();
     final database = PersonalDocumentIndex();
-    await database.clear();
-    await database.close();
+    try {
+      await database.clear();
+    } finally {
+      await database.close();
+    }
     final updated = await _store.clearIndex();
+    // Felt once the index is gone, not before (#435): it was felt at the
+    // tap, and an index the database would not clear stayed.
+    Feel.removed();
     if (mounted) {
       setState(() {
         _documents = Future.value(updated);
@@ -763,12 +784,12 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
             IconButton(
               tooltip: l10n.knowledgeDocumentAddFolder,
               icon: const Icon(Icons.folder_open_outlined),
-              onPressed: _import == null ? _addFolder : null,
+              onPressed: _import == null ? () => _attempt(_addFolder) : null,
             ),
           IconButton(
             tooltip: l10n.knowledgeDocumentClearIndex,
             icon: const Icon(Icons.manage_search_outlined),
-            onPressed: _clearIndex,
+            onPressed: () => _attempt(_clearIndex),
           ),
         ],
       ),
@@ -841,7 +862,8 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
                     child: _DownloadSuggestions(
                       suggestions: suggestions,
                       icon: _icon,
-                      onTake: _takeSuggestion,
+                      onTake: (suggestion) =>
+                          _attempt(() => _takeSuggestion(suggestion)),
                       onDismiss: _dismissSuggestion,
                     ),
                   );
@@ -962,9 +984,11 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
                                 case 'deadline':
                                   await _editDeadline(document);
                                 case 'index':
-                                  await _fromMenu(() => _reindex(document));
+                                  await _attempt(
+                                    () => _indexOrRestore(document),
+                                  );
                                 case 'remove':
-                                  await _fromMenu(() => _remove(document.id));
+                                  await _attempt(() => _remove(document.id));
                               }
                             },
                             itemBuilder: (_) => [

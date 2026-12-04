@@ -332,9 +332,9 @@ void main() {
   });
 
   group('while the databases are being encrypted (#435)', () {
-    // Removing a document and indexing it again were started and not
-    // waited for: the index database refusing them put the failure into
-    // the error log, and the list went on as if nothing had been asked.
+    // What reaches the index database was started with nothing to catch
+    // its failure: the database refusing it put the failure into the
+    // error log, and the list went on as if nothing had been asked.
     late LocalDatabaseEncryption original;
     late AppLocalizations l10n;
     late String id;
@@ -345,7 +345,25 @@ void main() {
     });
     tearDown(() => LocalDatabaseEncryption.instance = original);
 
-    Future<void> showIndexed(WidgetTester tester) async {
+    /// Lets a run finish until [until] is on the screen: it reads files
+    /// for real, which only completes outside the test's fake clock.
+    Future<void> settle(WidgetTester tester, {Finder? until}) async {
+      for (var round = 0; round < 50; round++) {
+        if (until != null && until.evaluate().isNotEmpty) break;
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+        if (until == null && round >= 9) break;
+      }
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> showIndexed(
+      WidgetTester tester, {
+      Directory? downloads,
+      Future<PickedStorage?> Function()? pickFolder,
+    }) async {
       await tester.runAsync(() async {
         const store = PersonalDocumentStore();
         id = (await store.add(
@@ -366,30 +384,24 @@ void main() {
           locale: const Locale('de'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: PersonalDocumentsScreen(downloadsDirectory: () async => null),
+          home: PersonalDocumentsScreen(
+            downloadsDirectory: () async => downloads,
+            pickFolder: pickFolder,
+          ),
         ),
       );
-      await tester.pumpAndSettle();
+      await settle(tester);
       l10n = AppLocalizations.of(
         tester.element(find.byType(PersonalDocumentsScreen)),
       )!;
     }
 
-    /// Chooses [action] from the document's menu and lets the run finish:
-    /// it reads the file for real, which only completes outside the
-    /// test's fake clock.
+    /// Chooses [action] from the document's menu and lets the run finish.
     Future<void> choose(WidgetTester tester, String action) async {
       await tester.tap(find.byTooltip(l10n.documentActions));
       await tester.pumpAndSettle();
       await tester.tap(find.text(action));
-      final said = find.byType(SnackBar);
-      for (var round = 0; round < 50 && said.evaluate().isEmpty; round++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        await tester.pump();
-      }
-      await tester.pumpAndSettle();
+      await settle(tester, until: find.byType(SnackBar));
     }
 
     testWidgets('removing a document says so, and keeps it', (tester) async {
@@ -426,6 +438,78 @@ void main() {
       expect(stored.indexStatus, 'ready');
       expect(stored.indexedCharacters, 1200);
       expect(stored.sourceFingerprint, 'f1:5:1:police');
+    });
+
+    testWidgets('clearing the index says so', (tester) async {
+      await showIndexed(tester);
+
+      await tester.tap(find.byTooltip(l10n.knowledgeDocumentClearIndex));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(FilledButton, l10n.knowledgeDocumentClearIndex),
+      );
+      await settle(tester, until: find.byType(SnackBar));
+
+      expect(find.text(l10n.errorLocalDataBusy), findsOneWidget);
+      final stored = (await tester.runAsync(
+        () => const PersonalDocumentStore().load(),
+      ))!.single;
+      expect(stored.indexStatus, 'ready');
+    });
+
+    testWidgets('taking a suggestion in says so, and is not left running', (
+      tester,
+    ) async {
+      final downloads = Directory.systemTemp.createTempSync('downloads');
+      addTearDown(() => downloads.deleteSync(recursive: true));
+      File('${downloads.path}/Broschuere.pdf').writeAsStringSync('x');
+      await showIndexed(tester, downloads: downloads);
+
+      await tester.tap(find.text(l10n.knowledgeDownloadsTake));
+      await settle(tester, until: find.text(l10n.errorLocalDataBusy));
+
+      expect(find.text(l10n.errorLocalDataBusy), findsOneWidget);
+      expect(find.textContaining(l10n.knowledgeDocumentIndexing), findsNothing);
+      final taken = (await tester.runAsync(
+        () => const PersonalDocumentStore().load(),
+      ))!.singleWhere((document) => document.label == 'Broschuere.pdf');
+      expect(taken.indexStatus, 'notIndexed');
+    });
+
+    testWidgets('a folder import says so, and its progress ends', (
+      tester,
+    ) async {
+      // The progress stayed when a run threw, and with it the folder
+      // button stayed off until the screen was opened again.
+      final folder = Directory.systemTemp.createTempSync('ordner');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      File('${folder.path}/Notfallplan.md').writeAsStringSync('# Plan');
+      File('${folder.path}/Kontakte.md').writeAsStringSync('# Kontakte');
+      await showIndexed(
+        tester,
+        pickFolder: () async =>
+            PickedStorage(value: folder.path, label: 'Ordner'),
+      );
+
+      await tester.tap(find.byTooltip(l10n.knowledgeDocumentAddFolder));
+      await settle(tester, until: find.byType(AlertDialog));
+      await tester.tap(
+        find.widgetWithText(FilledButton, l10n.knowledgeDocumentAdd),
+      );
+      await settle(tester, until: find.text(l10n.errorLocalDataBusy));
+      // Behind the message that the files were taken in.
+      for (var round = 0; round < 3; round++) {
+        if (find.text(l10n.errorLocalDataBusy).evaluate().isNotEmpty) break;
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text(l10n.errorLocalDataBusy), findsOneWidget);
+      final button = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.folder_open_outlined),
+      );
+      expect(button.onPressed, isNotNull);
+      expect(find.textContaining(l10n.knowledgeDocumentIndexing), findsNothing);
     });
   });
 }
