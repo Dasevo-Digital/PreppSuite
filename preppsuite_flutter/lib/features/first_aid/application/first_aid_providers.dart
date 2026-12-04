@@ -177,6 +177,35 @@ class FirstAidDownloadController extends Notifier<FirstAidDownloadState> {
     return FirstAidVideoPack.parse(response.body, from: url);
   }
 
+  /// Keeps [address] as the one a pack description comes from (#237).
+  ///
+  /// This, [importPack] and [removePack] are here and not in the screen
+  /// (#436): the screen can be closed while they wait, and the providers
+  /// they invalidate stay alive without it. Through the closed screen's
+  /// `ref` the invalidation threw; skipped, the guides and the screen
+  /// showed the old state until the next start.
+  Future<void> rememberAddress(String address) async {
+    await const FirstAidPackUrlStore().write(address);
+    ref.invalidate(firstAidPackUrlProvider);
+  }
+
+  /// Takes a pack out of the zip at [zipPath], the memory-stick path:
+  /// null when it worked, and otherwise a sentence (see
+  /// [FirstAidVideoLibrary.importZip]).
+  Future<String?> importPack(String zipPath) async {
+    final library = await ref.read(firstAidLibraryProvider.future);
+    final problem = await library.importZip(zipPath);
+    ref.invalidate(installedFirstAidPackProvider);
+    return problem;
+  }
+
+  /// Takes the pack off the device, its files and its description.
+  Future<void> removePack() async {
+    final library = await ref.read(firstAidLibraryProvider.future);
+    await library.removeAll();
+    ref.invalidate(installedFirstAidPackProvider);
+  }
+
   /// Downloads [videos] of [pack] into the library.
   ///
   /// The manifest is written first. A pack whose files are still arriving

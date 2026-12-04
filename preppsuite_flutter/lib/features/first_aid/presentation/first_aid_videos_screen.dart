@@ -188,12 +188,12 @@ class _FirstAidVideosScreenState extends ConsumerState<FirstAidVideosScreen> {
       _problem = null;
       _offered = null;
     });
+    // Taken before the wait: what follows it has to happen even when the
+    // screen is closed by then (#436).
+    final downloads = ref.read(firstAidDownloadProvider.notifier);
     try {
-      final pack = await ref
-          .read(firstAidDownloadProvider.notifier)
-          .fetchManifest(url);
-      await const FirstAidPackUrlStore().write(text);
-      ref.invalidate(firstAidPackUrlProvider);
+      final pack = await downloads.fetchManifest(url);
+      await downloads.rememberAddress(text);
       if (mounted) setState(() => _offered = pack);
     } on FormatException catch (error) {
       if (mounted) setState(() => _problem = error.message);
@@ -220,9 +220,9 @@ class _FirstAidVideosScreenState extends ConsumerState<FirstAidVideosScreen> {
       _problem = null;
     });
     try {
-      final library = await ref.read(firstAidLibraryProvider.future);
-      final problem = await library.importZip(path);
-      ref.invalidate(installedFirstAidPackProvider);
+      final problem = await ref
+          .read(firstAidDownloadProvider.notifier)
+          .importPack(path);
       if (mounted) {
         setState(
           () => _problem = problem == null
@@ -288,6 +288,9 @@ class _Installed extends ConsumerWidget {
   }
 
   Future<void> _confirmRemove(BuildContext context, WidgetRef ref) async {
+    // Taken before the question: once confirmed, the pack goes, whether
+    // or not this card is still there when it is gone (#436).
+    final downloads = ref.read(firstAidDownloadProvider.notifier);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -307,9 +310,7 @@ class _Installed extends ConsumerWidget {
     );
     if (confirmed != true) return;
     Feel.removed();
-    final library = await ref.read(firstAidLibraryProvider.future);
-    await library.removeAll();
-    ref.invalidate(installedFirstAidPackProvider);
+    await downloads.removePack();
   }
 }
 
