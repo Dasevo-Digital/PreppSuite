@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/core/local_database_encryption.dart';
 import 'package:preppsuite_flutter/core/platform_storage.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/document_text_recognition.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/personal_document_index.dart';
@@ -328,6 +330,111 @@ void main() {
       expect(find.byTooltip('Text erkennen'), findsNothing);
     });
   });
+
+  group('while the databases are being encrypted (#435)', () {
+    // Removing a document and indexing it again were started and not
+    // waited for: the index database refusing them put the failure into
+    // the error log, and the list went on as if nothing had been asked.
+    late LocalDatabaseEncryption original;
+    late AppLocalizations l10n;
+    late String id;
+
+    setUp(() {
+      original = LocalDatabaseEncryption.instance;
+      LocalDatabaseEncryption.instance = _Busy();
+    });
+    tearDown(() => LocalDatabaseEncryption.instance = original);
+
+    Future<void> showIndexed(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        const store = PersonalDocumentStore();
+        id = (await store.add(
+          location: '/Dokumente/Police.pdf',
+          label: 'Police.pdf',
+        )).single.id;
+        await store.updateIndex(
+          id,
+          status: 'ready',
+          characters: 1200,
+          fingerprint: 'f1:5:1:police',
+        );
+      });
+      await tester.binding.setSurfaceSize(const Size(600, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: PersonalDocumentsScreen(downloadsDirectory: () async => null),
+        ),
+      );
+      await tester.pumpAndSettle();
+      l10n = AppLocalizations.of(
+        tester.element(find.byType(PersonalDocumentsScreen)),
+      )!;
+    }
+
+    /// Chooses [action] from the document's menu and lets the run finish:
+    /// it reads the file for real, which only completes outside the
+    /// test's fake clock.
+    Future<void> choose(WidgetTester tester, String action) async {
+      await tester.tap(find.byTooltip(l10n.documentActions));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(action));
+      final said = find.byType(SnackBar);
+      for (var round = 0; round < 50 && said.evaluate().isEmpty; round++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('removing a document says so, and keeps it', (tester) async {
+      await showIndexed(tester);
+
+      await choose(tester, l10n.knowledgeDocumentRemove);
+
+      expect(find.text(l10n.errorLocalDataBusy), findsOneWidget);
+      expect(find.text('Police.pdf'), findsOneWidget);
+      final stored = await tester.runAsync(
+        () => const PersonalDocumentStore().load(),
+      );
+      expect(stored!.single.id, id);
+    });
+
+    testWidgets('indexing again says so, and is not left running', (
+      tester,
+    ) async {
+      // Left "being indexed", the row would offer no new run: the menu
+      // entry is off while one is under way.
+      await showIndexed(tester);
+
+      await choose(tester, l10n.knowledgeDocumentReindex);
+
+      expect(find.text(l10n.errorLocalDataBusy), findsOneWidget);
+      expect(find.textContaining(l10n.knowledgeDocumentIndexing), findsNothing);
+      expect(
+        find.textContaining(l10n.knowledgeDocumentIndexed),
+        findsOneWidget,
+      );
+      final stored = (await tester.runAsync(
+        () => const PersonalDocumentStore().load(),
+      ))!.single;
+      expect(stored.indexStatus, 'ready');
+      expect(stored.indexedCharacters, 1200);
+      expect(stored.sourceFingerprint, 'f1:5:1:police');
+    });
+  });
+}
+
+/// An installation in the middle of encrypting its databases: nothing may
+/// open one until that is done.
+class _Busy extends LocalDatabaseEncryption {
+  @override
+  QueryExecutor open(String name) => throw const LocalDataBusy();
 }
 
 class _Recognizer implements TextRecognizer {

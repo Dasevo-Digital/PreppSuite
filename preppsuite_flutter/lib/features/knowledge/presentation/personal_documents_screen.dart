@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/error_log.dart';
+import '../../../core/error_text.dart';
 import '../../../core/feel.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../downloads/application/byte_size.dart';
@@ -614,9 +615,11 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
 
   Future<void> _index(PersonalDocument document, {bool quiet = false}) async {
     final l10n = AppLocalizations.of(context)!;
-    setState(
-      () => _documents = _store.updateIndex(document.id, status: 'indexing'),
-    );
+    // A block, not an arrow: an arrow hands setState the Future it
+    // assigns, and a debug build refuses that with an error.
+    setState(() {
+      _documents = _store.updateIndex(document.id, status: 'indexing');
+    });
     // Taken before the text is read, so it describes at worst an older
     // file than the one indexed -- which reports a change that is not
     // there rather than hiding one that is.
@@ -656,6 +659,55 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
     if (relink != true || !mounted) return;
     final found = await _relink(document, asked: true);
     if (found != null && mounted) await _open(found);
+  }
+
+  /// Runs what a document's menu asked for, and says so when it fails
+  /// (#435).
+  ///
+  /// Indexing again and removing were started and not waited for: a
+  /// refused write went into the error log, and the list went on showing
+  /// what it had hoped for -- a removed document still there with no word
+  /// why, or, where the write that failed was the list itself, a spinner
+  /// for good. Afterwards the list is read again, so that it shows what is
+  /// stored.
+  Future<void> _fromMenu(Future<void> Function() action) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await action();
+    } catch (error) {
+      Feel.failed();
+      if (!mounted) return;
+      setState(() {
+        _documents = _store.load();
+      });
+      _say(describeError(l10n, error));
+    }
+  }
+
+  /// [_index] from the menu, putting back what the document said before
+  /// when the run throws.
+  ///
+  /// Left "being indexed", the row would offer no new run, and the index
+  /// it had is still the one there: what throws out of a run is the store
+  /// or the index database refusing -- the indexer answers "failed" by
+  /// itself for a file it cannot read -- and the index is replaced in one
+  /// transaction or not at all.
+  Future<void> _reindex(PersonalDocument document) async {
+    try {
+      await _index(document);
+    } catch (_) {
+      try {
+        await _store.updateIndex(
+          document.id,
+          status: document.indexStatus,
+          characters: document.indexedCharacters,
+          recognized: document.recognized,
+        );
+      } catch (_) {
+        // The list is read again afterwards and shows what is stored.
+      }
+      rethrow;
+    }
   }
 
   Future<void> _remove(String id) async {
@@ -905,14 +957,14 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
                             ),
                           PopupMenuButton<String>(
                             tooltip: l10n.documentActions,
-                            onSelected: (value) {
+                            onSelected: (value) async {
                               switch (value) {
                                 case 'deadline':
-                                  _editDeadline(document);
+                                  await _editDeadline(document);
                                 case 'index':
-                                  _index(document);
+                                  await _fromMenu(() => _reindex(document));
                                 case 'remove':
-                                  _remove(document.id);
+                                  await _fromMenu(() => _remove(document.id));
                               }
                             },
                             itemBuilder: (_) => [
