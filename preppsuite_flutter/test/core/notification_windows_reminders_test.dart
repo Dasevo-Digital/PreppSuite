@@ -1,10 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:preppsuite_flutter/core/notification_capabilities.dart';
 import 'package:preppsuite_flutter/core/notification_service.dart';
 import 'package:preppsuite_flutter/features/inventory/application/expiry_reminder_planner.dart';
+import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
+import 'package:preppsuite_flutter/features/inventory/presentation/expiry_reminder_scheduler.dart';
+import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
+import 'package:preppsuite_flutter/local_db/database.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart';
 
 /// The Windows toast scheduler as the plugin drives it (#343).
@@ -226,5 +235,51 @@ void main() {
       await service.cancelChargeReminder();
       expect(toasts.scheduled, isEmpty);
     });
+  });
+
+  testWidgets('with notifications switched off, a start on Windows clears '
+      'the pile of every kind', (tester) async {
+    // Switching off cancelled one copy of each single reminder, and while
+    // notifications stay off their own schedulers never look again. The
+    // inventory's scheduler does, at every start.
+    SharedPreferences.setMockInitialValues({'notificationsEnabled': false});
+    final toasts = _WindowsToasts();
+    FlutterLocalNotificationsPlatform.instance = toasts;
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    toasts.scheduled.addAll([
+      for (var start = 0; start < 4; start++) ...[
+        300 + start,
+        _warningDayId,
+        _backupReminderId,
+        _chargeReminderId,
+      ],
+    ]);
+
+    final inventory = StreamController<List<InventoryItem>>.broadcast();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          inventoryItemsProvider('home').overrideWith((_) => inventory.stream),
+        ],
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: ExpiryReminderScheduler(householdId: 'home'),
+          ),
+        ),
+      ),
+    );
+    inventory.add(const []);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(toasts.scheduled, isEmpty);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await inventory.close();
+    debugDefaultTargetPlatformOverride = null;
   });
 }

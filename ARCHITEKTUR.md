@@ -1310,6 +1310,9 @@ tree; the test suite deliberately targets that layer rather than the UI.
   scheduled notification is a reminder, so `cancelReminders` takes every
   pending id except the three single reminders, once per listed entry,
   and those three are cleared before they are scheduled again.
+  With notifications switched off, the inventory's scheduler cancels
+  all seven kinds at every start: the other three schedulers only cancel
+  at the moment of switching off, which there took one copy of many.
   `pendingNotificationsKeepPayload` and `schedulingReplacesSameId` say
   where this applies; `test/core/notification_windows_reminders_test.dart`
   drives the service against a fake built from the plugin's C++. A new

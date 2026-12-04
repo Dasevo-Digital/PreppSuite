@@ -121,6 +121,13 @@ class _ExpiryReminderSchedulerState
     // otherwise reminders scheduled earlier would keep firing after the
     // user opted out.
     //
+    // All seven kinds, and at every start while switched off, not only the
+    // four planned here. The warning day, backup and equipment schedulers
+    // cancel theirs only at the moment of switching off, and on Windows
+    // that took off one of possibly many copies an earlier version had
+    // piled up (#343). Nothing else looks again while notifications stay
+    // off, so this does.
+    //
     // An empty household list is deliberately **not** shortcut here any
     // more. Since an item may carry its own lead times, "the household
     // picked none" no longer means "nobody gets one", and a shortcut
@@ -129,7 +136,7 @@ class _ExpiryReminderSchedulerState
     // and scheduling an empty list is itself a full cancel.
     if (!enabled) {
       _scheduled = null;
-      await NotificationService.instance.cancelReminders();
+      await NotificationService.instance.cancelAllReminders();
       return;
     }
 
