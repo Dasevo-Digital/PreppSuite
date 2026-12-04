@@ -1,11 +1,30 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/features/maps/application/map_download_providers.dart';
+import 'package:preppsuite_flutter/features/maps/application/tile_source.dart';
 import 'package:preppsuite_flutter/features/maps/presentation/map_download_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'accessibility.dart';
+
+/// Preferences whose writes wait until the test lets them through.
+class _HeldPreferences extends InMemorySharedPreferencesStore {
+  _HeldPreferences(this.release) : super.empty();
+
+  final Completer<void> release;
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    await release.future;
+    return super.setValue(valueType, key, value);
+  }
+}
 
 /// The area picker. What matters is that it names a tile count before
 /// anything is fetched — that number is the only warning somebody gets
@@ -86,5 +105,122 @@ void main() {
   ) async {
     useLargeText(tester);
     await show(tester);
+  });
+
+  /// A choice stored as the screen closes is the one the next download
+  /// uses (#436). The provider it lives in is never disposed on its own:
+  /// through the closed screen's `ref` the invalidation threw, and
+  /// skipped, the old choice stayed until the next start.
+  group('closed while the choice is stored (#436)', () {
+    late Completer<void> release;
+
+    /// The platform's key store, in memory; a key is written when the
+    /// test lets it through.
+    late Map<String, String> keys;
+    const keyStore = MethodChannel(
+      'plugins.it_nomads.com/flutter_secure_storage',
+    );
+    TestDefaultBinaryMessenger messenger() =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    setUp(() {
+      keys = {};
+      messenger().setMockMethodCallHandler(keyStore, (call) async {
+        final arguments = (call.arguments as Map).cast<String, Object?>();
+        final key = arguments['key'] as String?;
+        switch (call.method) {
+          case 'read':
+            return keys[key];
+          case 'write':
+            await release.future;
+            keys[key!] = arguments['value']! as String;
+          case 'delete':
+            keys.remove(key);
+        }
+        return null;
+      });
+    });
+    tearDown(() => messenger().setMockMethodCallHandler(keyStore, null));
+
+    /// The screen on top of another one, which stays.
+    Future<ProviderContainer> open(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // Made inside the test, so that what waits for it runs on the
+      // test's clock.
+      release = Completer<void>();
+      await tester.pumpWidget(
+        const ProviderScope(
+          child: MaterialApp(
+            locale: Locale('de'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: Text('Karten')),
+          ),
+        ),
+      );
+      unawaited(
+        tester
+            .state<NavigatorState>(find.byType(Navigator))
+            .push(
+              MaterialPageRoute<void>(
+                builder: (_) => const MapDownloadScreen(),
+              ),
+            ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return ProviderScope.containerOf(
+        tester.element(find.text('Karten', skipOffstage: false)),
+      );
+    }
+
+    /// Closes the screen while the store waits, then lets it write.
+    Future<void> closeThenRelease(WidgetTester tester) async {
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(MapDownloadScreen), findsNothing);
+      release.complete();
+      await tester.pump();
+    }
+
+    testWidgets('the provider', (tester) async {
+      final container = await open(tester);
+      SharedPreferencesStorePlatform.instance = _HeldPreferences(release);
+
+      final picker = find.byType(DropdownButtonFormField<MapTileProvider>);
+      await tester.ensureVisible(picker);
+      await tester.pump();
+      await tester.tap(picker);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('MapTiler (Konto und Schlüssel nötig)').last);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await closeThenRelease(tester);
+
+      expect(tester.takeException(), isNull);
+      final source = await container.read(mapSourceProvider.future);
+      expect(source.provider, MapTileProvider.mapTiler);
+    });
+
+    testWidgets('the key', (tester) async {
+      SharedPreferences.setMockInitialValues({'mapTileProvider': 'mapTiler'});
+      final container = await open(tester);
+
+      final field = find.widgetWithText(TextField, 'API-Schlüssel');
+      await tester.ensureVisible(field);
+      await tester.pump();
+      await tester.enterText(field, 'schluessel-123');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      await closeThenRelease(tester);
+
+      expect(tester.takeException(), isNull);
+      final source = await container.read(mapSourceProvider.future);
+      expect(source.apiKey, 'schluessel-123');
+    });
   });
 }

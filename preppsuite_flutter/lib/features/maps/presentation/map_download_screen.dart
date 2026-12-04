@@ -887,6 +887,19 @@ class _SourcePickerState extends ConsumerState<_SourcePicker> {
     super.dispose();
   }
 
+  /// Stores a choice, then has the screen and the next download read it.
+  ///
+  /// Through the container taken before the wait, not through `ref` after
+  /// it (#436): the screen can be closed before the store has written, and
+  /// [mapSourceProvider] lives on without it. The closed screen's `ref`
+  /// threw, and an invalidation skipped would leave every download with
+  /// the old provider and key until the next start.
+  Future<void> _store(Future<void> Function(MapSourceStore store) write) async {
+    final providers = ProviderScope.containerOf(context, listen: false);
+    await write(const MapSourceStore());
+    providers.invalidate(mapSourceProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -927,8 +940,7 @@ class _SourcePickerState extends ConsumerState<_SourcePicker> {
           ],
           onChanged: (value) async {
             if (value == null) return;
-            await const MapSourceStore().useProvider(value);
-            ref.invalidate(mapSourceProvider);
+            await _store((store) => store.useProvider(value));
           },
         ),
         if (provider == MapTileProvider.mapTiler) ...[
@@ -942,8 +954,7 @@ class _SourcePickerState extends ConsumerState<_SourcePicker> {
               isDense: true,
             ),
             onSubmitted: (value) async {
-              await const MapSourceStore().saveApiKey(value);
-              ref.invalidate(mapSourceProvider);
+              await _store((store) => store.saveApiKey(value));
             },
           ),
         ],
