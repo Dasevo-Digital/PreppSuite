@@ -760,7 +760,7 @@ class _DataDownloadDialogState extends State<_DataDownloadDialog> {
 
   @override
   void dispose() {
-    _subscription.cancel();
+    unawaited(_subscription.cancel());
     super.dispose();
   }
 
@@ -788,7 +788,7 @@ class _DataDownloadDialogState extends State<_DataDownloadDialog> {
         TextButton(
           // Stopping keeps what has arrived; the next try picks it up.
           onPressed: () {
-            _subscription.cancel();
+            unawaited(_subscription.cancel());
             Navigator.of(context).pop(false);
           },
           child: Text(l10n.cancelButton),

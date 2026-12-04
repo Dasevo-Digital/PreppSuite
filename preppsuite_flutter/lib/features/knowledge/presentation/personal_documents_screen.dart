@@ -369,7 +369,7 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
         });
       }
     });
-    _checkForChanges();
+    unawaited(_checkForChanges());
   }
 
   Future<List<DownloadSuggestion>> _loadSuggestions() async {

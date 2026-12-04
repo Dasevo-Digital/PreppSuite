@@ -250,7 +250,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           : slots.visible.indexOf(_selected),
       onDestinationSelected: (index) {
         if (slots.hasOverflow && index == entries.length) {
-          _showMore(l10n, slots.overflow);
+          unawaited(_showMore(l10n, slots.overflow));
           return;
         }
         _select(slots.visible[index]);

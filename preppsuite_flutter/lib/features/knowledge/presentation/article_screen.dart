@@ -73,19 +73,23 @@ class _ArticleScreenState extends State<ArticleScreen> {
   @override
   void initState() {
     super.initState();
-    _restoreBookmark();
-    _controller = WebViewController()
-      // The pages carry their own scripts — real Wikipedia articles need
-      // them for collapsible sections and maths. They are not trusted for
-      // that: the reader opens whatever file the user selected, so an
-      // archive could carry anything. What keeps it harmless is that it
-      // cannot reach the network. The Content-Security-Policy the loopback
-      // server sends does the actual work, and holds in the separate
-      // window Linux and Windows use as well; the delegate below is the
-      // second half, for the one thing a policy cannot express as
-      // pleasantly — leaving the archive by following a link.
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(
+    unawaited(_restoreBookmark());
+    _controller = WebViewController();
+    // The pages carry their own scripts — real Wikipedia articles need
+    // them for collapsible sections and maths. They are not trusted for
+    // that: the reader opens whatever file the user selected, so an
+    // archive could carry anything. What keeps it harmless is that it
+    // cannot reach the network. The Content-Security-Policy the loopback
+    // server sends does the actual work, and holds in the separate
+    // window Linux and Windows use as well; the delegate below is the
+    // second half, for the one thing a policy cannot express as
+    // pleasantly — leaving the archive by following a link.
+    //
+    // Not waited for: initState cannot wait, and the three go out in the
+    // order they always did as one cascade.
+    unawaited(_controller.setJavaScriptMode(JavaScriptMode.unrestricted));
+    unawaited(
+      _controller.setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: _decideNavigation,
           onPageStarted: (url) {
@@ -151,8 +155,9 @@ class _ArticleScreenState extends State<ArticleScreen> {
             unawaited(_restoreBookmark());
           },
         ),
-      )
-      ..loadRequest(widget.uri);
+      ),
+    );
+    unawaited(_controller.loadRequest(widget.uri));
     // White underneath, as in any browser (#18). The engine otherwise
     // paints the system's own background below the page, which in dark
     // mode is black -- and a page that sets no background of its own, as
@@ -279,7 +284,8 @@ class _ArticleScreenState extends State<ArticleScreen> {
                   _failure = null;
                   _loading = true;
                 });
-                _controller.reload();
+                // What goes wrong arrives through the delegate.
+                unawaited(_controller.reload());
               },
             ),
     );

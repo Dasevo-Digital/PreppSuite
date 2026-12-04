@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -28,7 +30,7 @@ class _EmergencyInformationScreenState extends State<EmergencyInformationScreen>
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   /// A backup restored meanwhile may have brought the list back.

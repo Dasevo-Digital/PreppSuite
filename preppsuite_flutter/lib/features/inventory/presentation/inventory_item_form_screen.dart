@@ -562,7 +562,8 @@ class _InventoryItemFormScreenState
                 title: Text(l10n.removePhotoButton),
                 onTap: () {
                   Navigator.of(context).pop();
-                  _removePhoto(index);
+                  // Says itself when it fails.
+                  unawaited(_removePhoto(index));
                 },
               ),
             ],

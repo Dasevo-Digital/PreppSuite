@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ class _HeavyRainScreenState extends ConsumerState<HeavyRainScreen>
   @override
   void initState() {
     super.initState();
-    _restore();
+    unawaited(_restore());
   }
 
   @override
@@ -71,7 +72,7 @@ class _HeavyRainScreenState extends ConsumerState<HeavyRainScreen>
   /// writes its answer when it is done.
   @override
   void settingsArrived() {
-    if (!_busy) _restore();
+    if (!_busy) unawaited(_restore());
   }
 
   Future<void> _restore() async {

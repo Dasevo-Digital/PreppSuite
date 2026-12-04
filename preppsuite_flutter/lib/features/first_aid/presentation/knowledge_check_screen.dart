@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/adaptive_columns.dart';
@@ -50,18 +52,20 @@ class _KnowledgeCheckScreenState extends State<KnowledgeCheckScreen> {
   /// Reads what already sits, then picks a round around it.
   void _begin() {
     final language = Localizations.localeOf(context).languageCode;
-    widget.store.passed().then((passed) async {
-      final last = await widget.store.lastRound();
-      if (!mounted) return;
-      setState(() {
-        _passed = passed;
-        _lastRound = last;
-        _round = knowledgeRound(
-          knowledgeQuestionsFor(language),
-          passed: passed,
-        );
-      });
-    });
+    unawaited(
+      widget.store.passed().then((passed) async {
+        final last = await widget.store.lastRound();
+        if (!mounted) return;
+        setState(() {
+          _passed = passed;
+          _lastRound = last;
+          _round = knowledgeRound(
+            knowledgeQuestionsFor(language),
+            passed: passed,
+          );
+        });
+      }),
+    );
   }
 
   void _answer(int index) {

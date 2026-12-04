@@ -66,16 +66,21 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
     // Registering and cancelling both have to follow the switch, not just
     // its first value — see `ensureLoaded` for why that first value lies
     // for one turn of the event loop.
+    // Not waited for: this follows the switch from outside any screen, so
+    // a registration the system refuses has nowhere to be said and reaches
+    // the error log.
     ref.listen(notificationsEnabledProvider, (_, enabled) {
-      _applyBackgroundSchedule(enabled);
+      unawaited(_applyBackgroundSchedule(enabled));
     });
-    Future.microtask(() async {
-      await ref.read(notificationsEnabledProvider.notifier).ensureLoaded();
-      if (!ref.mounted) return;
-      await _applyBackgroundSchedule(ref.read(notificationsEnabledProvider));
-    });
+    unawaited(
+      Future.microtask(() async {
+        await ref.read(notificationsEnabledProvider.notifier).ensureLoaded();
+        if (!ref.mounted) return;
+        await _applyBackgroundSchedule(ref.read(notificationsEnabledProvider));
+      }),
+    );
 
-    Future.microtask(syncNow);
+    unawaited(Future.microtask(syncNow));
     return const AsyncData(null);
   }
 

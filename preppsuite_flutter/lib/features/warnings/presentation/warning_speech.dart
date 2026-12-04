@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,7 +77,7 @@ class _SpeakWarningButtonState extends ConsumerState<SpeakWarningButton> {
 
   @override
   void dispose() {
-    if (_speaking) _speech.stop();
+    if (_speaking) unawaited(_speech.stop());
     super.dispose();
   }
 

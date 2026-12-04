@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -42,7 +44,7 @@ class _RoadClosureScreenState extends State<RoadClosureScreen>
   @override
   void initState() {
     super.initState();
-    _restore();
+    unawaited(_restore());
   }
 
   /// Roads chosen on another device are the roads here too (#258). Asked
@@ -322,7 +324,7 @@ class _RoadPickerState extends State<_RoadPicker> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {

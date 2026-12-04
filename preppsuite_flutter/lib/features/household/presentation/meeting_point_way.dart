@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -71,7 +73,7 @@ class _WayDialogState extends State<_WayDialog> {
   @override
   void initState() {
     super.initState();
-    _measure();
+    unawaited(_measure());
   }
 
   @override
@@ -86,7 +88,7 @@ class _WayDialogState extends State<_WayDialog> {
       _measuring = true;
       _error = null;
     });
-    _measure();
+    unawaited(_measure());
   }
 
   Future<void> _measure() async {

@@ -76,13 +76,15 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
   @override
   void initState() {
     super.initState();
-    widget.store.load().then((kept) {
-      if (!mounted) return;
-      setState(() {
-        _search = kept;
-        _restoring = false;
-      });
-    });
+    unawaited(
+      widget.store.load().then((kept) {
+        if (!mounted) return;
+        setState(() {
+          _search = kept;
+          _restoring = false;
+        });
+      }),
+    );
   }
 
   @override

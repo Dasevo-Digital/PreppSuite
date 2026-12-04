@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -441,12 +443,12 @@ class _ReadAloudButtonState extends ConsumerState<_ReadAloudButton> {
   void initState() {
     super.initState();
     _speech = ref.read(firstAidSpeechProvider);
-    _ask();
+    unawaited(_ask());
   }
 
   @override
   void dispose() {
-    if (_speaking) _speech.stop();
+    if (_speaking) unawaited(_speech.stop());
     super.dispose();
   }
 

@@ -16,9 +16,9 @@ void main() {
     );
   });
 
-  tearDown(() {
+  tearDown(() async {
     container.dispose();
-    db.close();
+    await db.close();
   });
 
   InventoryItemsCompanion draft({

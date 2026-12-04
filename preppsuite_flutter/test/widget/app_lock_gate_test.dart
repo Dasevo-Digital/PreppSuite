@@ -184,14 +184,18 @@ void main() {
                       child: const Text('open private'),
                       onPressed: () {
                         if (kind == 'dialog') {
-                          showDialog<void>(
-                            context: context,
-                            builder: (_) => detail(),
+                          unawaited(
+                            showDialog<void>(
+                              context: context,
+                              builder: (_) => detail(),
+                            ),
                           );
                         } else if (kind == 'sheet') {
-                          showModalBottomSheet<void>(
-                            context: context,
-                            builder: (_) => detail(),
+                          unawaited(
+                            showModalBottomSheet<void>(
+                              context: context,
+                              builder: (_) => detail(),
+                            ),
                           );
                         } else {
                           Navigator.of(context).push(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/error_text.dart';
@@ -41,7 +43,7 @@ class _ArticleViewerCardState extends State<ArticleViewerCard> {
   @override
   void initState() {
     super.initState();
-    _restore();
+    unawaited(_restore());
   }
 
   Future<void> _restore() async {

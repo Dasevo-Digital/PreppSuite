@@ -131,7 +131,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
 
   @override
   void dispose() {
-    _subscription?.cancel();
+    unawaited(_subscription?.cancel());
     _geolocation.close();
     super.dispose();
   }
@@ -217,7 +217,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     if (archive != null && !identical(archive, _searchedWith)) {
       _searchedWith = archive;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _run();
+        if (mounted) unawaited(_run());
       });
     }
 
@@ -336,7 +336,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
           selected: {_radius},
           onSelectionChanged: (selected) {
             setState(() => _radius = selected.single);
-            _run();
+            unawaited(_run());
           },
         ),
         const SizedBox(height: 12),
@@ -361,7 +361,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                     // asked for".
                     if (next.isNotEmpty) _kinds = next;
                   });
-                  _run();
+                  unawaited(_run());
                 },
               ),
           ],

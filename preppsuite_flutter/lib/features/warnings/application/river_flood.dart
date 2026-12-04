@@ -398,14 +398,17 @@ class RiverFloodClient {
       return layers;
     }();
     _nationalLayers[service] = loading;
-    // A failed read is not kept; the next check asks again.
-    loading.then<void>(
-      (_) {},
-      onError: (Object _) {
-        // A block body: returning the removed future would hand the same
-        // error on a second time, unhandled.
-        _nationalLayers.remove(service);
-      },
+    // A failed read is not kept; the next check asks again. The failure
+    // itself is for whoever awaits [loading].
+    unawaited(
+      loading.then<void>(
+        (_) {},
+        onError: (Object _) {
+          // A block body: returning the removed future would hand the same
+          // error on a second time, unhandled.
+          unawaited(_nationalLayers.remove(service));
+        },
+      ),
     );
     return loading;
   }

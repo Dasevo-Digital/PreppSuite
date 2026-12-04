@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/core/platform_storage.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/knowledge_providers.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/zim_store.dart';
 import 'package:preppsuite_flutter/features/knowledge/presentation/knowledge_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'accessibility.dart';
 
@@ -35,6 +38,19 @@ class _Library extends KnowledgeController {
     asked.add(id);
     return null;
   }
+}
+
+/// A library the system will not keep.
+class _Unstorable extends KnowledgeController {
+  @override
+  Future<KnowledgeState> build() async => const KnowledgeState();
+
+  @override
+  Future<KnowledgeProblem?> useArchive({
+    required String location,
+    required String label,
+    String? fileName,
+  }) async => throw PlatformException(code: 'refused');
 }
 
 /// Switching between archives.
@@ -123,5 +139,31 @@ void main() {
       tester,
       const KnowledgeState(library: [_wikibooks, _klexikon], selectedId: 'b'),
     );
+  });
+
+  testWidgets('an archive that cannot be added says so (#435)', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [knowledgeProvider.overrideWith(_Unstorable.new)],
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: KnowledgeScreen(
+            pickArchive: () async =>
+                const PickedStorage(value: '/tmp/new.zim', label: 'Neu'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Datei wählen'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Das System hat das abgelehnt'), findsOneWidget);
   });
 }

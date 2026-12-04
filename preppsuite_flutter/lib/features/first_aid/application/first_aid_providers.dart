@@ -266,7 +266,7 @@ class FirstAidDownloadController extends Notifier<FirstAidDownloadState> {
 
   Future<void> _fetch(Uri url, String target, FirstAidVideo video) {
     final completer = Completer<void>();
-    _subscription?.cancel();
+    unawaited(_subscription?.cancel());
     _subscription = ArchiveDownloader()
         .download(
           url: url,

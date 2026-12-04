@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/content_swap.dart';
+import '../../../core/feel.dart';
+import '../../../core/platform_storage.dart' show PickedStorage;
 import '../../maps/application/map_archive_access.dart' show pickMapArchive;
 import '../application/article_viewer.dart';
 import '../application/article_viewer_choice.dart';
@@ -33,7 +35,11 @@ import '../../downloads/application/kept_files.dart';
 /// Looking things up without a network: search an offline archive by
 /// title, open what it finds.
 class KnowledgeScreen extends ConsumerStatefulWidget {
-  const KnowledgeScreen({super.key});
+  const KnowledgeScreen({super.key, this.pickArchive});
+
+  /// What asks for an archive to add; the system's panel unless a test
+  /// says.
+  final Future<PickedStorage?> Function()? pickArchive;
 
   @override
   ConsumerState<KnowledgeScreen> createState() => _KnowledgeScreenState();
@@ -676,7 +682,8 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                       child: FilledButton.icon(
                         onPressed: () {
                           Navigator.pop(sheetContext);
-                          _choose(l10n);
+                          // Says itself when it fails.
+                          unawaited(_choose(l10n));
                         },
                         icon: const Icon(Icons.add),
                         label: Text(l10n.knowledgeAddAction),
@@ -721,21 +728,36 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
     await ref.read(knowledgeProvider.notifier).remove(id);
   }
 
+  /// Adds an archive the person picks, and says so when that fails.
+  ///
+  /// Started from buttons nobody waits on, so a library that could not
+  /// be stored reached only the error log (#435); it is said here.
   Future<void> _choose(AppLocalizations l10n) async {
-    final picked = await pickMapArchive(dialogTitle: l10n.knowledgeTitle);
-    if (picked == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final picked =
+          await (widget.pickArchive ??
+              () => pickMapArchive(dialogTitle: l10n.knowledgeTitle))();
+      if (picked == null) return;
 
-    final problem = await ref
-        .read(knowledgeProvider.notifier)
-        .useArchive(location: picked.value, label: picked.label);
-    if (problem == null) return;
-    // Refused, the file is not remembered, and neither is its grant (#410).
-    await releaseUnkeptFiles([picked.value]);
-    if (!mounted) return;
+      final problem = await ref
+          .read(knowledgeProvider.notifier)
+          .useArchive(location: picked.value, label: picked.label);
+      if (problem == null) return;
+      // Refused, the file is not remembered, and neither is its grant
+      // (#410).
+      await releaseUnkeptFiles([picked.value]);
+      if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.knowledgeErrorUnreadable)),
-    );
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.knowledgeErrorUnreadable)),
+      );
+    } on Object catch (error) {
+      Feel.failed();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(describeError(l10n, error))));
+    }
   }
 }
 

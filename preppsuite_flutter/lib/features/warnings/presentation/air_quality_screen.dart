@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -50,7 +52,7 @@ class _AirQualityScreenState extends State<AirQualityScreen> {
   @override
   void initState() {
     super.initState();
-    _restore();
+    unawaited(_restore());
   }
 
   Future<void> _restore() async {
@@ -451,7 +453,7 @@ class _StationPickerState extends State<_StationPicker> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   @override

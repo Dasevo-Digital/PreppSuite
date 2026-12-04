@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/feel.dart';
@@ -73,7 +75,7 @@ class _KiwixLibraryScreenState extends ConsumerState<KiwixLibraryScreen> {
           _isoThreeFor(Localizations.localeOf(context).languageCode);
       _query = widget.initialQuery ?? '';
       _queryController.text = _query;
-      _reload();
+      unawaited(_reload());
     }
   }
 
@@ -291,7 +293,7 @@ class _KiwixLibraryScreenState extends ConsumerState<KiwixLibraryScreen> {
           l10n: l10n,
           onChanged: (code) {
             setState(() => _language = code);
-            _reload();
+            unawaited(_reload());
           },
         ),
         const SizedBox(height: 8),
@@ -305,7 +307,7 @@ class _KiwixLibraryScreenState extends ConsumerState<KiwixLibraryScreen> {
           ),
           onSubmitted: (value) {
             _query = value;
-            _reload();
+            unawaited(_reload());
           },
         ),
         const SizedBox(height: 12),
@@ -317,7 +319,7 @@ class _KiwixLibraryScreenState extends ConsumerState<KiwixLibraryScreen> {
               _query = archive.query;
               _queryController.text = archive.query;
             });
-            _reload();
+            unawaited(_reload());
           },
         ),
       ],

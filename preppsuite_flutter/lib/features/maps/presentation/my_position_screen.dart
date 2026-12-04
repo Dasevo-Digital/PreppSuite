@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/adaptive_columns.dart';
 import '../../../core/error_text.dart';
+import '../../../core/feel.dart';
 import '../../../core/geolocation_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/readable_position.dart';
@@ -46,7 +49,7 @@ class _MyPositionScreenState extends State<MyPositionScreen> {
   void initState() {
     super.initState();
     _position = widget.initial;
-    if (_position == null) _measure();
+    if (_position == null) unawaited(_measure());
   }
 
   @override
@@ -74,12 +77,22 @@ class _MyPositionScreenState extends State<MyPositionScreen> {
     }
   }
 
-  void _copy(String value) {
+  /// "Copied" once the system has the line, and otherwise why not (#435).
+  /// It used to say "copied" before asking, and a refusal reached only
+  /// the error log.
+  Future<void> _copy(String value) async {
     final l10n = AppLocalizations.of(context)!;
-    Clipboard.setData(ClipboardData(text: value));
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.myPositionCopied)));
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await Clipboard.setData(ClipboardData(text: value));
+    } on Object catch (error) {
+      Feel.failed();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(describeError(l10n, error))));
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(l10n.myPositionCopied)));
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,9 +84,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     super.initState();
     _searchPosition = widget.focus;
     _searchLabel = widget.focusLabel;
-    _loadPersonalPlaces();
-    _loadDefibrillators();
-    _loadEmergencyPoints();
+    unawaited(_loadPersonalPlaces());
+    unawaited(_loadDefibrillators());
+    unawaited(_loadEmergencyPoints());
   }
 
   /// Whether the tab was being looked at, last time anybody asked.
@@ -101,9 +103,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     super.didChangeDependencies();
     final active = FeatureActivity.of(context);
     if (active && _active == false) {
-      _loadPersonalPlaces();
-      _loadDefibrillators();
-      _loadEmergencyPoints();
+      unawaited(_loadPersonalPlaces());
+      unawaited(_loadDefibrillators());
+      unawaited(_loadEmergencyPoints());
     }
     _active = active;
   }

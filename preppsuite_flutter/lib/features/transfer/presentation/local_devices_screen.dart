@@ -27,7 +27,7 @@ class _LocalDevicesScreenState extends State<LocalDevicesScreen> {
   @override
   void initState() {
     super.initState();
-    _start();
+    unawaited(_start());
   }
 
   Future<void> _start() async {

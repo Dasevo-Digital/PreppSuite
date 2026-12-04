@@ -137,7 +137,7 @@ void main() {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((r) {
         requests++;
-        r.response.close();
+        unawaited(r.response.close());
       });
       addTearDown(() => server.close(force: true));
       final result = await run(

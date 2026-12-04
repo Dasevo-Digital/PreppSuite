@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -36,7 +37,7 @@ class _SnapshotRestoreOfferState extends ConsumerState<SnapshotRestoreOffer> {
   @override
   void initState() {
     super.initState();
-    _find();
+    unawaited(_find());
   }
 
   Future<void> _find() async {

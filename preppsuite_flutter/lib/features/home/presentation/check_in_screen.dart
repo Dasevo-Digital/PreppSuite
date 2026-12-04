@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,9 +68,11 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
   void settingsArrived() => _reload();
 
   void _reload() {
-    widget.store.load().then((contacts) {
-      if (mounted) setState(() => _contacts = contacts);
-    });
+    unawaited(
+      widget.store.load().then((contacts) {
+        if (mounted) setState(() => _contacts = contacts);
+      }),
+    );
   }
 
   @override

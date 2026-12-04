@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -265,15 +266,21 @@ class PmTilesArchive {
     if (cached != null) return _leafCache[offset] = cached;
 
     if (_leafCache.length >= _leafCacheLimit) {
-      _leafCache.remove(_leafCache.keys.first);
+      // Only the entry goes: whoever asked for that leaf still has the read.
+      unawaited(_leafCache.remove(_leafCache.keys.first));
     }
     final reading = _readLeaf(offset, entry.length);
-    // A read that failed is not a leaf: the next tile asks again.
-    reading.then<void>(
-      (_) {},
-      onError: (Object _) {
-        if (identical(_leafCache[offset], reading)) _leafCache.remove(offset);
-      },
+    // A read that failed is not a leaf: the next tile asks again. The
+    // failure itself is the caller's, who awaits the read.
+    unawaited(
+      reading.then<void>(
+        (_) {},
+        onError: (Object _) {
+          if (identical(_leafCache[offset], reading)) {
+            unawaited(_leafCache.remove(offset));
+          }
+        },
+      ),
     );
     return _leafCache[offset] = reading;
   }

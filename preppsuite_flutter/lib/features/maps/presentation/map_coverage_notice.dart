@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -130,7 +132,7 @@ class _MapCoverageNoticeState extends ConsumerState<MapCoverageNotice> {
     if (offline) {
       // Reading the archive is asynchronous and this is a build, so the
       // answer arrives one frame later and through setState.
-      _measure();
+      unawaited(_measure());
 
       final coverage = _coverage;
       if (coverage == null || coverage.isComplete) {

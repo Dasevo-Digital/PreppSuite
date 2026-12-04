@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -114,7 +116,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate> {
         if (biometric && !_prompted && _foreground) {
           _prompted = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _unlockWithBiometrics();
+            if (mounted) unawaited(_unlockWithBiometrics());
           });
         }
         return Scaffold(

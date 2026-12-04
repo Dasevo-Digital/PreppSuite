@@ -84,6 +84,33 @@ void main() {
     expect(find.text('Kopiert.'), findsOneWidget);
   });
 
+  testWidgets('a line the system will not take is not called copied (#435)', (
+    tester,
+  ) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          throw PlatformException(code: 'refused');
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await show(tester);
+    await tester.tap(find.byIcon(Icons.copy_outlined).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kopiert.'), findsNothing);
+    expect(find.textContaining('Das System hat das abgelehnt'), findsOneWidget);
+  });
+
   testWidgets('the fix says what it is worth', (tester) async {
     await show(tester);
 

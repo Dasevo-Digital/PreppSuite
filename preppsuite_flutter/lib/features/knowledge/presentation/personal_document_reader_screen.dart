@@ -169,15 +169,17 @@ class _TextReaderState extends State<_TextReader> {
     _job.progress.listen((progress) {
       if (mounted) setState(() => _progress = progress);
     });
-    _job.result.then(
-      (text) {
-        if (mounted) setState(() => _text = text);
-      },
-      onError: (Object error) {
-        if (mounted && error is! PersonalDocumentCancelled) {
-          setState(() => _error = error);
-        }
-      },
+    unawaited(
+      _job.result.then(
+        (text) {
+          if (mounted) setState(() => _text = text);
+        },
+        onError: (Object error) {
+          if (mounted && error is! PersonalDocumentCancelled) {
+            setState(() => _error = error);
+          }
+        },
+      ),
     );
   }
 

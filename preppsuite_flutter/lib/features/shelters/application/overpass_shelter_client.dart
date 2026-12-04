@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show SocketException;
 import 'dart:math' as math;
@@ -124,7 +125,8 @@ class OverpassShelterClient {
     _inFlight[cacheKey] = request;
     return request.whenComplete(() {
       if (identical(_inFlight[cacheKey], request)) {
-        _inFlight.remove(cacheKey);
+        // Only the entry goes; the request is over.
+        unawaited(_inFlight.remove(cacheKey));
       }
     });
   }

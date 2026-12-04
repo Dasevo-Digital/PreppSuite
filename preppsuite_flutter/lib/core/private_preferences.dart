@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -64,7 +65,8 @@ class PrivatePreferences {
     );
     _pending[key] = queued;
     return result.whenComplete(() {
-      if (identical(_pending[key], queued)) _pending.remove(key);
+      // Only the entry goes; the write it stood for is over.
+      if (identical(_pending[key], queued)) unawaited(_pending.remove(key));
     });
   }
 

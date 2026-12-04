@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -244,7 +246,7 @@ class _InventoryCsvImportScreenState
                           row: rows[i],
                           l10n: l10n,
                           onTap: () {
-                            if (!_isImporting) _editRow(i);
+                            if (!_isImporting) unawaited(_editRow(i));
                           },
                           onRemove: () {
                             if (!_isImporting) _removeRow(i);

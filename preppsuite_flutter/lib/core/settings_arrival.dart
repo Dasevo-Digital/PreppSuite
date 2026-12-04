@@ -66,7 +66,7 @@ mixin RereadOnSettingsArrival<T extends StatefulWidget> on State<T> {
 
   @override
   void dispose() {
-    _arrival?.cancel();
+    unawaited(_arrival?.cancel());
     super.dispose();
   }
 }

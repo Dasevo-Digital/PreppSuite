@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
@@ -34,7 +36,7 @@ class _EnergyScreenState extends State<EnergyScreen>
   @override
   void initState() {
     super.initState();
-    _restore();
+    unawaited(_restore());
   }
 
   @override

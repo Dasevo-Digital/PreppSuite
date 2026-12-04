@@ -88,18 +88,18 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
   void initState() {
     super.initState();
     if (widget.offerNetwork) {
-      _openNetwork();
+      unawaited(_openNetwork());
     } else {
       _networkTried = true;
       _overNetwork = false;
     }
-    _build();
+    unawaited(_build());
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _watching?.cancel();
+    unawaited(_watching?.cancel());
     _broadcaster?.dispose();
     // Fire and forget: the socket is going away with the screen and
     // nothing is waiting on the answer.

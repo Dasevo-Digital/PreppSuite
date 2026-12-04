@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -54,8 +55,9 @@ class _AppShortcutsState extends State<AppShortcuts> {
     super.initState();
     if (!(widget.enabled ?? AppShortcuts.supported)) return;
     // A start from a shortcut is delivered here as well, once the handler
-    // is in place, which is why it is set before anything else.
-    widget.quickActions.initialize(_open);
+    // is in place, which is why it is set before anything else. Not
+    // waited for: a menu the system will not set up costs only the menu.
+    unawaited(widget.quickActions.initialize(_open));
   }
 
   @override
@@ -66,24 +68,26 @@ class _AppShortcutsState extends State<AppShortcuts> {
     // Written again when the language changes, and only then.
     if (_localeName == l10n.localeName) return;
     _localeName = l10n.localeName;
-    widget.quickActions.setShortcutItems([
-      ShortcutItem(
-        type: AppShortcuts.call112,
-        localizedTitle: l10n.emergencyCall112,
-      ),
-      ShortcutItem(
-        type: AppShortcuts.checkIn,
-        localizedTitle: l10n.checkInTitle,
-      ),
-      ShortcutItem(
-        type: AppShortcuts.firstAid,
-        localizedTitle: l10n.firstAidTitle,
-      ),
-      ShortcutItem(
-        type: AppShortcuts.emergencyCards,
-        localizedTitle: l10n.emergencyCardsTitle,
-      ),
-    ]);
+    unawaited(
+      widget.quickActions.setShortcutItems([
+        ShortcutItem(
+          type: AppShortcuts.call112,
+          localizedTitle: l10n.emergencyCall112,
+        ),
+        ShortcutItem(
+          type: AppShortcuts.checkIn,
+          localizedTitle: l10n.checkInTitle,
+        ),
+        ShortcutItem(
+          type: AppShortcuts.firstAid,
+          localizedTitle: l10n.firstAidTitle,
+        ),
+        ShortcutItem(
+          type: AppShortcuts.emergencyCards,
+          localizedTitle: l10n.emergencyCardsTitle,
+        ),
+      ]),
+    );
   }
 
   void _open(String type) {
@@ -91,8 +95,9 @@ class _AppShortcutsState extends State<AppShortcuts> {
     final navigator = Navigator.of(context);
     switch (type) {
       case AppShortcuts.call112:
-        // An iPad has the menu and no dialler (#135).
-        callNumber(context, '112', launch: widget.launch);
+        // An iPad has the menu and no dialler (#135); callNumber says so
+        // itself.
+        unawaited(callNumber(context, '112', launch: widget.launch));
       case AppShortcuts.checkIn:
         navigator.push(
           MaterialPageRoute<void>(
