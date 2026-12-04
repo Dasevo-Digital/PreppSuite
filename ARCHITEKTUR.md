@@ -3056,7 +3056,7 @@ beim Empfang neu.
 
 `lib/core/local_database_encryption.dart` hält einen 256-Bit-Schlüssel im
 plattformgebundenen sicheren Speicher und öffnet damit die Drift-Dateien,
-seit #419 mit ChaCha20-Poly1305 (`chacha20`). Sechs Dinge daran sind teuer
+seit #419 mit ChaCha20-Poly1305 (`chacha20`). Sieben Dinge daran sind teuer
 erkauft und dürfen nicht zurückgedreht werden.
 
 **`PRAGMA key` auf einer Klartextdatei macht sie unlesbar.** Nicht "ignoriert"
@@ -3125,6 +3125,19 @@ Hintergrundlauf wartet `upgradeWait` und gibt mit `LocalDataBusy` auf, ein
 zweites Fenster kommt dann in `recoveryRequired`. Eine Verbindung, die über
 den Tausch offen bliebe, schriebe ins Original weiter, und ihr Journal, das
 SQLite über den Namen findet, läge neben der neuen Datei.
+
+**`sqlite3` bleibt auf 3.7.1, bis #434 erledigt ist.** Die Fassung bringt
+SQLite3MultipleCiphers 2.6.1 mit, und dort rechnet ChaCha20 mit
+Hardwarebeschleunigung (`PRAGMA mc_chacha20_hwaccel` ist `neon`, auf jedem
+Gerät an) einen Überlauf des 32-Bit-Blockzählers anders als der skalare
+Weg nach RFC 8439. Das Prüfzeichen gilt dem Geheimtext und stimmt trotzdem:
+Eine Seite, die an diesem Punkt geschrieben wurde, liest ein anderer Weg
+ohne Fehler falsch. 2.7.0 (ab `sqlite3` 3.9.2) rechnet überall skalar. Ein
+schlichtes `flutter pub upgrade` hätte also jede Datei von 3.0.4 an einem
+seltenen, unbemerkten Fehler ausgesetzt (etwa 1 zu 67 Millionen je
+geschriebener 4-KiB-Seite). Deshalb steht die Fassung in `pubspec.yaml`
+genau fest, und das Update kommt nur mit der Prüfung und dem Umschreiben
+aus #434.
 
 Ohne Schlüssel ist der Zustand `recoveryRequired`, und der hat seit 2.0.1
 einen Bildschirm: `lib/core/local_data_gate.dart` steht vor der App-Sperre,

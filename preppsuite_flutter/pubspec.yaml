@@ -46,7 +46,13 @@ dependencies:
   # raw SqliteException. Drift wraps most database errors, but not the
   # ones thrown while the database is being opened -- which is exactly
   # when a failure is least explainable to the person looking at it.
-  sqlite3: ^3.7.0
+  #
+  # Pinned exactly: 3.7.1 carries SQLite3 Multiple Ciphers 2.6.1, whose
+  # hardware-accelerated ChaCha20 handles a counter overflow differently
+  # from 2.7.0. A page written at that point by 2.6.x would be read back
+  # wrong, without an error, after an update. The update waits for the
+  # check and rewrite of #434; `flutter pub upgrade` must not take it.
+  sqlite3: 3.7.1
   path_provider: ^2.1.6
   uuid: ^4.6.0
   # Under Android read with zxing-cpp rather than ML Kit, which reports
