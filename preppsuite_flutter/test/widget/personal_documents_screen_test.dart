@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/local_database_encryption.dart';
 import 'package:preppsuite_flutter/core/platform_storage.dart';
@@ -12,6 +13,7 @@ import 'package:preppsuite_flutter/features/knowledge/application/text_recogniti
 import 'package:preppsuite_flutter/features/knowledge/presentation/personal_documents_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'accessibility.dart';
 
@@ -194,6 +196,27 @@ void main() {
       expect(find.textContaining('nur die Dateinamen'), findsOneWidget);
     });
 
+    testWidgets('one that cannot be turned down says so, and stays (#435)', (
+      tester,
+    ) async {
+      // Turning it down was started with nothing to catch a refused
+      // write, which reached only the error log.
+      await showWith(tester);
+      final prefs = await SharedPreferences.getInstance();
+      SharedPreferencesStorePlatform.instance = _RefusedWrite({
+        for (final key in prefs.getKeys()) 'flutter.$key': prefs.get(key)!,
+      });
+
+      await tester.tap(find.byTooltip('Nicht mehr vorschlagen'));
+      await settle(tester);
+
+      expect(
+        find.textContaining('Das System hat das abgelehnt'),
+        findsOneWidget,
+      );
+      expect(find.text('Broschuere.pdf'), findsOneWidget);
+    });
+
     testWidgets('and one turned down does not come back', (tester) async {
       await showWith(tester);
 
@@ -362,6 +385,7 @@ void main() {
     Future<void> showIndexed(
       WidgetTester tester, {
       Directory? downloads,
+      Future<PickedStorage?> Function()? pickFile,
       Future<PickedStorage?> Function()? pickFolder,
     }) async {
       await tester.runAsync(() async {
@@ -386,6 +410,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: PersonalDocumentsScreen(
             downloadsDirectory: () async => downloads,
+            pickFile: pickFile,
             pickFolder: pickFolder,
           ),
         ),
@@ -476,6 +501,34 @@ void main() {
       expect(taken.indexStatus, 'notIndexed');
     });
 
+    testWidgets('adding a document says so, and is not left running', (
+      tester,
+    ) async {
+      final folder = Directory.systemTemp.createTempSync('neu');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final file = File('${folder.path}/Notiz.md')
+        ..writeAsStringSync('# Notiz');
+      await showIndexed(
+        tester,
+        pickFile: () async =>
+            PickedStorage(value: file.path, label: 'Notiz.md'),
+      );
+
+      await tester.tap(find.text(l10n.knowledgeDocumentAdd));
+      await settle(tester, until: find.byType(AlertDialog));
+      await tester.tap(
+        find.widgetWithText(FilledButton, l10n.knowledgeDocumentAdd),
+      );
+      await settle(tester, until: find.text(l10n.errorLocalDataBusy));
+
+      expect(find.text(l10n.errorLocalDataBusy), findsOneWidget);
+      expect(find.textContaining(l10n.knowledgeDocumentIndexing), findsNothing);
+      final added = (await tester.runAsync(
+        () => const PersonalDocumentStore().load(),
+      ))!.singleWhere((document) => document.label == 'Notiz.md');
+      expect(added.indexStatus, 'notIndexed');
+    });
+
     testWidgets('a folder import says so, and its progress ends', (
       tester,
     ) async {
@@ -512,6 +565,15 @@ void main() {
       expect(find.textContaining(l10n.knowledgeDocumentIndexing), findsNothing);
     });
   });
+}
+
+/// Preferences whose writes fail the way a platform channel fails.
+class _RefusedWrite extends InMemorySharedPreferencesStore {
+  _RefusedWrite(super.data) : super.withData();
+
+  @override
+  Future<bool> setValue(String type, String key, Object value) async =>
+      throw PlatformException(code: 'write-failed');
 }
 
 /// An installation in the middle of encrypting its databases: nothing may

@@ -45,8 +45,8 @@ class PersonalDocumentsScreen extends StatefulWidget {
   /// What draws a document's pages for that; PDFium unless a test says.
   final Future<PageSource> Function(PersonalDocument document)? pageSource;
 
-  /// What asks for a file once more where the app lost its way to one
-  /// (#66); the system's panel unless a test says.
+  /// What asks for a file: one to add, or one once more where the app
+  /// lost its way to it (#66); the system's panel unless a test says.
   final Future<PickedStorage?> Function()? pickFile;
 
   /// What asks for a folder to take in; the system's panel unless a test
@@ -450,7 +450,9 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
 
   Future<void> _add() async {
     final l10n = AppLocalizations.of(context)!;
-    final picked = await pickMapArchive(dialogTitle: l10n.knowledgeDocumentAdd);
+    final picked =
+        await (widget.pickFile ??
+            () => pickMapArchive(dialogTitle: l10n.knowledgeDocumentAdd))();
     if (picked == null) return;
     if (!isPersonalDocumentName(picked.label)) {
       // Not taken in, so its grant goes back as well (#410).
@@ -480,7 +482,7 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
         _documents = Future.value(updated);
       });
     }
-    if (index) await _index(document);
+    if (index) await _indexOrRestore(document);
   }
 
   /// Takes in what lies in one folder.
@@ -676,13 +678,14 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
   /// Runs what somebody asked of the library, and says so when it fails
   /// (#435).
   ///
-  /// Indexing again, removing, taking in a suggestion or a folder and
-  /// clearing the index were started with nothing to catch what failed in
-  /// them: a refused write went into the error log, and the list went on
-  /// showing what it had hoped for -- a removed document still there with
-  /// no word why, a folder import whose progress never ended, or, where
-  /// the write that failed was the list itself, a spinner for good.
-  /// Afterwards the list is read again, so that it shows what is stored.
+  /// Adding a document, indexing it again, removing it, taking in or
+  /// turning down a suggestion, taking in a folder and clearing the index
+  /// were started with nothing to catch what failed in them: a refused
+  /// write went into the error log, and the list went on showing what it
+  /// had hoped for -- a removed document still there with no word why, a
+  /// folder import whose progress never ended, or, where the write that
+  /// failed was the list itself, a spinner for good. Afterwards the list
+  /// is read again, so that it shows what is stored.
   Future<void> _attempt(Future<void> Function() action) async {
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -794,7 +797,7 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _add,
+        onPressed: () => _attempt(_add),
         icon: const Icon(Icons.add),
         label: Text(l10n.knowledgeDocumentAdd),
       ),
@@ -864,7 +867,8 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
                       icon: _icon,
                       onTake: (suggestion) =>
                           _attempt(() => _takeSuggestion(suggestion)),
-                      onDismiss: _dismissSuggestion,
+                      onDismiss: (suggestion) =>
+                          _attempt(() => _dismissSuggestion(suggestion)),
                     ),
                   );
                 },
