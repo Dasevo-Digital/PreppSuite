@@ -83,14 +83,22 @@ class _SnapshotRestoreOfferState extends ConsumerState<SnapshotRestoreOffer> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    // Taken now, not read through `ref` after a wait (#436). The screen
+    // around this can be rebuilt while the database closes -- "try again"
+    // is right above -- and the closed widget's `ref` threw into the catch
+    // below before the copy was put back: nothing was restored, and
+    // nothing said so.
+    final providers = ProviderScope.containerOf(context, listen: false);
+    final snapshots = _snapshots!;
+    final copy = _copy!;
     setState(() => _busy = true);
     try {
       // Closed first and awaited: Windows will not rename a file that is
       // still open, and nothing may write into it while it is moved.
-      await ref.read(appDatabaseProvider).close();
-      ref.invalidate(appDatabaseProvider);
-      await _snapshots!.restore(_copy!);
-      ref.invalidate(householdProfileProvider);
+      await providers.read(appDatabaseProvider).close();
+      providers.invalidate(appDatabaseProvider);
+      await snapshots.restore(copy);
+      providers.invalidate(householdProfileProvider);
     } on Object {
       if (!mounted) return;
       setState(() => _busy = false);
