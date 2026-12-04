@@ -9,6 +9,8 @@ import 'package:printing/printing.dart';
 
 import '../../../core/calendar_day.dart';
 import '../../../core/crisis_mode_provider.dart';
+import '../../../core/error_text.dart';
+import '../../../core/feel.dart';
 import '../../../core/pdf_theme.dart';
 import '../../../core/settings_arrival.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -82,6 +84,7 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
     if (mounted) {
       setState(() {
         _data = data;
+        _stored = data;
         _energy = energy;
         _outage = outage;
         _loading = false;
@@ -146,9 +149,35 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
     );
   }
 
+  /// What the store holds, as far as this screen knows: what was read,
+  /// then each change it took. [_change] goes back to it when one is
+  /// refused.
+  PreparednessHubData _stored = const PreparednessHubData();
+
+  /// Shows [value] at once and stores it, and says so when the store
+  /// refuses it (#435).
+  ///
+  /// The plan was shown changed and the write started and not waited
+  /// for, or waited for with nothing to catch it: a refused one went into
+  /// the error log, and the screen went on showing a card or a tick that
+  /// was not kept. It goes back to what is stored -- unless a later change
+  /// has been shown since, whose own write decides.
   Future<void> _change(PreparednessHubData value) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = _l10n;
     setState(() => _data = value);
-    await _store.save(value);
+    try {
+      await _store.save(value);
+      _stored = value;
+    } catch (error) {
+      Feel.failed();
+      if (mounted && identical(_data, value)) {
+        setState(() => _data = _stored);
+      }
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(describeError(l10n, error))));
+    }
   }
 
   String _date(DateTime? value) => value == null
@@ -1496,9 +1525,9 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
           child: Text(_l10n.hubClose),
         ),
         FilledButton(
-          onPressed: () {
+          onPressed: () async {
             Navigator.pop(context);
-            _editEvacuation(card);
+            await _editEvacuation(card);
           },
           child: Text(_l10n.hubNoteEdit),
         ),

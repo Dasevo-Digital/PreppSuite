@@ -10,6 +10,7 @@ import 'package:preppsuite_flutter/features/preparedness/application/preparednes
 import 'package:preppsuite_flutter/features/preparedness/presentation/preparedness_hub_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'accessibility.dart';
 
@@ -177,6 +178,55 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((await store.load()).evacuationCards, isEmpty);
+  });
+
+  testWidgets('a change the store refuses is said, and the card stays as '
+      'it is stored (#435)', (tester) async {
+    // The edit was shown and its write started unwatched: a refused one
+    // went into the error log, and the card read as changed until the
+    // screen was opened again.
+    await store.save(
+      PreparednessHubData(
+        evacuationCards: [
+          EvacuationCard(
+            id: 'route',
+            label: 'Weg zur Schule',
+            start: 'Wohnung',
+            destination: 'Sporthalle',
+            route: '',
+            locations: '',
+            checkedAt: DateTime(2026, 9, 14),
+          ),
+        ],
+      ),
+    );
+    await show(tester);
+    final prefs = await SharedPreferences.getInstance();
+    SharedPreferencesStorePlatform.instance = _RefusedWrite({
+      for (final key in prefs.getKeys()) 'flutter.$key': prefs.get(key)!,
+    });
+
+    await tester.tap(find.text('Weg zur Schule'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bearbeiten'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Weg zum Bahnhof');
+    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Es ist ein unerwarteter Fehler aufgetreten. '
+        'Versuch es noch einmal.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Weg zur Schule'), findsOneWidget);
+    expect(find.text('Weg zum Bahnhof'), findsNothing);
+    expect(
+      (await store.load()).evacuationCards.single.label,
+      'Weg zur Schule',
+    );
   });
 
   testWidgets('the switch here is the app-wide crisis mode', (
@@ -357,6 +407,14 @@ void main() {
       expect(event.note, 'Orkanböen erwartet');
     });
   });
+}
+
+/// Preferences whose writes the system turns down.
+class _RefusedWrite extends InMemorySharedPreferencesStore {
+  _RefusedWrite(super.data) : super.withData();
+
+  @override
+  Future<bool> setValue(String type, String key, Object value) async => false;
 }
 
 /// A household of two adults, which is what the arithmetic in these tests
