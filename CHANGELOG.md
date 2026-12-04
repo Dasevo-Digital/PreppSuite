@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.0.8 – 2026-12-04
+
 ### Erinnerungen unter Windows
 
 - Unter Windows häuften sich die Erinnerungen: Jeder Start der App und
