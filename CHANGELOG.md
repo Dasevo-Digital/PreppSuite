@@ -13,6 +13,13 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### macOS
+
+- Die Mac-App trägt jetzt die Angaben, die der Mac App Store verlangt:
+  die Kategorie Dienstprogramme, die Antwort zur Exportkontrolle und ein
+  Privacy-Manifest. Wo macOS Apps nach Kategorien ordnet, steht PreppSuite
+  jetzt unter den Dienstprogrammen (#457).
+
 ## 3.0.8 – 2026-12-04
 
 ### Erinnerungen unter Windows
