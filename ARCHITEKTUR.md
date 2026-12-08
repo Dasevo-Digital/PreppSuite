@@ -1203,9 +1203,16 @@ widget's app group reason -- and the script only checks it, in the
 archive and again in the package. Signing is automatic with the API key
 (`-allowProvisioningUpdates`): Xcode makes the store certificates and the
 profile on Apple's side; the project's own Release signature stays ad
-hoc, which `release.sh` relies on. Before uploading, `altool
+hoc, which `release.sh` relies on. The archive also signs the Swift
+packages' resource bundles (`Contents/Resources/<package>_<target>.bundle`,
+each plugin's privacy manifest, no code) with the development
+certificate, and the export leaves them so: App Store Connect then threw
+the whole first upload away with ITMS-90284, after `altool
+--validate-app` had passed it. The script takes their signature off in
+the archive, before the export, and refuses a package in which anything
+is signed by another certificate than the app. Before uploading, `altool
 --validate-app` asks Apple; a missing macOS platform in the App Store
-entry shows there. The script never submits, and never starts what it
+entry shows there, a wrong nested signature does not. The script never submits, and never starts what it
 built: a store-signed app runs only once the App Store has installed it,
 and it would be the real household's.
 **The Mac's arm64 half has a fixed baseline too** (#375): armv8.4-a,

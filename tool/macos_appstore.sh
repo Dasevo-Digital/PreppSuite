@@ -297,6 +297,25 @@ archs="$(lipo -archs "$bundle/Contents/MacOS/PreppSuite")"
   fail "nicht universell: $archs"
 echo "Version $version ($build), Kategorie, Verschlüsselungsangabe, Privacy-Manifest, Übersetzer, arm64 und x86_64: in Ordnung"
 
+# The Swift packages' resource bundles (each plugin's privacy manifest,
+# Contents/Resources/<package>_<target>.bundle) hold no code, but the
+# archive signs them with the development certificate, because the
+# identity above is given for every target. The export signs the app and
+# its frameworks anew for the store and leaves these as they are, and App
+# Store Connect then throws the whole upload away (ITMS-90284, seen on
+# 8 December 2026) -- after altool's check below had found nothing.
+# Unsigned, as in the Developer ID build, they are resources like any
+# other, sealed by the app's own signature, which the export renews.
+unsigned=0
+for resource_bundle in "$bundle"/Contents/Resources/*.bundle; do
+  [ -d "$resource_bundle/Contents/_CodeSignature" ] || continue
+  [ -e "$resource_bundle/Contents/MacOS" ] &&
+    fail "$(basename "$resource_bundle") enthält Code; so nicht vorgesehen"
+  rm -rf "$resource_bundle/Contents/_CodeSignature"
+  unsigned=$((unsigned + 1))
+done
+echo "Ressourcen-Bündel der Plugins: $unsigned ohne Entwicklungssignatur"
+
 step "Paket für den App Store"
 export_options "$team" export >"$work/ExportOptions.plist"
 xcodebuild -exportArchive -archivePath "$archive" \
@@ -344,7 +363,21 @@ grep -q "com.apple.application-identifier" <<<"$entitlements" ||
 profile="$(security cms -D -i "$packed/Contents/embedded.provisionprofile" 2>/dev/null)"
 grep -q "<key>ProvisionedDevices</key>" <<<"$profile" &&
   fail "App im Paket mit einem Entwicklungsprofil statt dem für den App Store"
-echo "Installer-Signatur, Store-Signatur, Sandbox, Profil: in Ordnung ($(du -h "$pkg" | cut -f1))"
+# Nothing in the package may be signed by anyone but the store
+# certificate: no bundle in Contents/Resources with a signature of its own
+# (see above), and every framework signed as the app is.
+for resource_bundle in "$packed"/Contents/Resources/*.bundle; do
+  [ -d "$resource_bundle/Contents/_CodeSignature" ] &&
+    fail "$(basename "$resource_bundle") im Paket trägt eine eigene Signatur (ITMS-90284)"
+done
+app_authority="$(awk -F'[=:]' '/^Authority=/ { print $2; exit }' <<<"$details")"
+while IFS= read -r -d '' nested; do
+  nested_details="$(codesign -dvv "$nested" 2>&1)" || fail "$(basename "$nested") nicht signiert"
+  nested_authority="$(awk -F'[=:]' '/^Authority=/ { print $2; exit }' <<<"$nested_details")"
+  [ "$nested_authority" = "$app_authority" ] ||
+    fail "$(basename "$nested") ist mit ${nested_authority:-nichts} signiert, nicht mit $app_authority"
+done < <(find "$packed/Contents/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0)
+echo "Installer-Signatur, Store-Signatur (auch Frameworks), Sandbox, Profil, Ressourcen ohne eigene Signatur: in Ordnung ($(du -h "$pkg" | cut -f1))"
 
 step "Prüfung bei Apple"
 # Apple's own validation of the package, without uploading it: what App
