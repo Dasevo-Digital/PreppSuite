@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.0.9 – 2026-12-08
+
 ### macOS
 
 - Die Mac-App trägt jetzt die Angaben, die der Mac App Store verlangt:
