@@ -314,10 +314,18 @@ step "Paket prüfen"
 # Into variables first: under pipefail a grep -q that stops reading early
 # fails the pipe (see ARCHITEKTUR.md on codesign and SIGPIPE). The holders'
 # names stay in the variables; only what kind of certificate is printed.
+# A store package is not "trusted" the way a Developer ID one is: pkgutil
+# calls the installer certificate for the store a development one (seen on
+# 8 December 2026), and only the App Store installs the package.
 signature="$(pkgutil --check-signature "$pkg" 2>&1)" || fail "Paket nicht signiert"
-grep -q "Status: signed by a certificate trusted" <<<"$signature" ||
-  fail "Paketsignatur nicht vertrauenswürdig"
-grep -qE "(3rd Party Mac Developer Installer|Mac Installer Distribution)" <<<"$signature" ||
+# pkgutil's status line, and each certificate of the chain by its kind:
+# the part before the colon, never the holder after it.
+status="$(sed -n 's/^[[:space:]]*Status:[[:space:]]*//p' <<<"$signature")"
+chain="$(sed -nE 's/^[[:space:]]*[0-9]+\.[[:space:]]*([^:]+).*/\1/p' <<<"$signature")"
+echo "Paketsignatur: $status"
+echo "Zertifikatskette: $(paste -sd '<' - <<<"$chain" | sed 's/</ < /g')"
+[[ "$status" == signed* ]] || fail "Paket nicht signiert"
+grep -qE "^(3rd Party Mac Developer Installer|Mac Installer Distribution)$" <<<"$chain" ||
   fail "Paket nicht mit dem Installer-Zertifikat für den App Store signiert"
 pkgutil --expand-full "$pkg" "$work/pkg" >/dev/null
 packed="$(find "$work/pkg" -name PreppSuite.app -type d -prune -print -quit)"
@@ -345,7 +353,7 @@ step "Prüfung bei Apple"
 validation="$(API_PRIVATE_KEYS_DIR="$work/keys" xcrun altool --validate-app \
   -f "$pkg" -t macos --apiKey "$key_id" --apiIssuer "$issuer" 2>&1)" || {
   grep -iE "error|fehler|platform|no suitable" <<<"$validation" | head -15 || true
-  fail "Apple lehnt das Paket ab (oben); fehlt in App Store Connect die Plattform macOS? Siehe docs/app-store.md, Abschnitt Mac"
+  fail "Apple lehnt das Paket ab (oben); fehlt in App Store Connect die Plattform macOS? siehe docs/app-store.md, Abschnitt 8"
 }
 grep -iE "No errors|succeeded" <<<"$validation" | tail -1 || true
 
