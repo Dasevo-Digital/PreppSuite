@@ -1188,6 +1188,26 @@ translator -- only home_widget and the `stat`, `fstat` and `statfs` calls
 of PDFium, sqlite3mc and the translator touch Apple's list.
 `test/ios_privacy_manifest_test.dart` holds the declarations;
 `docs/testflight.md` is the setting up that only the account can do.
+**The Mac App Store gets a package of its own** (#457):
+`tool/macos_appstore.sh <version> [--upload]` builds the tag in a
+worktree, as the TestFlight script does, but as an Xcode archive signed
+for the store and exported as a `.pkg`, not the Developer ID zip that
+`release.sh` notarizes. Same bundle id, same sandbox, same container: the
+Mac version is a second platform of the iPhone app's App Store entry
+(Universal Purchase), so it shares that entry's category, privacy label
+and export answer. What the store asks of the bundle is in the project
+for both packages -- `LSApplicationCategoryType` and
+`ITSAppUsesNonExemptEncryption` in `macos/Runner/Info.plist`, and
+`macos/Runner/PrivacyInfo.xcprivacy`, the iPhone manifest without the
+widget's app group reason -- and the script only checks it, in the
+archive and again in the package. Signing is automatic with the API key
+(`-allowProvisioningUpdates`): Xcode makes the store certificates and the
+profile on Apple's side; the project's own Release signature stays ad
+hoc, which `release.sh` relies on. Before uploading, `altool
+--validate-app` asks Apple; a missing macOS platform in the App Store
+entry shows there. The script never submits, and never starts what it
+built: a store-signed app runs only once the App Store has installed it,
+and it would be the real household's.
 **The Mac's arm64 half has a fixed baseline too** (#375): armv8.4-a,
 which every Apple silicon Mac runs, dot product included. Left at
 "native", Apple clang on the M5 that builds it made that apple-m1 plus
@@ -1287,11 +1307,13 @@ tree; the test suite deliberately targets that layer rather than the UI.
   is created with `asCopy: false`, and `LSSupportsOpeningDocumentsInPlace`
   is set — a country map extract or a Wikipedia archive is gigabytes, and
   the copy would land in the container and be swept away with the cache.
-- The macOS build runs **without** the app sandbox, deliberately: under it
-  a picked folder's permission dies with the process, and keeping it needs
-  security-scoped bookmarks in Swift. The reason is written into
-  `macos/Runner/Release.entitlements`; put it back only alongside that
-  native code.
+- The macOS build runs **in the app sandbox** (since 0.14.0), and the Mac
+  App Store would take it no other way (#457). Under the sandbox a picked
+  folder's permission dies with the process; the security-scoped
+  bookmarks in `macos/Runner/StorageBridge.swift` keep it (see the
+  sandbox entry further down). `test/macos_appstore_test.dart` refuses a
+  `Release.entitlements` without the sandbox or with a temporary
+  exception.
 - **Linux has no scheduled notifications at all.** The freedesktop
   specification only knows notifications shown now, so the plugin
   implements neither `zonedSchedule` nor `pendingNotificationRequests` and

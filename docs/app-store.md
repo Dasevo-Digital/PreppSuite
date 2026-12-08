@@ -509,9 +509,9 @@ selbst herunter.
   (Richtlinie 3.1.1).
 - **Preis:** kostenlos.
 - **Apple-Silicon-Macs und Vision Pro:** App Store Connect bietet
-  iPad-Apps dort standardmäßig an. Für den Mac gibt es die eigene,
-  signierte Fassung, und die iPad-Fassung ist dort nicht geprüft. Beides
-  abwählen, solange niemand es getestet hat.
+  iPad-Apps dort standardmäßig an. Für den Mac gibt es die eigene
+  Fassung (Abschnitt 8), und die iPad-Fassung ist dort nicht geprüft.
+  Beides abwählen, solange niemand es getestet hat.
 - **Barrierefreiheit:** Apples Angaben dazu sind noch freiwillig.
 
 ### Notizen für die Prüfung
@@ -705,6 +705,9 @@ beim Punkt.
     nativen Bibliotheken, der Schrift und den Datenquellen je Plattform.
 11. **Support-Seite und Datenschutzseite** außerhalb des Repositorys,
     mit den Kontaktangaben aus Abschnitt 5.
+12. **Die Mac-Fassung:** Kategorie und Verschlüsselungsangabe in
+    `macos/Runner/Info.plist`, ein eigenes Privacy-Manifest und ein Bau
+    für den Mac App Store. Erledigt (#457), siehe Abschnitt 8.
 
 Danach, in App Store Connect:
 
@@ -720,6 +723,87 @@ Danach, in App Store Connect:
 
 Die Abgabe selbst ist ein eigener Bau aus
 `tool/ios_testflight.sh <version> --upload-store`, siehe Punkt 1.
+
+## 8. Der Mac im App Store
+
+Die Mac-Fassung ist kein eigener Eintrag, sondern eine zweite Plattform
+des vorhandenen: Die Bundle-ID `de.dasevo.preppsuite` gilt für alle
+Plattformen, also teilen iPhone, iPad und Mac Namen, Kategorie,
+Altersfreigabe, Datenschutzangaben, Preis und Verfügbarkeit (Universal
+Purchase). Je Plattform eigen sind die Version mit Beschreibung,
+Schlüsselwörtern, Bildschirmfotos, Neuigkeiten und Notizen für die
+Prüfung, und der Bau.
+
+### Was im Repository dafür steht
+
+- **Sandbox:** seit 0.14.0 an (`macos/Runner/Release.entitlements`),
+  ohne vorübergehende Ausnahmen (Richtlinie 2.4.5).
+- **Kategorie:** `LSApplicationCategoryType` in
+  `macos/Runner/Info.plist`, Dienstprogramme wie in Abschnitt 4. Ohne
+  sie nimmt App Store Connect das Paket nicht an.
+- **Verschlüsselung:** `ITSAppUsesNonExemptEncryption` = `NO` wie auf
+  dem iPhone, mit derselben Bedingung: ohne Frankreich (Abschnitt 1).
+- **Privacy-Manifest:** `macos/Runner/PrivacyInfo.xcprivacy`, das des
+  iPhones ohne den Grund für das Widget (1C8F.1).
+- **Bau:** `tool/macos_appstore.sh <version>` baut den Tag als
+  Xcode-Archiv, signiert für den Store, und exportiert ein `.pkg`. Es
+  prüft Version, Kategorie, Manifest, Sandbox, Übersetzer, beide
+  Architekturen und die Signaturen und lässt Apple das Paket prüfen.
+  `--upload` lädt es zu App Store Connect hoch. Eingereicht wird nichts.
+
+`test/macos_appstore_test.dart` hält das fest.
+
+Die Zertifikate (Apple Distribution, Mac Installer Distribution) und das
+Profil für den Store legt Xcode beim ersten Lauf mit dem API-Schlüssel
+selbst an. Der Schlüssel braucht dafür die Rolle *Admin*, wie für
+TestFlight ([`testflight.md`](testflight.md)).
+
+Die heruntergeladene Fassung aus `tool/release.sh` (Developer ID,
+notarisiert) bleibt daneben bestehen. Beide sind dieselbe App mit
+demselben Datencontainer.
+
+### In App Store Connect, einmal
+
+1. Die App öffnen, in der Seitenleiste **Plattform hinzufügen** →
+   **macOS**, Versionsnummer wie der Tag (etwa `3.0.9`). Erst danach
+   nimmt App Store Connect einen Mac-Bau an; vorher scheitert schon die
+   Prüfung im Skript.
+2. **Verfügbarkeit:** unter *Preise und Verfügbarkeit* gilt die
+   Länderauswahl ohne Frankreich auch für den Mac. Prüfen, dass sie noch
+   so steht.
+3. **Datenschutzangaben** (Abschnitt 2) gelten für beide Plattformen.
+   Nichts Neues: Der Mac-Bau fragt dieselben Dienste an.
+
+### Je Mac-Version
+
+1. **Texte:** Beschreibung, Schlüsselwörter, Werbetext, Support-URL.
+   Die des iPhones taugen, wenn sie nichts nennen, was es auf dem Mac
+   nicht gibt: kein Widget, keine Hintergrundabfrage der Warnungen.
+   Unter macOS fragt die App Warnungen ab, solange sie läuft, alle
+   15 Minuten und beim Zurückholen in den Vordergrund.
+2. **Bildschirmfotos:** mindestens eines, höchstens zehn, im
+   Seitenverhältnis 16:10: 1280 × 800, 1440 × 900, 2560 × 1600 oder
+   2880 × 1800. Aus der Test-App mit dem Beispielhaushalt, wie in
+   Abschnitt 4.
+3. **Bau:** `tool/macos_appstore.sh <version> --upload`. Nach Apples
+   Verarbeitung unter *Build* auswählen.
+4. **Notizen für die Prüfung:** die des iPhones, mit diesen Änderungen:
+
+   ```text
+   This is the Mac version of the same app (Universal Purchase). It runs
+   in the App Sandbox. Warnings are fetched while the app is open, every
+   15 minutes and when it comes to the front; there is no background
+   task on the Mac. Notifications for severe warnings are shown only
+   while the app runs. No widget on the Mac. Folders the user picks for
+   sharing the household (for example a Nextcloud or Syncthing folder)
+   are kept with security-scoped bookmarks. Touch ID only for the
+   optional app lock.
+   ```
+
+   Die Sätze zu `BGAppRefreshTask`, zum Widget und zu Face ID entfallen.
+5. **Freigabe:** manuell, wie auf dem iPhone.
+6. **Einreichen:** *Zur Prüfung hinzufügen*. Mac und iPhone lassen sich
+   gemeinsam oder getrennt einreichen.
 
 ## Quellen
 
