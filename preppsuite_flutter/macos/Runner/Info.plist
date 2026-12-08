@@ -42,5 +42,16 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<!-- The Mac App Store refuses a package without a category (#457). The
+	     same as the app's primary category in App Store Connect, which
+	     the iPhone and iPad version share: Utilities. -->
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<!-- Export compliance, as in ios/Runner/Info.plist and for the same
+	     reasons (#426, #457): standard algorithms only, mass market, and
+	     France left out of the availability. With France this becomes YES
+	     on both platforms. See docs/app-store.md, section 1. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
