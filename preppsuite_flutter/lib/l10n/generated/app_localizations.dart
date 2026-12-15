@@ -9922,6 +9922,18 @@ abstract class AppLocalizations {
   /// **'Different time'**
   String get outageChangeStart;
 
+  /// No description provided for @outageStartQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Since when has the power been off?'**
+  String get outageStartQuestion;
+
+  /// No description provided for @outageStartInFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'That time has not come yet. Nothing was changed.'**
+  String get outageStartInFuture;
+
   /// No description provided for @outageStoreRefrigerator.
   ///
   /// In en, this message translates to:

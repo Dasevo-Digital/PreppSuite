@@ -6014,6 +6014,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outageChangeStart => 'Different time';
 
   @override
+  String get outageStartQuestion => 'Since when has the power been off?';
+
+  @override
+  String get outageStartInFuture =>
+      'That time has not come yet. Nothing was changed.';
+
+  @override
   String get outageStoreRefrigerator => 'Refrigerator';
 
   @override

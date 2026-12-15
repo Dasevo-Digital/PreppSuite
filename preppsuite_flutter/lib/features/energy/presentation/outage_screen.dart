@@ -122,38 +122,67 @@ class _OutageScreenState extends State<OutageScreen>
     if (mounted) setState(() => _clock = clock);
   }
 
-  /// Corrects the start time. A blackout that began during the night is
+  /// How far back a start can be corrected to. Past the freezer's two
+  /// days nothing changes any more; a month covers a household that only
+  /// opens this screen after a long absence.
+  static const _correctableDays = 30;
+
+  /// Corrects the start. A blackout that began during the night is
   /// noticed hours later, and a clock started at "now" would then be
   /// telling the household the food is fine when it is not.
+  ///
+  /// The day is asked as well as the time (#310). The day used to come
+  /// from the stored start, one day back only when the time lay after
+  /// "now": a clock tapped on Sunday at 07:30 for a blackout since
+  /// Saturday 22:30, corrected on Sunday at 23:00, started on Sunday
+  /// 22:30 -- half an hour instead of a day, with time left on a
+  /// refrigerator long spoilt. "The last time it was that o'clock" would
+  /// not do either: it shortens a blackout of several days.
   Future<void> _editStart() async {
     final clock = _clock;
     if (clock == null) return;
+    final l10n = AppLocalizations.of(context)!;
     final local = clock.startedAt.toLocal();
+    final today = DateUtils.dateOnly(DateTime.now());
+    final earliest = DateTime(
+      today.year,
+      today.month,
+      today.day - _correctableDays,
+    );
+    final startDay = DateUtils.dateOnly(local);
+    final day = await showDatePicker(
+      context: context,
+      initialDate: startDay.isBefore(earliest)
+          ? earliest
+          : startDay.isAfter(today)
+          ? today
+          : startDay,
+      firstDate: earliest,
+      lastDate: today,
+      helpText: l10n.outageStartQuestion,
+    );
+    if (day == null || !mounted) return;
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(local),
+      helpText: l10n.outageStartQuestion,
     );
     if (picked == null || !mounted) return;
 
-    var startedAt = DateTime(
-      local.year,
-      local.month,
-      local.day,
+    final startedAt = DateTime(
+      day.year,
+      day.month,
+      day.day,
       picked.hour,
       picked.minute,
     );
-    // A time later than now means the household meant yesterday: at
-    // 02:00 one enters "22:30" for a blackout that began last night.
-    // Yesterday's date at the same time, not 24 hours back, which is an
-    // hour off when the clocks changed overnight.
+    // Today at a time still to come is a slip, not a blackout: said, and
+    // nothing changed, rather than moved to a day nobody chose.
     if (startedAt.isAfter(DateTime.now())) {
-      startedAt = DateTime(
-        local.year,
-        local.month,
-        local.day - 1,
-        picked.hour,
-        picked.minute,
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.outageStartInFuture)));
+      return;
     }
 
     // Ended elsewhere while the picker was open: correcting the start
@@ -297,9 +326,12 @@ class _OutageScreenState extends State<OutageScreen>
                           Expanded(
                             child: Text(
                               l10n.outageRunningSince(
+                                // With the day, today too (#310): a start
+                                // on the wrong day read like the right one.
                                 outageClockTime(
                                   clock.startedAt,
                                   l10n.localeName,
+                                  withDay: true,
                                 ),
                               ),
                               style: theme.textTheme.bodySmall,
@@ -582,14 +614,22 @@ class _DiscardDialogState extends State<_DiscardDialog> {
 /// on any other. A full freezer holds 48 hours, and "Bis 14:30" on a note
 /// on its door meant the day after tomorrow; a blackout that began
 /// yesterday evening did not begin "seit 22:30" today.
-String outageClockTime(DateTime instant, String localeName, {DateTime? now}) {
+///
+/// [withDay] names the day today as well, for the start, where a wrong
+/// day is the mistake to be seen (#310).
+String outageClockTime(
+  DateTime instant,
+  String localeName, {
+  DateTime? now,
+  bool withDay = false,
+}) {
   final local = instant.toLocal();
   final today = (now ?? DateTime.now()).toLocal();
   final sameDay =
       local.year == today.year &&
       local.month == today.month &&
       local.day == today.day;
-  return sameDay
+  return sameDay && !withDay
       ? DateFormat.Hm(localeName).format(local)
       : DateFormat.MEd(localeName).add_Hm().format(local);
 }

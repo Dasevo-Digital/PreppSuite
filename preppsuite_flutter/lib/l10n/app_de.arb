@@ -2263,6 +2263,8 @@
     }
   },
   "outageChangeStart": "Anderer Zeitpunkt",
+  "outageStartQuestion": "Seit wann ist der Strom weg?",
+  "outageStartInFuture": "Dieser Zeitpunkt liegt noch in der Zukunft. Nichts wurde geändert.",
   "outageStoreRefrigerator": "Kühlschrank",
   "outageStoreFreezer": "Gefriergerät",
   "outageRemaining": "Noch {left}",

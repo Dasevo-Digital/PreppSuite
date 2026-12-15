@@ -6048,6 +6048,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get outageChangeStart => 'Anderer Zeitpunkt';
 
   @override
+  String get outageStartQuestion => 'Seit wann ist der Strom weg?';
+
+  @override
+  String get outageStartInFuture =>
+      'Dieser Zeitpunkt liegt noch in der Zukunft. Nichts wurde geändert.';
+
+  @override
   String get outageStoreRefrigerator => 'Kühlschrank';
 
   @override

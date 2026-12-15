@@ -1663,6 +1663,8 @@
   "outageEnded": "Ha vuelto la luz",
   "outageRunningSince": "En curso desde las {time}",
   "outageChangeStart": "Otra hora",
+  "outageStartQuestion": "¿Desde cuándo no hay luz?",
+  "outageStartInFuture": "Ese momento aún no ha llegado. No se ha cambiado nada.",
   "outageStoreRefrigerator": "Frigorífico",
   "outageStoreFreezer": "Congelador",
   "outageRemaining": "Quedan {left}",

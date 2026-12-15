@@ -3485,6 +3485,8 @@
     }
   },
   "outageChangeStart": "Different time",
+  "outageStartQuestion": "Since when has the power been off?",
+  "outageStartInFuture": "That time has not come yet. Nothing was changed.",
   "outageStoreRefrigerator": "Refrigerator",
   "outageStoreFreezer": "Freezer",
   "outageRemaining": "{left} left",

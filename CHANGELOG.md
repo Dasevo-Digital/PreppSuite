@@ -38,6 +38,15 @@ stehen bei den Releases auf GitHub.
   auch, wenn zwei Geräte nur per Kabel verbunden sind oder ein Router keine
   Adressen verteilt (#352).
 
+### Stromausfall
+
+- Wer den Beginn eines Stromausfalls nachträglich korrigiert, wählt jetzt
+  zuerst den Tag und dann die Uhrzeit. Bisher nahm die App den Tag selbst an
+  und konnte so den falschen treffen: Ein Ausfall seit Samstagabend, am
+  Sonntagabend korrigiert, lief dann erst eine halbe Stunde, und die Karte
+  nannte Restzeit für einen längst verdorbenen Kühlschrank. „Läuft seit“
+  nennt jetzt immer auch den Tag (#310).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS
