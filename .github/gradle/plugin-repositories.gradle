@@ -1,0 +1,17 @@
+// Copied into ~/.gradle/init.d by the Android job of test-mobile.yml (#432).
+//
+// The Flutter SDK's Gradle plugin is an included build whose settings name
+// no plugin repositories, so its plugins and the Kotlin artifacts they need
+// come from the Gradle plugin portal alone, which hands Maven Central's
+// artifacts on. On 1 December 2026 that hand-on failed, and the Android job
+// stopped on "Could not find org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+// searched on plugins.gradle.org only. A build that names no plugin
+// repositories of its own gets Maven Central first and the portal after it;
+// one that names its own, as preppsuite_flutter/android does, keeps them.
+settingsEvaluated { settings ->
+    def repositories = settings.pluginManagement.repositories
+    if (repositories.isEmpty()) {
+        repositories.mavenCentral()
+        repositories.gradlePluginPortal()
+    }
+}
