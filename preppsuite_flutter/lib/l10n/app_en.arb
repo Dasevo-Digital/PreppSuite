@@ -4806,6 +4806,22 @@
   "resilienceSourcesHint": "Only record sources whose information you verify yourself. Always add a route without internet.",
   "resilienceSourcesEmpty": "No local source recorded yet.",
   "resilienceSourceAdd": "Add source",
+  "resilienceSourceRemove": "Remove source \"{label}\"",
+  "@resilienceSourceRemove": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "resilienceSourceRemoved": "Source \"{label}\" removed.",
+  "@resilienceSourceRemoved": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "resilienceSourceLabel": "Organisation or topic",
   "resilienceSourceChannel": "Access route",
   "resilienceSourceFallback": "Offline fallback",
@@ -4821,6 +4837,22 @@
   "resilienceNeighborhoodHint": "Voluntary skills and safe contact paths. An alias is enough; real names are not needed.",
   "resilienceNeighborhoodEmpty": "No nearby capability recorded yet.",
   "resilienceNeighborhoodAdd": "Add capability",
+  "resilienceNeighborRemove": "Remove \"{alias}\"",
+  "@resilienceNeighborRemove": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "resilienceNeighborRemoved": "\"{alias}\" removed.",
+  "@resilienceNeighborRemoved": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
   "resilienceNeighborAlias": "Alias or role",
   "resilienceNeighborSkill": "Skill or equipment",
   "resilienceNeighborContact": "Agreed contact path",

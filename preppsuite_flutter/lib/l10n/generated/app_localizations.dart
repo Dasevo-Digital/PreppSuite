@@ -13675,6 +13675,18 @@ abstract class AppLocalizations {
   /// **'Add source'**
   String get resilienceSourceAdd;
 
+  /// No description provided for @resilienceSourceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove source \"{label}\"'**
+  String resilienceSourceRemove(String label);
+
+  /// No description provided for @resilienceSourceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Source \"{label}\" removed.'**
+  String resilienceSourceRemoved(String label);
+
   /// No description provided for @resilienceSourceLabel.
   ///
   /// In en, this message translates to:
@@ -13764,6 +13776,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add capability'**
   String get resilienceNeighborhoodAdd;
+
+  /// No description provided for @resilienceNeighborRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{alias}\"'**
+  String resilienceNeighborRemove(String alias);
+
+  /// No description provided for @resilienceNeighborRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{alias}\" removed.'**
+  String resilienceNeighborRemoved(String alias);
 
   /// No description provided for @resilienceNeighborAlias.
   ///

@@ -8399,6 +8399,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resilienceSourceAdd => 'Añadir fuente';
 
   @override
+  String resilienceSourceRemove(String label) {
+    return 'Quitar la fuente «$label»';
+  }
+
+  @override
+  String resilienceSourceRemoved(String label) {
+    return 'Fuente «$label» quitada.';
+  }
+
+  @override
   String get resilienceSourceLabel => 'Organización o tema';
 
   @override
@@ -8447,6 +8457,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resilienceNeighborhoodAdd => 'Añadir capacidad';
+
+  @override
+  String resilienceNeighborRemove(String alias) {
+    return 'Quitar «$alias»';
+  }
+
+  @override
+  String resilienceNeighborRemoved(String alias) {
+    return '«$alias» quitado.';
+  }
 
   @override
   String get resilienceNeighborAlias => 'Alias o función';

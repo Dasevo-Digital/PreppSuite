@@ -8335,6 +8335,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resilienceSourceAdd => 'Add source';
 
   @override
+  String resilienceSourceRemove(String label) {
+    return 'Remove source \"$label\"';
+  }
+
+  @override
+  String resilienceSourceRemoved(String label) {
+    return 'Source \"$label\" removed.';
+  }
+
+  @override
   String get resilienceSourceLabel => 'Organisation or topic';
 
   @override
@@ -8382,6 +8392,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resilienceNeighborhoodAdd => 'Add capability';
+
+  @override
+  String resilienceNeighborRemove(String alias) {
+    return 'Remove \"$alias\"';
+  }
+
+  @override
+  String resilienceNeighborRemoved(String alias) {
+    return '\"$alias\" removed.';
+  }
 
   @override
   String get resilienceNeighborAlias => 'Alias or role';

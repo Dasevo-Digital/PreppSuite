@@ -181,6 +181,12 @@ stehen bei den Releases auf GitHub.
   der Erwachsenen, Kinder und Tiere bricht das Wort nicht mehr mitten durch
   (#344)
 
+### Krisenorganisation
+
+- Im Resilienzplan sagen die Löschknöpfe bei Quellen und Nachbarschaftshilfe
+  jetzt, was sie entfernen, auch dem Bildschirmleser. Ein entfernter Eintrag
+  lässt sich mit „Rückgängig“ zurückholen (#344)
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

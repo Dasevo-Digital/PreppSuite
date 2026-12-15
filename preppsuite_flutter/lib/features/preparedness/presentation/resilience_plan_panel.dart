@@ -8,7 +8,7 @@ import '../application/resilience_plan.dart';
 ///
 /// Nothing here reaches a server, an address book, or the current location.
 /// The entries are only as precise as their owner deliberately makes them.
-class ResiliencePlanPanel extends StatelessWidget {
+class ResiliencePlanPanel extends StatefulWidget {
   const ResiliencePlanPanel({
     super.key,
     required this.plan,
@@ -22,6 +22,20 @@ class ResiliencePlanPanel extends StatelessWidget {
   final ValueChanged<ResiliencePlan> onPlanChanged;
   final void Function(String taskId, int everyDays)
   onMaintenanceIntervalChanged;
+
+  @override
+  State<ResiliencePlanPanel> createState() => _ResiliencePlanPanelState();
+}
+
+/// A state only so that what runs after a wait -- a dialog, or the undo
+/// of a removal -- works on the plan as it is then, not as it was when
+/// the button was drawn (#344).
+class _ResiliencePlanPanelState extends State<ResiliencePlanPanel> {
+  ResiliencePlan get plan => widget.plan;
+  Map<String, DateTime> get maintenance => widget.maintenance;
+  ValueChanged<ResiliencePlan> get onPlanChanged => widget.onPlanChanged;
+  void Function(String taskId, int everyDays)
+  get onMaintenanceIntervalChanged => widget.onMaintenanceIntervalChanged;
 
   static const _warningPaths = <({String id, IconData icon})>[
     (id: 'nina', icon: Icons.notifications_active_outlined),
@@ -141,14 +155,8 @@ class ResiliencePlanPanel extends StatelessWidget {
               isThreeLine: true,
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
-                onPressed: () => onPlanChanged(
-                  plan.copyWith(
-                    sources: [
-                      for (final item in plan.sources)
-                        if (item.id != source.id) item,
-                    ],
-                  ),
-                ),
+                tooltip: l10n.resilienceSourceRemove(source.label),
+                onPressed: () => _removeSource(l10n, source),
               ),
             ),
         OutlinedButton.icon(
@@ -198,14 +206,8 @@ class ResiliencePlanPanel extends StatelessWidget {
               isThreeLine: true,
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
-                onPressed: () => onPlanChanged(
-                  plan.copyWith(
-                    neighborhood: [
-                      for (final item in plan.neighborhood)
-                        if (item.id != entry.id) item,
-                    ],
-                  ),
-                ),
+                tooltip: l10n.resilienceNeighborRemove(entry.alias),
+                onPressed: () => _removeNeighbor(l10n, entry),
               ),
             ),
         OutlinedButton.icon(
@@ -233,6 +235,71 @@ class ResiliencePlanPanel extends StatelessWidget {
     title: Text(title),
     onChanged: (next) => onChanged(next == true),
   );
+
+  // One tap on the bin removed an entry for good, with no question and
+  // no way back (#344). It still goes at once, and the bar beneath offers
+  // it back, in its old place, into the plan as it is by then.
+  void _removeSource(AppLocalizations l10n, TrustedSource source) {
+    final index = plan.sources.indexWhere((item) => item.id == source.id);
+    if (index < 0) return;
+    onPlanChanged(
+      plan.copyWith(
+        sources: [
+          for (final item in plan.sources)
+            if (item.id != source.id) item,
+        ],
+      ),
+    );
+    _offerUndo(l10n.resilienceSourceRemoved(source.label), () {
+      if (plan.sources.any((item) => item.id == source.id)) return;
+      onPlanChanged(
+        plan.copyWith(
+          sources: [...plan.sources]
+            ..insert(index.clamp(0, plan.sources.length), source),
+        ),
+      );
+    });
+  }
+
+  void _removeNeighbor(AppLocalizations l10n, NeighborhoodCapability entry) {
+    final index = plan.neighborhood.indexWhere((item) => item.id == entry.id);
+    if (index < 0) return;
+    onPlanChanged(
+      plan.copyWith(
+        neighborhood: [
+          for (final item in plan.neighborhood)
+            if (item.id != entry.id) item,
+        ],
+      ),
+    );
+    _offerUndo(l10n.resilienceNeighborRemoved(entry.alias), () {
+      if (plan.neighborhood.any((item) => item.id == entry.id)) return;
+      onPlanChanged(
+        plan.copyWith(
+          neighborhood: [...plan.neighborhood]
+            ..insert(index.clamp(0, plan.neighborhood.length), entry),
+        ),
+      );
+    });
+  }
+
+  void _offerUndo(String message, VoidCallback undo) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: l10n.undoAction,
+            // Gone with the screen, there is no plan left to put it into.
+            onPressed: () {
+              if (mounted) undo();
+            },
+          ),
+        ),
+      );
+  }
 
   void _toggleWarning(String id, bool checked) {
     final updated = {...plan.warningChecks};

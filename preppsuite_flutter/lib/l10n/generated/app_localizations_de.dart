@@ -8373,6 +8373,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resilienceSourceAdd => 'Quelle hinzufügen';
 
   @override
+  String resilienceSourceRemove(String label) {
+    return 'Quelle „$label“ entfernen';
+  }
+
+  @override
+  String resilienceSourceRemoved(String label) {
+    return 'Quelle „$label“ entfernt.';
+  }
+
+  @override
   String get resilienceSourceLabel => 'Stelle oder Thema';
 
   @override
@@ -8420,6 +8430,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get resilienceNeighborhoodAdd => 'Fähigkeit hinzufügen';
+
+  @override
+  String resilienceNeighborRemove(String alias) {
+    return '„$alias“ entfernen';
+  }
+
+  @override
+  String resilienceNeighborRemoved(String alias) {
+    return '„$alias“ entfernt.';
+  }
 
   @override
   String get resilienceNeighborAlias => 'Alias oder Rolle';
