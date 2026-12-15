@@ -484,6 +484,11 @@ class _EditRowDialogState extends State<_EditRowDialog> {
       if (trimmed.isEmpty) {
         return required ? l10n.fieldRequired : null;
       }
+      // Typed here, not read from the file: "1.500" in German is
+      // refused with a hint, as in the item form (#323).
+      if (hasThousandsPoint(trimmed, l10n.localeName)) {
+        return l10n.numberThousandsPoint;
+      }
       return parseCsvNumber(trimmed) == null ? l10n.invalidNumber : null;
     };
   }

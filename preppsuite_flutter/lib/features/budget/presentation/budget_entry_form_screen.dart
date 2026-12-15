@@ -92,7 +92,10 @@ class _BudgetEntryFormScreenState extends ConsumerState<BudgetEntryFormScreen> {
 
     setState(() => _isSubmitting = true);
     final controller = ref.read(budgetControllerProvider(widget.householdId));
-    final amountCents = readMoneyCents(_amountController.text)!;
+    final amountCents = readMoneyCents(
+      _amountController.text,
+      localeName: AppLocalizations.of(context)!.localeName,
+    )!;
 
     if (_isEditing) {
       await controller.updateEntry(
@@ -207,7 +210,19 @@ class _BudgetEntryFormScreenState extends ConsumerState<BudgetEntryFormScreen> {
                             validator: (value) {
                               final trimmed = value?.trim() ?? '';
                               if (trimmed.isEmpty) return l10n.fieldRequired;
-                              return readMoneyCents(trimmed) == null
+                              // "1.200" € in German is refused, not read
+                              // as 1.20 € (#323).
+                              if (hasThousandsPoint(
+                                trimmed,
+                                l10n.localeName,
+                              )) {
+                                return l10n.numberThousandsPoint;
+                              }
+                              return readMoneyCents(
+                                        trimmed,
+                                        localeName: l10n.localeName,
+                                      ) ==
+                                      null
                                   ? l10n.invalidNumber
                                   : null;
                             },

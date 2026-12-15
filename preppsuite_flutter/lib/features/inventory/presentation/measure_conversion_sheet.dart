@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/number_input.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../local_db/database.dart';
 import '../application/inventory_controller.dart';
@@ -126,11 +127,18 @@ class _PerPackageDialogState extends State<_PerPackageDialog> {
 
   void _submit() {
     final l10n = AppLocalizations.of(context)!;
-    final value = double.tryParse(
-      _controller.text.trim().replaceAll(',', '.'),
+    // Through the same reading as every other amount (#323): a pack of
+    // "1.500" g in German is refused with a hint, not taken as 1.5 g.
+    final value = readNonNegativeNumber(
+      _controller.text,
+      localeName: l10n.localeName,
     );
-    if (value == null || !value.isFinite || value <= 0) {
-      setState(() => _error = l10n.measureConvertInvalid);
+    if (value == null || value <= 0) {
+      setState(
+        () => _error = hasThousandsPoint(_controller.text, l10n.localeName)
+            ? l10n.numberThousandsPoint
+            : l10n.measureConvertInvalid,
+      );
       return;
     }
     Navigator.of(context).pop((value, _measure));

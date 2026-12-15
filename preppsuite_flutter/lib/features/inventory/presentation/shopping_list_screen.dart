@@ -469,7 +469,11 @@ class _BookDialogState extends State<_BookDialog> {
       final text = field.text.trim();
       // Left empty or at nought: not bought after all, and not booked.
       if (text.isEmpty) continue;
-      final amount = readNonNegativeNumber(text);
+      // "1.500" in German is refused rather than booked as 1.5 (#323).
+      final amount = readNonNegativeNumber(
+        text,
+        localeName: widget.l10n.localeName,
+      );
       if (amount == null) {
         wrong.add(id);
       } else if (amount > 0) {
@@ -509,9 +513,14 @@ class _BookDialogState extends State<_BookDialog> {
                   decoration: InputDecoration(
                     labelText: entry.item.name,
                     suffixText: entry.item.unit,
-                    errorText: _wrong.contains(entry.item.clientId)
-                        ? l10n.invalidNumber
-                        : null,
+                    errorText: !_wrong.contains(entry.item.clientId)
+                        ? null
+                        : hasThousandsPoint(
+                            _fields[entry.item.clientId]!.text,
+                            l10n.localeName,
+                          )
+                        ? l10n.numberThousandsPoint
+                        : l10n.invalidNumber,
                   ),
                 ),
               ),

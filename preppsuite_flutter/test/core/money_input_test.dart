@@ -53,4 +53,66 @@ void main() {
     expect(fieldNumber(0.123456, 'es', decimals: 6), '0,123456');
     expect(readNonNegativeNumber(fieldNumber(1.25, 'de')), 1.25);
   });
+
+  group('a thousands point in German or Spanish (#323)', () {
+    test('is refused rather than read as a decimal', () {
+      for (final typed in [
+        '1.500',
+        '12.000',
+        '1.000.000',
+        '1.500,5',
+        '5.000',
+      ]) {
+        for (final language in ['de', 'es']) {
+          expect(hasThousandsPoint(typed, language), isTrue, reason: typed);
+          expect(
+            readNonNegativeNumber(typed, localeName: language),
+            isNull,
+            reason: '$typed in $language',
+          );
+        }
+      }
+      expect(readMoneyCents('1.200', localeName: 'de'), isNull);
+    });
+
+    test('a decimal point that cannot be grouping still reads', () {
+      for (final (typed, value) in [
+        ('1.5', 1.5),
+        ('1.25', 1.25),
+        ('0.500', 0.5),
+        ('1500', 1500.0),
+        ('1,500', 1.5),
+        ('12.5000', 12.5),
+      ]) {
+        expect(hasThousandsPoint(typed, 'de'), isFalse, reason: typed);
+        expect(readNonNegativeNumber(typed, localeName: 'de'), value);
+      }
+      expect(readMoneyCents('12.50', localeName: 'de'), 1250);
+    });
+
+    test('in English a point is the decimal mark, as before', () {
+      expect(hasThousandsPoint('1.500', 'en'), isFalse);
+      expect(readNonNegativeNumber('1.500', localeName: 'en'), 1.5);
+    });
+
+    test('a figure from a file, with no language, is read as before', () {
+      expect(readNonNegativeNumber('1.500'), 1.5);
+    });
+
+    test('what a form fills in never looks like one', () {
+      for (final value in <double>[1.5, 1500, 0.703, 1500.25, 12000]) {
+        final text = fieldNumber(value, 'de');
+        expect(hasThousandsPoint(text, 'de'), isFalse, reason: text);
+        expect(readNonNegativeNumber(text, localeName: 'de'), value);
+      }
+    });
+  });
+
+  test('a coordinate may be negative, and is finite (#323)', () {
+    expect(readFiniteNumber('-33,8688'), -33.8688);
+    expect(readFiniteNumber(' 48.137 '), 48.137);
+    expect(readFiniteNumber('NaN'), isNull);
+    expect(readFiniteNumber('Infinity'), isNull);
+    expect(readFiniteNumber('Nord'), isNull);
+  });
 }

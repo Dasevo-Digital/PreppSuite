@@ -656,7 +656,7 @@ class _InventoryItemFormScreenState
       _fatController,
       _fiberController,
     ])
-      readNonNegativeNumber(controller.text.trim()),
+      _decimal(controller.text),
   ];
 
   /// The stock reduced to grams or millilitres, or null where it cannot
@@ -683,7 +683,21 @@ class _InventoryItemFormScreenState
   /// comma handling, which is two refusals in one. A household counting
   /// in grams has to write 2.13, and neither "2,13" nor "2.13" was
   /// accepted — so the field asked for a figure it would not take.
-  static double? _decimal(String text) => readNonNegativeNumber(text);
+  ///
+  /// Every figure the form reads goes through here, the saved ones as
+  /// well as the validated ones: "1.500" in German is refused, not read
+  /// as 1.5 (#323), and the nutrition read with `double.parse` beside it
+  /// would have saved a figure the validator had not checked.
+  double? _decimal(String text) =>
+      readNonNegativeNumber(text, localeName: _localeName);
+
+  /// What is wrong with [text] as a number, or null; the thousands
+  /// point gets a hint of its own, since the figure is a number, just not
+  /// an unambiguous one (#323).
+  String? _numberProblem(String text, AppLocalizations l10n) {
+    if (hasThousandsPoint(text, _localeName)) return l10n.numberThousandsPoint;
+    return _decimal(text) == null ? l10n.invalidNumber : null;
+  }
 
   /// A package is a name and a size, or nothing. Either half alone is
   /// refused: a jar of unknown size cannot convert anything, and a size
@@ -697,6 +711,7 @@ class _InventoryItemFormScreenState
   String? _packageSizeError(AppLocalizations l10n) {
     final text = _packageSizeController.text.trim();
     if (text.isEmpty) return null;
+    if (hasThousandsPoint(text, _localeName)) return l10n.numberThousandsPoint;
     final size = _decimal(text);
     return size == null || !size.isFinite || size <= 0
         ? l10n.packageSizeInvalid
@@ -713,8 +728,8 @@ class _InventoryItemFormScreenState
   /// one.
   PackageNutrition _readNutrition() {
     double? asDouble(TextEditingController c) {
-      final text = c.text.trim().replaceAll(',', '.');
-      return text.isEmpty ? null : double.parse(text);
+      final text = c.text.trim();
+      return text.isEmpty ? null : _decimal(text);
     }
 
     return PackageNutrition(
@@ -734,11 +749,11 @@ class _InventoryItemFormScreenState
       final controller = ref.read(
         inventoryControllerProvider(widget.householdId),
       );
-      final quantity = readNonNegativeNumber(_quantityController.text)!;
+      final quantity = _decimal(_quantityController.text)!;
       final minQuantityText = _minQuantityController.text.trim();
       final minQuantity = minQuantityText.isEmpty
           ? null
-          : readNonNegativeNumber(minQuantityText)!;
+          : _decimal(minQuantityText)!;
       final nutrition = _readNutrition();
       // Only for a medicine or an animal's food (#151). A dose left behind
       // on an item whose category was changed afterwards would put a tin
@@ -747,7 +762,7 @@ class _InventoryItemFormScreenState
       final takenDaily = _takenDaily;
       final doseText = _dailyDoseController.text.trim();
       final dailyDose = takenDaily && doseText.isNotEmpty
-          ? readNonNegativeNumber(doseText)!
+          ? _decimal(doseText)!
           : null;
       // Whose it is goes with the same two. The reminder is a medicine's
       // alone, and only one with a dose: without one there is no end to
@@ -1287,8 +1302,11 @@ class _InventoryItemFormScreenState
                           validator: (value) {
                             final trimmed = value?.trim() ?? '';
                             if (trimmed.isEmpty) return null;
-                            final kcal = _decimal(trimmed);
-                            if (kcal == null) return l10n.invalidNumber;
+                            if (_numberProblem(trimmed, l10n)
+                                case final problem?) {
+                              return problem;
+                            }
+                            final kcal = _decimal(trimmed)!;
                             // Most often the whole package in the
                             // per-100 field (#402), which the supply
                             // calculator would multiply by the stock.
@@ -1402,7 +1420,7 @@ class _InventoryItemFormScreenState
       if (trimmed.isEmpty) {
         return required ? l10n.fieldRequired : null;
       }
-      return readNonNegativeNumber(trimmed) == null ? l10n.invalidNumber : null;
+      return _numberProblem(trimmed, l10n);
     };
   }
 
@@ -1414,10 +1432,12 @@ class _InventoryItemFormScreenState
   /// figure in the per-100 field.
   String? Function(String?) _gramsValidator(AppLocalizations l10n) {
     return (value) {
-      final trimmed = (value ?? '').trim().replaceAll(',', '.');
+      // Read as typed: with the comma turned into a point first, "1,500"
+      // would look like the thousands point it is not (#323).
+      final trimmed = (value ?? '').trim();
       if (trimmed.isEmpty) return null;
-      final parsed = readNonNegativeNumber(trimmed);
-      if (parsed == null || parsed < 0) return l10n.invalidNumber;
+      if (_numberProblem(trimmed, l10n) case final problem?) return problem;
+      final parsed = _decimal(trimmed)!;
       final base = _per100Base;
       final limit = maxGramsPer100(base).round();
       if (!plausibleGramsPer100(parsed, base)) {

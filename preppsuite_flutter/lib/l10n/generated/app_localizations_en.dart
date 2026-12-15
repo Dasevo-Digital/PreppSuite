@@ -368,6 +368,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidNumber => 'Enter a valid number.';
 
   @override
+  String get numberThousandsPoint =>
+      'Without a thousands separator: 1500, not 1.500';
+
+  @override
   String get clearDateButton => 'Clear date';
 
   @override

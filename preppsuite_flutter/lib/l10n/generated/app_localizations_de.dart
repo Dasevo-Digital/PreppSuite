@@ -374,6 +374,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get invalidNumber => 'Bitte eine gültige Zahl eingeben.';
 
   @override
+  String get numberThousandsPoint =>
+      'Ohne Tausenderpunkt: 1500 statt 1.500, 1,5 mit Komma';
+
+  @override
   String get clearDateButton => 'Datum entfernen';
 
   @override

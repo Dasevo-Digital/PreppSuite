@@ -168,6 +168,7 @@
   "lowStockBadge": "Niedriger Bestand",
   "expiredBadge": "Abgelaufen",
   "invalidNumber": "Bitte eine gültige Zahl eingeben.",
+  "numberThousandsPoint": "Ohne Tausenderpunkt: 1500 statt 1.500, 1,5 mit Komma",
   "clearDateButton": "Datum entfernen",
   "scanBarcodeButton": "Barcode scannen",
   "scannerHint": "Strichcode ins Bild halten",

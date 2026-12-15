@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/feel.dart';
+import '../../../core/number_input.dart';
 import '../../../core/bounded_input.dart';
 import '../../../core/error_text.dart';
 import '../../../core/resource_limits.dart';
@@ -122,12 +123,9 @@ class _PersonalPlacesScreenState extends State<PersonalPlacesScreen> {
             ),
             FilledButton(
               onPressed: () {
-                final lat = double.tryParse(
-                  latitude.text.trim().replaceAll(',', '.'),
-                );
-                final lon = double.tryParse(
-                  longitude.text.trim().replaceAll(',', '.'),
-                );
+                // The app's reading of a typed number, signed (#323).
+                final lat = readFiniteNumber(latitude.text);
+                final lon = readFiniteNumber(longitude.text);
                 if (label.text.trim().isEmpty ||
                     !PersonalPlace.isValidCoordinates(lat, lon)) {
                   setDialogState(() => error = l10n.mapPlaceCoordinatesInvalid);

@@ -131,6 +131,7 @@
   "lowStockBadge": "Pocas existencias",
   "expiredBadge": "Caducado",
   "invalidNumber": "Introduce un número válido.",
+  "numberThousandsPoint": "Sin punto de millar: 1500, no 1.500; 1,5 con coma",
   "clearDateButton": "Borrar fecha",
   "scanBarcodeButton": "Escanear código de barras",
   "scannerHint": "Mantén el código de barras a la vista",

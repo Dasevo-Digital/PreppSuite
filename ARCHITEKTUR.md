@@ -4266,6 +4266,30 @@ sein Bearbeiten-Dialog zeigten „1.5“. Der Import rundet auf sechs Stellen
 statt drei, damit eine Zahl aus der Datei auf dem Weg durch den Dialog
 nicht gekürzt wird.
 
+Ein Tausenderpunkt wird auf Deutsch und Spanisch abgewiesen, nicht
+geraten (#323). Jedes Feld las den Punkt auch als Dezimalzeichen, und
+„1.500“ Wh/h wurde 1,5: die Laufzeit stand tausendfach zu hoch, „5.000“ g
+Gas waren fünf Gramm, ein Hausratstück für „1.200“ € kostete 1,20 €.
+`hasThousandsPoint` erkennt eine Gruppierung (`1.500`, `12.000`,
+`1.500,5`) in einer Sprache mit Dezimalkomma; `readNonNegativeNumber` und
+`readMoneyCents` lesen sie mit `localeName` als nichts, und das Feld zeigt
+`numberThousandsPoint` statt „keine gültige Zahl“. „1.5“ und „1.25“
+bleiben Dezimalzahlen, ebenso alles auf Englisch und alles aus einer
+Datei (ohne `localeName`). Was `fieldNumber` vorbelegt, sieht nie so aus.
+Jedes Feld, in das jemand eine Menge tippt, liest über diese Stelle, auch
+die Nährwerte im Vorratsformular (vorher `double.parse` neben einem
+Validator, der anders prüfte) und die Packungsumrechnung.
+Koordinaten lesen `readFiniteNumber`, mit Vorzeichen und ohne die
+Tausenderregel: Ihr Bereich lässt „48.137“ nur als Dezimalzahl zu, und
+die UKW-Frequenz ist aus demselben Grund ausgenommen.
+Wasser zählt in Litern nach der Einheitenliste von `food_amount.dart`,
+derselben, an die das Formular Wasser hält; `normalizeToLiters` kannte nur
+fünf Schreibweisen, und 40 „litres“ waren null Liter. Es skaliert mit dem
+Faktor der Einheit und nicht über das Produkt von `measure()`, das einen
+Überlauf als „kein Maß“ verschluckte. Die Liste kennt
+auch die spanischen Namen, die der spanische Text als gültig nennt
+(gramo, kilo, mililitro, litro, mit Plural).
+
 Datum und Zahl stehen in der Sprache der App, auch wo ein Bildschirm
 keine nennt (#294). Flutters Lokalisierung setzt `Intl.defaultLocale`
 nicht, also schrieb `intl` ohne Angabe en_US: die Rotationsliste den

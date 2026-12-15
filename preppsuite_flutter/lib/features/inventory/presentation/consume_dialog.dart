@@ -79,8 +79,12 @@ class _ConsumeDialogState extends State<ConsumeDialog> {
   /// What was typed, if it is a number of anything at all. "NaN" and
   /// "Infinity" are numbers to `double.tryParse` and passed every
   /// comparison below, so the dialog handed them on and booking them
-  /// threw (#403).
-  double? get _typed => readNonNegativeNumber(_controller.text);
+  /// threw (#403). "1.500" in German is no amount either, but one that
+  /// is ambiguous rather than wrong; [_submit] says so (#323).
+  double? get _typed => readNonNegativeNumber(
+    _controller.text,
+    localeName: widget.l10n.localeName,
+  );
 
   /// How far from the stock an amount may land and still mean all of it,
   /// in the item's unit.
@@ -135,7 +139,12 @@ class _ConsumeDialogState extends State<ConsumeDialog> {
         !amount.isFinite ||
         amount <= 0 ||
         amount > _quantity) {
-      setState(() => _error = widget.l10n.consumeInvalidAmount);
+      final l10n = widget.l10n;
+      setState(
+        () => _error = hasThousandsPoint(_controller.text, l10n.localeName)
+            ? l10n.numberThousandsPoint
+            : l10n.consumeInvalidAmount,
+      );
       return;
     }
     Navigator.of(context).pop(amount);

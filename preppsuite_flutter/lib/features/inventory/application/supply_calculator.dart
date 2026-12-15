@@ -180,19 +180,25 @@ SupplyCalculatorResult calculateSupply({
 /// (bottle), "Kiste" (crate) etc. can't be reliably converted without a
 /// separate per-unit volume, so those items are simply not counted rather
 /// than guessed at.
+///
+/// Which units those are is [measure]'s to say, the same list the form
+/// holds water to (#323). This had a list of its own with five spellings,
+/// and water the form accepted in "litres", "cl" or "L." counted as none:
+/// the shopping list asked for water that was on the shelf. A weight is
+/// not a volume here either.
+///
+/// Scaled by the unit's factor rather than through [measure]'s product:
+/// that turns a quantity it cannot multiply into "no measure", and two
+/// rows of 1e308 litres would then add up to nothing instead of to the
+/// overflow [calculateSupply] reports. Dividing for the smaller units
+/// keeps 500 ml exactly half a litre.
 double? normalizeToLiters(double quantity, String unit) {
-  final normalized = unit.trim().toLowerCase();
-  switch (normalized) {
-    case 'l':
-    case 'liter':
-    case 'litre':
-      return quantity;
-    case 'ml':
-    case 'milliliter':
-      return quantity / 1000;
-    default:
-      return null;
-  }
+  final one = oneOf(unit);
+  if (one == null || one.base != FoodBase.volume) return null;
+  final millilitres = one.amount;
+  return millilitres >= 1000
+      ? quantity * (millilitres / 1000)
+      : quantity / (1000 / millilitres);
 }
 
 /// Water the calculator had to leave out, because its unit does not

@@ -159,7 +159,7 @@ class _PossessionFormScreenState extends ConsumerState<PossessionFormScreen> {
               acquiredOn: _acquiredOn,
               purchasePriceCents: priceText.isEmpty
                   ? null
-                  : readMoneyCents(priceText),
+                  : readMoneyCents(priceText, localeName: l10n.localeName),
               currency: _currency.text,
               notes: _notes.text,
               photoPath: _photoPath,
@@ -243,7 +243,16 @@ class _PossessionFormScreenState extends ConsumerState<PossessionFormScreen> {
                     validator: (value) {
                       final trimmed = value?.trim() ?? '';
                       if (trimmed.isEmpty) return null;
-                      return readMoneyCents(trimmed) == null
+                      // "1.200" € in German is refused, not read as
+                      // 1.20 € (#323).
+                      if (hasThousandsPoint(trimmed, l10n.localeName)) {
+                        return l10n.numberThousandsPoint;
+                      }
+                      return readMoneyCents(
+                                trimmed,
+                                localeName: l10n.localeName,
+                              ) ==
+                              null
                           ? l10n.invalidNumber
                           : null;
                     },

@@ -92,6 +92,22 @@ void main() {
     expect(result.value, 1.5);
   });
 
+  testWidgets('a thousands point is refused with a hint (#323)', (
+    tester,
+  ) async {
+    final result = await openDialog(tester, item(quantity: 2000, unit: 'g'));
+
+    await tester.enterText(find.byType(TextField), '1.500');
+    await tester.tap(find.text('Abbuchen'));
+    await tester.pumpAndSettle();
+
+    expect(result.closed, isFalse);
+    expect(
+      find.text('Ohne Tausenderpunkt: 1500 statt 1.500, 1,5 mit Komma'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the whole stock may be deducted', (tester) async {
     final result = await openDialog(tester, item(quantity: 5));
 

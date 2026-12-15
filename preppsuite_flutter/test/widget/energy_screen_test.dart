@@ -182,6 +182,26 @@ void main() {
     expect(stored.reserves.single.amount, closeTo(2.5, 1e-9));
   });
 
+  // A load of "1.500" Wh/h read as 1.5 ran a thousand times as long
+  // (#323). In German it is neither read so nor as 1500: it is refused.
+  testWidgets('a thousands point is refused with a hint', (tester) async {
+    await show(tester);
+
+    await tester.tap(find.byTooltip('Verbraucher hinzufügen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'Heizlüfter');
+    await tester.enterText(find.byType(TextField).at(1), '1.500');
+    await tester.enterText(find.byType(TextField).at(2), '2');
+    await tester.tap(find.text('Speichern'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Ohne Tausenderpunkt: 1500 statt 1.500, 1,5 mit Komma'),
+      findsOneWidget,
+    );
+    expect((await const EnergyPlanStore().load()).draws, isEmpty);
+  });
+
   testWidgets('an entry without a number is refused with a reason', (
     tester,
   ) async {

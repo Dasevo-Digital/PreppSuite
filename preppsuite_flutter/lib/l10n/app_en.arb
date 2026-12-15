@@ -190,6 +190,7 @@
   "lowStockBadge": "Low stock",
   "expiredBadge": "Expired",
   "invalidNumber": "Enter a valid number.",
+  "numberThousandsPoint": "Without a thousands separator: 1500, not 1.500",
   "clearDateButton": "Clear date",
   "scanBarcodeButton": "Scan barcode",
   "scannerHint": "Hold the barcode in view",

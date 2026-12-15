@@ -28,6 +28,21 @@ void main() {
       }
     });
 
+    // The Spanish form names these as accepted (#323).
+    test('and the Spanish words for them', () {
+      for (final (unit, amount) in [
+        ('gramo', const FoodAmount(1, FoodBase.mass)),
+        ('gramos', const FoodAmount(1, FoodBase.mass)),
+        ('kilo', const FoodAmount(1000, FoodBase.mass)),
+        ('kilos', const FoodAmount(1000, FoodBase.mass)),
+        ('mililitro', const FoodAmount(1, FoodBase.volume)),
+        ('Litro', const FoodAmount(1000, FoodBase.volume)),
+        ('litros', const FoodAmount(1000, FoodBase.volume)),
+      ]) {
+        expect(oneOf(unit), amount, reason: unit);
+      }
+    });
+
     test('a container is not a measure, however common it is', () {
       // The whole point. These are how people count, and none of them has
       // a weight until somebody reads the tin.

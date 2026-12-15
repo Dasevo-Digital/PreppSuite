@@ -371,6 +371,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invalidNumber => 'Introduce un número válido.';
 
   @override
+  String get numberThousandsPoint =>
+      'Sin punto de millar: 1500, no 1.500; 1,5 con coma';
+
+  @override
   String get clearDateButton => 'Borrar fecha';
 
   @override

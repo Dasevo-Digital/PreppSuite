@@ -94,6 +94,16 @@ stehen bei den Releases auf GitHub.
   260 g), oder ein abgerundeter Vorschlag ließ einen Krümel stehen, für den
   weiter Ablauf-Erinnerungen kamen (#472).
 
+### Zahleneingabe
+
+- Auf Deutsch und Spanisch wird eine Zahl mit Tausenderpunkt wie „1.500“
+  jetzt mit einem Hinweis abgewiesen, statt sie als 1,5 zu lesen. Bisher
+  wurde etwa ein Verbraucher mit 1.500 Wh/h als 1,5 Wh/h gespeichert, und
+  der Energieplan zeigte eine tausendfach zu lange Laufzeit; ebenso Gas in
+  Gramm, Preise im Hausrat und Mengen im Vorrat. Wasser in „litres“, „cl“,
+  „dl“ oder „L.“ zählt jetzt im Vorrats-Rechner mit, und die spanischen
+  Einheiten gramo, kilo, mililitro und litro werden angenommen (#323).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

@@ -53,6 +53,32 @@ void main() {
       expect(result.waterCurrentLiters, 6.5);
     });
 
+    // The form takes these for water; the calculator counted none of
+    // them, and the shopping list asked for water on the shelf (#323).
+    test('water counts in every volume the form accepts', () {
+      for (final (unit, quantity, liters) in [
+        ('litres', 40.0, 40.0),
+        ('liters', 2.0, 2.0),
+        ('ltr', 3.0, 3.0),
+        ('L.', 5.0, 5.0),
+        ('cl', 150.0, 1.5),
+        ('dl', 5.0, 0.5),
+        ('millilitre', 250.0, 0.25),
+        ('litros', 6.0, 6.0),
+      ]) {
+        final result = calculateSupply(
+          items: [item(category: 'water', quantity: quantity, unit: unit)],
+          days: 1,
+        );
+        expect(result.waterCurrentLiters, closeTo(liters, 1e-9), reason: unit);
+        expect(normalizeToLiters(quantity, unit), closeTo(liters, 1e-9));
+      }
+    });
+
+    test('water by weight is not taken for a volume', () {
+      expect(normalizeToLiters(5, 'kg'), isNull);
+    });
+
     // Which figure is official and which is the app's own is the whole
     // point of these living in one enum — so they are checked here.
     test('children and pets are counted, each on its own terms', () {

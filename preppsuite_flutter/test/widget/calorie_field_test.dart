@@ -113,6 +113,29 @@ void main() {
     expect(tester.state<FormState>(find.byType(Form)).validate(), isFalse);
   });
 
+  // "1.500" in German is fifteen hundred to the reader and 1.5 to a field
+  // that takes a decimal point; neither is guessed (#323).
+  testWidgets('a thousands point is refused with a hint', (tester) async {
+    await open(tester, bread());
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(InventoryItemFormScreen)),
+    )!;
+    for (final field in [
+      find.widgetWithText(TextFormField, l10n.quantityLabel),
+      calorieField(tester),
+    ]) {
+      await tester.enterText(field, '1.500');
+      await tester.pumpAndSettle();
+
+      expect(tester.state<FormState>(find.byType(Form)).validate(), isFalse);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.numberThousandsPoint), findsOneWidget);
+
+      await tester.enterText(field, '1500');
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('the line underneath works the label out over the stock', (
     tester,
   ) async {

@@ -63,6 +63,9 @@ class FoodAmount {
 /// its rows rejected over a capital letter. What is *not* here is the
 /// point: "Dose", "Glas", "Packung", "Stück" have no size until somebody
 /// reads the label.
+///
+/// The Spanish words are here because the Spanish form names them as
+/// accepted ("gramo, kilo, mililitro, litro") and none of them was (#323).
 const _units = <String, (double factor, FoodBase base)>{
   'mg': (0.001, FoodBase.mass),
   'g': (1, FoodBase.mass),
@@ -75,6 +78,11 @@ const _units = <String, (double factor, FoodBase base)>{
   'kilo': (1000, FoodBase.mass),
   'kilogramm': (1000, FoodBase.mass),
   'kilogram': (1000, FoodBase.mass),
+  'kilos': (1000, FoodBase.mass),
+  'gramo': (1, FoodBase.mass),
+  'gramos': (1, FoodBase.mass),
+  'kilogramo': (1000, FoodBase.mass),
+  'kilogramos': (1000, FoodBase.mass),
   'ml': (1, FoodBase.volume),
   'milliliter': (1, FoodBase.volume),
   'millilitre': (1, FoodBase.volume),
@@ -86,6 +94,10 @@ const _units = <String, (double factor, FoodBase base)>{
   'litre': (1000, FoodBase.volume),
   'liters': (1000, FoodBase.volume),
   'litres': (1000, FoodBase.volume),
+  'mililitro': (1, FoodBase.volume),
+  'mililitros': (1, FoodBase.volume),
+  'litro': (1000, FoodBase.volume),
+  'litros': (1000, FoodBase.volume),
 };
 
 /// The unit's base and factor, or null where it names no measure.

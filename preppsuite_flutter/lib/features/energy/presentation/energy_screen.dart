@@ -492,19 +492,31 @@ class _EntryDialogState extends State<_EntryDialog> {
 
   /// Reads a number typed on a German keyboard as readily as on an
   /// English one — a comma is a decimal point here, not a thousands
-  /// separator, because nobody stocks four thousand cartridges.
+  /// separator.
+  ///
+  /// A point is not a thousands separator either, but in German or
+  /// Spanish "1.500" may well mean one: a load of 1.500 Wh/h read as 1.5
+  /// ran a thousand times as long, and 5.000 g of gas was five grams. In
+  /// those languages it is refused with a hint (#323).
   ///
   /// Finite, too (#256): `double.tryParse` also reads "Infinity", "1e400"
   /// and "NaN", which passed a plain `> 0`, could not be saved and made
   /// the range throw.
   ///
   /// And at most [maximumEnergyFigure], which keeps a sum of them finite.
-  static double? _number(String input) => switch (readNonNegativeNumber(
+  double? _number(String input) => switch (readNonNegativeNumber(
     input,
+    localeName: AppLocalizations.of(context)!.localeName,
   )) {
     final value? when value <= maximumEnergyFigure => value,
     _ => null,
   };
+
+  /// What to say about [input] when [_number] refused it.
+  String _numberProblem(String input, AppLocalizations l10n) =>
+      hasThousandsPoint(input, l10n.localeName)
+      ? l10n.numberThousandsPoint
+      : l10n.energyNumberNeeded;
 
   void _submit() {
     final l10n = AppLocalizations.of(context)!;
@@ -516,13 +528,13 @@ class _EntryDialogState extends State<_EntryDialog> {
           ? l10n.energyLabelNeeded
           : null;
       _firstProblem = first == null || first <= 0
-          ? l10n.energyNumberNeeded
+          ? _numberProblem(_first.text, l10n)
           : null;
       // The second number is the hours a day, and a day has 24.
       _secondProblem = widget.secondLabel == null
           ? null
           : second == null || second <= 0
-          ? l10n.energyNumberNeeded
+          ? _numberProblem(_second.text, l10n)
           : second > maximumHoursPerDay
           ? l10n.energyHoursPerDayTooMany
           : null;

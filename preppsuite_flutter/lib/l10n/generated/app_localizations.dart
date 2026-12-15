@@ -724,6 +724,12 @@ abstract class AppLocalizations {
   /// **'Enter a valid number.'**
   String get invalidNumber;
 
+  /// No description provided for @numberThousandsPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a thousands separator: 1500, not 1.500'**
+  String get numberThousandsPoint;
+
   /// No description provided for @clearDateButton.
   ///
   /// In en, this message translates to:
