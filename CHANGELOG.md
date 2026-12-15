@@ -166,6 +166,13 @@ stehen bei den Releases auf GitHub.
   der Fassung aus dem App Store verspricht sie keine „Unterstützung“ mehr,
   die es dort nicht gibt (#464)
 
+### App-Sperre
+
+- Wer die App-Sperre einschaltet, muss die gerade zweimal eingegebene
+  Passphrase nicht sofort ein drittes Mal eingeben. Die Einstellungen
+  bleiben mit der Bestätigung sichtbar, und wie im Hinweis beschrieben wird
+  die Passphrase beim Zurückkehren in die App verlangt (#465)
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

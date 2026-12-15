@@ -100,6 +100,21 @@ class _AppLockGateState extends ConsumerState<AppLockGate> {
 
   @override
   Widget build(BuildContext context) {
+    // Turning the lock on happens inside the open app, after the
+    // passphrase was typed twice. Locking at that moment asked for it a
+    // third time and hid the settings page with its confirmation, while
+    // the hint says the passphrase is asked for on coming back (#465).
+    // Only a switch from a known "off" counts: a lock that loads as on,
+    // or comes back after its state could not be read, still locks.
+    ref.listen<AsyncValue<bool>>(appLockProvider, (previous, next) {
+      if (previous is AsyncData<bool> &&
+          !previous.value &&
+          next is AsyncData<bool> &&
+          next.value &&
+          _foreground) {
+        setState(() => _unlocked = true);
+      }
+    });
     final enabled = ref.watch(appLockProvider);
     final gate = enabled.when<Widget?>(
       loading: () => const LoadingWithEmergencyAccess(),

@@ -50,6 +50,18 @@ class _Owner implements DeviceOwnerCheck {
   }
 }
 
+/// Off, and switched on the way the settings card does it, without the key
+/// store.
+class _SwitchedOn extends AppLockController {
+  @override
+  Future<bool> build() async => false;
+
+  @override
+  Future<void> enable(String passphrase) async {
+    state = const AsyncData(true);
+  }
+}
+
 class _Locked extends AppLockController {
   @override
   Future<bool> build() async => true;
@@ -310,6 +322,63 @@ void main() {
     expect(platformCalls, contains('SystemNavigator.pop'));
     expect(find.text('PreppSuite entsperren'), findsOneWidget);
   });
+  testWidgets('turning the lock on does not lock the open app (#465)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appLockProvider.overrideWith(_SwitchedOn.new)],
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AppLockGate(child: Text('private household data')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('private household data'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('private household data')),
+    );
+    await container.read(appLockProvider.notifier).enable('passphrase');
+    await tester.pumpAndSettle();
+    // The settings page, and its confirmation, stay where they are.
+    expect(find.text('private household data'), findsOneWidget);
+    expect(find.text('PreppSuite entsperren'), findsNothing);
+
+    // As the hint says: on coming back, the passphrase is asked for.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('private household data'), findsNothing);
+    expect(find.text('PreppSuite entsperren'), findsOneWidget);
+  });
+
+  testWidgets('a lock that loads as on still locks at start (#465)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appLockProvider.overrideWith(_Locked.new)],
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AppLockGate(child: Text('private household data')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('private household data'), findsNothing);
+    expect(find.text('PreppSuite entsperren'), findsOneWidget);
+  });
+
   testWidgets('does not reveal the app when lock status cannot be read', (
     tester,
   ) async {
