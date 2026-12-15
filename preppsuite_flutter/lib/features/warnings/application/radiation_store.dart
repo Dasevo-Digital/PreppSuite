@@ -84,6 +84,10 @@ class RadiationStore {
         terrestrial: (json['terrestrial'] as num?)?.toDouble(),
         cosmic: (json['cosmic'] as num?)?.toDouble(),
         baseline: (json['baseline'] as num?)?.toDouble(),
+        // Both absent before #324, which only costs the persistent band
+        // until the next fetch.
+        yearHigh: (json['yearHigh'] as num?)?.toDouble(),
+        lowestOverDay: (json['lowestOverDay'] as num?)?.toDouble(),
         // Absent in anything written before the flag was stored. True is
         // the right default: the service publishes validated values for
         // everything older than a few hours.
@@ -110,6 +114,8 @@ class RadiationStore {
           'terrestrial': reading.terrestrial,
           'cosmic': reading.cosmic,
           'baseline': reading.baseline,
+          'yearHigh': reading.yearHigh,
+          'lowestOverDay': reading.lowestOverDay,
           'validated': reading.validated,
         }),
       );

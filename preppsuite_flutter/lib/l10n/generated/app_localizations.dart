@@ -8374,6 +8374,12 @@ abstract class AppLocalizations {
   /// **'Raised — which is the normal case after rain'**
   String get radiationBandWeather;
 
+  /// No description provided for @radiationBandPersistent.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised all day long'**
+  String get radiationBandPersistent;
+
   /// No description provided for @radiationBandUnusual.
   ///
   /// In en, this message translates to:
@@ -8391,6 +8397,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rain washes radon decay products out of the air and lifts the reading by up to a factor of three for a few hours. This is harmless and falls back on its own; the half-life is about 30 minutes. Fresh snow does the same, while lying snow shields the ground and lowers the reading.'**
   String get radiationWeatherExplained;
+
+  /// No description provided for @radiationPersistentExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'For at least 24 hours every hourly value has been above the highest daily average this station had in the past year. A shower does not explain that; its effect fades within a few hours. Per BfS, a radiological event comes into question when a clearly raised reading persists for a day or longer — and so does a faulty probe. A reading is not a warning: an official warning would arrive through this app’s warnings.'**
+  String get radiationPersistentExplained;
 
   /// No description provided for @radiationUnusualExplained.
   ///

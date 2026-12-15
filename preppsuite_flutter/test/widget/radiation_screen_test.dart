@@ -43,13 +43,24 @@ void main() {
   /// A week of hourly samples around [median], with the newest at
   /// [newest] — which is how a rain spike is put on top of an otherwise
   /// ordinary series.
-  String series({double median = 0.157, double? newest, int validated = 1}) {
+  ///
+  /// [raisedTo] puts a rise under the last [raisedHours] instead.
+  String series({
+    double median = 0.157,
+    double? newest,
+    int validated = 1,
+    double? raisedTo,
+    int raisedHours = 0,
+  }) {
     final start = DateTime.utc(2026, 9, 4, 7);
     final samples = <String>[];
     for (var i = 0; i < 168; i++) {
       final at = start.add(Duration(hours: i));
       final last = i == 167;
-      final value = last ? (newest ?? median) : median;
+      final raised = raisedTo != null && i >= 168 - raisedHours;
+      final value = last && newest != null
+          ? newest
+          : (raised ? raisedTo : median);
       samples.add(
         '{"type": "Feature", "properties": {'
         '"end_measure": "${at.toIso8601String()}", '
@@ -59,13 +70,39 @@ void main() {
     return '{"type": "FeatureCollection", "features": [${samples.join(',')}]}';
   }
 
+  /// A year of daily means at [median], one wet day in ten, the last
+  /// [raisedDays] at [raisedTo].
+  String days({
+    double median = 0.157,
+    double? raisedTo,
+    int raisedDays = 0,
+  }) {
+    final end = DateTime.utc(2026, 9, 4);
+    final samples = <String>[];
+    for (var i = 0; i < 364; i++) {
+      final at = end.subtract(Duration(days: 363 - i));
+      final raised = raisedTo != null && i >= 364 - raisedDays;
+      final value = raised ? raisedTo : (i % 10 == 0 ? median * 1.2 : median);
+      samples.add(
+        '{"type": "Feature", "properties": {'
+        '"end_measure": "${at.toIso8601String()}", '
+        '"value": $value, "validated": 1}}',
+      );
+    }
+    return '{"type": "FeatureCollection", "features": [${samples.join(',')}]}';
+  }
+
   RadiationClient client({
     String? readings,
+    String? year,
     bool seriesFails = false,
     bool stationsFail = false,
   }) => RadiationClient(
     httpClient: MockClient((request) async {
       final layer = request.url.queryParameters['typeName'] ?? '';
+      if (layer.endsWith('_24h')) {
+        return seriesFails ? respond('', 503) : respond(year ?? days(), 200);
+      }
       if (layer.contains('timeseries')) {
         return seriesFails
             ? respond('', 503)
@@ -125,7 +162,7 @@ void main() {
     tester,
   ) async {
     // The reading comes from the station's own series, so the newest
-    // sample is the value on screen — 0.162 now against a weekly median
+    // sample is the value on screen — 0.162 now against a median
     // of 0.157, which is Hausach on an ordinary day.
     await show(tester, radiation: client(readings: series(newest: 0.162)));
     await choose(tester, 'Hausach');
@@ -152,6 +189,48 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Radon-Zerfallsprodukte'), findsOneWidget);
+  });
+
+  testWidgets('a rise that has held for days is not called ordinary', (
+    tester,
+  ) async {
+    // #324: a probe at 0.08 that went to 0.20 and stayed. After about
+    // 84 hours the week's median was 0.20 itself, and the screen said
+    // "ordinary for this station". Four days in, it has to say that the
+    // rise has lasted, which is the BfS's own condition for an event.
+    await show(
+      tester,
+      radiation: client(
+        readings: series(median: 0.08, raisedTo: 0.20, raisedHours: 100),
+        year: days(median: 0.08, raisedTo: 0.20, raisedDays: 4),
+      ),
+    );
+    await choose(tester, 'Hausach');
+
+    expect(find.text('Gewöhnlich für diese Messstelle'), findsNothing);
+    expect(find.text('Seit einem Tag durchgehend erhöht'), findsOneWidget);
+    expect(find.textContaining('einen Tag oder länger'), findsOneWidget);
+    expect(
+      find.text('Üblich an dieser Messstelle: 0,080 µSv/h'),
+      findsOneWidget,
+    );
+
+    // And offline the kept reading says the same, not "weather".
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RadiationScreen(
+          key: UniqueKey(),
+          client: client(seriesFails: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Letzter bekannter Wert'), findsOneWidget);
+    expect(find.text('Seit einem Tag durchgehend erhöht'), findsOneWidget);
   });
 
   testWidgets('beyond the weather factor it says so, and still not more', (

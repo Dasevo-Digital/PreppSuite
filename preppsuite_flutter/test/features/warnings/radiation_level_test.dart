@@ -13,6 +13,8 @@ void main() {
   RadiationReading reading({
     required double value,
     double? baseline,
+    double? yearHigh,
+    double? lowestOverDay,
     DateTime? at,
     bool validated = true,
   }) => RadiationReading(
@@ -20,6 +22,8 @@ void main() {
     microsievertsPerHour: value,
     measuredAt: at ?? DateTime.utc(2026, 9, 11, 6),
     baseline: baseline,
+    yearHigh: yearHigh,
+    lowestOverDay: lowestOverDay,
     validated: validated,
   );
 
@@ -178,6 +182,149 @@ void main() {
 
     test('an odd count takes the middle sample', () {
       expect(baselineFrom([for (var i = 1; i <= 13; i++) i * 0.01]), 0.07);
+    });
+  });
+
+  group('a rise that lasts (#324)', () {
+    // A probe at 0.08 µSv/h that goes to 0.20 and stays. Against the
+    // week's median that read "weather" for about 84 hours and
+    // "ordinary for this station" after that.
+    test('all day above anything the year saw is its own band', () {
+      expect(
+        reading(
+          value: 0.20,
+          baseline: 0.08,
+          yearHigh: 0.095,
+          lowestOverDay: 0.19,
+        ).band,
+        RadiationBand.persistent,
+      );
+    });
+
+    test('a shower that has passed through the day is still weather', () {
+      // The day's lowest hour is back at the usual value.
+      expect(
+        reading(
+          value: 0.20,
+          baseline: 0.08,
+          yearHigh: 0.095,
+          lowestOverDay: 0.081,
+        ).band,
+        RadiationBand.weather,
+      );
+    });
+
+    test('a day of rain no worse than the year’s wettest is weather', () {
+      expect(
+        reading(
+          value: 0.11,
+          baseline: 0.08,
+          yearHigh: 0.12,
+          lowestOverDay: 0.10,
+        ).band,
+        RadiationBand.weather,
+      );
+    });
+
+    test('beyond three times it stays past what weather explains', () {
+      expect(
+        reading(
+          value: 0.30,
+          baseline: 0.08,
+          yearHigh: 0.095,
+          lowestOverDay: 0.25,
+        ).band,
+        RadiationBand.unusual,
+      );
+    });
+
+    test('and back at the usual value it is ordinary again', () {
+      expect(
+        reading(
+          value: 0.082,
+          baseline: 0.08,
+          yearHigh: 0.095,
+          lowestOverDay: 0.081,
+        ).band,
+        RadiationBand.ordinary,
+      );
+    });
+
+    test('without the year nothing is claimed beyond weather', () {
+      expect(
+        reading(value: 0.20, baseline: 0.08, lowestOverDay: 0.19).band,
+        RadiationBand.weather,
+      );
+    });
+  });
+
+  group('a station’s year', () {
+    List<double> year({int raisedDays = 0}) => [
+      for (var i = 0; i < 364 - raisedDays; i++)
+        // A wet day in every ten, the rest wandering a little.
+        i % 10 == 0 ? 0.095 : 0.078 + (i % 5) * 0.001,
+      for (var i = 0; i < raisedDays; i++) 0.20,
+    ];
+
+    test('its median is what the station usually reads', () {
+      final history = historyFrom(year())!;
+
+      expect(history.baseline, closeTo(0.080, 0.001));
+      expect(history.high, 0.095);
+    });
+
+    test('a rise still going on is left out of both', () {
+      // Four months in, the week's median would long have been 0.20.
+      final history = historyFrom(year(raisedDays: 120))!;
+
+      expect(history.baseline, closeTo(0.080, 0.001));
+      expect(history.high, 0.095);
+    });
+
+    test('so a lasting rise never turns ordinary', () {
+      final history = historyFrom(year(raisedDays: 120))!;
+      final now = reading(
+        value: 0.20,
+        baseline: history.baseline,
+        yearHigh: history.high,
+        lowestOverDay: 0.19,
+      );
+
+      expect(now.band, RadiationBand.persistent);
+    });
+
+    test('one ordinary day ends the run', () {
+      // A rise that has stopped is history like any other day.
+      final days = [...year(raisedDays: 3), 0.08];
+
+      expect(historyFrom(days)!.high, 0.20);
+    });
+
+    test('twelve days before the run at least, or nothing', () {
+      expect(historyFrom([...List.filled(11, 0.08), 0.20]), isNull);
+      expect(historyFrom([...List.filled(12, 0.08), 0.20])!.high, 0.08);
+    });
+  });
+
+  group('the lowest hour of the last day', () {
+    final newest = DateTime.utc(2026, 9, 11, 6);
+    List<({DateTime at, double value})> hours(int count, double value) => [
+      for (var i = 0; i < count; i++)
+        (at: newest.subtract(Duration(hours: i)), value: value),
+    ];
+
+    test('counts only the last 24 hours', () {
+      final samples = [
+        ...hours(24, 0.20),
+        (at: newest.subtract(const Duration(hours: 30)), value: 0.08),
+      ];
+
+      expect(lowestOverDay(samples), 0.20);
+    });
+
+    test('a day with gaps cannot say the rise held all day', () {
+      expect(lowestOverDay(hours(19, 0.20)), isNull);
+      expect(lowestOverDay(hours(20, 0.20)), 0.20);
     });
   });
 }

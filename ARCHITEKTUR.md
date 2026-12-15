@@ -777,12 +777,28 @@ all — a list of what burned that lives only in the flat that burned is
 not a list.
 
 **A dose rate is judged against its own probe, not against one national
-number.** `baselineFrom` takes the median of the station's last week —
-the median precisely because every rainfall in that week is a spike of up
-to three times the baseline, and a mean would fold the spikes into the
-thing they are measured against. Hausach reads 0.157 µSv/h in perfectly
-ordinary weather; against the national ceiling of 0.2 the Black Forest
-would look permanently raised.
+number.** `baselineFrom` takes a median — precisely because every
+rainfall is a spike of up to three times the baseline, and a mean would
+fold the spikes into the thing they are measured against. Hausach reads
+0.157 µSv/h in perfectly ordinary weather; against the national ceiling
+of 0.2 the Black Forest would look permanently raised.
+
+**The baseline is the probe's year, and a rise still going on is not
+part of it** (#324). Until 3.0.9 the median was the station's last week,
+the current rise included: a probe at 0.08 that went to 0.20 and stayed
+read "weather" for about 84 hours and "ordinary for this station" after
+that, while the BfS names a raised value lasting a day as the point where
+an event comes into question. `historyFrom` now reads the BfS's daily
+means for the past year (`odlinfo_timeseries_odl_24h`, under 5 KB
+gzipped) and leaves out the longest trailing run of days whose lowest is
+above the highest day before it. Its median is the baseline, its highest day
+`yearHigh`. When every hour of the last day (`lowestOverDay`, twenty hours
+at least) is above `yearHigh`, the band is `persistent` and the screen
+says the rise has lasted, short of a warning. Without the year the week
+stands in, minus its last day, and there is no `persistent` band. A
+factor over the median would have been this app's own threshold, and 1.1
+of it was crossed on up to 23 days a year by ordinary stations (40
+sampled in December 2026); the year's highest day is the station's own.
 
 **The DWD station list is Latin-1.** It is the only file in this app that
 is, and reading it as UTF-8 mangles every umlaut in it — the same class

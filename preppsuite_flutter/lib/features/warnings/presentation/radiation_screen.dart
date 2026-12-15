@@ -306,6 +306,13 @@ class _RadiationScreenState extends State<RadiationScreen> {
           style: theme.textTheme.bodySmall,
         ),
       ],
+      if (reading.band == RadiationBand.persistent) ...[
+        const SizedBox(height: 8),
+        Text(
+          l10n.radiationPersistentExplained,
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
       if (reading.band == RadiationBand.unusual) ...[
         const SizedBox(height: 8),
         Text(
@@ -329,6 +336,7 @@ class _RadiationScreenState extends State<RadiationScreen> {
   String _bandText(AppLocalizations l10n, RadiationBand band) => switch (band) {
     RadiationBand.ordinary => l10n.radiationBandOrdinary,
     RadiationBand.weather => l10n.radiationBandWeather,
+    RadiationBand.persistent => l10n.radiationBandPersistent,
     RadiationBand.unusual => l10n.radiationBandUnusual,
     RadiationBand.unknown => l10n.radiationBandUnknown,
   };

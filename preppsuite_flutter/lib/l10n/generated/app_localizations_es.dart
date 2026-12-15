@@ -5145,6 +5145,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elevado, lo que es normal después de llover';
 
   @override
+  String get radiationBandPersistent => 'Elevado durante todo el día';
+
+  @override
   String get radiationBandUnusual => 'Más de lo que explica el tiempo';
 
   @override
@@ -5154,6 +5157,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get radiationWeatherExplained =>
       'La lluvia arrastra del aire los productos de desintegración del radón y eleva la medición hasta el triple durante unas horas. Es inofensivo y baja por sí solo; el periodo de semidesintegración es de unos 30 minutos. La nieve recién caída hace lo mismo, mientras que la nieve acumulada protege del suelo y baja la medición.';
+
+  @override
+  String get radiationPersistentExplained =>
+      'Desde hace al menos 24 horas, cada valor horario ha estado por encima de la media diaria más alta que tuvo esta estación en el último año. Un chubasco no lo explica: su efecto desaparece en pocas horas. Según la BfS, cabe pensar en un suceso radiológico cuando una medición claramente elevada se mantiene un día o más, y también en una avería de la sonda. Una medición no es un aviso: un aviso oficial llegaría por los avisos de esta app.';
 
   @override
   String get radiationUnusualExplained =>

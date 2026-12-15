@@ -226,6 +226,17 @@ stehen bei den Releases auf GitHub.
   abgerufenen Wert mit dem Hinweis „Keine Verbindung“, und die Pegelliste
   sagt, dass sie sich nicht laden ließ (#460).
 
+### Strahlung
+
+- Eine Messstelle, deren Wert dauerhaft erhöht blieb, galt nach etwa
+  dreieinhalb Tagen als „gewöhnlich für diese Messstelle“, weil der
+  Vergleichswert nur die letzte Woche samt der Erhöhung selbst war. Der
+  Vergleichswert ist jetzt das Jahr der Messstelle aus den Tagesmitteln des
+  BfS, ohne eine noch laufende Erhöhung. Liegt einen ganzen Tag lang jeder
+  Stundenwert über dem höchsten Tagesmittel des vergangenen Jahres, zeigt
+  die App „Seit einem Tag durchgehend erhöht“ und erklärt, was das BfS dazu
+  sagt (#324).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

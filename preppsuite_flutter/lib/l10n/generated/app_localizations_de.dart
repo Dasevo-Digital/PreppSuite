@@ -5135,6 +5135,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erhöht — das ist nach Regen der Normalfall';
 
   @override
+  String get radiationBandPersistent => 'Seit einem Tag durchgehend erhöht';
+
+  @override
   String get radiationBandUnusual => 'Über dem, was Wetter erklärt';
 
   @override
@@ -5144,6 +5147,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get radiationWeatherExplained =>
       'Regen wäscht Radon-Zerfallsprodukte aus der Luft und hebt den Wert für wenige Stunden um bis zum Dreifachen. Das ist harmlos und geht von selbst zurück; die Halbwertszeit liegt bei etwa 30 Minuten. Frischer Schnee wirkt genauso, liegender Schnee schirmt den Boden ab und senkt den Wert.';
+
+  @override
+  String get radiationPersistentExplained =>
+      'Seit mindestens 24 Stunden lag jeder Stundenwert über dem höchsten Tagesmittel, das diese Messstelle im vergangenen Jahr hatte. Ein Regenschauer erklärt das nicht, sein Effekt geht nach wenigen Stunden zurück. Laut BfS kommt ein radiologisches Ereignis in Frage, wenn ein deutlich erhöhter Wert einen Tag oder länger anhält — ebenso eine technische Störung der Sonde. Ein Messwert ist keine Warnung: eine amtliche Warnung käme über die Warnungen dieser App.';
 
   @override
   String get radiationUnusualExplained =>

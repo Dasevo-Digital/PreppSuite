@@ -288,8 +288,9 @@ selbst erfundenen Skala:
 
 - **Pegelstände** von PEGELONLINE, mit den Richtwerten des jeweiligen Pegels.
 - **Gammastrahlung** aus dem ODL-Messnetz des Bundesamts für
-  Strahlenschutz, gemessen gegen die eigene Wochen-Grundlinie der Station
-  statt gegen einen bundesweiten Wert.
+  Strahlenschutz, gemessen gegen die eigene Jahres-Grundlinie der Station
+  statt gegen einen bundesweiten Wert; eine Erhöhung, die einen Tag
+  anhält, wird als solche benannt.
 - **Luftqualität** nach dem Index des Umweltbundesamts, stündlich je
   Station.
 - **Waldbrandgefahr** nach dem Index des Deutschen Wetterdienstes, heute

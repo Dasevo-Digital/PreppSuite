@@ -13,6 +13,8 @@ void main() {
   final series = File(
     'test/fixtures/bfs_odl_series.json',
   ).readAsStringSync();
+  // Hausach's last thirty daily means of a captured year (#324).
+  final daily = File('test/fixtures/bfs_odl_daily.json').readAsStringSync();
 
   const latestUrl =
       'https://www.imis.bfs.de/ogc/opendata/ows'
@@ -24,6 +26,12 @@ void main() {
       'https://www.imis.bfs.de/ogc/opendata/ows'
       '?service=WFS&version=1.1.0&request=GetFeature'
       '&typeName=opendata%3Aodlinfo_timeseries_odl_1h'
+      '&outputFormat=application%2Fjson&viewparams=kenn%3A083170410';
+
+  const dailyUrl =
+      'https://www.imis.bfs.de/ogc/opendata/ows'
+      '?service=WFS&version=1.1.0&request=GetFeature'
+      '&typeName=opendata%3Aodlinfo_timeseries_odl_24h'
       '&outputFormat=application%2Fjson&viewparams=kenn%3A083170410';
 
   group('the station list', () {
@@ -73,7 +81,7 @@ void main() {
 
     test('takes the newest sample and the series’ own median', () async {
       final client = RadiationClient(
-        httpClient: FixtureHttpClient({seriesUrl: series}),
+        httpClient: FixtureHttpClient({seriesUrl: series, dailyUrl: daily}),
       );
 
       final reading = await client.fetchReading(station);
@@ -83,6 +91,31 @@ void main() {
       expect(reading.microsievertsPerHour, greaterThan(0.1));
       expect(reading.baseline, isNotNull);
       expect(reading.validated, isTrue);
+    });
+
+    test('judges against the station’s year where it loads (#324)', () async {
+      final client = RadiationClient(
+        httpClient: FixtureHttpClient({seriesUrl: series, dailyUrl: daily}),
+      );
+
+      final reading = await client.fetchReading(station);
+
+      // The median and the highest of the thirty daily means captured.
+      expect(reading!.baseline, closeTo(0.150, 0.0001));
+      expect(reading.yearHigh, closeTo(0.160, 0.0001));
+    });
+
+    test('without the year, the week stands in, minus its last day', () async {
+      // The capture is a day of hours: nothing is older than a day, so
+      // nothing is left to judge against but the national range.
+      final client = RadiationClient(
+        httpClient: FixtureHttpClient({seriesUrl: series}),
+      );
+
+      final reading = await client.fetchReading(station);
+
+      expect(reading!.yearHigh, isNull);
+      expect(reading.lowestOverDay, isNotNull);
     });
 
     test('the sample is timed at the end of its measuring hour', () async {

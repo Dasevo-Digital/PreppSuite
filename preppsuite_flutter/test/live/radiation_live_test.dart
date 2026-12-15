@@ -61,7 +61,8 @@ void main() {
 
     stdout.writeln(
       '${reading!.stationName}: ${reading.microsievertsPerHour} µSv/h, '
-      'Grundlinie ${reading.baseline}, Band ${reading.band.name}, '
+      'Grundlinie ${reading.baseline}, Jahreshoch ${reading.yearHigh}, '
+      'Tagestief ${reading.lowestOverDay}, Band ${reading.band.name}, '
       'gemessen ${reading.measuredAt.toIso8601String()}',
     );
 
@@ -70,9 +71,12 @@ void main() {
     expect(reading.microsievertsPerHour, greaterThan(0.01));
     expect(reading.microsievertsPerHour, lessThan(naturalCeiling * 3));
 
-    // Seven days of hourly samples is far past the twelve the median
-    // needs, so a live station must produce one.
+    // A year of daily means is far past the twelve the median needs, so
+    // a live station must produce one, and the year's high with it
+    // (#324).
     expect(reading.baseline, isNotNull);
+    expect(reading.yearHigh, isNotNull);
+    expect(reading.lowestOverDay, isNotNull);
     expect(reading.baseline, greaterThan(naturalFloor / 2));
 
     // And on an ordinary day it reads as ordinary.

@@ -87,6 +87,11 @@ class RadiationClient {
   /// The last seven days of hourly values for one station.
   static const seriesLayer = 'opendata:odlinfo_timeseries_odl_1h';
 
+  /// The last year of daily means for one station: what it usually
+  /// reads (#324). About 145 KB as JSON and under 5 KB as it travels,
+  /// gzipped.
+  static const dailyLayer = 'opendata:odlinfo_timeseries_odl_24h';
+
   Uri _uri(String layer, {String? station}) {
     return Uri.https(_host, _path, {
       'service': 'WFS',
@@ -142,34 +147,54 @@ class RadiationClient {
   }
 
   /// The newest value for [station], with the station's own baseline
-  /// worked out from its recent series.
+  /// worked out from its past year.
   ///
-  /// Two requests, and the second is the one that makes the number
+  /// Two series, and the year is the one that makes the number
   /// readable: without the station's own median, 0.16 µSv/h in the Black
   /// Forest and 0.16 µSv/h on the North Sea coast look alike, and only
-  /// one of them is ordinary.
+  /// one of them is ordinary. The week of hours gives the newest value
+  /// and whether a rise has held all day.
   Future<RadiationReading?> fetchReading(RadiationStation station) async {
-    final features = await _features(
-      _uri(seriesLayer, station: station.id),
-    );
+    final (features, daily) = await (
+      _features(_uri(seriesLayer, station: station.id)),
+      _features(_uri(dailyLayer, station: station.id)),
+    ).wait;
     if (features == null || features.isEmpty) return null;
 
     ({DateTime at, double value, bool validated})? newest;
-    final values = <double>[];
+    final samples = <({DateTime at, double value})>[];
 
     for (final feature in features) {
       final sample = _sampleOf(feature);
       if (sample == null) continue;
-      values.add(sample.value);
+      samples.add((at: sample.at, value: sample.value));
       if (newest == null || sample.at.isAfter(newest.at)) newest = sample;
     }
     if (newest == null) return null;
+
+    final days = [
+      for (final feature in daily ?? const <Map<String, Object?>>[])
+        ?_sampleOf(feature),
+    ]..sort((a, b) => a.at.compareTo(b.at));
+    final history = historyFrom([for (final day in days) day.value]);
+    // Without the year, the week stands in -- its older six days only,
+    // so that at least the last day's rise is not the thing it is
+    // measured against (#324).
+    final dayAgo = newest.at.subtract(const Duration(hours: 24));
+    final baseline =
+        history?.baseline ??
+        baselineFrom([
+          for (final sample in samples)
+            if (!sample.at.isAfter(dayAgo)) sample.value,
+        ]);
 
     return RadiationReading(
       stationName: station.name,
       microsievertsPerHour: newest.value,
       measuredAt: newest.at,
-      baseline: baselineFrom(values),
+      baseline: baseline,
+      yearHigh: history?.high,
+      lowestOverDay: lowestOverDay(samples),
       validated: newest.validated,
     );
   }
