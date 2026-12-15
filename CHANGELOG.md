@@ -104,6 +104,15 @@ stehen bei den Releases auf GitHub.
   „dl“ oder „L.“ zählt jetzt im Vorrats-Rechner mit, und die spanischen
   Einheiten gramo, kilo, mililitro und litro werden angenommen (#323).
 
+### Daten und Speicher
+
+- Stand die Uhr einmal vor (von Hand verstellt oder ein mitgeführter Ordner
+  an einem Rechner mit falscher Uhr), legte die App keine tägliche Kopie der
+  Datenbank mehr an, bis die echte Zeit den Stempel der Kopie eingeholt
+  hatte. Eine Kopie, deren Zeitstempel mehr als einen Tag in der Zukunft
+  liegt, zählt jetzt nicht mehr und wird mit der nächsten Kopie entfernt
+  (#474).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

@@ -91,7 +91,21 @@ class DatabaseSnapshots {
             for (final copy in existing)
               if (await _isPlaintext(copy)) copy,
           ];
-    final newest = existing.isEmpty ? null : takenAt(existing.first);
+    // A copy stamped more than a day ahead was taken under a clock set
+    // wrong (by hand, or a portable copy on a computer that was). Taken as
+    // the newest it kept every later copy from being due until real time
+    // caught up with it, and sorting first, it was never dropped either
+    // (#474). It counts for nothing and goes with the next copy.
+    final ahead = [
+      for (final copy in existing)
+        if (takenAt(copy)?.isAfter(at.add(const Duration(days: 1))) ?? false)
+          copy,
+    ];
+    final current = [
+      for (final copy in existing)
+        if (!ahead.contains(copy)) copy,
+    ];
+    final newest = current.isEmpty ? null : takenAt(current.first);
     if (readable.isEmpty &&
         newest != null &&
         at.difference(newest) < interval) {
@@ -115,7 +129,11 @@ class DatabaseSnapshots {
       rethrow;
     }
 
-    for (final old in {...readable, ...(await list()).skip(keep)}) {
+    final kept = [
+      for (final copy in await list())
+        if (!ahead.contains(copy)) copy,
+    ];
+    for (final old in {...readable, ...ahead, ...kept.skip(keep)}) {
       try {
         await old.delete();
       } on FileSystemException {

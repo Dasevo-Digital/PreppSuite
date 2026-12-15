@@ -195,4 +195,43 @@ void main() {
     expect(running.existsSync(), isTrue);
     expect(await snapshots.list(), hasLength(1));
   });
+
+  test('a copy stamped in the future neither blocks the next one nor '
+      'stays (#474)', () async {
+    final snapshots = DatabaseSnapshots(live);
+    snapshots.folder.createSync();
+    // Taken on a computer whose clock was years ahead.
+    final ahead = File(
+      '${snapshots.folder.path}/preppsuite-20300101T000000.sqlite',
+    )..writeAsStringSync('aus der Zukunft');
+    final now = DateTime.utc(2026, 12, 15, 8);
+
+    final copy = await snapshots.takeIfDue(db.snapshotTo, now: now);
+
+    expect(copy, isNotNull);
+    expect(snapshots.takenAt(copy!), now);
+    expect(ahead.existsSync(), isFalse);
+    expect(await snapshots.list(), hasLength(1));
+    expect(
+      await snapshots.takeIfDue(
+        db.snapshotTo,
+        now: now.add(const Duration(hours: 3)),
+      ),
+      isNull,
+    );
+  });
+
+  test('a copy a few hours ahead still counts as today\'s (#474)', () async {
+    final snapshots = DatabaseSnapshots(live);
+    final now = DateTime.utc(2026, 12, 15, 8);
+    final first = await snapshots.takeIfDue(
+      db.snapshotTo,
+      now: now.add(const Duration(hours: 5)),
+    );
+    expect(
+      await snapshots.takeIfDue(db.snapshotTo, now: now),
+      isNull,
+    );
+    expect(first!.existsSync(), isTrue);
+  });
 }
