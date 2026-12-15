@@ -79,6 +79,11 @@ class WarningPollService {
     required String countryCode,
     String? kreisSchluessel,
     Iterable<String> extraKreisSchluessel = const [],
+
+    /// What the household follows. An ended warning it does not concern
+    /// is let go of after a day rather than thirty (#301); without it,
+    /// every ended warning is kept for thirty days.
+    WarningRegionFilter? regions,
   }) async {
     final clock = Stopwatch()..start();
     final newsworthy = <NotifiableWarning>[];
@@ -266,7 +271,11 @@ class WarningPollService {
 
     // MeteoAlarm carries its own expiry, so those rows age out on their
     // own; this only keeps the table from growing without bound.
-    await _db.pruneExpiredWarnings();
+    await _db.pruneExpiredWarnings(
+      isOwn: regions == null
+          ? null
+          : (warning) => isWarningRelevant(warning: warning, filter: regions),
+    );
     await const WarningPollStatusStore().record(
       complete: complete,
       sourcesOk: sourcesOk,

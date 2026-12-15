@@ -537,6 +537,44 @@ void main() {
     );
   });
 
+  test('a poll lets go of other places\' ended warnings after a day, '
+      'and keeps the household\'s (#301)', () async {
+    SharedPreferences.setMockInitialValues({});
+    final ended = DateTime.now().toUtc().subtract(const Duration(days: 5));
+    for (final (id, region) in [('own', '03101'), ('other', '09162')]) {
+      await db.upsertWarning(
+        WarningsCompanion.insert(
+          source: 'bbk',
+          externalId: id,
+          countryCode: 'DE',
+          regionKey: Value(region),
+          severity: 'severe',
+          eventType: 'Test',
+          headline: 'Test',
+          effective: ended,
+          expires: Value(ended),
+          sent: ended,
+          updatedAt: ended,
+        ),
+      );
+    }
+
+    await service({
+      ...allBbkSources(),
+      meteoUrl: '<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
+    }).poll(
+      countryCode: 'DE',
+      regions: const WarningRegionFilter(
+        countryCode: 'DE',
+        ownRegionKey: '03101',
+      ),
+    );
+
+    expect((await db.watchAllWarnings().first).map((w) => w.externalId), [
+      'own',
+    ]);
+  });
+
   group('a warning that dropped out once (#250)', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 

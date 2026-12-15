@@ -33,6 +33,7 @@ class _CountingPoll extends WarningPollService {
     required String countryCode,
     String? kreisSchluessel,
     Iterable<String> extraKreisSchluessel = const [],
+    WarningRegionFilter? regions,
   }) async {
     polls++;
     asked.add(kreisSchluessel);

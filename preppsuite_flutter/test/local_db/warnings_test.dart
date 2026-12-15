@@ -106,4 +106,41 @@ void main() {
       isNot(contains('long-expired')),
     );
   });
+
+  // The app keeps every warning in the country; thirty days of other
+  // people's weather was tens of thousands of rows (#301).
+  test('an ended warning the household does not follow goes after a day, '
+      'its own after thirty', () async {
+    final now = DateTime.now();
+    await db.upsertWarning(
+      draft(
+        externalId: 'own-ended-days-ago',
+        expires: now.subtract(const Duration(days: 5)),
+      ),
+    );
+    await db.upsertWarning(
+      draft(
+        externalId: 'other-ended-days-ago',
+        expires: now.subtract(const Duration(days: 5)),
+      ),
+    );
+    await db.upsertWarning(
+      draft(
+        externalId: 'other-ended-an-hour-ago',
+        expires: now.subtract(const Duration(hours: 1)),
+      ),
+    );
+    await db.upsertWarning(draft(externalId: 'other-in-force'));
+
+    await db.pruneExpiredWarnings(
+      isOwn: (warning) => warning.externalId.startsWith('own'),
+    );
+
+    final remaining = await db.watchAllWarnings().first;
+    expect(remaining.map((w) => w.externalId).toSet(), {
+      'own-ended-days-ago',
+      'other-ended-an-hour-ago',
+      'other-in-force',
+    });
+  });
 }

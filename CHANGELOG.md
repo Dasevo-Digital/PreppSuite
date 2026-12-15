@@ -69,6 +69,11 @@ stehen bei den Releases auf GitHub.
   der App und wurde nie gemeldet, etwa eine Hochwasser-Vorwarnung an der
   Weißen Elster. Sie zählt jetzt wie eine mäßige Warnung, wird also gemeldet
   und mit ihr eingeordnet, und heißt „Stufe nicht angegeben“ (#308).
+- Abgelaufene Warnungen für Orte, denen der Haushalt nicht folgt, löscht die
+  App jetzt nach einem Tag statt nach 30 Tagen; die eigenen bleiben 30 Tage
+  im Verlauf. Dazu sucht die Datenbank Warnungen nach Ablauf und Datum über
+  einen Index. Abruf, Banner und Liste bleiben dadurch auch nach Wochen mit
+  vielen Wetterwarnungen schnell (#301).
 
 ## 3.0.9 – 2026-12-08
 

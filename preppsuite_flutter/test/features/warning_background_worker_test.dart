@@ -44,6 +44,7 @@ class _StubPollService extends WarningPollService {
     required String countryCode,
     String? kreisSchluessel,
     Iterable<String> extraKreisSchluessel = const [],
+    WarningRegionFilter? regions,
   }) async {
     polls++;
     askedExtra = extraKreisSchluessel.toList();
@@ -441,6 +442,7 @@ class _MessagePollService extends WarningPollService {
     required String countryCode,
     String? kreisSchluessel,
     Iterable<String> extraKreisSchluessel = const [],
+    WarningRegionFilter? regions,
   }) async {
     final now = DateTime.now().toUtc();
     for (final MapEntry(key: code, value: district) in areas.entries) {

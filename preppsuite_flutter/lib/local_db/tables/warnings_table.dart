@@ -7,6 +7,11 @@ import 'package:drift/drift.dart';
 /// Identity is `(source, externalId)` — what the feeds themselves use to
 /// mean "the same warning". It used to be a server-assigned id, which only
 /// made sense while a server was doing the fetching.
+// When a warning ends and when it was sent are what every reader of this
+// table asks: the banner and the poll by the end, the list by the time
+// (#301). Kept in step with `_warningIndexes` in `database.dart`.
+@TableIndex(name: 'warnings_expires', columns: {#expires})
+@TableIndex(name: 'warnings_sent', columns: {#sent})
 class Warnings extends Table {
   /// A `WarningSource` enum name as plain text.
   TextColumn get source => text()();

@@ -8849,6 +8849,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'neighbour_offers_household',
     'CREATE INDEX neighbour_offers_household ON neighbour_offers (household_id)',
   );
+  late final Index warningsExpires = Index(
+    'warnings_expires',
+    'CREATE INDEX warnings_expires ON warnings (expires)',
+  );
+  late final Index warningsSent = Index(
+    'warnings_sent',
+    'CREATE INDEX warnings_sent ON warnings (sent)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8873,5 +8881,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     householdPlansHousehold,
     possessionsHousehold,
     neighbourOffersHousehold,
+    warningsExpires,
+    warningsSent,
   ];
 }

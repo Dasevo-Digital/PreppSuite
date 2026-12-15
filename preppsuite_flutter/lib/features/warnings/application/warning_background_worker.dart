@@ -133,6 +133,7 @@ Future<bool> _pollInBackground({
           if (region.kind == WarningRegionKind.kreis && region.isPlaced)
             region.value,
       ],
+      regions: filter,
     );
 
     final pending = await service.pendingNotifications(

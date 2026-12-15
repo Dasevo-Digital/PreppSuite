@@ -36,7 +36,7 @@ part 'database.g.dart';
 )
 class AppDatabase extends _$AppDatabase {
   /// Shown in the settings version information without opening the database.
-  static const currentSchemaVersion = 30;
+  static const currentSchemaVersion = 31;
 
   AppDatabase() : super(_openConnection()) {
     OpenDatabases.track(this);
@@ -685,8 +685,32 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, possessions, possessions.photoHashes);
         }
       }
+      if (from < 31) {
+        // Indexes on when a warning ends and when it was sent (#301). The
+        // table had only its key: every poll, the banner and the list read
+        // it whole, and measured with 40,000 rows the poll's own lookup
+        // took 118 ms. By name with IF NOT EXISTS, like the schema-22 ones,
+        // so that a replayed upgrade steps over them; the names match the
+        // `@TableIndex` annotations a fresh install gets.
+        if (!await _hasTable('warnings')) {
+          await m.createTable(warnings);
+        }
+        for (final (name, column) in _warningIndexes) {
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS $name ON warnings ($column)',
+          );
+        }
+      }
     },
   );
+
+  /// The indexes schema 31 added to `warnings`, as `(name, column)`, in
+  /// step with the `@TableIndex` annotations on [Warnings]
+  /// (`migration_to_31_test`).
+  static const _warningIndexes = [
+    ('warnings_expires', 'expires'),
+    ('warnings_sent', 'sent'),
+  ];
 
   /// The indexes schema 22 added, as `(name, table, column)`. Kept in step
   /// with the `@TableIndex` annotations on the tables by
@@ -1579,13 +1603,45 @@ class AppDatabase extends _$AppDatabase {
 
   /// Keeps the local cache from growing forever — long-expired warnings
   /// aren't useful history for a household to scroll through.
+  ///
+  /// [retention] for the household's own; what [isOwn] says is somebody
+  /// else's goes after [otherRetention] (#301). The app keeps every
+  /// warning in the country, and MeteoAlarm alone brings some 800 rows at
+  /// once: thirty days of all of it is tens of thousands of rows of other
+  /// people's weather, read on every poll. Without [isOwn] everything is
+  /// kept for [retention], as before.
   Future<void> pruneExpiredWarnings({
     Duration retention = const Duration(days: 30),
-  }) {
-    final cutoff = DateTime.now().subtract(retention);
-    return (delete(
-      warnings,
-    )..where((t) => t.expires.isSmallerThanValue(cutoff))).go();
+    Duration otherRetention = const Duration(days: 1),
+    bool Function(Warning warning)? isOwn,
+  }) async {
+    final now = DateTime.now();
+    await (delete(warnings)..where(
+          (t) => t.expires.isSmallerThanValue(now.subtract(retention)),
+        ))
+        .go();
+    if (isOwn == null) return;
+
+    final ended =
+        await (select(warnings)..where(
+              (t) => t.expires.isSmallerThanValue(now.subtract(otherRetention)),
+            ))
+            .get();
+    final others = [
+      for (final warning in ended)
+        if (!isOwn(warning)) warning,
+    ];
+    if (others.isEmpty) return;
+    await batch((b) {
+      for (final warning in others) {
+        b.deleteWhere(
+          warnings,
+          (t) =>
+              t.source.equals(warning.source) &
+              t.externalId.equals(warning.externalId),
+        );
+      }
+    });
   }
 
   // --- Shared-folder sync ----------------------------------------------

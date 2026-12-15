@@ -136,6 +136,7 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
             if (region.kind == WarningRegionKind.kreis && region.isPlaced)
               region.value,
         ],
+        regions: filter,
       );
       await _notifyIfEnabled(service, filter);
       if (ref.mounted) state = const AsyncData(null);
