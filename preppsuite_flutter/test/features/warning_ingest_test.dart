@@ -297,6 +297,83 @@ Kreis Kassel;06633;HE
       expect(await storedRegionKey(), '09775');
     });
 
+    // A followed district's dashboard had it in a poll where the own
+    // district's did not answer. The own district takes it back, and the
+    // household is not told again (#461).
+    test('the own district takes a warning back from a followed one', () async {
+      final warning = raw(
+        id: 'mow.DE-NI-BS-W003-20261008-001',
+        severity: 'Severe',
+      );
+      await ingest.ingestBbk(
+        [warning],
+        countryCode: 'DE',
+        regionKeyOverride: '03103',
+        ownDistrict: '03101',
+        polledDistricts: const {'03101', '03103'},
+      );
+      expect(await storedRegionKey(), '03103');
+      await db.markWarningsNotified([
+        (await db.findWarning('bbk', warning.id))!,
+      ]);
+
+      final notifiable = await ingest.ingestBbk(
+        [warning],
+        countryCode: 'DE',
+        regionKeyOverride: '03101',
+        ownDistrict: '03101',
+        polledDistricts: const {'03101', '03103'},
+      );
+      expect(await storedRegionKey(), '03101');
+      expect(notifiable, isEmpty);
+      expect((await db.findWarning('bbk', warning.id))!.notified, isTrue);
+
+      // And the followed district, asked after it, does not take it again.
+      await ingest.ingestBbk(
+        [warning],
+        countryCode: 'DE',
+        regionKeyOverride: '03103',
+        ownDistrict: '03101',
+        polledDistricts: const {'03101', '03103'},
+      );
+      expect(await storedRegionKey(), '03101');
+    });
+
+    test('a district no longer polled gives a warning up', () async {
+      final warning = raw(id: 'mow.DE-NI-BS-W004-20261008-001');
+      await ingest.ingestBbk(
+        [warning],
+        countryCode: 'DE',
+        regionKeyOverride: '03103',
+      );
+      await ingest.ingestBbk(
+        [warning],
+        countryCode: 'DE',
+        regionKeyOverride: '03102',
+        ownDistrict: '03101',
+        polledDistricts: const {'03101', '03102'},
+      );
+      expect(await storedRegionKey(), '03102');
+    });
+
+    test('a followed district does not take one from another that is '
+        'still polled', () async {
+      final warning = raw(id: 'mow.DE-NI-BS-W005-20261008-001');
+      await ingest.ingestBbk(
+        [warning],
+        countryCode: 'DE',
+        regionKeyOverride: '03103',
+      );
+      await ingest.ingestBbk(
+        [warning],
+        countryCode: 'DE',
+        regionKeyOverride: '03102',
+        ownDistrict: '03101',
+        polledDistricts: const {'03101', '03102', '03103'},
+      );
+      expect(await storedRegionKey(), '03103');
+    });
+
     group('and whose area description cannot be placed either', () {
       // The real case, live on 2026-09-14: a severe drinking-water alert
       // for Lauterbach in Hesse reached a household in Braunschweig.

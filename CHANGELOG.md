@@ -53,6 +53,15 @@ stehen bei den Releases auf GitHub.
   leeres Gerät nach 26 Stunden noch auf „22 Std.“, obwohl das Aufgetaute
   schon wegmusste (#310).
 
+### Warnungen
+
+- Fiel die Abfrage des eigenen Kreises einmal aus, blieb eine Warnung, die
+  auch für einen gefolgten Ort galt, diesem Ort zugeordnet, oft wochenlang.
+  Wurde der Ort danach entfernt oder der eigene Kreis korrigiert, stand eine
+  schwere Warnung für den eigenen Kreis nicht mehr im Banner. Jetzt holt der
+  eigene Kreis die Warnung beim nächsten Abruf zurück, ohne sie noch einmal
+  zu melden (#461).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

@@ -133,9 +133,14 @@ class WarningPollService {
         // not over (#250).
         final unanswered = <String>{};
 
+        final ownDistrict =
+            kreisSchluessel != null && kreisSchluessel.length >= 5
+            ? kreisSchluessel.substring(0, 5)
+            : null;
+        // The own district first: its dashboard is the strongest statement
+        // about a warning that also concerns a followed place (#461).
         final districts = <String>{
-          if (kreisSchluessel != null && kreisSchluessel.length >= 5)
-            kreisSchluessel.substring(0, 5),
+          ?ownDistrict,
           for (final extra in extraKreisSchluessel)
             if (extra.length >= 5) extra.substring(0, 5),
         };
@@ -167,6 +172,8 @@ class WarningPollService {
                 precise,
                 countryCode: 'DE',
                 regionKeyOverride: district,
+                ownDistrict: ownDistrict,
+                polledDistricts: districts,
               ),
             );
             // Folded in so a warning only the per-Kreis endpoint knows

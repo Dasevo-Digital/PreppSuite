@@ -497,6 +497,45 @@ void main() {
     },
   );
 
+  test('a warning the own district did not answer for once goes back to it '
+      'from a followed district (#461)', () async {
+    SharedPreferences.setMockInitialValues({});
+    const quiet = '<feed xmlns="http://www.w3.org/2005/Atom"></feed>';
+    Future<WarningPollResult> pollWith(Map<String, String> responses) =>
+        service(responses).poll(
+          countryCode: 'DE',
+          kreisSchluessel: '05334',
+          extraKreisSchluessel: const ['03101'],
+        );
+    Future<Set<String?>> keys() async => {
+      for (final w in await db.watchAllWarnings().first) w.regionKey,
+    };
+
+    // The own district's dashboard is not there this time (404, which the
+    // client throws for); the followed one lists the same warnings.
+    final first = await pollWith({
+      ...allBbkSources(),
+      '$bbkBase/dashboard/031010000000.json': dashboard,
+      meteoUrl: quiet,
+    });
+    expect(first.complete, isFalse);
+    expect(await keys(), {'03101'});
+    await db.markWarningsNotified(await db.watchAllWarnings().first);
+
+    final second = await pollWith({
+      ...allBbkSources(),
+      '$bbkBase/dashboard/053340000000.json': dashboard,
+      '$bbkBase/dashboard/031010000000.json': dashboard,
+      meteoUrl: quiet,
+    });
+    expect(await keys(), {'05334'});
+    expect(second.newsworthy, isEmpty);
+    expect(
+      (await db.watchAllWarnings().first).every((w) => w.notified),
+      isTrue,
+    );
+  });
+
   group('a warning that dropped out once (#250)', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 

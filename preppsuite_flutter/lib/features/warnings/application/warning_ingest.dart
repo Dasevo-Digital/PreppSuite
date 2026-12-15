@@ -46,6 +46,13 @@ class WarningIngest {
     /// guessed from the warning id.
     String? regionKeyOverride,
 
+    /// The household's own district, and every district this poll asks a
+    /// dashboard for (#461). With them a district may take a warning over
+    /// from another district; see [_movesToDistrict]. Null leaves a stored
+    /// district as it is.
+    String? ownDistrict,
+    Set<String>? polledDistricts,
+
     /// Last resort for the warnings whose id names no state — KATWARN's
     /// do not. See [_bbkRegionKey].
     DwdAreas? areas,
@@ -68,8 +75,17 @@ class WarningIngest {
         })[_capIdentifier(id)];
 
     for (final warning in warnings) {
+      final stored = existing[warning.id];
       final result = _prepare(
-        existing: existing[warning.id],
+        existing: stored,
+        movesDistrict:
+            regionKeyOverride != null &&
+            _movesToDistrict(
+              stored?.regionKey,
+              regionKeyOverride,
+              ownDistrict: ownDistrict,
+              polledDistricts: polledDistricts,
+            ),
         // The version a DWD update replaces, which its detail names (#395).
         // Each update has a new id, and each was announced again. Only
         // the DWD's: an update of a civil-protection warning can carry
@@ -226,8 +242,12 @@ class WarningIngest {
   /// [predecessors] are stored rows this one continues under another id.
   /// One of them announced at this level or higher has told the household
   /// already, so this one is not news, and it counts as announced (#395).
+  ///
+  /// [movesDistrict] says that [regionKey], a district, replaces the other
+  /// district the row is stored under (#461).
   _Prepared? _prepare({
     required Warning? existing,
+    bool movesDistrict = false,
     Iterable<Warning> predecessors = const [],
     required WarningSource source,
     required String externalId,
@@ -265,6 +285,10 @@ class WarningIngest {
     // ended because its feed did not have it (#395) gets the end the feed
     // gives it back.
     final revives = existing != null && !_sameMoment(existing.expires, expires);
+    final moves =
+        existing != null &&
+        (_narrows(existing.regionKey, region) ||
+            (movesDistrict && region != null));
     if (unchanged) {
       // One exception to "unchanged is a no-op": a row that could not be
       // placed when it arrived and can be placed now. That happens when
@@ -306,7 +330,7 @@ class WarningIngest {
       if (!widens &&
           !translates &&
           !typed &&
-          !_narrows(existing.regionKey, region) &&
+          !moves &&
           !fillsIn &&
           !revives &&
           // BBK only: its new text arrives plain from the detail fetch.
@@ -328,8 +352,7 @@ class WarningIngest {
     // fills in the text widen a district back to its Land.
     String? kept(String? incoming, String? stored) =>
         incoming ?? (unchanged ? capPlainText(stored) : null);
-    final placed =
-        unchanged && !everywhere && !_narrows(existing.regionKey, region)
+    final placed = unchanged && !everywhere && !moves
         ? existing.regionKey
         : region;
 
@@ -554,10 +577,39 @@ bool lacksBbkDetail(Warning warning) => !_hasDetail(
 bool _narrows(String? stored, String? next) {
   if (next == null) return false;
   if (stored == null) return true;
-  return germanStateByBbkCode(stored) != null &&
-      next.length >= 5 &&
-      germanStateByBbkCode(next) == null;
+  return germanStateByBbkCode(stored) != null && _isDistrictKey(next);
 }
+
+/// Whether a warning stored under the district [stored] goes to the
+/// district [next], whose dashboard lists it too (#461).
+///
+/// One district never narrows another ([_narrows]), so a warning for the
+/// household's own district and a followed one stayed with whichever
+/// dashboard listed it first. The own district is asked first, but when
+/// its dashboard did not answer once -- a timeout, a 503 -- the followed
+/// one had it, and kept it for as long as the source sent no new version,
+/// which for a drinking-water warning can be weeks. Once that place was
+/// no longer followed, or the own district was corrected, a severe warning
+/// here counted as one elsewhere in the Land and left the banner. The own
+/// district's dashboard is the strongest statement there is about the
+/// household (#307), so it takes the warning back; and a district nobody
+/// polls any more gives it up to one that is. Not newsworthy, like any
+/// sharper place: the row keeps its `notified`.
+bool _movesToDistrict(
+  String? stored,
+  String next, {
+  required String? ownDistrict,
+  required Set<String>? polledDistricts,
+}) {
+  if (stored == null || stored == next) return false;
+  if (!_isDistrictKey(stored) || !_isDistrictKey(next)) return false;
+  if (next == ownDistrict) return true;
+  return polledDistricts != null && !polledDistricts.contains(stored);
+}
+
+/// Whether [key] names a district rather than a Land.
+bool _isDistrictKey(String key) =>
+    key.length >= 5 && germanStateByBbkCode(key) == null;
 
 /// The names a warning for all of Germany goes by in its CAP area.
 const _wholeCountryAreas = {
