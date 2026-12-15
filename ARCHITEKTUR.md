@@ -5306,6 +5306,17 @@ Spanisch gab es nur im Widget, und macOS hatte keine `InfoPlist.strings`.
 `Info.plist` in jeder Sprache: Ein neuer Berechtigungstext gehört in alle
 drei `InfoPlist.strings`.
 
+**„Geräte im lokalen Netz“ gibt es unter iOS nicht** (#462). Die Suche
+sendet und hört UDP-Broadcasts an 255.255.255.255:46381. Seit iOS 14 darf
+eine App das über eigene Sockets nur mit dem Entitlement
+`com.apple.developer.networking.multicast`, und ohne es scheitert `sendto`
+ohne Meldung. `supportsLocalDiscovery` blendet deshalb unter iOS den Knopf
+in der Übergabe-Karte und das Suchziel `transfer-nearby` aus, und der
+Sendebildschirm startet dort kein Bereitschaftssignal. Die Übergabe per QR
+und TCP ist davon nicht betroffen. Soll die Suche auf iPhone und iPad
+zurückkommen, braucht es entweder das Entitlement (Antrag bei Apple mit
+Begründung) oder Bonjour (`NSBonjourServices`, ohne Entitlement).
+
 #### Android und Windows nativ
 
 **Windows liest fremde Schrift nur mit ihrem Sprachpaket** (#409).

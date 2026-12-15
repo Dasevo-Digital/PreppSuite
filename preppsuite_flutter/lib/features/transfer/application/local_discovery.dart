@@ -3,10 +3,32 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 /// UDP port used only to announce that a screen is ready to show a transfer
 /// QR code. It is intentionally separate from the encrypted TCP handover.
 const localDiscoveryPort = 46381;
 const _prefix = 'PSLD1';
+
+/// Whether this platform can find other devices by broadcast.
+///
+/// Since iOS 14 an app may only send or receive broadcast and multicast
+/// through its own sockets with Apple's multicast entitlement, which the
+/// app does not have. Without it `sendto` fails without a word, so an
+/// iPhone or iPad never found a device and was never found itself (#462).
+/// There the search and its beacon are not offered; the QR handover does
+/// not depend on them.
+bool get supportsLocalDiscovery =>
+    !kIsWeb && supportsLocalDiscoveryOn(defaultTargetPlatform);
+
+bool supportsLocalDiscoveryOn(TargetPlatform platform) => switch (platform) {
+  TargetPlatform.iOS => false,
+  TargetPlatform.android ||
+  TargetPlatform.macOS ||
+  TargetPlatform.windows ||
+  TargetPlatform.linux ||
+  TargetPlatform.fuchsia => true,
+};
 
 /// An anonymous, short-lived local presence.
 ///

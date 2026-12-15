@@ -156,9 +156,12 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
           );
         });
       });
-      final broadcaster = await LocalTransferBroadcaster.start();
+      // No beacon where nobody could hear it and the send fails (#462).
+      final broadcaster = supportsLocalDiscovery
+          ? await LocalTransferBroadcaster.start()
+          : null;
       if (!mounted) {
-        broadcaster.dispose();
+        broadcaster?.dispose();
         await host.stop();
         return;
       }

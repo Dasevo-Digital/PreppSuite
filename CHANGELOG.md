@@ -155,6 +155,10 @@ stehen bei den Releases auf GitHub.
   sichern“ in den Fotos ablegt, wird jetzt um Erlaubnis gefragt; vorher
   fehlte der Text, den iOS dafür verlangt, und die App konnte an dieser
   Stelle beendet werden (#459)
+- „Geräte im lokalen Netz“ fand auf iPhone und iPad nie ein Gerät, weil iOS
+  die dafür nötigen Rundsendungen ohne eine besondere Berechtigung von Apple
+  stumm verwirft. Der Eintrag ist dort jetzt ausgeblendet; die Übergabe per
+  QR-Code funktioniert weiter wie bisher (#462)
 
 ## 3.0.9 – 2026-12-08
 

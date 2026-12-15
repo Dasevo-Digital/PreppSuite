@@ -54,6 +54,7 @@ import '../features/preparedness/presentation/preparedness_hub_screen.dart';
 import '../features/preparedness/presentation/scenario_screen.dart';
 import '../features/settings/presentation/followed_places_screen.dart';
 import '../features/settings/presentation/privacy_policy_screen.dart';
+import '../features/transfer/application/local_discovery.dart';
 import '../features/transfer/presentation/local_devices_screen.dart';
 import '../features/transfer/presentation/qr_receive_screen.dart';
 import '../features/transfer/presentation/qr_send_screen.dart';
@@ -740,14 +741,16 @@ List<AppDestination> appDestinations() => [
     open: (p) => const PrivacyPolicyScreen(),
     aliases: ['datenschutz', 'privacy', 'privacidad', 'dsgvo', 'gdpr'],
   ),
-  AppDestination(
-    id: 'transfer-nearby',
-    title: (l) => l.transferNearbyTitle,
-    icon: Icons.devices_outlined,
-    area: ShellDestination.settings,
-    open: (p) => LocalDevicesScreen(householdId: p.id),
-    aliases: ['geraete', 'uebertragen', 'abgleich', 'sync'],
-  ),
+  // Not on iOS, where the search cannot work (#462).
+  if (supportsLocalDiscovery)
+    AppDestination(
+      id: 'transfer-nearby',
+      title: (l) => l.transferNearbyTitle,
+      icon: Icons.devices_outlined,
+      area: ShellDestination.settings,
+      open: (p) => LocalDevicesScreen(householdId: p.id),
+      aliases: ['geraete', 'uebertragen', 'abgleich', 'sync'],
+    ),
   AppDestination(
     id: 'transfer-send',
     title: (l) => l.transferSendTitle,
