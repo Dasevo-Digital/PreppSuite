@@ -3537,6 +3537,15 @@
   "outageFreezerFull": "Well filled",
   "outageFreezerHalf": "Half full or less",
   "outageFreezerWhy": "A full freezer holds for about 48 hours, a half-full one for about 24. The cold is in the food itself, not in the appliance.",
+  "outageFreezerCountedAs": "Counted as: {fill}",
+  "@outageFreezerCountedAs": {
+    "placeholders": {
+      "fill": {
+        "type": "String"
+      }
+    }
+  },
+  "outageFreezerUnanswered": "Not answered yet. Until then the app counts on a half-full freezer, about 24 hours, to be safe.",
   "outageRulesTitle": "Rules",
   "outageRuleClosed": "Keep the door shut. Every opening costs hours, and the figures here only hold for a closed door.",
   "outageRuleTwoHours": "Anything that spent two hours above {degrees} °C goes — meat, fish, eggs, dairy, leftovers.",

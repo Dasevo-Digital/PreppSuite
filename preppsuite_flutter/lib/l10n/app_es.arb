@@ -1677,6 +1677,15 @@
   "outageFreezerFull": "Bien lleno",
   "outageFreezerHalf": "Medio lleno o menos",
   "outageFreezerWhy": "Un congelador lleno aguanta unas 48 horas; uno medio lleno, unas 24. El frío está en los propios alimentos, no en el aparato.",
+  "outageFreezerCountedAs": "Calculado como: {fill}",
+  "@outageFreezerCountedAs": {
+    "placeholders": {
+      "fill": {
+        "type": "String"
+      }
+    }
+  },
+  "outageFreezerUnanswered": "Aún sin indicar. Hasta entonces, la app calcula por precaución con un congelador medio lleno, unas 24 horas.",
   "outageRulesTitle": "Normas",
   "outageRuleClosed": "Mantén la puerta cerrada. Cada apertura cuesta horas, y las cifras de aquí solo valen con la puerta cerrada.",
   "outageRuleTwoHours": "Todo lo que haya pasado dos horas por encima de {degrees} °C se tira: carne, pescado, huevos, lácteos, sobras.",

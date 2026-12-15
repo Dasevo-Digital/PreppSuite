@@ -93,6 +93,8 @@ void main() {
     await const OutageClockStore().save(
       OutageClock(startedAt: at, freezerFill: FreezerFill.half),
     );
+    // The answer is saved on its own (#310); a start is no answer.
+    await const OutageClockStore().saveFill(FreezerFill.half);
     await const DrillProgressStore().save({'water'});
     await const DrillProgressStore().markCompleted('outage', at);
     await const PreparednessHubStore().save(const PreparednessHubData());

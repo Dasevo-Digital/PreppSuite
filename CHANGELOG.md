@@ -46,6 +46,12 @@ stehen bei den Releases auf GitHub.
   Sonntagabend korrigiert, lief dann erst eine halbe Stunde, und die Karte
   nannte Restzeit für einen längst verdorbenen Kühlschrank. „Läuft seit“
   nennt jetzt immer auch den Tag (#310).
+- Solange niemand angegeben hat, wie voll das Gefriergerät ist, rechnet die
+  Stromausfall-Uhr jetzt vorsichtshalber mit einem halb vollen Gerät (etwa
+  24 Stunden) statt stillschweigend mit einem vollen (48 Stunden), und die
+  Karte des Gefriergeräts sagt, womit gerechnet wird. Bisher stand ein halb
+  leeres Gerät nach 26 Stunden noch auf „22 Std.“, obwohl das Aufgetaute
+  schon wegmusste (#310).
 
 ## 3.0.9 – 2026-12-08
 

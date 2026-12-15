@@ -6102,6 +6102,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein volles Gefriergerät hält etwa 48 Stunden, ein halb volles etwa 24. Die Kälte steckt im Gefriergut selbst, nicht im Gerät.';
 
   @override
+  String outageFreezerCountedAs(String fill) {
+    return 'Gerechnet mit: $fill';
+  }
+
+  @override
+  String get outageFreezerUnanswered =>
+      'Noch nicht angegeben. Bis dahin rechnet die App vorsichtshalber mit einem halb vollen Gerät, also mit etwa 24 Stunden.';
+
+  @override
   String get outageRulesTitle => 'Regeln';
 
   @override

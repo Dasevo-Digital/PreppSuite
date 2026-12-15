@@ -47,7 +47,12 @@ class _OutageScreenState extends State<OutageScreen>
     with RereadOnSettingsArrival {
   OutageClock? _clock;
   var _loading = true;
-  var _freezerFill = FreezerFill.full;
+  var _freezerFill = OutageClockStore.unansweredFill;
+
+  /// Whether the freezer question has an answer (#310). Without one the
+  /// clock counts with the safe [OutageClockStore.unansweredFill], and the
+  /// screen shows that it does instead of selecting it as if chosen.
+  var _fillAnswered = true;
   Timer? _tick;
 
   /// Read once per build rather than per card, so the two countdowns on
@@ -80,10 +85,12 @@ class _OutageScreenState extends State<OutageScreen>
   Future<void> _load() async {
     final clock = await widget.store.load();
     final fill = clock?.freezerFill ?? await widget.store.loadFill();
+    final answered = await widget.store.fillAnswered();
     if (!mounted) return;
     setState(() {
       _clock = clock;
       _freezerFill = fill;
+      _fillAnswered = answered;
       _loading = false;
       _now = DateTime.now().toUtc();
     });
@@ -116,7 +123,10 @@ class _OutageScreenState extends State<OutageScreen>
   }
 
   Future<void> _setFill(FreezerFill fill) async {
-    setState(() => _freezerFill = fill);
+    setState(() {
+      _freezerFill = fill;
+      _fillAnswered = true;
+    });
     await widget.store.saveFill(fill);
     final clock = await widget.store.load();
     if (mounted) setState(() => _clock = clock);
@@ -222,6 +232,9 @@ class _OutageScreenState extends State<OutageScreen>
             status: status,
             endsAt: windowEndsAt(clock.startedAt, status),
             l10n: l10n,
+            freezerFill: status.store == ColdStore.freezer
+                ? (fill: clock.freezerFill, answered: _fillAnswered)
+                : null,
             items: contents?.of(status.store) ?? const [],
             onDiscard: stock == null || !status.isOver
                 ? null
@@ -372,10 +385,24 @@ class _OutageScreenState extends State<OutageScreen>
                           label: Text(l10n.outageFreezerHalf),
                         ),
                       ],
-                      selected: {_freezerFill},
-                      onSelectionChanged: (selected) =>
-                          _setFill(selected.first),
+                      // Nothing selected until somebody answers: the safe
+                      // assumption is said below, not dressed as a choice.
+                      emptySelectionAllowed: true,
+                      selected: _fillAnswered ? {_freezerFill} : const {},
+                      onSelectionChanged: (selected) {
+                        if (selected.isEmpty) return;
+                        unawaited(_setFill(selected.first));
+                      },
                     ),
+                    if (!_fillAnswered) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.outageFreezerUnanswered,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Text(
                       l10n.outageFreezerWhy,
@@ -422,6 +449,7 @@ class _StoreCard extends StatelessWidget {
     required this.status,
     required this.endsAt,
     required this.l10n,
+    this.freezerFill,
     this.items = const [],
     this.onDiscard,
   });
@@ -429,6 +457,10 @@ class _StoreCard extends StatelessWidget {
   final ColdStoreStatus status;
   final DateTime endsAt;
   final AppLocalizations l10n;
+
+  /// For the freezer: what its hours are counted with, and whether
+  /// anybody said so (#310). Next to the hours, because it doubles them.
+  final ({FreezerFill fill, bool answered})? freezerFill;
 
   /// What the stores keep in this one.
   final List<InventoryItem> items;
@@ -473,6 +505,23 @@ class _StoreCard extends StatelessWidget {
               l10n.outageUntil(outageClockTime(endsAt, l10n.localeName)),
               style: theme.textTheme.bodySmall,
             ),
+            if (freezerFill case (:final fill, :final answered)) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.outageFreezerCountedAs(switch (fill) {
+                  FreezerFill.full => l10n.outageFreezerFull,
+                  FreezerFill.half => l10n.outageFreezerHalf,
+                }),
+                style: theme.textTheme.bodySmall,
+              ),
+              if (!answered)
+                Text(
+                  l10n.outageFreezerUnanswered,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: spoilt ? null : theme.colorScheme.error,
+                  ),
+                ),
+            ],
             const SizedBox(height: 10),
             LinearProgressIndicator(
               value: status.fraction,

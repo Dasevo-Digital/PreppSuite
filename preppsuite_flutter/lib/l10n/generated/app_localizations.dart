@@ -10006,6 +10006,18 @@ abstract class AppLocalizations {
   /// **'A full freezer holds for about 48 hours, a half-full one for about 24. The cold is in the food itself, not in the appliance.'**
   String get outageFreezerWhy;
 
+  /// No description provided for @outageFreezerCountedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted as: {fill}'**
+  String outageFreezerCountedAs(String fill);
+
+  /// No description provided for @outageFreezerUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered yet. Until then the app counts on a half-full freezer, about 24 hours, to be safe.'**
+  String get outageFreezerUnanswered;
+
   /// No description provided for @outageRulesTitle.
   ///
   /// In en, this message translates to:

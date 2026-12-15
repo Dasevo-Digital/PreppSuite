@@ -40,7 +40,9 @@ library;
 
 /// How full the freezer is. The only thing the household has to answer,
 /// and it doubles the answer either way — which is why it is asked
-/// instead of assumed.
+/// instead of assumed. Until it is answered the clock counts with the
+/// shorter of the two and says so (`OutageClockStore.unansweredFill`,
+/// #310).
 enum FreezerFill { full, half }
 
 /// The two cold stores a household has. Kept apart because their

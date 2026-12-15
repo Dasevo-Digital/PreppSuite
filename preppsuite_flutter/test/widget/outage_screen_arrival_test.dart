@@ -56,6 +56,42 @@ void main() {
     expect(find.textContaining('Abgelaufen – entsorgen in'), findsOneWidget);
   });
 
+  group('a freezer nobody has asked about (#310)', () {
+    testWidgets('counts as half full, and the screen says so', (tester) async {
+      await show(tester, {'outageStartedAt': hoursAgo(25)});
+
+      // A full freezer would have 23 hours left; a half-full one is over.
+      expect(find.textContaining('Abgelaufen – entsorgen in'), findsOneWidget);
+      expect(
+        find.text('Gerechnet mit: Halb voll oder weniger'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Noch nicht angegeben'), findsWidgets);
+    });
+
+    testWidgets('starting the clock is no answer', (tester) async {
+      final prefs = await show(tester, const {});
+
+      await tester.tap(find.text('Der Strom ist jetzt weg'));
+      await tester.pumpAndSettle();
+
+      expect(prefs.containsKey('outageFreezerFull'), isFalse);
+      expect(find.textContaining('Noch nicht angegeben'), findsWidgets);
+    });
+
+    testWidgets('an answer replaces the assumption', (tester) async {
+      final prefs = await show(tester, {'outageStartedAt': hoursAgo(26)});
+
+      await tester.tap(find.text('Gut gefüllt'));
+      await tester.pumpAndSettle();
+
+      expect(prefs.getBool('outageFreezerFull'), isTrue);
+      expect(find.text('Gerechnet mit: Gut gefüllt'), findsOneWidget);
+      expect(find.textContaining('Noch nicht angegeben'), findsNothing);
+      expect(find.textContaining('Abgelaufen – entsorgen in'), findsNothing);
+    });
+  });
+
   testWidgets('a blackout ended elsewhere stays ended when the freezer '
       'answer changes here', (tester) async {
     final prefs = await show(tester, {'outageStartedAt': hoursAgo(1)});

@@ -6109,6 +6109,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un congelador lleno aguanta unas 48 horas; uno medio lleno, unas 24. El frío está en los propios alimentos, no en el aparato.';
 
   @override
+  String outageFreezerCountedAs(String fill) {
+    return 'Calculado como: $fill';
+  }
+
+  @override
+  String get outageFreezerUnanswered =>
+      'Aún sin indicar. Hasta entonces, la app calcula por precaución con un congelador medio lleno, unas 24 horas.';
+
+  @override
   String get outageRulesTitle => 'Normas';
 
   @override

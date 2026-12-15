@@ -6068,6 +6068,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'A full freezer holds for about 48 hours, a half-full one for about 24. The cold is in the food itself, not in the appliance.';
 
   @override
+  String outageFreezerCountedAs(String fill) {
+    return 'Counted as: $fill';
+  }
+
+  @override
+  String get outageFreezerUnanswered =>
+      'Not answered yet. Until then the app counts on a half-full freezer, about 24 hours, to be safe.';
+
+  @override
   String get outageRulesTitle => 'Rules';
 
   @override
