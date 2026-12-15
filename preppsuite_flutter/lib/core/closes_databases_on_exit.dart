@@ -78,10 +78,10 @@ class _ClosesDatabasesOnExitState extends ConsumerState<ClosesDatabasesOnExit> {
     // order to close it again would be a strange way to leave.
     final container = ProviderScope.containerOf(context, listen: false);
 
-    if (container.exists(appDatabaseProvider)) {
+    if (container.read(appDatabaseProvider.exists)) {
       await container.read(appDatabaseProvider).close();
     }
-    if (container.exists(knowledgeIndexDatabaseProvider)) {
+    if (container.read(knowledgeIndexDatabaseProvider.exists)) {
       await container.read(knowledgeIndexDatabaseProvider)?.close();
     }
     // And whatever no provider holds: a search over personal documents

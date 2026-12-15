@@ -441,8 +441,8 @@ void main() {
         // Riverpod lets go of a key nobody watches on a timer of its own.
         await tester.pump(const Duration(milliseconds: 1));
         expect(
-          container.exists(
-            warningSyncControllerProvider(household.warningFilter),
+          container.read(
+            warningSyncControllerProvider(household.warningFilter).exists,
           ),
           isFalse,
           reason: 'the old controller is disposed',

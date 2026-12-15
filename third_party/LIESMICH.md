@@ -53,7 +53,7 @@ Konstruktor, wenn `CoInitializeEx` oder `CoCreateInstance` scheitert.
 Stellen erneut angebracht — oder, falls upstream sie übernimmt, gehört die
 `dependency_overrides` in der Wurzel-`pubspec.yaml` ersatzlos gestrichen.
 
-## mobile_scanner 7.4.2
+## mobile_scanner 7.4.4
 
 BSD-3-Clause, Copyright (c) 2022 Julian Steenbakker. Die Lizenz liegt
 unverändert bei.
@@ -104,6 +104,13 @@ ganze Repository prüft.
 QR-Code mit Umlaut und Gedankenstrich und einen EAN-13 und lässt beide
 über den Foto-Weg des Plugins zurücklesen. Im iOS-Simulator bietet das
 Plugin diesen Weg nicht an; dort wird der Test übersprungen.
+
+**Nachgezogen** von 7.4.2 auf 7.4.4 (#441): Unter Android stürzte das
+Plugin ab, wenn der Scanner direkt nach dem Start gestoppt oder verworfen
+wurde, und ein beim Starten verworfener Controller gab die Kamera nicht
+frei. Übernommen ist der Unterschied zwischen beiden Fassungen, ohne die
+Testabhängigkeiten in `android/build.gradle.kts`, die die Kopie nicht hat;
+die sechs Stellen sind unverändert.
 
 **Beim Nachziehen.** Eine neuere Fassung von `mobile_scanner` hierher
 kopieren und die sechs Stellen erneut anbringen. Bietet das Plugin

@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +5,7 @@ import '../../../core/platform_storage.dart';
 import '../../../core/portable_data.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'missing_data_folder_notice.dart';
+import '../../../core/save_file.dart';
 
 /// Where this copy keeps its data, and how to move it onto a disk.
 ///
@@ -57,7 +57,7 @@ class _PortableDataCardState extends State<PortableDataCard> {
       path = chosen;
       handle = picked?['uri'];
     } else {
-      final chosen = await FilePicker.getDirectoryPath(
+      final chosen = await pickDirectoryPath(
         dialogTitle: l10n.portableTitle,
       );
       if (chosen == null) return;

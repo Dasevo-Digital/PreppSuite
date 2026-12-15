@@ -253,17 +253,25 @@ String baseMapCredit(AppLocalizations l10n, WidgetRef ref) {
 }
 
 /// Credit for whichever map is actually being shown; see [baseMapCredit].
+///
+/// Still on flutter_map's `RichAttributionWidget`, which 8.4 deprecates for
+/// `ExpandableAttributionLayer` (#441). The new layer opens by itself for
+/// three seconds and labels its button in English, so moving over is a
+/// change to how the credit looks, not part of the version update (#475);
+/// the old widget stays until flutter_map's next major version.
 class BaseMapAttribution extends ConsumerWidget {
   const BaseMapAttribution({
     super.key,
     required this.l10n,
     this.compact = false,
+    // ignore: deprecated_member_use
     this.alignment = AttributionAlignment.bottomRight,
   });
 
   final AppLocalizations l10n;
 
   /// Bottom left where a screen keeps its own button bottom right.
+  // ignore: deprecated_member_use
   final AttributionAlignment alignment;
 
   /// Written out small rather than behind a button, for a map that is
@@ -295,9 +303,11 @@ class BaseMapAttribution extends ConsumerWidget {
       );
     }
 
+    // ignore: deprecated_member_use
     return RichAttributionWidget(
       alignment: alignment,
       attributions: [
+        // ignore: deprecated_member_use
         TextSourceAttribution(
           credit,
           // The strings carry their own „©“, in the places the sources

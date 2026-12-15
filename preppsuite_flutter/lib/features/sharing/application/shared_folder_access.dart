@@ -1,8 +1,7 @@
-import 'package:file_picker/file_picker.dart';
-
 import '../../../core/platform_storage.dart';
 import 'native_sync_folder.dart';
 import 'sync_folder.dart';
+import '../../../core/save_file.dart';
 
 /// Where a shared folder lives, in a form that survives a restart.
 typedef SharedFolderLocation = PickedStorage;
@@ -30,7 +29,7 @@ Future<SharedFolderLocation?> pickSharedFolder({String? dialogTitle}) async {
     );
   }
 
-  final path = await FilePicker.getDirectoryPath(
+  final path = await pickDirectoryPath(
     dialogTitle: dialogTitle,
   );
   if (path == null) return null;

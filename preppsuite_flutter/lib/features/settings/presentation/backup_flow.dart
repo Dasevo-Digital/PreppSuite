@@ -5,7 +5,6 @@ import 'dart:io';
 import '../../../core/temporary_files.dart';
 import '../../../core/bounded_input.dart';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -467,7 +466,7 @@ Future<File?> backupTarget({required String dialogTitle}) async {
     // start removes it (#325).
     return const ShareStaging().file(name);
   }
-  final folder = await FilePicker.getDirectoryPath(dialogTitle: dialogTitle);
+  final folder = await pickDirectoryPath(dialogTitle: dialogTitle);
   if (folder == null) return null;
   return File('$folder${Platform.pathSeparator}$name$partialBackupSuffix');
 }

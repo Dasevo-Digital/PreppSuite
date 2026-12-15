@@ -75,3 +75,15 @@ Future<String?> _pick({
   if (uri == null) return null;
   return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
 }
+
+/// The folder the person picks, as a path, or null when they cancel.
+///
+/// file_picker 13.4 deprecated `getDirectoryPath` for `pickDirectory`,
+/// which answers with a URI instead (#441). Every caller picks through the
+/// app's own storage channel where a path is not enough -- Android, iOS,
+/// the sandboxed Mac -- and comes here only where a plain path is what it
+/// works with. Moving to `pickDirectory` changes what those callers keep,
+/// so it is a change of its own and not part of a version update (#476).
+Future<String?> pickDirectoryPath({String? dialogTitle}) =>
+    // ignore: deprecated_member_use
+    FilePicker.getDirectoryPath(dialogTitle: dialogTitle);

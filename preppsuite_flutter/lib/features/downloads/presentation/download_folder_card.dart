@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +9,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../application/download_folder.dart';
 import '../application/download_providers.dart';
 import '../../../core/error_text.dart';
+import '../../../core/save_file.dart';
 
 /// Where downloaded maps and archives are put.
 ///
@@ -102,7 +102,7 @@ class DownloadFolderCard extends ConsumerWidget {
       path = chosen;
       handle = picked?['uri'];
     } else {
-      final chosen = await FilePicker.getDirectoryPath(
+      final chosen = await pickDirectoryPath(
         dialogTitle: l10n.downloadFolderTitle,
       );
       if (chosen == null) return;

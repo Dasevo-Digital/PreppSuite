@@ -167,9 +167,12 @@ void main() {
     Future<String> creditShown(WidgetTester tester) async {
       await tester.tap(find.byIcon(Icons.info_outlined));
       await tester.pumpAndSettle();
+      // ignore: deprecated_member_use
       final attribution = tester.widget<RichAttributionWidget>(
+        // ignore: deprecated_member_use
         find.byType(RichAttributionWidget),
       );
+      // ignore: deprecated_member_use
       final source = attribution.attributions.single as TextSourceAttribution;
       // What is on the screen, „©“ and all.
       expect(find.textContaining(source.text), findsOneWidget);

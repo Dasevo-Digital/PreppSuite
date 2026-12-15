@@ -131,6 +131,7 @@ class _PlacePickerScreenState extends State<PlacePickerScreen> {
               // right, over the map.
               BaseMapAttribution(
                 l10n: l10n,
+                // ignore: deprecated_member_use
                 alignment: AttributionAlignment.bottomLeft,
               ),
             ],

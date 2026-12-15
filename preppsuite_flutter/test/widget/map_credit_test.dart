@@ -130,6 +130,7 @@ void main() {
     // The credit sits behind the attribution button.
     await tester.tap(
       find.descendant(
+        // ignore: deprecated_member_use
         of: find.byType(RichAttributionWidget),
         matching: find.byType(IconButton),
       ),

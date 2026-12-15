@@ -246,6 +246,14 @@ stehen bei den Releases auf GitHub.
   Warnungen still ausfallen lassen können. Die Datenschutzhinweise
   beschreiben die Kennung (#437).
 
+### Sicherheit und Stabilität
+
+- Fremde Zip-, Tar- und Bilddateien liest die App mit gehärteten
+  Bibliotheken, die bei abgeschnittenen oder präparierten Dateien nicht mehr
+  über deren Ende hinaus lesen. Unter Android stürzt der Strichcode-Scanner
+  nicht mehr ab, wenn er direkt nach dem Öffnen wieder geschlossen wird, und
+  die Karte gibt beim Verlassen ihren Speicher frei (#441)
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS
