@@ -154,24 +154,24 @@ stehen bei den Releases auf GitHub.
 - Wer das Sperrbildschirm-Bild der Notfallkarte im Teilen-Menü mit „Bild
   sichern“ in den Fotos ablegt, wird jetzt um Erlaubnis gefragt; vorher
   fehlte der Text, den iOS dafür verlangt, und die App konnte an dieser
-  Stelle beendet werden (#459)
+  Stelle beendet werden (#459).
 - „Geräte im lokalen Netz“ fand auf iPhone und iPad nie ein Gerät, weil iOS
   die dafür nötigen Rundsendungen ohne eine besondere Berechtigung von Apple
   stumm verwirft. Der Eintrag ist dort jetzt ausgeblendet; die Übergabe per
-  QR-Code funktioniert weiter wie bisher (#462)
+  QR-Code funktioniert weiter wie bisher (#462).
 
 ### Einstellungen
 
 - Die Unterzeile von „Über PreppSuite“ nennt jetzt auch den Datenschutz. In
   der Fassung aus dem App Store verspricht sie keine „Unterstützung“ mehr,
-  die es dort nicht gibt (#464)
+  die es dort nicht gibt (#464).
 
 ### App-Sperre
 
 - Wer die App-Sperre einschaltet, muss die gerade zweimal eingegebene
   Passphrase nicht sofort ein drittes Mal eingeben. Die Einstellungen
   bleiben mit der Bestätigung sichtbar, und wie im Hinweis beschrieben wird
-  die Passphrase beim Zurückkehren in die App verlangt (#465)
+  die Passphrase beim Zurückkehren in die App verlangt (#465).
 
 ### Bedienbarkeit
 
@@ -179,20 +179,20 @@ stehen bei den Releases auf GitHub.
   anrufen“ nicht mehr über den Bildschirm hinaus, und die Nummer steht jetzt
   oben. Auch der Weg zum Treffpunkt lässt sich scrollen, und bei der Zahl
   der Erwachsenen, Kinder und Tiere bricht das Wort nicht mehr mitten durch
-  (#344)
+  (#344).
 - Die Überschriften im Notfall-Bereich (aktuelle Warnungen,
   Offline-Bereitschaft, Offline-Pakete, wichtige Angaben) sind für
   Bildschirmleser jetzt als Überschriften ausgezeichnet, man kann also
-  direkt zu ihnen springen (#344)
+  direkt zu ihnen springen (#344).
 - Die Schrittnummern in den Erste-Hilfe-Anleitungen, bei Gefahrstoffaustritt
   und beim Einbruchschutz wachsen bei großer Schrift mit und werden nicht
-  mehr am Kreisrand abgeschnitten (#344)
+  mehr am Kreisrand abgeschnitten (#344).
 
 ### Krisenorganisation
 
 - Im Resilienzplan sagen die Löschknöpfe bei Quellen und Nachbarschaftshilfe
   jetzt, was sie entfernen, auch dem Bildschirmleser. Ein entfernter Eintrag
-  lässt sich mit „Rückgängig“ zurückholen (#344)
+  lässt sich mit „Rückgängig“ zurückholen (#344).
 
 ### Sprache
 
@@ -201,14 +201,14 @@ stehen bei den Releases auf GitHub.
   eingestellten Sprache vorgelesen, der Link zu MeteoAlarm öffnet die Seite
   in der eingestellten Sprache, und bei einer einzigen Notfallkarte steht „1
   Person“ statt „1 Personen“. Auf Spanisch schließt der Hinweis zu
-  Jodtabletten 45-Jährige nicht mehr in beide Gruppen ein (#344)
+  Jodtabletten 45-Jährige nicht mehr in beide Gruppen ein (#344).
 - Die exportierten Dateien für Ablaufdaten (Kalender), Vorräte (CSV) und
   eigene Orte (GPX/KML) tragen jetzt einen Namen in der eingestellten
-  Sprache, wie die PDFs schon bisher (#344)
+  Sprache, wie die PDFs schon bisher (#344).
 - Scheitert das Abrufen oder Laden eines Erste-Hilfe-Videopakets, das Öffnen
   eines Artikels oder die Ortssuche beim Kartendownload, sagt die App jetzt
   in der eingestellten Sprache, was los ist, statt englischer
-  Fehlermeldungen aus dem Inneren der App (#344)
+  Fehlermeldungen aus dem Inneren der App (#344).
 
 ### Android
 
@@ -216,7 +216,7 @@ stehen bei den Releases auf GitHub.
   Warnungen, ablaufende Vorräte, Fristen, Rezepte, Akkus, Datensicherung,
   Warntag) heißen jetzt in der eingestellten Sprache der App und nicht mehr
   immer deutsch. Die Kategorie der Dokumentfristen trägt nicht mehr den
-  Titel der ersten Erinnerung (#344)
+  Titel der ersten Erinnerung (#344).
 
 ### Pegel
 
@@ -252,7 +252,7 @@ stehen bei den Releases auf GitHub.
   Bibliotheken, die bei abgeschnittenen oder präparierten Dateien nicht mehr
   über deren Ende hinaus lesen. Unter Android stürzt der Strichcode-Scanner
   nicht mehr ab, wenn er direkt nach dem Öffnen wieder geschlossen wird, und
-  die Karte gibt beim Verlassen ihren Speicher frei (#441)
+  die Karte gibt beim Verlassen ihren Speicher frei (#441).
 
 ## 3.0.9 – 2026-12-08
 
