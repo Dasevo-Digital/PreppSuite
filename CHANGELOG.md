@@ -22,6 +22,10 @@ stehen bei den Releases auf GitHub.
   Jetzt übernimmt es in diesem Fall nichts, nennt auf seinem Bildschirm den
   Eintrag, der korrigiert werden muss, und das andere Gerät sagt, dass der
   Grund dort steht (#352).
+- Beim Zeigen und beim Abfilmen bleibt der Bildschirm jetzt an, bis man den
+  Bildschirm verlässt. Bisher schaltete er sich nach der üblichen Sperrzeit
+  ab, und bei einem großen Vorrat, der über die Bilderfolge eine Minute und
+  länger braucht, brach die Übertragung damit ab (#352).
 
 ## 3.0.9 – 2026-12-08
 

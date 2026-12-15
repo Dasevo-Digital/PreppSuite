@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_database_providers.dart';
+import '../../../core/keep_screen_on.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../sharing/application/carried_settings.dart';
 import '../../sharing/application/shared_folder_store.dart';
@@ -92,6 +93,11 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
   @override
   void initState() {
     super.initState();
+    // Nobody touches this screen while the other device films it (#352).
+    // 1000 stock rows are 63 pictures and half a minute, 3000 over a
+    // minute, past the usual 30-second display timeout; a dark screen
+    // ends the chain, and the code for the network goes dark the same way.
+    keepScreenOn(true);
     if (widget.offerNetwork) {
       unawaited(_openNetwork());
     } else {
@@ -103,6 +109,7 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
 
   @override
   void dispose() {
+    keepScreenOn(false);
     _timer?.cancel();
     unawaited(_watching?.cancel());
     unawaited(_watchingFailures?.cancel());

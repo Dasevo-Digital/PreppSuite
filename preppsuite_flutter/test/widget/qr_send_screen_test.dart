@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:preppsuite_flutter/core/app_database_providers.dart';
+import 'package:preppsuite_flutter/core/keep_screen_on.dart';
+import 'package:preppsuite_flutter/features/transfer/presentation/qr_receive_screen.dart';
 import 'package:preppsuite_flutter/features/transfer/presentation/qr_send_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
@@ -56,6 +58,42 @@ void main() {
     }
     expect(ready, findsOneWidget);
   }
+
+  group('the display stays on (#352)', () {
+    late List<bool> asked;
+
+    setUp(() {
+      asked = [];
+      final before = screenAwakeToggle;
+      screenAwakeToggle = (on) async => asked.add(on);
+      addTearDown(() => screenAwakeToggle = before);
+    });
+
+    testWidgets('while the pictures run, and is let go after', (tester) async {
+      await show(tester);
+      expect(asked, [true]);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(asked, [true, false]);
+    });
+
+    testWidgets('while the other device films them', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const QrReceiveScreen(householdId: 'home'),
+          ),
+        ),
+      );
+      expect(asked, [true]);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(asked, [true, false]);
+    });
+  });
 
   testWidgets('shows a picture even for an empty household', (tester) async {
     await show(tester);

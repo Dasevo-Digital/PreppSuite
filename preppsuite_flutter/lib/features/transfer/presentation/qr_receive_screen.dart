@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/app_database_providers.dart';
+import '../../../core/keep_screen_on.dart';
 import '../../../core/camera_unavailable.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../household/application/household_providers.dart';
@@ -361,7 +362,18 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // The phone is held up to the other screen for as long as the chain
+    // runs, a minute and more for a large household, and nobody touches
+    // it meanwhile (#352). Its own display timeout used to end the
+    // filming, and the exchange behind a handover as well.
+    keepScreenOn(true);
+  }
+
+  @override
   void dispose() {
+    keepScreenOn(false);
     // Ours to make, ours to close: a controller handed to [MobileScanner]
     // is not disposed by it.
     unawaited(_scanner.dispose());
