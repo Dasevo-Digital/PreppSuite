@@ -120,8 +120,12 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
   return HomeWidgetSnapshot(
     supplyState: supply.light.name,
     supplyText: '${l10n.statusSupplyTitle}: $supplyText',
+    // The native widgets know the four levels; a level not given is drawn
+    // as moderate, as it counts (#308).
     situationState:
-        highest?.name ??
+        (highest == WarningSeverity.unknown
+            ? WarningSeverity.moderate.name
+            : highest?.name) ??
         (freshness == WarningFreshness.current ? 'none' : 'stale'),
     situationText: '${l10n.statusSituationTitle}: $situationText',
     updatedText: warningsAsOf == null
@@ -209,6 +213,7 @@ String _severity(AppLocalizations l10n, WarningSeverity severity) =>
       WarningSeverity.moderate => l10n.warningSeverityModerate,
       WarningSeverity.severe => l10n.warningSeveritySevere,
       WarningSeverity.extreme => l10n.warningSeverityExtreme,
+      WarningSeverity.unknown => l10n.warningSeverityUnknown,
     };
 
 /// Hands snapshots to the platform, skipping ones that changed nothing.

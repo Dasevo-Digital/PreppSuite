@@ -2152,6 +2152,12 @@ abstract class AppLocalizations {
   /// **'Extreme'**
   String get warningSeverityExtreme;
 
+  /// No description provided for @warningSeverityUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Level not given'**
+  String get warningSeverityUnknown;
+
   /// No description provided for @warningBannerMore.
   ///
   /// In en, this message translates to:

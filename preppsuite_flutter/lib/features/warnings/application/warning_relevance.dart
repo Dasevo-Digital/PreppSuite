@@ -2,6 +2,7 @@ import '../../../local_db/database.dart';
 import '../../../model/categories.dart';
 import '../../household/application/german_states.dart';
 import 'warning_region_filter.dart';
+import 'warning_severity_l10n.dart';
 
 /// The human-readable reason a warning is part of a household's view.
 ///
@@ -144,8 +145,9 @@ List<Warning> bannerWarnings({
           _hereEnough(warning, filter))
         warning,
   ];
+  // By rank, not by index: a level not given counts as moderate (#308).
   int severity(Warning warning) =>
-      WarningSeverity.fromName(warning.severity).index;
+      warningSeverityRank(WarningSeverity.fromName(warning.severity));
   return shown..sort((a, b) {
     final bySeverity = severity(b).compareTo(severity(a));
     if (bySeverity != 0) return bySeverity;
@@ -165,6 +167,7 @@ bool _hereEnough(Warning warning, WarningRegionFilter filter) {
   final severity = WarningSeverity.fromName(warning.severity);
   final onlyTheLand = germanStateByBbkCode(warning.regionKey ?? '') != null;
   return onlyTheLand
-      ? severity.index >= WarningSeverity.severe.index
+      ? warningSeverityRank(severity) >=
+            warningSeverityRank(WarningSeverity.severe)
       : severity == WarningSeverity.extreme;
 }

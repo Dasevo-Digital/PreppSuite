@@ -605,6 +605,7 @@
   "warningSeverityModerate": "Moderate",
   "warningSeveritySevere": "Severe",
   "warningSeverityExtreme": "Extreme",
+  "warningSeverityUnknown": "Level not given",
   "warningBannerMore": "+{count} more",
   "@warningBannerMore": {
     "placeholders": {

@@ -1244,6 +1244,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warningSeverityExtreme => 'Extreme';
 
   @override
+  String get warningSeverityUnknown => 'Level not given';
+
+  @override
   String warningBannerMore(int count) {
     return '+$count more';
   }

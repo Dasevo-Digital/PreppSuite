@@ -181,7 +181,7 @@ SituationStatus situationStatus(List<Warning> relevant) {
 
 int _rank(WarningSeverity severity) => switch (severity) {
   WarningSeverity.minor => 0,
-  WarningSeverity.moderate => 1,
+  WarningSeverity.moderate || WarningSeverity.unknown => 1,
   WarningSeverity.severe => 2,
   WarningSeverity.extreme => 3,
 };

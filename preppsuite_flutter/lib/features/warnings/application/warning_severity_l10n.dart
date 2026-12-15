@@ -13,7 +13,9 @@ WarningSeverity warningSeverityFromName(String name) =>
 int warningSeverityRank(WarningSeverity severity) {
   return switch (severity) {
     WarningSeverity.minor => 0,
-    WarningSeverity.moderate => 1,
+    // Counted as moderate: announced, in the banner and sorted as one
+    // (#308).
+    WarningSeverity.moderate || WarningSeverity.unknown => 1,
     WarningSeverity.severe => 2,
     WarningSeverity.extreme => 3,
   };
@@ -28,6 +30,7 @@ String localizeWarningSeverity(
     WarningSeverity.moderate => l10n.warningSeverityModerate,
     WarningSeverity.severe => l10n.warningSeveritySevere,
     WarningSeverity.extreme => l10n.warningSeverityExtreme,
+    WarningSeverity.unknown => l10n.warningSeverityUnknown,
   };
 }
 
@@ -57,6 +60,11 @@ const _ladderLight = <WarningSeverity, WarningSeverityColors>{
     background: Color(0xFFFFE2A8),
     foreground: Color(0xFF3A2900),
   ),
+  // A level not given is shown in moderate's colours, as it counts (#308).
+  WarningSeverity.unknown: (
+    background: Color(0xFFFFE2A8),
+    foreground: Color(0xFF3A2900),
+  ),
   WarningSeverity.severe: (
     background: Color(0xFFFFD8D1),
     foreground: Color(0xFF5A180E),
@@ -73,6 +81,10 @@ const _ladderDark = <WarningSeverity, WarningSeverityColors>{
     foreground: Color(0xFFCDE6F8),
   ),
   WarningSeverity.moderate: (
+    background: Color(0xFF473406),
+    foreground: Color(0xFFFFE2A6),
+  ),
+  WarningSeverity.unknown: (
     background: Color(0xFF473406),
     foreground: Color(0xFFFFE2A6),
   ),
@@ -99,7 +111,7 @@ Color warningSeveritySignal(BuildContext context, WarningSeverity severity) {
   return switch (severity) {
     WarningSeverity.minor =>
       dark ? const Color(0xFF8EC5EE) : const Color(0xFF2F6FA8),
-    WarningSeverity.moderate =>
+    WarningSeverity.moderate || WarningSeverity.unknown =>
       dark ? const Color(0xFFF2C14E) : const Color(0xFFD99A00),
     WarningSeverity.severe =>
       dark ? const Color(0xFFFF8A70) : const Color(0xFFD9482B),

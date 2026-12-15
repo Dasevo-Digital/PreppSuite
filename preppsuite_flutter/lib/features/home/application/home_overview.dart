@@ -12,6 +12,7 @@ import '../../inventory/application/inventory_category_l10n.dart';
 import '../../inventory/application/stock_today.dart';
 import '../../warnings/application/warning_region_filter.dart';
 import '../../warnings/application/warning_relevance.dart';
+import '../../warnings/application/warning_severity_l10n.dart';
 
 /// The state of the stores, in the terms the overview shows them.
 class InventoryOverview {
@@ -201,8 +202,9 @@ Warning? overviewWarning({
       if (isWarningRelevant(warning: warning, filter: filter)) warning,
   ];
   if (relevant.isEmpty) return null;
+  // By rank, not by index: a level not given counts as moderate (#308).
   int severity(Warning warning) =>
-      WarningSeverity.fromName(warning.severity).index;
+      warningSeverityRank(WarningSeverity.fromName(warning.severity));
   relevant.sort((a, b) {
     final bySeverity = severity(b).compareTo(severity(a));
     if (bySeverity != 0) return bySeverity;

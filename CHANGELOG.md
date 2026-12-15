@@ -65,6 +65,10 @@ stehen bei den Releases auf GitHub.
   der Abruf in der geöffneten App und der Hintergrundabruf zur selben Zeit
   liefen, bei extremen Warnungen auch durch „Nicht stören“. Jetzt meldet nur
   einer der beiden Abrufe die Warnung (#463).
+- Eine Warnung, für die die Quelle keine Stufe angibt, stand als „Gering“ in
+  der App und wurde nie gemeldet, etwa eine Hochwasser-Vorwarnung an der
+  Weißen Elster. Sie zählt jetzt wie eine mäßige Warnung, wird also gemeldet
+  und mit ihr eingeordnet, und heißt „Stufe nicht angegeben“ (#308).
 
 ## 3.0.9 – 2026-12-08
 

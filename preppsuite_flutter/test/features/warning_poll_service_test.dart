@@ -809,6 +809,16 @@ void main() {
       expect(pending.map((w) => w.externalId), ['severe-1']);
     });
 
+    test('a level not given is announced like a moderate one (#308)', () async {
+      await storeWarning(externalId: 'no-level', severity: 'unknown');
+
+      final pending = await service(
+        {},
+      ).pendingNotifications(isRelevant: (_) => true);
+
+      expect(pending.map((w) => w.externalId), ['no-level']);
+    });
+
     test('an already expired warning is not announced', () async {
       await storeWarning(
         externalId: 'over',

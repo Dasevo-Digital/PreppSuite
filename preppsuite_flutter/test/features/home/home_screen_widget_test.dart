@@ -59,6 +59,19 @@ void main() {
       expect(s.situationText, contains('Schwer'));
     });
 
+    // The native widgets draw four levels; one not given counts as
+    // moderate and is named as not given (#308).
+    test('a level not given is drawn as moderate and named so', () {
+      final s = snapshot(
+        situation: const SituationStatus(
+          highest: WarningSeverity.unknown,
+          count: 1,
+        ),
+      );
+      expect(s.situationState, 'moderate');
+      expect(s.situationText, contains('Stufe nicht angegeben'));
+    });
+
     test('nothing recorded is said as such', () {
       final s = snapshot(
         supply: const SupplyStatus(light: SupplyLight.unknown),

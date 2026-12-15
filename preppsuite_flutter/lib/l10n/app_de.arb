@@ -408,6 +408,7 @@
   "warningSeverityModerate": "Mäßig",
   "warningSeveritySevere": "Schwer",
   "warningSeverityExtreme": "Extrem",
+  "warningSeverityUnknown": "Stufe nicht angegeben",
   "warningBannerMore": "+{count} weitere",
   "warningExpiredLabel": "Abgelaufen",
   "warningSourceBbk": "Bundesamt für Bevölkerungsschutz (BBK)",

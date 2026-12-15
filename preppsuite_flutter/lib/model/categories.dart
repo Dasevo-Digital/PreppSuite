@@ -86,7 +86,15 @@ enum WarningSeverity {
   minor,
   moderate,
   severe,
-  extreme;
+  extreme,
+
+  /// CAP's `Unknown`: the source gave no level (#308). Live on 2026-11-07
+  /// a flood pre-warning on the Weiße Elster came so, and read as minor it
+  /// was shown as "minor", never announced and hidden by "only severe".
+  /// Wherever a level decides something it counts as [moderate], the safe
+  /// reading; it is shown as "level not given". Last, so that the index of
+  /// the other four is what it was; order by `warningSeverityRank`.
+  unknown;
 
   static WarningSeverity fromName(String name) =>
       values.asNameMap()[name.toLowerCase()] ?? WarningSeverity.minor;

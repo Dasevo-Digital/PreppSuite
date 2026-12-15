@@ -44,7 +44,8 @@ InterruptionLevel warningInterruptionLevel(WarningSeverity severity) =>
       WarningSeverity.severe ||
       WarningSeverity.extreme => InterruptionLevel.timeSensitive,
       WarningSeverity.minor ||
-      WarningSeverity.moderate => InterruptionLevel.active,
+      WarningSeverity.moderate ||
+      WarningSeverity.unknown => InterruptionLevel.active,
     };
 
 /// The Android channel for extreme warnings, apart from the others (#264).

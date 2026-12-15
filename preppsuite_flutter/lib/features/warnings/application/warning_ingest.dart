@@ -327,7 +327,14 @@ class WarningIngest {
       // And one stored before the type of its message was kept, so that a
       // translated title can say it ends the warning.
       final typed = existing.messageType == null && messageType != null;
+      // And one whose level was not given, which this app read as minor
+      // until #308. Counted as moderate it may be announced now, as it
+      // would have been had it come today.
+      final rereads =
+          severity == WarningSeverity.unknown &&
+          existing.severity == WarningSeverity.minor.name;
       if (!widens &&
+          !rereads &&
           !translates &&
           !typed &&
           !moves &&
@@ -406,9 +413,12 @@ class WarningIngest {
     );
   }
 
+  /// CAP's level. `Unknown`, and anything else that is no level, reads as
+  /// [WarningSeverity.unknown], which counts as moderate (#308). It read as
+  /// minor, and a flood pre-warning without a level was never announced.
   WarningSeverity _parseSeverity(String value) {
-    return WarningSeverity.values.asNameMap()[value.toLowerCase()] ??
-        WarningSeverity.minor;
+    return WarningSeverity.values.asNameMap()[value.trim().toLowerCase()] ??
+        WarningSeverity.unknown;
   }
 
   DateTime? _parseDateTime(String? value) {

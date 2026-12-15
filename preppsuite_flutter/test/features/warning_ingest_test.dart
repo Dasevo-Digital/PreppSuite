@@ -144,6 +144,38 @@ void main() {
     expect(calmer, isEmpty);
   });
 
+  // CAP's "Unknown": live on 2026-11-07 a flood pre-warning on the Weiße
+  // Elster came without a level, read as minor and was never announced
+  // (#308).
+  group('a level the source did not give', () {
+    test('is kept as such, and announced as a moderate one would be', () async {
+      final notifiable = await ingest.ingestBbk([
+        raw(severity: 'Unknown'),
+      ], countryCode: 'DE');
+
+      expect(notifiable, hasLength(1));
+      final stored = await db.findWarning('bbk', raw().id);
+      expect(stored!.severity, 'unknown');
+      expect(stored.notified, isFalse);
+    });
+
+    test('a row an older version stored as minor is read again', () async {
+      await ingest.ingestBbk([raw(severity: 'Minor')], countryCode: 'DE');
+
+      await ingest.ingestBbk([raw(severity: 'Unknown')], countryCode: 'DE');
+
+      final stored = await db.findWarning('bbk', raw().id);
+      expect(stored!.severity, 'unknown');
+      expect(stored.notified, isFalse);
+    });
+
+    test('so is a level that is none at all', () async {
+      await ingest.ingestBbk([raw(severity: '')], countryCode: 'DE');
+
+      expect((await db.findWarning('bbk', raw().id))!.severity, 'unknown');
+    });
+  });
+
   group('placing a warning whose id names no state', () {
     // KATWARN's ids carry none, so these came out unplaced — and unplaced
     // means "concerns everyone". An earthquake near Worms was pinned to

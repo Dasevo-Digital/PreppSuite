@@ -369,6 +369,7 @@
   "warningSeverityModerate": "Moderado",
   "warningSeveritySevere": "Grave",
   "warningSeverityExtreme": "Extremo",
+  "warningSeverityUnknown": "Nivel no indicado",
   "warningBannerMore": "+{count} más",
   "warningExpiredLabel": "Caducado",
   "warningSourceBbk": "Oficina Federal de Protección Civil de Alemania (BBK)",
