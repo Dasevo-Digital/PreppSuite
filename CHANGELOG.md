@@ -61,6 +61,10 @@ stehen bei den Releases auf GitHub.
   schwere Warnung für den eigenen Kreis nicht mehr im Banner. Jetzt holt der
   eigene Kreis die Warnung beim nächsten Abruf zurück, ohne sie noch einmal
   zu melden (#461).
+- Unter Android konnte dieselbe neue Warnung zweimal mit Ton kommen, wenn
+  der Abruf in der geöffneten App und der Hintergrundabruf zur selben Zeit
+  liefen, bei extremen Warnungen auch durch „Nicht stören“. Jetzt meldet nur
+  einer der beiden Abrufe die Warnung (#463).
 
 ## 3.0.9 – 2026-12-08
 

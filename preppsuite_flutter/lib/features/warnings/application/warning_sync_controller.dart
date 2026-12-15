@@ -175,10 +175,14 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
     if (!await notifications.systemAllowsNotifications()) return;
 
     final language = (await appLocaleWithoutContext()).languageCode;
-    for (final warning in announcementsFor(pending, filter: filter)) {
-      await notifications.showLocalWarning(warning, language: language);
-    }
-    await service.markNotified(pending);
+    // Claimed before shown: the background worker may be announcing the
+    // same rows right now (#463).
+    await service.announce(
+      pending,
+      filter: filter,
+      show: (warning) =>
+          notifications.showLocalWarning(warning, language: language),
+    );
   }
 
   /// Keeps the periodic background poll in step with the setting. Polling

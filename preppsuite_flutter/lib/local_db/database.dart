@@ -1466,6 +1466,62 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Takes [pending] for announcement before it is shown, and returns the
+  /// rows this caller got (#463).
+  ///
+  /// A foreground poll and the background worker can run at once, each in
+  /// its own isolate with its own connection. Both read the unannounced
+  /// rows before either marked them, both showed the same warning, and on
+  /// Android it rang twice -- for an extreme one in the channel that
+  /// breaks through "Do not disturb" (#264). Each row is now claimed by a
+  /// single UPDATE that only matches while it is unannounced and still the
+  /// version that was read, so SQLite's own write lock decides, and only
+  /// the caller whose UPDATE hit a row shows it. The version is its
+  /// severity, its `sent` and when it was written: an escalation, even one
+  /// that reuses its timestamp, is a newer version and stays pending.
+  Future<List<Warning>> claimWarningsForNotification(
+    List<Warning> pending,
+  ) {
+    return transaction(() async {
+      final claimed = <Warning>[];
+      for (final warning in pending) {
+        if (warning.notified) continue;
+        final hit =
+            await (update(warnings)..where(
+                  (t) =>
+                      t.source.equals(warning.source) &
+                      t.externalId.equals(warning.externalId) &
+                      t.notified.equals(false) &
+                      t.severity.equals(warning.severity) &
+                      t.sent.equals(warning.sent) &
+                      t.updatedAt.equals(warning.updatedAt),
+                ))
+                .write(const WarningsCompanion(notified: Value(true)));
+        if (hit > 0) claimed.add(warning);
+      }
+      return claimed;
+    });
+  }
+
+  /// Gives back rows [claimWarningsForNotification] took and that were not
+  /// shown after all, so the next poll announces them (#463). Not a row
+  /// written since at another level: that is an escalation, pending again
+  /// on its own.
+  Future<void> releaseWarningNotifications(List<Warning> claimed) {
+    return transaction(() async {
+      for (final warning in claimed) {
+        await (update(warnings)..where(
+              (t) =>
+                  t.source.equals(warning.source) &
+                  t.externalId.equals(warning.externalId) &
+                  t.notified.equals(true) &
+                  t.severity.equals(warning.severity),
+            ))
+            .write(const WarningsCompanion(notified: Value(false)));
+      }
+    });
+  }
+
   /// Stamps [expires] on warnings of [source] still in force that the feed
   /// no longer lists. Mirrors the rule the server used: the BBK sources
   /// carry no end time, so a warning is over once it drops out of a

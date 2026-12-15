@@ -146,10 +146,14 @@ Future<bool> _pollInBackground({
     if (pending.isNotEmpty && await notifier.systemAllowsNotifications()) {
       final language = (await appLocaleWithoutContext()).languageCode;
       // One per message: a MeteoAlarm message is a row per area (#395).
-      for (final warning in announcementsFor(pending, filter: filter)) {
-        await notifier.showLocalWarning(warning, language: language);
-      }
-      await service.markNotified(pending);
+      // Claimed before shown, because the open app may be polling at the
+      // same moment (#463).
+      await service.announce(
+        pending,
+        filter: filter,
+        show: (warning) =>
+            notifier.showLocalWarning(warning, language: language),
+      );
     }
     await publishHomeWidgetSituation(database: db, filter: filter);
     return true;

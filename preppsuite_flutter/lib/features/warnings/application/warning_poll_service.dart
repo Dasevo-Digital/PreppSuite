@@ -412,6 +412,40 @@ class WarningPollService {
     return !waited.isNegative && waited < unplacedDetailWait;
   }
 
+  /// Announces [pending] through [show], one notification per message
+  /// ([announcementsFor]), and returns what was shown.
+  ///
+  /// Claims the rows first and shows only what this run got (#463): the
+  /// foreground poll and the background worker read the same pending rows
+  /// when they overlap, and each used to show them before either marked
+  /// them. All of [pending] is claimed, not only what is shown, because
+  /// the other areas of an announced message are told with it. A message
+  /// whose notification failed is given back, together with every message
+  /// after it, and the error goes on to the caller as before.
+  Future<List<Warning>> announce(
+    List<Warning> pending, {
+    required WarningRegionFilter filter,
+    required Future<void> Function(Warning warning) show,
+  }) async {
+    final claimed = await _db.claimWarningsForNotification(pending);
+    final shown = <Warning>[];
+    final told = <String>{};
+    try {
+      for (final warning in announcementsFor(claimed, filter: filter)) {
+        await show(warning);
+        shown.add(warning);
+        told.add(_messageKey(warning));
+      }
+    } on Object {
+      await _db.releaseWarningNotifications([
+        for (final warning in claimed)
+          if (!told.contains(_messageKey(warning))) warning,
+      ]);
+      rethrow;
+    }
+    return shown;
+  }
+
   /// Marks [warnings] as told. Pass all of [pendingNotifications], not only
   /// what [announcementsFor] chose: the other areas of an announced
   /// message were told with it.
@@ -434,9 +468,7 @@ List<Warning> announcementsFor(
 }) {
   final chosen = <String, Warning>{};
   for (final warning in pending) {
-    final message = warning.source == WarningSource.meteoalarm.name
-        ? '${warning.source}\u0000${meteoAlarmMessageId(warning.externalId)}'
-        : '${warning.source}\u0000${warning.externalId}';
+    final message = _messageKey(warning);
     final held = chosen[message];
     if (held == null ||
         warningRelevanceRank(warning: warning, filter: filter) >
@@ -446,3 +478,10 @@ List<Warning> announcementsFor(
   }
   return chosen.values.toList();
 }
+
+/// The message a stored row belongs to: a MeteoAlarm message has a row per
+/// area, every other warning is a message of its own.
+String _messageKey(Warning warning) =>
+    warning.source == WarningSource.meteoalarm.name
+    ? '${warning.source}\u0000${meteoAlarmMessageId(warning.externalId)}'
+    : '${warning.source}\u0000${warning.externalId}';

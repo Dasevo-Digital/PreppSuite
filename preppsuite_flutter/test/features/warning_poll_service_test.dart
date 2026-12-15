@@ -11,6 +11,7 @@ import 'package:preppsuite_flutter/features/warnings/application/bbk_client.dart
 import 'package:preppsuite_flutter/features/warnings/application/meteoalarm_client.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_service.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_status_store.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_providers.dart'
     show warningsInForce;
 import 'package:preppsuite_flutter/local_db/database.dart';
@@ -841,6 +842,133 @@ void main() {
 
       expect(first, hasLength(1));
       expect(second, isEmpty);
+    });
+  });
+
+  // The foreground timer and the Android background worker, each with its
+  // own connection to the same file, both read the pending rows before
+  // either marked them, and both rang (#463).
+  group('two polls announcing at once (#463)', () {
+    late Directory dir;
+    late AppDatabase other;
+    const filter = WarningRegionFilter(countryCode: 'DE');
+
+    setUp(() async {
+      await db.close();
+      dir = await Directory.systemTemp.createTemp('warning_claim_');
+      final file = File('${dir.path}/app.sqlite');
+      db = AppDatabase.forTesting(NativeDatabase(file));
+      other = AppDatabase.forTesting(NativeDatabase(file));
+      final at = DateTime.utc(2026);
+      for (final id in ['severe-1', 'severe-2']) {
+        await db.upsertWarning(
+          WarningsCompanion.insert(
+            source: 'bbk',
+            externalId: id,
+            countryCode: 'DE',
+            regionKey: const Value('NI'),
+            severity: 'severe',
+            eventType: 'Test',
+            headline: 'Warnung $id',
+            effective: at,
+            sent: at,
+            updatedAt: at,
+          ),
+        );
+      }
+    });
+    tearDown(() async {
+      await other.close();
+      await dir.delete(recursive: true);
+    });
+
+    test('show each warning once', () async {
+      final foreground = WarningPollService(database: db);
+      final background = WarningPollService(database: other);
+      final inForeground = await foreground.pendingNotifications(
+        isRelevant: (_) => true,
+      );
+      final inBackground = await background.pendingNotifications(
+        isRelevant: (_) => true,
+      );
+      expect(inForeground, hasLength(2));
+      expect(inBackground, hasLength(2));
+
+      final shown = <String>[];
+      Future<void> show(Warning warning) async => shown.add(warning.externalId);
+      // One after the other: in the app they are two isolates, and the
+      // second claim waits for the first one's write lock.
+      await foreground.announce(inForeground, filter: filter, show: show);
+      await background.announce(inBackground, filter: filter, show: show);
+
+      expect(shown..sort(), ['severe-1', 'severe-2']);
+      expect(
+        await foreground.pendingNotifications(isRelevant: (_) => true),
+        isEmpty,
+      );
+    });
+
+    test('an escalation written in between stays pending', () async {
+      final foreground = WarningPollService(database: db);
+      final pending = await foreground.pendingNotifications(
+        isRelevant: (_) => true,
+      );
+      // The other poll rewrites one of them a level up, same timestamp.
+      final at = DateTime.utc(2026);
+      await other.upsertWarning(
+        WarningsCompanion.insert(
+          source: 'bbk',
+          externalId: 'severe-1',
+          countryCode: 'DE',
+          regionKey: const Value('NI'),
+          severity: 'extreme',
+          eventType: 'Test',
+          headline: 'Warnung severe-1',
+          effective: at,
+          sent: at,
+          updatedAt: at,
+        ),
+      );
+
+      final shown = await foreground.announce(
+        pending,
+        filter: filter,
+        show: (_) async {},
+      );
+
+      expect(shown.map((w) => w.externalId), ['severe-2']);
+      expect(
+        (await foreground.pendingNotifications(
+          isRelevant: (_) => true,
+        )).map((w) => w.externalId),
+        ['severe-1'],
+      );
+    });
+
+    test('a notification that fails is given back', () async {
+      final foreground = WarningPollService(database: db);
+      final pending = await foreground.pendingNotifications(
+        isRelevant: (_) => true,
+      );
+      var calls = 0;
+
+      await expectLater(
+        foreground.announce(
+          pending,
+          filter: filter,
+          show: (_) async {
+            if (calls++ == 1) throw StateError('no channel');
+          },
+        ),
+        throwsStateError,
+      );
+
+      // The first was shown and stays told; the one that failed is
+      // pending again.
+      expect(
+        await foreground.pendingNotifications(isRelevant: (_) => true),
+        hasLength(1),
+      );
     });
   });
 
