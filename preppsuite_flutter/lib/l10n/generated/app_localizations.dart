@@ -3340,6 +3340,12 @@ abstract class AppLocalizations {
   /// **'Save supplies as CSV'**
   String get csvExportDialogTitle;
 
+  /// No description provided for @csvExportFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'preppsuite-supplies'**
+  String get csvExportFileName;
+
   /// No description provided for @csvExportSuccessMessage.
   ///
   /// In en, this message translates to:
@@ -3369,6 +3375,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save expiry dates as a calendar file'**
   String get calendarExportDialogTitle;
+
+  /// No description provided for @calendarExportFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'preppsuite-expiry-dates'**
+  String get calendarExportFileName;
 
   /// No description provided for @calendarExportEmpty.
   ///
@@ -11301,6 +11313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My places'**
   String get mapPlacesTitle;
+
+  /// No description provided for @mapPlacesFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'preppsuite-places'**
+  String get mapPlacesFileName;
 
   /// No description provided for @mapPlacesIntro.
   ///

@@ -213,9 +213,10 @@ class _PersonalPlacesScreenState extends State<PersonalPlacesScreen> {
     final l10n = AppLocalizations.of(context)!;
     if (_places.isEmpty) return;
     try {
-      final name = asGpx ? 'preppsuite-orte.gpx' : 'preppsuite-orte.kml';
-      // In the clear, so in a folder the next start and the household's
-      // deletion empty (#325).
+      // In the reader's language, like the PDFs (#344), and in the clear,
+      // so in a folder the next start and the household's deletion empty
+      // (#325).
+      final name = '${l10n.mapPlacesFileName}.${asGpx ? 'gpx' : 'kml'}';
       final file = await const ShareStaging().file(name);
       await file.writeAsString(
         asGpx ? placesToGpx(_places) : placesToKml(_places),

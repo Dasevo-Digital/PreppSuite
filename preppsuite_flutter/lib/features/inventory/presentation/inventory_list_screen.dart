@@ -435,7 +435,8 @@ class _InventoryListScreenState extends ConsumerState<InventoryListScreen> {
     try {
       final saved = await saveFileWithPicker(
         dialogTitle: l10n.calendarExportDialogTitle,
-        fileName: 'preppsuite-ablaufdaten.ics',
+        // In the reader's language, like the PDFs (#344).
+        fileName: '${l10n.calendarExportFileName}.ics',
         extension: 'ics',
         bytes: utf8.encode(calendar),
       );
@@ -482,7 +483,8 @@ class _InventoryListScreenState extends ConsumerState<InventoryListScreen> {
     try {
       final saved = await saveFileWithPicker(
         dialogTitle: l10n.csvExportDialogTitle,
-        fileName: 'preppsuite-vorraete.csv',
+        // In the reader's language, like the PDFs (#344).
+        fileName: '${l10n.csvExportFileName}.csv',
         extension: 'csv',
         bytes: bytes,
       );

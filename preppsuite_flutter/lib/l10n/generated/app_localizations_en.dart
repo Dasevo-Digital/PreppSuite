@@ -1970,6 +1970,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get csvExportDialogTitle => 'Save supplies as CSV';
 
   @override
+  String get csvExportFileName => 'preppsuite-supplies';
+
+  @override
   String csvExportSuccessMessage(int count) {
     return '$count items exported';
   }
@@ -1986,6 +1989,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get calendarExportDialogTitle =>
       'Save expiry dates as a calendar file';
+
+  @override
+  String get calendarExportFileName => 'preppsuite-expiry-dates';
 
   @override
   String get calendarExportEmpty =>
@@ -6863,6 +6869,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapPlacesTitle => 'My places';
+
+  @override
+  String get mapPlacesFileName => 'preppsuite-places';
 
   @override
   String get mapPlacesIntro =>

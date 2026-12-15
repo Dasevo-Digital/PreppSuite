@@ -51,4 +51,32 @@ void main() {
     expect(es.iodineWhoUnder45, contains('hasta los 45'));
     expect(es.iodineWhoOver45, startsWith('Por encima de los 45'));
   });
+
+  test('exported files are named in the reader\'s language', () {
+    for (final l10n in [de, en, es]) {
+      for (final name in [
+        l10n.calendarExportFileName,
+        l10n.csvExportFileName,
+        l10n.mapPlacesFileName,
+      ]) {
+        // Plain enough for every file system and every share target.
+        expect(name, matches(RegExp(r'^preppsuite-[a-z-]+$')), reason: name);
+      }
+    }
+    expect(en.csvExportFileName, isNot(de.csvExportFileName));
+    expect(es.mapPlacesFileName, isNot(de.mapPlacesFileName));
+    for (final path in [
+      'lib/features/inventory/presentation/inventory_list_screen.dart',
+      'lib/features/maps/presentation/personal_places_screen.dart',
+    ]) {
+      final source = File(path).readAsStringSync();
+      for (final german in [
+        'preppsuite-ablaufdaten',
+        'preppsuite-vorraete',
+        'preppsuite-orte',
+      ]) {
+        expect(source, isNot(contains(german)), reason: path);
+      }
+    }
+  });
 }
