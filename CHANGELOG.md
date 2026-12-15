@@ -75,6 +75,14 @@ stehen bei den Releases auf GitHub.
   einen Index. Abruf, Banner und Liste bleiben dadurch auch nach Wochen mit
   vielen Wetterwarnungen schnell (#301).
 
+### Medikamente
+
+- Wer für ein Medikament in täglichem Gebrauch eine neue Packung mit
+  derselben Stückzahl wie beim letzten Mal einträgt, startet damit jetzt
+  eine neue Zählung. Bisher blieb die alte Zählung stehen: Das Medikament
+  zeigte weiter 0 Tage Reichweite, blieb auf der Einkaufsliste, und die
+  Erinnerung an das nächste Rezept kam nicht (#471).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

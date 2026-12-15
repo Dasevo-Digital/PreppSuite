@@ -260,12 +260,17 @@ class InventoryController {
     // counted from a rename would read as full again (#150). A stock that
     // starts being taken from daily is counted from today as well; from
     // its old count, a reserve put into use would arrive half empty
-    // (#268).
+    // (#268). The form offers what is left today, so a figure that differs
+    // from that is a count too, even when it equals the old count: a new
+    // pack of thirty after the last thirty ran out is the normal case, and
+    // compared with the stored thirty alone it kept the old date, read as
+    // empty and never brought the next prescription reminder (#471).
     if (package != null && !isNonNegativeFinite(package.size)) {
       throw const InvalidInventoryNumbers();
     }
     final recounted =
         quantity != existing.quantity ||
+        quantity != stockToday(existing, now: now) ||
         (refillLeadDays != null && existing.refillLeadDays == null);
     final photos = await _photosFor(photoPaths, existing: existing);
     await _db.upsertInventoryItem(

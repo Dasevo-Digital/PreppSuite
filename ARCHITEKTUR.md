@@ -1450,6 +1450,11 @@ tree; the test suite deliberately targets that layer rather than the UI.
   forty, and the prescription reminder came weeks late. A reserve put
   into daily use is counted from that day. The report no longer filters
   in SQL, which does not know the days.
+  Since the form offers today's stock, a figure saved that differs from
+  it is a count too, even where it equals the stored count (#471): a new
+  pack of thirty after the last thirty is the commonest count there is,
+  and compared with the stored figure alone it kept the old date, read
+  as empty and brought no prescription reminder.
   2.8.7 missed four places (#272). A checklist line was ticked by
   today's stock but its subtitle named the count, printed as a double
   ("30.0 Tablette"), and so did the list a pack is linked from; the

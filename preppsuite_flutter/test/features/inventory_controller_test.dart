@@ -12,6 +12,8 @@ import 'package:preppsuite_flutter/features/inventory/application/inventory_prov
 import 'package:preppsuite_flutter/features/inventory/application/item_package.dart';
 import 'package:preppsuite_flutter/features/inventory/application/supply_calculator.dart';
 import 'package:preppsuite_flutter/features/inventory/application/package_nutrition.dart';
+import 'package:preppsuite_flutter/features/inventory/application/refill_reminder_planner.dart';
+import 'package:preppsuite_flutter/features/inventory/application/stock_today.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
 
 void main() {
@@ -550,6 +552,33 @@ void main() {
       expect(countedToday(item), isTrue);
     });
 
+    test('a new pack as big as the last is a new count (#471)', () async {
+      // Thirty counted thirty days ago at one a day: none left, and the
+      // new pack holds thirty again.
+      await addPack(countedDaysAgo: 30);
+      final pack = await storedItem();
+      expect(stockToday(pack), 0);
+
+      await controller.updateItem(
+        pack,
+        name: pack.name,
+        category: InventoryItemCategory.medical,
+        quantity: 30,
+        unit: pack.unit,
+        storageLocation: pack.storageLocation,
+        minQuantity: pack.minQuantity,
+        dailyDose: pack.dailyDose,
+        refillLeadDays: pack.refillLeadDays,
+      );
+
+      final item = await storedItem();
+      expect(countedToday(item), isTrue);
+      expect(stockToday(item), 30);
+      final now = DateTime.now();
+      final reminder = planRefillReminders(items: [item], now: now).single;
+      expect(reminder.fireAt.isAfter(now), isTrue);
+    });
+
     test('renaming it still leaves the count where it was', () async {
       await addPack(countedDaysAgo: 0);
       final pack = await storedItem();
@@ -839,7 +868,10 @@ void main() {
     test('stays where it was when only the name changes', () async {
       await addPills();
       final item = await storedItem();
-      final counted = DateTime.utc(2026, 9, 1);
+      // Earlier today: on a later day the form offers what is left, and
+      // the old count typed back is a new pack (#471).
+      final today = DateTime.now();
+      final counted = DateTime(today.year, today.month, today.day).toUtc();
       await db.upsertInventoryItem(
         item.toCompanion(false).copyWith(stockCountedAt: Value(counted)),
       );
