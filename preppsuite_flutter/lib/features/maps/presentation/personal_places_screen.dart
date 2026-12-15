@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/temporary_files.dart';
 import '../../../core/feel.dart';
 import '../../../core/number_input.dart';
 import '../../../core/bounded_input.dart';
@@ -10,7 +9,6 @@ import '../../../core/error_text.dart';
 import '../../../core/resource_limits.dart';
 import '../../../core/worker_job.dart';
 
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
 
@@ -216,9 +214,9 @@ class _PersonalPlacesScreenState extends State<PersonalPlacesScreen> {
     if (_places.isEmpty) return;
     try {
       final name = asGpx ? 'preppsuite-orte.gpx' : 'preppsuite-orte.kml';
-      final file = File(
-        '${(await getTemporaryDirectory()).path}${Platform.pathSeparator}$name',
-      );
+      // In the clear, so in a folder the next start and the household's
+      // deletion empty (#325).
+      final file = await const ShareStaging().file(name);
       await file.writeAsString(
         asGpx ? placesToGpx(_places) : placesToKml(_places),
         flush: true,

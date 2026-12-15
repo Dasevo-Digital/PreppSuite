@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'dart:io';
 
+import '../../../core/temporary_files.dart';
 import '../../../core/bounded_input.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/app_database_providers.dart';
@@ -463,9 +463,9 @@ const partialBackupSuffix = '.part';
 Future<File?> backupTarget({required String dialogTitle}) async {
   final name = backupFileName();
   if (_pickerWritesItself) {
-    return File(
-      '${(await getTemporaryDirectory()).path}${Platform.pathSeparator}$name',
-    );
+    // Deleted once handed on; where a stopped app leaves it, the next
+    // start removes it (#325).
+    return const ShareStaging().file(name);
   }
   final folder = await FilePicker.getDirectoryPath(dialogTitle: dialogTitle);
   if (folder == null) return null;
@@ -495,10 +495,12 @@ Future<File> finishBackupFile(File partial) async {
 }
 
 /// A temporary file for a backup that is handed to the share sheet.
-Future<File> sharedBackupTarget() async => File(
-  '${(await getTemporaryDirectory()).path}'
-  '${Platform.pathSeparator}${backupFileName()}',
-);
+///
+/// Not deleted once the sheet closes, since the app it went to may still be
+/// reading it: the next start removes it (#325). It used to stay for good,
+/// one the size of the backup for every day one was shared.
+Future<File> sharedBackupTarget() =>
+    const ShareStaging().file(backupFileName());
 
 bool get _pickerWritesItself =>
     !kIsWeb && (Platform.isIOS || Platform.isAndroid);

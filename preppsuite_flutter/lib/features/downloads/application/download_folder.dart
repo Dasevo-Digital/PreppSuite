@@ -89,6 +89,54 @@ class DownloadFolder {
     await prefs.remove(_handleKey);
   }
 
+  /// How long a partial archive may sit untouched before
+  /// [removeStaleParts] takes it.
+  ///
+  /// Kiwix builds its archives anew every month or so, under a new date in
+  /// the name, and a download is only ever resumed under the same name. A
+  /// part not written to for this long belongs to a build the catalogue no
+  /// longer offers, and nothing would ever find it again.
+  static const staleAfter = Duration(days: 30);
+
+  /// Removes partial archives nobody has written to for [staleAfter],
+  /// with their notes, from [folder] or the folder in use (#325).
+  ///
+  /// A cancelled download kept its `.part` for a later attempt, and when
+  /// that attempt never came -- the more usual end of a cancel -- it stayed
+  /// for good: gigabytes no screen showed and no reset removed, on Android
+  /// in a folder no file app can reach. Only archives' parts: the folder
+  /// may be one the person chose and shares with other downloads.
+  Future<void> removeStaleParts({Directory? folder, DateTime? now}) async {
+    final cutoff = (now ?? DateTime.now()).subtract(staleAfter);
+    try {
+      final directory = folder ?? await current();
+      if (!await directory.exists()) return;
+      final entries = await directory.list(followLinks: false).toList();
+      for (final entry in entries) {
+        if (entry is! File || !entry.path.endsWith('.zim.part')) continue;
+        try {
+          if (!(await entry.stat()).modified.isBefore(cutoff)) continue;
+          await entry.delete();
+        } on FileSystemException {
+          // In use, or gone meanwhile: next time.
+        }
+      }
+      // A note goes once its part has gone, whatever its own age: it is
+      // written when a download begins and never again.
+      for (final entry in entries) {
+        if (entry is! File || !entry.path.endsWith('.zim.part.id')) continue;
+        final part = entry.path.substring(0, entry.path.length - 3);
+        try {
+          if (!await File(part).exists()) await entry.delete();
+        } on FileSystemException {
+          // Next time.
+        }
+      }
+    } on Object {
+      // A folder that went away with its disk: next start.
+    }
+  }
+
   Future<Directory> defaultFolder() async {
     final directory = await _platformDefault();
     await directory.create(recursive: true);

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
+import '../../../core/temporary_files.dart';
 import '../../../core/app_database_directory.dart';
 import '../../../core/portable_data.dart';
 import '../../../core/portable_paths.dart';
@@ -98,6 +99,9 @@ class InventoryPhotoService {
       File(destination),
       await File(picked.path).readAsBytes(),
     );
+    // The picker's own copy is in the clear, and on the phones it stayed
+    // in the app's temporary folder for good (#325).
+    await deletePickerCopy(picked.path);
     // Written down relative to the data folder where there is one, so a
     // photo carried on the same disk is still found when the disk comes
     // up under another letter.

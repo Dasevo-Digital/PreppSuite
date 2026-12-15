@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/temporary_files.dart';
 import '../../../core/error_text.dart';
 import '../../../core/save_file.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -25,10 +25,8 @@ Future<void> shareShoppingFile(
   final name = shoppingListFileName(now);
   try {
     if (Platform.isIOS || Platform.isAndroid) {
-      final file = File(
-        '${(await getTemporaryDirectory()).path}'
-        '${Platform.pathSeparator}$name',
-      );
+      // Removed at the next start, not left for good (#325).
+      final file = await const ShareStaging().file(name);
       await file.writeAsString(content, flush: true);
       await SharePlus.instance.share(
         ShareParams(

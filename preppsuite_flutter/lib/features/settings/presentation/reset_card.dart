@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/temporary_files.dart';
 import '../../../core/app_database_providers.dart';
 import '../../../core/error_log.dart';
 import '../../../core/locale_provider.dart';
@@ -158,6 +159,9 @@ class ResetCard extends ConsumerWidget {
     await ref.read(backupStatusProvider.notifier).forget();
     // A lock-screen card a share sheet was still holding (#293).
     await deleteLockScreenCardFiles();
+    // And what else was handed on: backups, the meeting points as GPX or
+    // KML, shopping lists (#325).
+    await const ShareStaging().clear();
     try {
       final index = PersonalDocumentIndex();
       try {

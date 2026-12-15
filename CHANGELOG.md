@@ -119,6 +119,16 @@ stehen bei den Releases auf GitHub.
   gerade nicht laden“ mit dem Angebot der Kopie. Ist die Datenbank in
   Ordnung, bietet die App keine Kopie mehr an, die sie samt den Änderungen
   seit der Kopie beiseiteschieben würde (#316).
+- Geteilte Datensicherungen, als GPX oder KML exportierte Treffpunkte und
+  geteilte Einkaufslisten blieben für immer im temporären Ordner liegen, die
+  Treffpunkte unverschlüsselt und auch nach „Haushalt löschen“; auf iPhone
+  und Android ebenso die unverschlüsselte Kopie jedes ausgewählten Fotos.
+  Jetzt räumt der nächste Start diese Dateien auf, „Haushalt löschen“
+  sofort, und Fotokopien werden gleich nach dem Einlesen gelöscht.
+  Teildateien abgebrochener Archiv-Downloads, die 30 Tage nicht
+  weitergeladen wurden, entfernt die App beim Start, denn Kiwix-Archive
+  erscheinen monatlich unter neuem Namen und lassen sich dann nicht mehr
+  fortsetzen (#325).
 
 ## 3.0.9 – 2026-12-08
 

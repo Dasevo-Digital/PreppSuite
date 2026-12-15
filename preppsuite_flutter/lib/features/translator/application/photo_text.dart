@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/temporary_files.dart';
 import '../../knowledge/application/text_recognition.dart';
 import '../../phrasebook/application/phrasebook.dart' show PhraseLanguage;
 
@@ -144,6 +145,13 @@ final translatorPhotoPickerProvider =
           maxWidth: _longestSide.toDouble(),
           maxHeight: _longestSide.toDouble(),
         );
-        return picked?.readAsBytes();
+        if (picked == null) return null;
+        try {
+          return await picked.readAsBytes();
+        } finally {
+          // A photo of whatever needed translating, left in the clear in
+          // the app's temporary folder (#325).
+          await deletePickerCopy(picked.path);
+        }
       },
     );

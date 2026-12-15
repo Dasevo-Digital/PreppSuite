@@ -34,6 +34,7 @@ import 'app_shortcuts.dart';
 import 'notification_taps.dart';
 import '../../emergency_points/presentation/offline_nearby_points_keeper.dart';
 import '../../settings/presentation/database_snapshot_scheduler.dart';
+import '../../settings/presentation/leftover_sweeper.dart';
 
 /// Top-level navigation once a profile exists.
 ///
@@ -143,6 +144,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             const BackupReminderScheduler(),
             // A copy of the database a day, for the day it breaks (#140).
             const DatabaseSnapshotScheduler(),
+            // Handed-on files and stale partial archives (#325).
+            const LeftoverSweeper(),
             // Draws nothing; the long-press menu on the app icon (#123).
             AppShortcuts(householdId: householdId),
             // Draws nothing; a tapped notification opens its page (#382).
