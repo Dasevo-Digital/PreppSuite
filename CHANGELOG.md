@@ -149,6 +149,13 @@ stehen bei den Releases auf GitHub.
   einem Fehler, speichert die Einstellungen nur bei einer Änderung und liest
   für die Fotolisten nur Einträge mit Foto (#317).
 
+### iPhone und iPad
+
+- Wer das Sperrbildschirm-Bild der Notfallkarte im Teilen-Menü mit „Bild
+  sichern“ in den Fotos ablegt, wird jetzt um Erlaubnis gefragt; vorher
+  fehlte der Text, den iOS dafür verlangt, und die App konnte an dieser
+  Stelle beendet werden (#459)
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

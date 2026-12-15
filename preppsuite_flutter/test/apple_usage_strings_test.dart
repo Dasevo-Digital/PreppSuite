@@ -82,6 +82,23 @@ void main() {
     }
   });
 
+  test('the iPhone can save the lock screen picture to Photos (#459)', () {
+    // The lock screen card goes to the share sheet, and its text asks for
+    // "Save Image". That writes to the photo library, and without a purpose
+    // for adding photos iOS ends the app at exactly that step.
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    expect(plist, contains('<key>NSPhotoLibraryAddUsageDescription</key>'));
+    for (final language in languages) {
+      expect(
+        strings(
+          'ios/Runner/$language.lproj/InfoPlist.strings',
+        )['NSPhotoLibraryAddUsageDescription'],
+        isNotEmpty,
+        reason: language,
+      );
+    }
+  });
+
   test('the location text names every use of the position (#390)', () {
     // Since the position is measured precisely for the emergency call, the
     // check-in, the meeting point and the defibrillators, the text that

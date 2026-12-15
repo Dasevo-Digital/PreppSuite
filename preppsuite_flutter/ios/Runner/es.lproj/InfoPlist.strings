@@ -12,3 +12,6 @@
 
 /* Por qué la app accede a las fotos */
 "NSPhotoLibraryUsageDescription" = "PreppSuite accede a tus fotos para que puedas asignar una imagen a un artículo de tus provisiones o traducir el texto de una foto.";
+
+/* Por qué la app añade imágenes a las fotos */
+"NSPhotoLibraryAddUsageDescription" = "PreppSuite guarda en tus fotos la imagen de la tarjeta de emergencia para la pantalla de bloqueo cuando eliges \"Guardar imagen\" en el menú de compartir.";

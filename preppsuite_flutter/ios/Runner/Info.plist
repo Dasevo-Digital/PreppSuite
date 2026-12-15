@@ -36,6 +36,8 @@
 	<string>PreppSuite verwendet deinen Standort, um dein Bundesland für genauere Warnmeldungen zu bestimmen, Schutzräume, Defibrillatoren und Notfallpunkte in der Nähe zu finden, deine Position für einen Notruf oder ein Lebenszeichen anzuzeigen und den Weg zum Treffpunkt zu zeigen.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>PreppSuite greift auf deine Fotos zu, damit du einem Vorratsartikel ein Bild zuordnen oder den Text auf einem Foto übersetzen kannst.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>PreppSuite legt das Bild der Notfallkarte für den Sperrbildschirm in deinen Fotos ab, wenn du im Teilen-Menü „Bild sichern“ wählst.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

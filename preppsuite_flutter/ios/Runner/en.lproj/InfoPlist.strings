@@ -12,3 +12,6 @@
 
 /* Why the app accesses photos */
 "NSPhotoLibraryUsageDescription" = "PreppSuite accesses your photos so you can attach a picture to a supply item or translate the text in a photo.";
+
+/* Why the app adds pictures to photos */
+"NSPhotoLibraryAddUsageDescription" = "PreppSuite saves the emergency card picture for your lock screen to your photos when you choose \"Save Image\" in the share sheet.";
