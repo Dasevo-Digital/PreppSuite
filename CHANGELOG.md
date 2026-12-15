@@ -207,6 +207,14 @@ stehen bei den Releases auf GitHub.
   in der eingestellten Sprache, was los ist, statt englischer
   Fehlermeldungen aus dem Inneren der App (#344)
 
+### Android
+
+- Die Mitteilungskategorien in den Android-Einstellungen (Warnungen, extreme
+  Warnungen, ablaufende Vorräte, Fristen, Rezepte, Akkus, Datensicherung,
+  Warntag) heißen jetzt in der eingestellten Sprache der App und nicht mehr
+  immer deutsch. Die Kategorie der Dokumentfristen trägt nicht mehr den
+  Titel der ersten Erinnerung (#344)
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

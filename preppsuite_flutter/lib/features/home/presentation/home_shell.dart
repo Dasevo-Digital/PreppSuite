@@ -26,6 +26,7 @@ import '../../warnings/application/warning_relevance.dart';
 import '../../warnings/presentation/warning_banner.dart';
 import '../../warnings/presentation/warning_list_screen.dart';
 import '../application/shell_layout.dart';
+import 'android_channel_names.dart';
 import 'overview_screen.dart';
 import 'emergency_screen.dart';
 import 'home_screen_widget_sync.dart';
@@ -142,6 +143,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             ExpiryReminderScheduler(householdId: householdId),
             ChargeReminderScheduler(),
             const BackupReminderScheduler(),
+            // Draws nothing; the notification channels in the app's
+            // language on Android (#344).
+            const AndroidChannelNames(),
             // A copy of the database a day, for the day it breaks (#140).
             const DatabaseSnapshotScheduler(),
             // Handed-on files and stale partial archives (#325).

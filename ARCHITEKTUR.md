@@ -3684,10 +3684,18 @@ höchste Wichtigkeit, auf dem Sperrbildschirm vollständig), der beim
 Start der Benachrichtigungen angelegt wird, nicht erst mit der ersten
 extremen Warnung (#264). Die Einstellungen öffnen ihn über
 `preppsuite/notifications` → `openChannelSettings`
-(`ACTION_CHANNEL_NOTIFICATION_SETTINGS`). Der Name bleibt deutsch wie der
-des anderen Kanals: Der Hintergrundlauf, der Warnungen zeigt, hat keine
-Übersetzungen, und Android behält den Namen, mit dem ein Kanal angelegt
-wurde. Unter iOS ist das Gegenstück die zeitkritische Mitteilung (#101):
+(`ACTION_CHANNEL_NOTIFICATION_SETTINGS`). **Die Kanalnamen folgen der
+Sprache der App** (#344). Android behält den Namen, mit dem ein Kanal
+angelegt wurde, und eine Mitteilung legt ihren Kanal nur an, wenn er
+fehlt. Die Namen an den Mitteilungen bleiben deshalb deutsch (der
+Hintergrundlauf kennt die Sprache nicht immer); `AndroidChannelNames` im
+Shell gibt bei eingeschalteten Mitteilungen beim Start und bei jedem
+Sprachwechsel `androidNotificationChannels(l10n)` an Android, das
+vorhandene Kanäle umbenennt und Wichtigkeit und die Wahl der Person
+lässt. `warnings_extreme` wird beim Initialisieren nur angelegt, wenn er
+fehlt, sonst hieße er nach jedem Hintergrundlauf wieder deutsch. Ein neuer
+Kanal gehört in die Liste; `notification_channels_test` vergleicht sie mit
+den Kanälen in `notification_service.dart`. Unter iOS ist das Gegenstück die zeitkritische Mitteilung (#101):
 schwere und extreme Warnungen tragen `InterruptionLevel.timeSensitive`
 (`warningInterruptionLevel`) und kommen damit durch einen Fokus. Das wirkt
 nur mit der Berechtigung `com.apple.developer.usernotifications.time-sensitive`

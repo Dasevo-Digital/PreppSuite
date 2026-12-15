@@ -1614,6 +1614,38 @@ class AppLocalizationsEs extends AppLocalizations {
       'Avisos extremos también con «No molestar»';
 
   @override
+  String get notificationChannelWarnings => 'Avisos';
+
+  @override
+  String get notificationChannelExtremeWarnings => 'Avisos extremos';
+
+  @override
+  String get notificationChannelExtremeWarningsBody =>
+      'Avisos del nivel más alto, por ejemplo evacuaciones.';
+
+  @override
+  String get notificationChannelExpiry => 'Provisiones que caducan';
+
+  @override
+  String get notificationChannelDocumentDeadlines => 'Plazos de documentos';
+
+  @override
+  String get notificationChannelRefill => 'Recetas';
+
+  @override
+  String get notificationChannelCharge => 'Baterías';
+
+  @override
+  String get notificationChannelEquipmentChecks =>
+      'Revisar baterías y aparatos';
+
+  @override
+  String get notificationChannelBackup => 'Copia de seguridad';
+
+  @override
+  String get notificationChannelWarningDay => 'Día nacional de alerta';
+
+  @override
   String get settingsExtremeWarningsHint =>
       'Android lo decide por canal y solo tú puedes permitirlo. Abre el canal «Extreme Warnungen»; activa allí «Ignorar No molestar». Los demás avisos siguen en silencio.';
 

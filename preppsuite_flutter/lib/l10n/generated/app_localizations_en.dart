@@ -1604,6 +1604,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Extreme warnings through Do Not Disturb';
 
   @override
+  String get notificationChannelWarnings => 'Warnings';
+
+  @override
+  String get notificationChannelExtremeWarnings => 'Extreme warnings';
+
+  @override
+  String get notificationChannelExtremeWarningsBody =>
+      'Warnings of the highest level, such as evacuations.';
+
+  @override
+  String get notificationChannelExpiry => 'Expiring supplies';
+
+  @override
+  String get notificationChannelDocumentDeadlines => 'Document deadlines';
+
+  @override
+  String get notificationChannelRefill => 'Prescriptions';
+
+  @override
+  String get notificationChannelCharge => 'Batteries';
+
+  @override
+  String get notificationChannelEquipmentChecks =>
+      'Check batteries and devices';
+
+  @override
+  String get notificationChannelBackup => 'Backup';
+
+  @override
+  String get notificationChannelWarningDay => 'National warning day';
+
+  @override
   String get settingsExtremeWarningsHint =>
       'Android sets this per channel, and only you can allow it. Opens the channel “Extreme Warnungen”; switch on “Override Do Not Disturb” there. Other warnings stay quiet.';
 

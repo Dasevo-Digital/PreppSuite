@@ -2770,6 +2770,66 @@ abstract class AppLocalizations {
   /// **'Extreme warnings through Do Not Disturb'**
   String get settingsExtremeWarningsTitle;
 
+  /// No description provided for @notificationChannelWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get notificationChannelWarnings;
+
+  /// No description provided for @notificationChannelExtremeWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme warnings'**
+  String get notificationChannelExtremeWarnings;
+
+  /// No description provided for @notificationChannelExtremeWarningsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings of the highest level, such as evacuations.'**
+  String get notificationChannelExtremeWarningsBody;
+
+  /// No description provided for @notificationChannelExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring supplies'**
+  String get notificationChannelExpiry;
+
+  /// No description provided for @notificationChannelDocumentDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Document deadlines'**
+  String get notificationChannelDocumentDeadlines;
+
+  /// No description provided for @notificationChannelRefill.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescriptions'**
+  String get notificationChannelRefill;
+
+  /// No description provided for @notificationChannelCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Batteries'**
+  String get notificationChannelCharge;
+
+  /// No description provided for @notificationChannelEquipmentChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Check batteries and devices'**
+  String get notificationChannelEquipmentChecks;
+
+  /// No description provided for @notificationChannelBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get notificationChannelBackup;
+
+  /// No description provided for @notificationChannelWarningDay.
+  ///
+  /// In en, this message translates to:
+  /// **'National warning day'**
+  String get notificationChannelWarningDay;
+
   /// No description provided for @settingsExtremeWarningsHint.
   ///
   /// In en, this message translates to:

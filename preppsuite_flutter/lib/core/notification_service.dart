@@ -59,15 +59,53 @@ InterruptionLevel warningInterruptionLevel(WarningSeverity severity) =>
 /// ones that say leave now -- have this channel to themselves, so it can
 /// be let through on its own. The settings screen opens it.
 ///
-/// The name is German like the other channel's: the background worker
-/// that posts warnings has no translations, and Android shows the name
-/// as it was when the channel was first made.
+/// The name here is German, and is what a channel first made in the
+/// background is called; the open app names every channel in its own
+/// language with [androidNotificationChannels] (#344).
 const extremeWarningChannel = AndroidNotificationChannel(
   'warnings_extreme',
   'Extreme Warnungen',
   description: 'Warnungen der höchsten Stufe, zum Beispiel Evakuierungen.',
   importance: Importance.max,
 );
+
+/// Every Android channel the app posts to, named in [l10n]'s language.
+///
+/// Android shows a channel under the name it was made with and keeps it,
+/// so the names given with each notification -- German, because the
+/// background worker posts some of them -- were what a household saw in
+/// the system settings in every language (#344). The open app hands these
+/// to Android, which renames a channel it already has and leaves its
+/// importance and the household's own choices alone. The importance of
+/// each is the one its notifications ask for, in case this is the first.
+List<AndroidNotificationChannel> androidNotificationChannels(
+  AppLocalizations l10n,
+) => [
+  AndroidNotificationChannel(
+    'warnings',
+    l10n.notificationChannelWarnings,
+    importance: Importance.high,
+  ),
+  AndroidNotificationChannel(
+    extremeWarningChannel.id,
+    l10n.notificationChannelExtremeWarnings,
+    description: l10n.notificationChannelExtremeWarningsBody,
+    importance: extremeWarningChannel.importance,
+  ),
+  AndroidNotificationChannel('expiry', l10n.notificationChannelExpiry),
+  AndroidNotificationChannel(
+    'document-deadlines',
+    l10n.notificationChannelDocumentDeadlines,
+  ),
+  AndroidNotificationChannel('refill', l10n.notificationChannelRefill),
+  AndroidNotificationChannel('charge', l10n.notificationChannelCharge),
+  AndroidNotificationChannel(
+    'equipment-checks',
+    l10n.notificationChannelEquipmentChecks,
+  ),
+  AndroidNotificationChannel('backup-reminder', l10n.notificationChannelBackup),
+  AndroidNotificationChannel('warning-day', l10n.notificationChannelWarningDay),
+];
 
 /// What a warning of [severity] looks like on Android.
 @visibleForTesting
@@ -210,11 +248,33 @@ class NotificationService {
     );
     // Made up front rather than with the first extreme warning, so that
     // the settings screen has a channel to open before there ever was one.
-    await _plugin
+    // Only where it is missing: making it again would rename it back to
+    // German, in the background worker as well (#344).
+    final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.createNotificationChannel(extremeWarningChannel);
+        >();
+    if (android != null) {
+      final existing = await android.getNotificationChannels() ?? const [];
+      if (!existing.any((channel) => channel.id == extremeWarningChannel.id)) {
+        await android.createNotificationChannel(extremeWarningChannel);
+      }
+    }
+  }
+
+  /// Names every Android channel in [l10n]'s language, see
+  /// [androidNotificationChannels]. Nothing anywhere else.
+  Future<void> nameAndroidChannels(AppLocalizations l10n) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    await _ensureInitialized();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android == null) return;
+    for (final channel in androidNotificationChannels(l10n)) {
+      await android.createNotificationChannel(channel);
+    }
   }
 
   static const _androidSettings = MethodChannel('preppsuite/notifications');
@@ -536,9 +596,11 @@ class NotificationService {
         notificationDetails: NotificationDetails(
           macOS: const DarwinNotificationDetails(),
           iOS: const DarwinNotificationDetails(),
-          android: AndroidNotificationDetails(
+          android: const AndroidNotificationDetails(
             'document-deadlines',
-            title,
+            // The channel's name, not this notification's: it was the
+            // title, and the channel kept the first one for good (#344).
+            'Fristen für Dokumente',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
           ),

@@ -1615,6 +1615,37 @@ class AppLocalizationsDe extends AppLocalizations {
       'Extreme Warnungen auch bei „Bitte nicht stören“';
 
   @override
+  String get notificationChannelWarnings => 'Warnungen';
+
+  @override
+  String get notificationChannelExtremeWarnings => 'Extreme Warnungen';
+
+  @override
+  String get notificationChannelExtremeWarningsBody =>
+      'Warnungen der höchsten Stufe, zum Beispiel Evakuierungen.';
+
+  @override
+  String get notificationChannelExpiry => 'Ablaufende Vorräte';
+
+  @override
+  String get notificationChannelDocumentDeadlines => 'Fristen für Dokumente';
+
+  @override
+  String get notificationChannelRefill => 'Rezepte';
+
+  @override
+  String get notificationChannelCharge => 'Akkus';
+
+  @override
+  String get notificationChannelEquipmentChecks => 'Akkus und Geräte prüfen';
+
+  @override
+  String get notificationChannelBackup => 'Datensicherung';
+
+  @override
+  String get notificationChannelWarningDay => 'Bundesweiter Warntag';
+
+  @override
   String get settingsExtremeWarningsHint =>
       'Android legt das je Kanal fest, und nur du kannst es erlauben. Öffnet den Kanal „Extreme Warnungen“; dort „Bitte nicht stören“ ignorieren einschalten. Andere Warnungen bleiben still.';
 
