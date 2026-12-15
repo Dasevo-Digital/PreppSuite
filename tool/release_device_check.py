@@ -28,10 +28,19 @@ failed run is a fact about the release as well.
 
 import datetime
 import json
+import queue
 import re
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
+
+# The watchdog's limits and its way of stopping a stuck run come from the
+# runner the CI uses (#165); the device check had none (#353). Imported
+# without a __pycache__ under tool/: release.sh wants the tree clean.
+sys.dont_write_bytecode = True
+from run_ios_integration import ATTEMPT_LIMIT, SILENCE_AFTER_BUILD, restart, stop
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "preppsuite_flutter"
@@ -96,25 +105,77 @@ def build_translator(log_path):
         sys.exit(f"Übersetzer für den Simulator ließ sich nicht bauen, siehe {log_path}")
 
 
-def run_tests(udid, log_path):
+# Written into the log under a file's attempt when the watchdog ended it,
+# and read back by summarise().
+_HUNG = "WAECHTER: ohne Antwort abgebrochen"
+
+
+def run_watched(command, attempt_limit=ATTEMPT_LIMIT, silence=SILENCE_AFTER_BUILD):
+    """Exit code and output of one `flutter test`, the code None when it hung.
+
+    Under the same watchdog as tool/run_ios_integration.py (#353): the
+    simulator now and then never finishes installing or starting the app,
+    and `flutter test` then waits for ever -- the release with it. At most
+    `attempt_limit` seconds in all, build included, and at most `silence`
+    seconds without a line once the build is done.
+    """
+    process = subprocess.Popen(
+        command, cwd=APP, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+    lines = queue.Queue()
+
+    def pump():
+        for line in process.stdout:
+            lines.put(line)
+        lines.put(None)
+
+    threading.Thread(target=pump, daemon=True).start()
+    output = []
+    started = time.monotonic()
+    built = False
+    while True:
+        wait = attempt_limit - (time.monotonic() - started)
+        if built:
+            wait = min(wait, silence)
+        try:
+            line = lines.get(timeout=max(wait, 0))
+        except queue.Empty:
+            stop(process)
+            return None, b"".join(output).decode(errors="replace")
+        if line is None:
+            return process.wait(), b"".join(output).decode(errors="replace")
+        output.append(line)
+        if line.startswith(b"Xcode build done"):
+            built = True
+
+
+def run_tests(udid, log_path, started_here):
     """Each test file on its own, so one retry costs one file."""
     code = 0
     with log_path.open("w") as log:
         for test in sorted((APP / "integration_test").glob("*_test.dart")):
             for attempt in (1, 2):
-                result = subprocess.run(
+                result, output = run_watched(
                     ["flutter", "test", "--no-pub", "--reporter", "json",
                      # The start test then insists on the translator
                      # (#374) instead of passing over a build without it.
                      "--dart-define=PREPPSUITE_EXPECT_TRANSLATOR=true",
                      str(test.relative_to(APP)), "-d", udid],
-                    cwd=APP, capture_output=True, text=True,
                 )
-                output = result.stdout + result.stderr
                 log.write(f"=== {test.name}, Versuch {attempt} ===\n{output}\n")
-                if result.returncode == 0 or _PLUGIN_RACE not in output:
+                if result is None:
+                    log.write(_HUNG + "\n")
+                    log.flush()
+                    # A hang is the simulator's, so it is started afresh
+                    # for the second try -- when this run booted it; one
+                    # somebody else booted is not this script's to restart.
+                    if started_here and attempt == 1:
+                        restart(udid)
+                    continue
+                if result == 0 or _PLUGIN_RACE not in output:
                     break
-            code = code or result.returncode
+            code = code or (1 if result is None else result)
     return code, log_path.read_text(errors="replace")
 
 
@@ -159,7 +220,9 @@ def summarise(output):
                     seen[name] = "übersprungen"
                 else:
                     seen[name] = "ok" if event["result"] == "success" else "FEHLER"
-        if done == 0:
+        if _HUNG in text:
+            seen[f"{file}: (hing, vom Wächter abgebrochen)"] = "FEHLER"
+        elif done == 0:
             seen[f"{file}: (ließ sich nicht starten)"] = "FEHLER"
     return seen
 
@@ -189,7 +252,7 @@ def main():
             subprocess.run(["xcrun", "simctl", "terminate", udid, bundle],
                            check=False, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL)
-        code, output = run_tests(udid, folder / f"geraetetest-v{v}.log")
+        code, output = run_tests(udid, folder / f"geraetetest-v{v}.log", started_here)
     finally:
         if started_here:
             subprocess.run(["xcrun", "simctl", "shutdown", udid], check=False)

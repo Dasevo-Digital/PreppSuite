@@ -123,37 +123,68 @@ developer_id=false
 signature="$(codesign -dv --verbose=2 "$source" 2>&1 || true)"
 grep -q '^Authority=Developer ID Application' <<<"$signature" && developer_id=true
 
+# Both bundles are made ready beside their places, and only moved in once
+# copied and signed (#353). The real app used to be deleted first, so a
+# copy or a signature that failed left the household without its app. The
+# folder sits in /Applications so that moving in is a rename on the same
+# volume, and is hidden; macos_spotlight_clean.sh below forgets it again.
+stage="$(mktemp -d /Applications/.preppsuite-install.XXXXXX)"
+trap 'rm -rf "$workspace" "$stage"' EXIT
+staged_prod="$stage/$(basename "$PROD_APP")"
+staged_test="$stage/$(basename "$TEST_APP")"
+
 echo "== $PROD_APP =="
-rm -rf "$PROD_APP"
-ditto "$source" "$PROD_APP"
+ditto "$source" "$staged_prod"
 if $developer_id; then
-  codesign --verify --deep --strict "$PROD_APP" || die "$PROD_APP: Signatur ungültig"
-  xcrun stapler validate "$PROD_APP" >/dev/null 2>&1 ||
+  codesign --verify --deep --strict "$staged_prod" || die "$PROD_APP: Signatur ungültig"
+  xcrun stapler validate "$staged_prod" >/dev/null 2>&1 ||
     echo "   Hinweis: kein Notarisierungsticket angeheftet"
 else
-  "$sign" "$PROD_APP" --allow-ad-hoc >/dev/null || die "$PROD_APP liess sich nicht signieren"
+  "$sign" "$staged_prod" --allow-ad-hoc >/dev/null || die "$PROD_APP liess sich nicht signieren"
 fi
 
 echo "== $TEST_APP =="
-rm -rf "$TEST_APP"
-ditto "$source" "$TEST_APP"
+ditto "$source" "$staged_test"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $TEST_ID" \
-  "$TEST_APP/Contents/Info.plist"
+  "$staged_test/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName $TEST_NAME" \
-  "$TEST_APP/Contents/Info.plist"
+  "$staged_test/Contents/Info.plist"
 
 # Editing Info.plist invalidates the signature, and macOS kills a bundle
 # whose signature does not match rather than explaining itself. Signed the
 # way the build was: with the Developer ID and the test app's own profile,
 # or ad hoc. The profile of the real app would not do -- it names the real
 # identifier, and the keychain would refuse the test app.
-rm -f "$TEST_APP/Contents/embedded.provisionprofile"
+rm -f "$staged_test/Contents/embedded.provisionprofile"
 if $developer_id; then
-  "$sign" "$TEST_APP" --identity auto --profile auto >/dev/null ||
+  "$sign" "$staged_test" --identity auto --profile auto >/dev/null ||
     die "das Test-Bündel liess sich nicht signieren (Profil für $TEST_ID: python3 tool/macos_developer_id.py create-profile $TEST_ID)"
 else
-  "$sign" "$TEST_APP" --allow-ad-hoc >/dev/null || die "das Test-Bündel liess sich nicht signieren"
+  "$sign" "$staged_test" --allow-ad-hoc >/dev/null || die "das Test-Bündel liess sich nicht signieren"
 fi
+
+# Moved in: the old bundle aside, the new one into its place, the old one
+# back if that fails. Aside means beside it, not into the staging folder,
+# which goes when the script ends, and without .app, so nothing offers it
+# as an app. Signing took a while, so whether one of the two was started
+# again meanwhile is asked once more.
+put_in_place() {
+  local staged="$1" target="$2" old="$2.vorher"
+  rm -rf "$old"
+  still_running "$target" &&
+    die "$(basename "$target") wurde inzwischen wieder gestartet. Beende es und starte noch einmal."
+  if [ -e "$target" ]; then
+    mv "$target" "$old" || die "$target liess sich nicht beiseitelegen"
+  fi
+  if ! mv "$staged" "$target"; then
+    [ -e "$old" ] && mv "$old" "$target"
+    die "$target liess sich nicht ersetzen; die bisherige Fassung ist geblieben"
+  fi
+  rm -rf "$old"
+}
+put_in_place "$staged_prod" "$PROD_APP"
+put_in_place "$staged_test" "$TEST_APP"
+rm -rf "$stage"
 
 # Nothing should be left where Spotlight would offer it as a third app,
 # and removing the bundle is only half of that: Launch Services keeps its

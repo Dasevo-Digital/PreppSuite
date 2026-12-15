@@ -237,8 +237,18 @@ der Umgebung: `RELEASE_LINUX_HOST`, `RELEASE_WINDOWS_HOST` (ssh-Namen),
 `RELEASE_DIR` (Upload-Ordner), und für `--publish` `RELEASE_API` und
 `RELEASE_TOKEN`. Den Release-Text schreibt man von Hand als
 `RELEASE-TEXT-v<version>.md` in den Upload-Ordner; `--publish` legt damit
-das Release an und lädt jede Datei hoch, mit Prüfsummenvergleich nach dem
-Hochladen.
+das Release als Entwurf an, lädt genau die Dateien aus `SHA256SUMS.txt` und
+diese selbst hoch, liest jede zurück und vergleicht die Prüfsumme. Erst dann
+wird der Entwurf veröffentlicht (#353). Bricht das Hochladen ab, setzt ein
+neuer Aufruf mit `--publish-only` denselben Entwurf fort; ein schon
+veröffentlichtes Release ändert das Skript nicht.
+
+Das Arbeitsverzeichnis muss im ganzen Repository dem Tag entsprechen, nicht
+nur unter `preppsuite_flutter/`: Die Wurzel-`pubspec.yaml`, `pubspec.lock`,
+`third_party/` und `tool/` gehen ebenso in die Pakete ein. Die Skripte für
+Linux und Windows nimmt `release.sh` aus dem Tag, nicht aus dem
+Arbeitsverzeichnis. Bricht ein Lauf ab, entfernt er die `.app`-Bündel unter
+`build/` trotzdem (#353).
 
 Weil der Release-Text das Ergebnis des Gerätetests nennt, das erst nach dem
 Bauen feststeht, ist der übliche Ablauf dreiteilig: `tool/release.sh

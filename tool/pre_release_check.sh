@@ -10,6 +10,8 @@ APP="$ROOT/preppsuite_flutter"
 "$ROOT/tool/repo_privacy_check.sh"
 bash "$ROOT/tool/repo_privacy_check_test.sh"
 bash "$ROOT/tool/pre_push_hook_test.sh"
+# Publishing and the device check's watchdog (#353), on stand-ins.
+python3 "$ROOT/tool/release_tools_test.py"
 
 if [[ "$(uname -s)" == Darwin ]]; then
   python3 "$ROOT/tool/storage_bridge_check.py"

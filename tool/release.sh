@@ -3,7 +3,10 @@
 #
 #   tool/release.sh 2.4.6             build, test and checksum
 #   tool/release.sh 2.4.6 --publish   … and create the release and upload
-#   tool/release.sh 2.4.6 --publish-only   publish a folder built before
+#   tool/release.sh 2.4.6 --publish-only   publish a folder built before, or
+#                                     finish a publish that stopped: the
+#                                     release stays a draft until every
+#                                     file is up and read back (#353)
 #   tool/release.sh 2.4.6 --resume    pick up a run that stopped while
 #                                     waiting for Linux: the Mac, Android
 #                                     and device-check results in the
@@ -99,38 +102,10 @@ publish_release() {
   [ -f "$out/RELEASE-TEXT-v$version.md" ] || fail "RELEASE-TEXT-v$version.md fehlt"
   [ -n "${RELEASE_API:-}" ] && [ -n "${RELEASE_TOKEN:-}" ] ||
     fail "RELEASE_API und RELEASE_TOKEN setzen"
-  OUT="$out" VERSION="$version" python3 - <<'PY'
-import glob, hashlib, json, os, urllib.parse, urllib.request
-
-api, token = os.environ["RELEASE_API"], os.environ["RELEASE_TOKEN"]
-out, version = os.environ["OUT"], os.environ["VERSION"]
-
-def call(method, url, data=None, kind="application/json", raw=False):
-    request = urllib.request.Request(url, data=data, method=method, headers={
-        "Authorization": "token " + token, "Content-Type": kind,
-        "Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=900) as response:
-        body = response.read()
-        return body if raw else json.loads(body or b"null")
-
-text = open(f"{out}/RELEASE-TEXT-v{version}.md", encoding="utf-8").read()
-release = call("POST", api + "/releases", json.dumps({
-    "tag_name": f"v{version}", "name": f"PreppSuite {version}", "body": text,
-    "draft": False, "prerelease": False}).encode())
-print(release["html_url"])
-files = sorted(glob.glob(f"{out}/PreppSuite-{version}-*"))
-files += [f"{out}/GERAETETEST-v{version}.txt", f"{out}/SHA256SUMS.txt"]
-for path in files:
-    data = open(path, "rb").read()
-    name = os.path.basename(path)
-    asset = call("POST", f"{api}/releases/{release['id']}/assets?name="
-                 + urllib.parse.quote(name), data, "application/octet-stream")
-    back = call("GET", asset["browser_download_url"], raw=True)
-    same = hashlib.sha256(back).digest() == hashlib.sha256(data).digest()
-    print(" ", name, "ok" if same else "ABWEICHUNG")
-    if not same:
-        raise SystemExit(1)
-PY
+  # A draft first, released once every file listed in SHA256SUMS.txt is
+  # read back intact; a stopped run is continued by --publish-only (#353).
+  python3 "$ROOT/tool/release_publish.py" "$out" "$version" ||
+    fail "Veröffentlichen abgebrochen; der Entwurf bleibt, --publish-only setzt ihn fort"
   step "Veröffentlicht"
 }
 
@@ -149,8 +124,20 @@ git rev-parse -q --verify "refs/tags/$tag" >/dev/null || fail "Tag $tag fehlt"
 if ! $resume; then
   [ "$(git rev-parse HEAD)" = "$(git rev-list -n 1 "$tag")" ] ||
     fail "HEAD ist nicht $tag – erst auschecken"
-  [ -z "$(git status --porcelain -- preppsuite_flutter)" ] ||
+  # The whole repository, not only the app (#353): the root pubspec.yaml
+  # carries the dependency overrides, pubspec.lock the resolved versions,
+  # third_party/ the patched plugins and tool/ the scripts that build --
+  # the Mac and Android packages from this working tree, Linux and Windows
+  # from the tag. A change in any of them shipped different sources under
+  # one tag. Tracked files count everywhere; untracked ones where a build
+  # picks them up, so a local folder at the root stops nothing. A
+  # pubspec_overrides.yaml is ignored by git but read by pub.
+  [ -z "$(git status --porcelain --untracked-files=no)" ] &&
+    [ -z "$(git status --porcelain -- preppsuite_flutter third_party tool pubspec.yaml pubspec.lock)" ] ||
     fail "Arbeitsverzeichnis nicht sauber"
+  for overrides in pubspec_overrides.yaml preppsuite_flutter/pubspec_overrides.yaml; do
+    [ ! -e "$overrides" ] || fail "$overrides liegt im Arbeitsverzeichnis"
+  done
 fi
 line="$(git show "$tag:preppsuite_flutter/pubspec.yaml" | sed -n 's/^version:[[:space:]]*//p' | head -1)"
 [ "${line%%+*}" = "$version" ] || fail "pubspec.yaml sagt $line, nicht $version"
@@ -176,6 +163,11 @@ fi
 mkdir -p "$out"
 archive="$log/src-$version.tar.gz"
 git archive --format=tar.gz --prefix=src/ -o "$archive" "$tag"
+# The scripts the two machines run come from the tag as well, like the
+# sources they build (#353): a --resume after HEAD moved on, or a script
+# changed and not committed, sent one that the tag never had.
+git show "$tag:tool/linux_release.sh" > "$log/linux_release.sh"
+git show "$tag:tool/windows_build.ps1" > "$log/windows_build.ps1"
 
 remote_linux="preppsuite-release/$version"
 
@@ -185,7 +177,7 @@ start_linux() {
   step "Linux auf $linux starten"
   ssh "$linux" "rm -rf ~/$remote_linux && mkdir -p ~/$remote_linux"
   scp -q "$archive" "$linux:$remote_linux/src.tar.gz"
-  scp -q "$ROOT/tool/linux_release.sh" "$linux:$remote_linux/linux_release.sh"
+  scp -q "$log/linux_release.sh" "$linux:$remote_linux/linux_release.sh"
   ssh "$linux" "cd ~/$remote_linux && tar xzf src.tar.gz && \
     (nohup bash linux_release.sh \$HOME/$remote_linux $version $build \
      > build.log 2>&1 < /dev/null &)"
@@ -248,6 +240,15 @@ fi
 # --- macOS ----------------------------------------------------------------
 step "macOS"
 app="$APP_DIR/build/macos/Build/Products/Release/PreppSuite.app"
+# Whatever stops the run from here on, no bundle is left under build/
+# (#353): the Mac build carries the production identifier, Spotlight
+# finds it, and it opens the real household. The end of a run that went
+# through removes them below as well.
+remove_bundles() {
+  find "$APP_DIR/build" \( -name '*.app' -o -name '*.appex' \) -prune \
+    -exec rm -rf {} + 2>/dev/null || true
+}
+trap remove_bundles EXIT
 # The translator library first: the Xcode build only copies it, and skips
 # it with a warning when it is missing. Incremental, so a run with nothing
 # changed takes a second.
@@ -313,7 +314,7 @@ grep -E "Ergebnis|Stand|Tests:" "$log/device.log" || true
 grep -qE '^Ergebnis:[[:space:]]+BESTANDEN$' "$log/device.log" ||
   fail "Gerätetest nicht bestanden"
 # Bundles under build/ show up in Spotlight and can open the real data.
-find "$APP_DIR/build" \( -name '*.app' -o -name '*.appex' \) -prune -exec rm -rf {} +
+remove_bundles
 fi
 
 if ! $skip_remote; then
@@ -374,7 +375,7 @@ ssh "$windows" "cmd /c \"cd /d $winback && tar -xzf src.tar.gz && \
   mkdir src\\preppsuite_flutter\\native\\translate\\build\""
 scp -q "$log/preppsuite_translate.dll" \
   "$windows:$win/src/preppsuite_flutter/native/translate/build/preppsuite_translate.dll"
-scp -q "$ROOT/tool/windows_build.ps1" "$windows:$win/windows_build.ps1"
+scp -q "$log/windows_build.ps1" "$windows:$win/windows_build.ps1"
 ssh "$windows" "powershell -NoProfile -ExecutionPolicy Bypass -File \
   $winback\\windows_build.ps1 -Work $winback -Version $version \
   -BuildNumber $build" > "$log/windows.log" 2>&1 ||
