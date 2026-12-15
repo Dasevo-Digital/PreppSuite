@@ -13,6 +13,16 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Übergabe zwischen Geräten
+
+- Konnte das zeigende Gerät eine Übergabe nicht abschließen, etwa wegen
+  eines alten Vorratseintrags mit ungültiger Zahl, übernahm es zuerst die
+  Daten des anderen Geräts, zeigte selbst nichts an, und das filmende Gerät
+  meldete „Die Bilder passen nicht zusammen“, bei jedem Versuch wieder.
+  Jetzt übernimmt es in diesem Fall nichts, nennt auf seinem Bildschirm den
+  Eintrag, der korrigiert werden muss, und das andere Gerät sagt, dass der
+  Grund dort steht (#352).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

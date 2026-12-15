@@ -2215,6 +2215,16 @@
   "foodWithoutMeasureTitle": "No se cuenta: una unidad sin medida",
   "foodWithoutMeasureBody": "{count, plural, =1{Un alimento se cuenta} other{{count} alimentos se cuentan}} en una unidad a la que no se puede aplicar ninguna etiqueta: una lata, un tarro. {count, plural, =1{No cuenta} other{No cuentan}} en la calculadora de provisiones hasta que la unidad sea g, kg, ml o l.",
   "transferInterrupted": "Se estableció la conexión pero la transferencia no terminó. Mantén los dos dispositivos despiertos e inténtalo de nuevo; con muchas fotos tarda un poco.",
+  "transferHostFailed": "El otro dispositivo no pudo completar la transferencia. Su pantalla indica el motivo.",
+  "transferHandoverBroken": "No se pudo leer la transferencia. Vuelve a abrir el código en el otro dispositivo y grábalo de nuevo.",
+  "transferHandoverFailedHere": "Transferencia no completada. {reason}",
+  "@transferHandoverFailedHere": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "transferLastSeen": "Última lectura: imagen {frame}",
   "transferLastSeenMixed": "Última lectura: imagen {frame} · {discarded} imágenes eran de otra transferencia",
   "operationsTitle": "Situación ahora",

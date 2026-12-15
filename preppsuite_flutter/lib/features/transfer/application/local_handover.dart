@@ -12,6 +12,7 @@ import '../../sharing/application/carried_settings.dart';
 import '../../sharing/application/folder_crypto.dart';
 import '../../sharing/application/snapshot_exchange.dart';
 import '../../sharing/application/settings_sync_store.dart';
+import '../../inventory/application/inventory_numbers.dart';
 import 'handover_payload.dart';
 import 'handover_photos.dart';
 
@@ -150,6 +151,12 @@ enum LocalHandoverFailure {
   /// Refused before decoding or authentication.
   tooLarge,
 
+  /// The other device took the request and could not finish it on its
+  /// side (#352): a row of its own that cannot travel, or its database
+  /// failing. It says why on its own screen; here there is nothing to
+  /// correct, and neither the network nor the pictures are to blame.
+  hostFailed,
+
   /// The other device answered and the exchange then did not finish.
   ///
   /// Kept apart from [unreachable] because the two send somebody to look
@@ -181,9 +188,20 @@ class LocalHandoverHost {
   static const _drainSlackBytes = 64 * 1024;
 
   final _done = StreamController<LocalHandoverResult>.broadcast();
+  final _failed = StreamController<Object>.broadcast();
 
   /// Fires once for each guest that completes a handover.
   Stream<LocalHandoverResult> get handovers => _done.stream;
+
+  /// Fires with the cause when a guest that held the key could not be
+  /// served (#352).
+  ///
+  /// The host used to answer 500 and show nothing: the guest read "the
+  /// pictures do not fit together", the host kept waiting, and every
+  /// attempt ended the same way. The cause is here, on the device where
+  /// it can be corrected. Requests without the key are not reported --
+  /// anybody on the network could fill the screen with them.
+  Stream<Object> get failures => _failed.stream;
 
   /// Opens a socket and starts listening.
   ///
@@ -269,6 +287,7 @@ class LocalHandoverHost {
     required String householdId,
     required CarriedHousehold offering,
   }) async {
+    var authenticated = false;
     try {
       if (request.method == 'GET' && request.uri.path == '/photos') {
         await _answerPhotoNames(request, db: db, householdId: householdId);
@@ -288,11 +307,52 @@ class LocalHandoverHost {
         return;
       }
 
+      authenticated = true;
+
       final incoming = read.payload;
       if (incoming == null || incoming.snapshot.householdId != householdId) {
         await _finishError(request, HttpStatus.conflict);
         return;
       }
+
+      // Answer with ours, so both sides end up agreeing rather than one
+      // being copied onto the other.
+      //
+      // Read **before** the guest's rows are applied (#352). Read after,
+      // a row of this household holding a number that cannot travel
+      // failed the answer once the guest's rows were already in: half a
+      // handover, a 500, and the same again on every attempt. Now such a
+      // row turns the guest away before anything is taken, and this
+      // screen names it. The guest has its own rows already, so leaving
+      // them out of the answer changes nothing for it.
+      final HandoverPayload answer;
+      final int sent;
+      try {
+        final ours = await readHouseholdSnapshot(
+          db,
+          deviceId: deviceId,
+          householdId: householdId,
+          settings: await readSyncedSettings(),
+        );
+        sent = ours.rowCount;
+        answer = HandoverPayload(
+          snapshot: ours,
+          household: offering,
+          // Only what the other side said it was missing.
+          photos: await readHouseholdPhotos(
+            db,
+            householdId: householdId,
+            skip: incoming.knownPhotos,
+          ),
+        );
+      } on InvalidInventoryNumbers catch (error) {
+        _report(error);
+        await _finishError(request, HttpStatus.unprocessableEntity);
+        return;
+      }
+      // With its length, so the guest can give a large answer the time
+      // its size needs rather than the time its own request needed (#288).
+      final body = utf8.encode(await answer.seal(invitation.key));
 
       final received = await applyHouseholdSnapshot(db, incoming.snapshot);
       await applySyncedSettings(incoming.snapshot.settings);
@@ -304,27 +364,6 @@ class LocalHandoverHost {
         photos: incoming.photos,
       );
 
-      // Answer with ours, so both sides end up agreeing rather than one
-      // being copied onto the other.
-      final ours = await readHouseholdSnapshot(
-        db,
-        deviceId: deviceId,
-        householdId: householdId,
-        settings: await readSyncedSettings(),
-      );
-      final answer = HandoverPayload(
-        snapshot: ours,
-        household: offering,
-        // Only what the other side said it was missing.
-        photos: await readHouseholdPhotos(
-          db,
-          householdId: householdId,
-          skip: incoming.knownPhotos,
-        ),
-      );
-      // With its length, so the guest can give a large answer the time
-      // its size needs rather than the time its own request needed (#288).
-      final body = utf8.encode(await answer.seal(invitation.key));
       request.response
         ..statusCode = HttpStatus.ok
         ..headers.contentType = ContentType.text
@@ -335,18 +374,23 @@ class LocalHandoverHost {
       if (!_stopping) {
         _done.add((
           received: received,
-          sent: ours.rowCount,
+          sent: sent,
           photos: tookPhotos,
           household: const CarriedHousehold(),
         ));
       }
     } on _HandoverTooLarge {
       await _finishError(request, HttpStatus.requestEntityTooLarge);
-    } on Object {
+    } on Object catch (error) {
       // One bad request must not take the socket down: the person is
       // still standing there with the other device.
+      if (authenticated) _report(error);
       await _finishError(request, HttpStatus.internalServerError);
     }
+  }
+
+  void _report(Object error) {
+    if (!_stopping && !_failed.isClosed) _failed.add(error);
   }
 
   /// The names of the pictures this device holds, sealed like everything
@@ -437,6 +481,7 @@ class LocalHandoverHost {
     await _server.close(force: true);
     await Future.wait(_active.toList());
     await _done.close();
+    await _failed.close();
   }
 }
 
@@ -573,6 +618,17 @@ Future<LocalHandoverResult> joinLocalHandover({
           // A busy or timed-out host says nothing about the payload's
           // readability. Try another address, then offer a retry.
           continue;
+        }
+        // Each said what it is (#352). The host refusing the size went
+        // to "unreadable", and the host failing on its own side read as
+        // "the pictures do not fit together" for a handover that had no
+        // pictures, while the host showed nothing at all.
+        if (response.statusCode == HttpStatus.requestEntityTooLarge) {
+          throw const LocalHandoverException(LocalHandoverFailure.tooLarge);
+        }
+        if (response.statusCode == HttpStatus.unprocessableEntity ||
+            response.statusCode == HttpStatus.internalServerError) {
+          throw const LocalHandoverException(LocalHandoverFailure.hostFailed);
         }
         if (response.statusCode != HttpStatus.ok) {
           throw const LocalHandoverException(LocalHandoverFailure.unreadable);

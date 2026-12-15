@@ -8075,6 +8075,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The connection was made but the transfer did not finish. Keep both devices awake and try again — with a lot of photos it takes a moment.';
 
   @override
+  String get transferHostFailed =>
+      'The other device could not finish the handover. Its screen says why.';
+
+  @override
+  String get transferHandoverBroken =>
+      'The handover could not be read. Open the code on the other device again and film it once more.';
+
+  @override
+  String transferHandoverFailedHere(String reason) {
+    return 'Handover not completed. $reason';
+  }
+
+  @override
   String transferLastSeen(int frame) {
     return 'Last read: frame $frame';
   }

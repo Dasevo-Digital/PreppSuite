@@ -13249,6 +13249,24 @@ abstract class AppLocalizations {
   /// **'The connection was made but the transfer did not finish. Keep both devices awake and try again — with a lot of photos it takes a moment.'**
   String get transferInterrupted;
 
+  /// No description provided for @transferHostFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The other device could not finish the handover. Its screen says why.'**
+  String get transferHostFailed;
+
+  /// No description provided for @transferHandoverBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The handover could not be read. Open the code on the other device again and film it once more.'**
+  String get transferHandoverBroken;
+
+  /// No description provided for @transferHandoverFailedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover not completed. {reason}'**
+  String transferHandoverFailedHere(String reason);
+
   /// No description provided for @transferLastSeen.
   ///
   /// In en, this message translates to:

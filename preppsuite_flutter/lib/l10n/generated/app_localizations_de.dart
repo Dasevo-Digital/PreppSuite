@@ -8112,6 +8112,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Verbindung stand, die Übertragung ist aber nicht fertig geworden. Beide Geräte wach lassen und noch einmal versuchen – bei vielen Fotos dauert es etwas.';
 
   @override
+  String get transferHostFailed =>
+      'Das andere Gerät konnte die Übergabe nicht abschließen. Auf seinem Bildschirm steht, woran es lag.';
+
+  @override
+  String get transferHandoverBroken =>
+      'Die Übergabe ließ sich nicht lesen. Am anderen Gerät den Code neu öffnen und noch einmal abfilmen.';
+
+  @override
+  String transferHandoverFailedHere(String reason) {
+    return 'Übergabe nicht abgeschlossen. $reason';
+  }
+
+  @override
   String transferLastSeen(int frame) {
     return 'Zuletzt gelesen: Bild $frame';
   }

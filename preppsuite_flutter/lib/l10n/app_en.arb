@@ -4676,6 +4676,16 @@
     }
   },
   "transferInterrupted": "The connection was made but the transfer did not finish. Keep both devices awake and try again — with a lot of photos it takes a moment.",
+  "transferHostFailed": "The other device could not finish the handover. Its screen says why.",
+  "transferHandoverBroken": "The handover could not be read. Open the code on the other device again and film it once more.",
+  "transferHandoverFailedHere": "Handover not completed. {reason}",
+  "@transferHandoverFailedHere": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "transferLastSeen": "Last read: frame {frame}",
   "@transferLastSeen": {
     "placeholders": {

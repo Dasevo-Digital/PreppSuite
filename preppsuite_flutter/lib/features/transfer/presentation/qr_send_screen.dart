@@ -60,7 +60,12 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
   var _overNetwork = true;
   var _networkTried = false;
   String? _handoverResult;
+
+  /// Whether [_handoverResult] says what went wrong rather than what
+  /// arrived (#352).
+  var _handoverFailed = false;
   StreamSubscription<LocalHandoverResult>? _watching;
+  StreamSubscription<Object>? _watchingFailures;
   LocalTransferBroadcaster? _broadcaster;
 
   /// How long one frame stays up.
@@ -100,6 +105,7 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
   void dispose() {
     _timer?.cancel();
     unawaited(_watching?.cancel());
+    unawaited(_watchingFailures?.cancel());
     _broadcaster?.dispose();
     // Fire and forget: the socket is going away with the screen and
     // nothing is waiting on the answer.
@@ -126,7 +132,22 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
       _watching = host.handovers.listen((result) {
         if (!mounted) return;
         final l10n = AppLocalizations.of(context)!;
-        setState(() => _handoverResult = handoverResultText(l10n, result));
+        setState(() {
+          _handoverFailed = false;
+          _handoverResult = handoverResultText(l10n, result);
+        });
+      });
+      // What failed here, said here (#352). The guest only learns that
+      // this side could not finish; a row to correct is on this device.
+      _watchingFailures = host.failures.listen((error) {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context)!;
+        setState(() {
+          _handoverFailed = true;
+          _handoverResult = l10n.transferHandoverFailedHere(
+            describeError(l10n, error),
+          );
+        });
       });
       final broadcaster = await LocalTransferBroadcaster.start();
       if (!mounted) {
@@ -147,6 +168,8 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
       if (started != null && !identical(started, _host)) {
         await _watching?.cancel();
         _watching = null;
+        await _watchingFailures?.cancel();
+        _watchingFailures = null;
         unawaited(started.stop());
       }
       if (!mounted) return;
@@ -214,6 +237,7 @@ class _QrSendScreenState extends ConsumerState<QrSendScreen> {
           host: host,
           l10n: l10n,
           result: _handoverResult,
+          failed: _handoverFailed,
           onUseChain: () => setState(() => _overNetwork = false),
         ),
         _ => _Chain(
@@ -239,12 +263,14 @@ class _OverNetwork extends StatelessWidget {
     required this.host,
     required this.l10n,
     required this.result,
+    required this.failed,
     required this.onUseChain,
   });
 
   final LocalHandoverHost host;
   final AppLocalizations l10n;
   final String? result;
+  final bool failed;
   final VoidCallback onUseChain;
 
   @override
@@ -282,7 +308,9 @@ class _OverNetwork extends StatelessWidget {
                 done,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.primary,
+                  color: failed
+                      ? theme.colorScheme.error
+                      : theme.colorScheme.primary,
                 ),
               )
             else

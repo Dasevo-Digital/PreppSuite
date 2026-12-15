@@ -3454,6 +3454,16 @@
     }
   },
   "transferInterrupted": "Die Verbindung stand, die Übertragung ist aber nicht fertig geworden. Beide Geräte wach lassen und noch einmal versuchen – bei vielen Fotos dauert es etwas.",
+  "transferHostFailed": "Das andere Gerät konnte die Übergabe nicht abschließen. Auf seinem Bildschirm steht, woran es lag.",
+  "transferHandoverBroken": "Die Übergabe ließ sich nicht lesen. Am anderen Gerät den Code neu öffnen und noch einmal abfilmen.",
+  "transferHandoverFailedHere": "Übergabe nicht abgeschlossen. {reason}",
+  "@transferHandoverFailedHere": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "transferLastSeen": "Zuletzt gelesen: Bild {frame}",
   "@transferLastSeen": {
     "placeholders": {

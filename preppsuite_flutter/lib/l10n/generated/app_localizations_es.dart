@@ -8133,6 +8133,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se estableció la conexión pero la transferencia no terminó. Mantén los dos dispositivos despiertos e inténtalo de nuevo; con muchas fotos tarda un poco.';
 
   @override
+  String get transferHostFailed =>
+      'El otro dispositivo no pudo completar la transferencia. Su pantalla indica el motivo.';
+
+  @override
+  String get transferHandoverBroken =>
+      'No se pudo leer la transferencia. Vuelve a abrir el código en el otro dispositivo y grábalo de nuevo.';
+
+  @override
+  String transferHandoverFailedHere(String reason) {
+    return 'Transferencia no completada. $reason';
+  }
+
+  @override
   String transferLastSeen(int frame) {
     return 'Última lectura: imagen $frame';
   }

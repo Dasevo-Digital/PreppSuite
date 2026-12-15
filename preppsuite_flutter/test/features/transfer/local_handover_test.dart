@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:preppsuite_flutter/features/sharing/application/carried_settings.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
 import 'package:preppsuite_flutter/features/sharing/application/settings_sync_store.dart';
+import 'package:preppsuite_flutter/features/sharing/application/snapshot_exchange.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
 import 'package:preppsuite_flutter/features/transfer/application/handover_payload.dart';
 import 'package:preppsuite_flutter/features/transfer/application/handover_photos.dart';
@@ -376,6 +377,112 @@ void main() {
 
     expect(response.statusCode, HttpStatus.requestEntityTooLarge);
     await response.drain();
+  });
+
+  group('a host that cannot finish (#352)', () {
+    test('turns the guest away before taking anything, and says why', () async {
+      final a = open();
+      final b = open();
+      // A row from an older version holding a number nothing may send.
+      await putItem(
+        a,
+        id: 'item-a',
+        name: 'Reis',
+        quantity: -2,
+        updatedAt: DateTime.utc(2026, 9, 13, 10),
+      );
+      await putItem(
+        b,
+        id: 'item-b',
+        name: 'Linsen',
+        quantity: 3,
+        updatedAt: DateTime.utc(2026, 9, 13, 11),
+      );
+
+      final host = await hostOn(a);
+      final failure = host.failures.first;
+
+      await expectLater(
+        joinLocalHandover(
+          db: b,
+          deviceId: 'device-b',
+          householdId: householdId,
+          invitation: host.invitation,
+        ),
+        throwsA(
+          isA<LocalHandoverException>().having(
+            (error) => error.reason,
+            'reason',
+            LocalHandoverFailure.hostFailed,
+          ),
+        ),
+      );
+      expect(
+        await failure,
+        isA<InventoryNeedsCorrection>().having(
+          (error) => error.names,
+          'names',
+          ['Reis'],
+        ),
+      );
+      expect(
+        [
+          for (final item in await a.inventoryItemsForSync(householdId))
+            item.name,
+        ],
+        ['Reis'],
+        reason: 'nothing of the guest was taken for a handover that failed',
+      );
+    });
+
+    test('a refused size is reported as one, not as unreadable', () async {
+      final host = await hostOn(open(), maxRequestBytes: 100);
+      final guest = open();
+      await putItem(
+        guest,
+        id: 'item-b',
+        name: 'Linsen',
+        quantity: 3,
+        updatedAt: DateTime.utc(2026, 9, 13, 11),
+      );
+
+      await expectLater(
+        joinLocalHandover(
+          db: guest,
+          deviceId: 'device-b',
+          householdId: householdId,
+          invitation: host.invitation,
+        ),
+        throwsA(
+          isA<LocalHandoverException>().having(
+            (error) => error.reason,
+            'reason',
+            LocalHandoverFailure.tooLarge,
+          ),
+        ),
+      );
+    });
+
+    test('a stranger without the key is not reported', () async {
+      final host = await hostOn(open());
+      final reported = <Object>[];
+      final listening = host.failures.listen(reported.add);
+      addTearDown(listening.cancel);
+
+      final client = HttpClient();
+      addTearDown(client.close);
+      final request = await client.post(
+        '127.0.0.1',
+        host.invitation.port,
+        '/handover',
+      );
+      request.write('not sealed');
+      final response = await request.close();
+      await response.drain<void>();
+
+      expect(response.statusCode, HttpStatus.forbidden);
+      expect(reported, isEmpty);
+    });
   });
 
   test('the later edit wins, whichever device made it', () async {

@@ -268,8 +268,12 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
         _result = switch (error.reason) {
           LocalHandoverFailure.otherHousehold => l10n.transferWrongHousehold,
           LocalHandoverFailure.unreachable => l10n.transferUnreachable,
-          LocalHandoverFailure.unreadable => l10n.transferBroken,
+          // Not "the pictures do not fit together" (#352): there were no
+          // pictures on this road.
+          LocalHandoverFailure.unreadable => l10n.transferHandoverBroken,
           LocalHandoverFailure.tooLarge => l10n.errorInputLimit,
+          // The cause is on the other device, and it says so there.
+          LocalHandoverFailure.hostFailed => l10n.transferHostFailed,
           // Not the same sentence as unreachable on purpose: that one
           // sends somebody to look at their wifi, and here the wifi is
           // demonstrably fine.
@@ -279,7 +283,7 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
     } on InvalidInventoryNumbers catch (error) {
       _fail(describeError(l10n, error));
     } on Object {
-      _fail(l10n.transferBroken);
+      _fail(l10n.transferHandoverBroken);
     }
   }
 
