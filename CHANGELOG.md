@@ -88,6 +88,11 @@ stehen bei den Releases auf GitHub.
 - Ein im Formular entfernter Strichcode bleibt jetzt entfernt. Bisher stand
   er nach dem Speichern wieder am Artikel, und „Per Scan abbuchen“ bot nach
   einem Fehlscan weiter den falschen Artikel an (#473).
+- Wer im Abbuchen-Dialog den vorgeschlagenen Rest in Packungen bestätigt,
+  bucht jetzt genau den Rest ab. Bisher lehnte der Dialog seinen eigenen,
+  aufgerundeten Vorschlag als mehr als den Bestand ab (etwa „0,703“ Glas bei
+  260 g), oder ein abgerundeter Vorschlag ließ einen Krümel stehen, für den
+  weiter Ablauf-Erinnerungen kamen (#472).
 
 ## 3.0.9 – 2026-12-08
 

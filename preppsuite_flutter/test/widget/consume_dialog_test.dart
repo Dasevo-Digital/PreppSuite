@@ -192,19 +192,20 @@ void main() {
   /// on an item in grams took one gram off a kilo and the calorie total
   /// barely moved. Whatever is typed, the caller gets the item's unit.
   group('with a package', () {
-    InventoryItem jars({double quantity = 1110}) => InventoryItem(
-      clientId: 'beans',
-      householdId: 'h',
-      name: 'Bohnen',
-      category: 'food',
-      quantity: quantity,
-      unit: 'g',
-      storageLocation: 'Keller',
-      packageName: 'Glas',
-      packageSize: 370,
-      updatedAt: DateTime.utc(2026),
-      dirty: false,
-    );
+    InventoryItem jars({double quantity = 1110, double size = 370}) =>
+        InventoryItem(
+          clientId: 'beans',
+          householdId: 'h',
+          name: 'Bohnen',
+          category: 'food',
+          quantity: quantity,
+          unit: 'g',
+          storageLocation: 'Keller',
+          packageName: 'Glas',
+          packageSize: size,
+          updatedAt: DateTime.utc(2026),
+          dirty: false,
+        );
 
     String fieldText(WidgetTester tester) =>
         tester.widget<TextField>(find.byType(TextField)).controller!.text;
@@ -239,6 +240,49 @@ void main() {
       final result = await openDialog(tester, jars(quantity: 185));
 
       expect(fieldText(tester), '0,5');
+      await confirm(tester);
+      expect(result.value, 185);
+    });
+
+    // 260 g are 0.7027 jars of 370 g, written "0,703": 260.11 g, more
+    // than there is. The suggestion is the rest of the stock (#472).
+    testWidgets('the rest suggested rounded up is accepted as the rest', (
+      tester,
+    ) async {
+      final result = await openDialog(tester, jars(quantity: 260));
+
+      expect(fieldText(tester), '0,703');
+      expect(find.text('Das sind 260 g.'), findsOneWidget);
+      await confirm(tester);
+      expect(result.value, 260);
+    });
+
+    // 100 g of a 300-g pack is "0,333": 99.9 g, which left a crumb that
+    // kept the row from counting as used up (#472).
+    testWidgets('the rest suggested rounded down leaves no crumb', (
+      tester,
+    ) async {
+      final result = await openDialog(tester, jars(quantity: 100, size: 300));
+
+      expect(fieldText(tester), '0,333');
+      await confirm(tester);
+      expect(result.value, 100);
+    });
+
+    testWidgets('switching the rest to grams shows the stock', (tester) async {
+      await openDialog(tester, jars(quantity: 260));
+
+      await tester.tap(find.text('g').first);
+      await tester.pumpAndSettle();
+      expect(fieldText(tester), '260');
+    });
+
+    testWidgets('less than the rest in jars is still taken as typed', (
+      tester,
+    ) async {
+      final result = await openDialog(tester, jars(quantity: 260));
+
+      await tester.enterText(find.byType(TextField), '0,5');
       await confirm(tester);
       expect(result.value, 185);
     });

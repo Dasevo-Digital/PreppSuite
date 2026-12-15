@@ -5198,6 +5198,15 @@ Produkt-ID: null heißt dort „entfernt“, nicht „wie gespeichert“ (#473).
 Sonst kam ein im Formular gelöschter Fehlscan beim Speichern zurück, und
 „Per Scan abbuchen“ fand weiter den falschen Artikel.
 
+**Der Rest in Packungen ist der Rest** (#472). Der Abbuchen-Dialog
+schreibt Packungen mit drei Stellen, also auch seinen Vorschlag für den
+Rest: 260 g in Gläsern à 370 g sind „0,703“, zurückgelesen 260,11 g, und
+das lehnte er als mehr als den Bestand ab; abgerundet („0,333“ von 100 g
+in 300-g-Packungen) blieb ein Krümel, der die Zeile nicht aufgebraucht
+sein ließ. Eine Menge, die höchstens eine halbe letzte Stelle einer
+Packung (`size * 5e-4`) vom Bestand abweicht, ist der Bestand; der
+Wechsel auf die Einheit zeigt dann ihn.
+
 **Die Akku-Prüfung des Haushalts ist am Ortstag fällig** (#403).
 `ChargeCheck.dueAt` baute das Datum aus den UTC-Feldern, und eine Prüfung um
 00:30 MEZ war einen Tag zu früh fällig. Gerechnet wird jetzt von

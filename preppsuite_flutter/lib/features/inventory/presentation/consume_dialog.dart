@@ -82,26 +82,48 @@ class _ConsumeDialogState extends State<ConsumeDialog> {
   /// threw (#403).
   double? get _typed => readNonNegativeNumber(_controller.text);
 
-  /// What the field comes to in the item's unit, or null.
+  /// How far from the stock an amount may land and still mean all of it,
+  /// in the item's unit.
+  ///
+  /// In packages the field holds three places, so what is left is
+  /// written rounded: 260 g in jars of 370 g is "0,703", which is
+  /// 260.11 g and was refused as more than the stock -- the dialog's own
+  /// suggestion. Rounded down, 100 g in packs of 300 g is "0,333", and
+  /// the 0.1 g it left behind kept the row from counting as used up, so
+  /// its expiry reminders went on (#472). Half the last place of a
+  /// package is what rounding can account for. In the unit it is a hair,
+  /// so that three jars of 370 g against 1110 g are not refused over the
+  /// last bit of a floating-point product.
+  double get _slack {
+    final package = _package;
+    return (_inPackages && package != null ? package.size * 5e-4 : 0) + 1e-6;
+  }
+
+  /// What the field comes to in the item's unit, or null; the whole stock
+  /// when it is that, give or take [_slack].
   double? get _amount {
     final typed = _typed;
     if (typed == null) return null;
     final package = _package;
-    return _inPackages && package != null ? package.toUnits(typed) : typed;
+    final amount = _inPackages && package != null
+        ? package.toUnits(typed)
+        : typed;
+    return (amount - _quantity).abs() <= _slack ? _quantity : amount;
   }
 
   void _switchTo(bool inPackages) {
     final package = _package;
     if (package == null || inPackages == _inPackages) return;
     // Carries what was typed across, so switching to grams to check
-    // shows the same amount rather than a different one.
-    final typed = _typed;
+    // shows the same amount rather than a different one -- and the rest
+    // of the stock as the stock, not as its rounded package count (#472).
+    final amount = _amount;
     setState(() {
       _inPackages = inPackages;
       _error = null;
-      if (typed != null) {
+      if (amount != null) {
         _controller.text = _format(
-          inPackages ? package.toPackages(typed) : package.toUnits(typed),
+          inPackages ? package.toPackages(amount) : amount,
         );
       }
     });
@@ -109,16 +131,14 @@ class _ConsumeDialogState extends State<ConsumeDialog> {
 
   void _submit() {
     final amount = _amount;
-    // A hair of tolerance: three jars of 370 g against a stock of 1110 g
-    // must not be refused over the last bit of a floating-point product.
     if (amount == null ||
         !amount.isFinite ||
         amount <= 0 ||
-        amount > _quantity + 1e-6) {
+        amount > _quantity) {
       setState(() => _error = widget.l10n.consumeInvalidAmount);
       return;
     }
-    Navigator.of(context).pop(amount > _quantity ? _quantity : amount);
+    Navigator.of(context).pop(amount);
   }
 
   @override
