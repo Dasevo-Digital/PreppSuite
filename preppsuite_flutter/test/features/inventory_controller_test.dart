@@ -791,6 +791,37 @@ void main() {
     });
   });
 
+  test('a barcode taken off in the form is gone (#473)', () async {
+    await controller.addItem(
+      name: 'Nudeln',
+      category: InventoryItemCategory.food,
+      quantity: 500,
+      unit: 'g',
+      storageLocation: 'Keller',
+      barcode: '4000000000000',
+      offProductId: '4000000000000',
+    );
+    final item = await storedItem();
+    expect(item.barcode, '4000000000000');
+
+    await controller.updateItem(
+      item,
+      name: item.name,
+      category: InventoryItemCategory.food,
+      quantity: item.quantity,
+      unit: item.unit,
+      storageLocation: item.storageLocation,
+    );
+
+    final edited = await storedItem();
+    expect(edited.barcode, isNull);
+    expect(edited.offProductId, isNull);
+    expect(
+      await db.findInventoryItemByBarcode(householdId, '4000000000000'),
+      isNull,
+    );
+  });
+
   /// Guards a bug that silently lost every edit to an already-synced row:
   /// `dirty` defaults to true only on INSERT, and `insertOnConflictUpdate`
   /// leaves out any column the companion does not set — so an update wrote

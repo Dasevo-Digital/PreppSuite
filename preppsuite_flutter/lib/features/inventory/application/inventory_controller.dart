@@ -216,6 +216,9 @@ class InventoryController {
     DateTime? expirationDate,
     double? minQuantity,
     String? notes,
+
+    /// The code and product the row is found by when scanning; null
+    /// clears them, like every other field here (#473).
     String? barcode,
     String? offProductId,
 
@@ -279,8 +282,12 @@ class InventoryController {
         householdId: existing.householdId,
         name: name,
         category: category.name,
-        barcode: Value(barcode ?? existing.barcode),
-        offProductId: Value(offProductId ?? existing.offProductId),
+        // What the form holds, null included: the form passes its whole
+        // state, and a code taken off there (a wrong scan) fell back to
+        // the stored one, so scanning to book out still found this row
+        // (#473).
+        barcode: Value(barcode),
+        offProductId: Value(offProductId),
         quantity: quantity,
         unit: unit,
         storageLocation: storageLocation,

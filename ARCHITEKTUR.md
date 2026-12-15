@@ -5193,7 +5193,10 @@ inzwischen abgeglichene Änderung, und nach „Rückgängig“ war die fremde
 (`_stored`), wie `bookPurchases` und `restoreItem`; die übergebene Zeile
 nennt nur die Kennung. `countInMeasure` lässt eine Zeile in Ruhe, die nicht
 mehr in der gefragten Packung zählt, sonst nähme es Gramm mal Dosengröße.
-Nur `updateItem` schreibt, was das Formular zeigt.
+Nur `updateItem` schreibt, was das Formular zeigt -- auch Strichcode und
+Produkt-ID: null heißt dort „entfernt“, nicht „wie gespeichert“ (#473).
+Sonst kam ein im Formular gelöschter Fehlscan beim Speichern zurück, und
+„Per Scan abbuchen“ fand weiter den falschen Artikel.
 
 **Die Akku-Prüfung des Haushalts ist am Ortstag fällig** (#403).
 `ChargeCheck.dueAt` baute das Datum aus den UTC-Feldern, und eine Prüfung um
