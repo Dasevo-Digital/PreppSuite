@@ -1366,7 +1366,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCategoryAboutBody =>
-      'Versions, licences, error log and supporting the app';
+      'Versions, licences, error log, privacy and supporting the app';
+
+  @override
+  String get settingsCategoryAboutBodyStore =>
+      'Versions, licences, error log and privacy';
 
   @override
   String get themeSystemOption => 'System';

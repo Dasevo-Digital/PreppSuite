@@ -154,7 +154,7 @@ class SettingsScreen extends ConsumerWidget {
           _CategoryTile(
             icon: Icons.info_outline,
             title: l10n.settingsCategoryAbout,
-            subtitle: l10n.settingsCategoryAboutBody,
+            subtitle: aboutSubtitle(l10n),
             onTap: () => _open(
               context,
               (l10n) => l10n.settingsCategoryAbout,
@@ -220,6 +220,14 @@ List<Widget> aboutCards({bool store = storeBuild}) => [
   const PrivacyPolicyCard(),
   if (!store) const SupportCard(),
 ];
+
+/// The line under "Über PreppSuite", naming what [aboutCards] holds. A
+/// store build has no support card, and promising one there points App
+/// Review at a tip jar that is not there (#464).
+@visibleForTesting
+String aboutSubtitle(AppLocalizations l10n, {bool store = storeBuild}) => store
+    ? l10n.settingsCategoryAboutBodyStore
+    : l10n.settingsCategoryAboutBody;
 
 class _CategoryTile extends StatelessWidget {
   const _CategoryTile({

@@ -2371,8 +2371,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCategoryAboutBody.
   ///
   /// In en, this message translates to:
-  /// **'Versions, licences, error log and supporting the app'**
+  /// **'Versions, licences, error log, privacy and supporting the app'**
   String get settingsCategoryAboutBody;
+
+  /// No description provided for @settingsCategoryAboutBodyStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions, licences, error log and privacy'**
+  String get settingsCategoryAboutBodyStore;
 
   /// No description provided for @themeSystemOption.
   ///

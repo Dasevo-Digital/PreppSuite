@@ -64,4 +64,27 @@ void main() {
       storeBuild ? isEmpty : hasLength(1),
     );
   });
+
+  test('the line under "Über PreppSuite" names only what is there (#464)', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      final store = aboutSubtitle(l10n, store: true);
+      final direct = aboutSubtitle(l10n, store: false);
+      expect(store, isNot(direct), reason: locale.languageCode);
+      // Both name the privacy page, which is in every build (#425).
+      expect(
+        store.toLowerCase(),
+        contains(l10n.privacyPolicyTitle.toLowerCase()),
+        reason: locale.languageCode,
+      );
+      expect(
+        direct.toLowerCase(),
+        contains(l10n.privacyPolicyTitle.toLowerCase()),
+        reason: locale.languageCode,
+      );
+    }
+    final de = lookupAppLocalizations(const Locale('de'));
+    expect(aboutSubtitle(de, store: true), isNot(contains('Unterstützung')));
+    expect(aboutSubtitle(de, store: false), contains('Unterstützung'));
+  });
 }

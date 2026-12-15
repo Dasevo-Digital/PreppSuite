@@ -160,6 +160,12 @@ stehen bei den Releases auf GitHub.
   stumm verwirft. Der Eintrag ist dort jetzt ausgeblendet; die Übergabe per
   QR-Code funktioniert weiter wie bisher (#462)
 
+### Einstellungen
+
+- Die Unterzeile von „Über PreppSuite“ nennt jetzt auch den Datenschutz. In
+  der Fassung aus dem App Store verspricht sie keine „Unterstützung“ mehr,
+  die es dort nicht gibt (#464)
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS
