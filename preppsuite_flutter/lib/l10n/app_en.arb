@@ -5418,7 +5418,7 @@
   "riverFloodSourceBY": "Data source: Bavarian Environment Agency, www.lfu.bayern.de",
   "riverFloodSourceNW": "Source: Land NRW (2026), Data licence Germany – attribution – version 2.0 (www.govdata.de/dl-de/by-2-0)",
   "callUnavailableTitle": "This device cannot make calls",
-  "callUnavailableBody": "Please dial the number on a phone, mobile or landline:",
+  "callUnavailableBody": "Please dial this number on a phone, mobile or landline.",
   "callUnavailableCopy": "Copy number",
   "emergencyAccessTitle": "Emergency",
   "emergencyAccessButton": "Emergency: 112 and first aid",

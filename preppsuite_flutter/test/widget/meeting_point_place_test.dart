@@ -21,6 +21,8 @@ import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'accessibility.dart';
+
 class _NoOfflineMap extends OfflineMapController {
   @override
   Future<OfflineMapState> build() async => const OfflineMapState();
@@ -418,6 +420,50 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('1,1 km nördlich'), findsOneWidget);
+  });
+
+  testWidgets('an old fix at twice the font size scrolls instead of running '
+      'off a small phone (#344)', (tester) async {
+    useLargeText(tester);
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: MeetingPointWayButton(
+            place: const PersonalPlace(
+              id: 'meetingPoint.near',
+              label: 'Vor der Garage',
+              latitude: 52.27,
+              longitude: 10.52,
+            ),
+            geolocation: _FixedPosition(
+              const LatLng(52.26, 10.52),
+              takenAt: DateTime.now().subtract(const Duration(minutes: 50)),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Wie weit, welche Richtung'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // An overflow would have failed the pump; the coordinates are there
+    // to scroll to.
+    expect(find.textContaining('Keine frische Messung'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('52.27000, 10.52000'),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('52.27000, 10.52000').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a fresh way says nothing of its age', (tester) async {

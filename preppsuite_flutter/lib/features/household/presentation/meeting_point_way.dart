@@ -119,7 +119,10 @@ class _WayDialogState extends State<_WayDialog> {
         ? from.takenAtLabel(l10n.localeName, now)
         : null;
 
+    // Scrolls: at twice the font size the distance, the note on an old
+    // fix and the coordinates do not fit a small phone (#344).
     return AlertDialog(
+      scrollable: true,
       title: Text(place.label),
       content: Column(
         mainAxisSize: MainAxisSize.min,

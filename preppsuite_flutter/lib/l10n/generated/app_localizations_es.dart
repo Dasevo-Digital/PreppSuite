@@ -9309,7 +9309,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get callUnavailableBody =>
-      'Marca el número en un teléfono, móvil o fijo:';
+      'Marca este número en un teléfono, móvil o fijo.';
 
   @override
   String get callUnavailableCopy => 'Copiar número';

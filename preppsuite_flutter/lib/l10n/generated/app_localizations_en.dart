@@ -9235,7 +9235,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callUnavailableBody =>
-      'Please dial the number on a phone, mobile or landline:';
+      'Please dial this number on a phone, mobile or landline.';
 
   @override
   String get callUnavailableCopy => 'Copy number';

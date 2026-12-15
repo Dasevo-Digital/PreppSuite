@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/phone_call.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
+
+import 'accessibility.dart';
 
 /// A call button that does nothing is the worst kind (#135).
 void main() {
   Future<List<Uri>> press(
     WidgetTester tester,
     String number,
-    Future<bool> Function(Uri uri) launch,
-  ) async {
+    Future<bool> Function(Uri uri) launch, {
+    ThemeData? theme,
+  }) async {
     final asked = <Uri>[];
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('de'),
+        theme: theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
@@ -57,6 +62,37 @@ void main() {
     expect(find.byType(CannotCallDialog), findsOneWidget);
     // Shown as it was written, dialled as digits.
     expect(find.text('0531 4700'), findsOneWidget);
+  });
+
+  testWidgets('at twice the font size on a small phone the number is '
+      'first and nothing runs off (#344)', (tester) async {
+    useLargeText(tester);
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    // A real typeface: the test font draws every digit a full em wide.
+    final font = FontLoader('NotoSans')
+      ..addFont(rootBundle.load('assets/fonts/NotoSans-Regular.ttf'));
+    await tester.runAsync(font.load);
+    await press(
+      tester,
+      '0531 4700',
+      (_) async => false,
+      theme: ThemeData(fontFamily: 'NotoSans'),
+    );
+
+    final number = tester.getRect(find.text('0531 4700'));
+    expect(number.top, greaterThanOrEqualTo(0));
+    expect(number.bottom, lessThanOrEqualTo(640));
+    expect(
+      number.top,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.textContaining('auf einem Telefon wählen'),
+            )
+            .dy,
+      ),
+    );
   });
 
   test('what goes into the link', () {

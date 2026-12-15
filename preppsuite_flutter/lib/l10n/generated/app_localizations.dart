@@ -15136,7 +15136,7 @@ abstract class AppLocalizations {
   /// No description provided for @callUnavailableBody.
   ///
   /// In en, this message translates to:
-  /// **'Please dial the number on a phone, mobile or landline:'**
+  /// **'Please dial this number on a phone, mobile or landline.'**
   String get callUnavailableBody;
 
   /// No description provided for @callUnavailableCopy.

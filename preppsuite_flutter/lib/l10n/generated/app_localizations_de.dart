@@ -9279,7 +9279,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get callUnavailableBody =>
-      'Bitte die Nummer auf einem Telefon wählen, Handy oder Festnetz:';
+      'Bitte diese Nummer auf einem Telefon wählen, Handy oder Festnetz.';
 
   @override
   String get callUnavailableCopy => 'Nummer kopieren';

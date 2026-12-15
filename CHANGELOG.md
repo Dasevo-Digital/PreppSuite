@@ -173,6 +173,14 @@ stehen bei den Releases auf GitHub.
   bleiben mit der Bestätigung sichtbar, und wie im Hinweis beschrieben wird
   die Passphrase beim Zurückkehren in die App verlangt (#465)
 
+### Bedienbarkeit
+
+- Bei doppelter Schriftgröße läuft der Hinweis „Dieses Gerät kann nicht
+  anrufen“ nicht mehr über den Bildschirm hinaus, und die Nummer steht jetzt
+  oben. Auch der Weg zum Treffpunkt lässt sich scrollen, und bei der Zahl
+  der Erwachsenen, Kinder und Tiere bricht das Wort nicht mehr mitten durch
+  (#344)
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

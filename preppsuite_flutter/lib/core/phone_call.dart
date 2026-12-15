@@ -54,14 +54,16 @@ class CannotCallDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    // Scrolls, and the number comes first (#344): at twice the font size
+    // on a small phone the dialog ran 276 to 412 px past the screen, and
+    // what was cut off was the number, the one thing it is there to show.
     return AlertDialog(
+      scrollable: true,
       icon: const Icon(Icons.phone_disabled_outlined),
       title: Text(l10n.callUnavailableTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.callUnavailableBody, textAlign: TextAlign.center),
-          const SizedBox(height: 16),
           SelectableText(
             number,
             textAlign: TextAlign.center,
@@ -70,6 +72,8 @@ class CannotCallDialog extends StatelessWidget {
               color: theme.colorScheme.error,
             ),
           ),
+          const SizedBox(height: 16),
+          Text(l10n.callUnavailableBody, textAlign: TextAlign.center),
         ],
       ),
       actions: [

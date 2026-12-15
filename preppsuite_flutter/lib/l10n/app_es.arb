@@ -2543,7 +2543,7 @@
   "riverFloodSourceBY": "Fuente de datos: Agencia de Medio Ambiente de Baviera, www.lfu.bayern.de",
   "riverFloodSourceNW": "Fuente: Land NRW (2026), Licencia de datos de Alemania – atribución – versión 2.0 (www.govdata.de/dl-de/by-2-0)",
   "callUnavailableTitle": "Este dispositivo no puede llamar",
-  "callUnavailableBody": "Marca el número en un teléfono, móvil o fijo:",
+  "callUnavailableBody": "Marca este número en un teléfono, móvil o fijo.",
   "callUnavailableCopy": "Copiar número",
   "emergencyAccessTitle": "Emergencia",
   "emergencyAccessButton": "Emergencia: 112 y primeros auxilios",
