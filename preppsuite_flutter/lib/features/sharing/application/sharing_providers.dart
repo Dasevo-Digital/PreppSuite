@@ -110,6 +110,10 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
   Completer<void>? _queued;
   bool _queuedRepublish = false;
 
+  /// The folder the last run found writable and finished without an
+  /// error in, so the next one need not write a probe into it (#317).
+  String? _writableChecked;
+
   @override
   Future<SharedFolderState> build() async {
     ref.onDispose(() => _timer?.cancel());
@@ -396,6 +400,8 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
           ? const SharedFolderSyncResult(error: SharedFolderSyncError.failed)
           : await service.sync();
 
+      // Asked again only after a run that failed (#317).
+      _writableChecked = result.error == null ? folder.value : null;
       if (!ref.mounted) return;
       _update(
         (current) => current.copyWith(
@@ -442,6 +448,7 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
         onEncryptedFolder: () =>
             const FolderKeyStore().rememberEncryption(profile.id),
         republish: republish,
+        checkWritable: _writableChecked != folder.value,
       );
     } on Object catch (error, stack) {
       developer.log(

@@ -189,6 +189,7 @@ class SharedFolderSyncService {
     this.republish = false,
     this.requireEncryption = false,
     this.onEncryptedFolder,
+    this.checkWritable = true,
     PhotoContentIndex? photoIndex,
     this._photosDirectory,
   }) : _db = database,
@@ -226,6 +227,15 @@ class SharedFolderSyncService {
   /// is dirty, so the ordinary rule would leave the plaintext lying there
   /// beside the sealed ones.
   final bool republish;
+
+  /// Whether the run first asks the folder if it can be written to.
+  ///
+  /// For a folder on disk that means writing a file into it and deleting
+  /// it again, and every run did, every two minutes (#317): the cloud
+  /// engine took it for a change and woke on every device, which is what
+  /// the quiet run is there to avoid. The controller asks for it on the
+  /// first run with a folder and after a run that failed.
+  final bool checkWritable;
   final bool requireEncryption;
   final Future<void> Function()? onEncryptedFolder;
 
@@ -290,7 +300,7 @@ class SharedFolderSyncService {
 
   Future<SharedFolderSyncResult> sync() async {
     try {
-      if (!await _folder.isWritable()) {
+      if (checkWritable && !await _folder.isWritable()) {
         return const SharedFolderSyncResult(
           error: SharedFolderSyncError.unwritable,
         );

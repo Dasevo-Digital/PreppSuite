@@ -43,13 +43,51 @@ class SettingsSyncStore {
     Map<String, StampedSetting> settings, [
     SharedPreferences? preferences,
   ]) async {
+    final shareable = _shareable(settings);
+    // Nothing is written that did not change (#317). Every folder run
+    // saved this, every two minutes, sealed under a new nonce and so never
+    // the same; on Linux and Windows the plugin rewrites the whole
+    // preferences file in place for that, and a power cut in that moment
+    // left it cut short -- the profile, the folder key, the device id.
+    // Compared with what is stored as it stands, not as [load] filters
+    // it: a baseline an older version left with a setting that no longer
+    // travels -- the crisis plan, in the clear -- must still be rewritten
+    // without it.
+    try {
+      final raw = await const PrivatePreferences().getString(
+        _key,
+        preferences: preferences,
+      );
+      if (raw != null &&
+          _sameStamps(decodeStampedSettings(jsonDecode(raw)), shareable)) {
+        return;
+      }
+    } on Object {
+      // Not readable: written anew, as before.
+    }
     // This baseline includes decrypted private values, not just stamps.
     // Keeping it beside their encrypted originals in clear would undo them.
     await const PrivatePreferences().setString(
       _key,
-      jsonEncode(encodeStampedSettings(_shareable(settings))),
+      jsonEncode(encodeStampedSettings(shareable)),
       preferences: preferences,
     );
+  }
+
+  static bool _sameStamps(
+    Map<String, StampedSetting> a,
+    Map<String, StampedSetting> b,
+  ) {
+    if (a.length != b.length) return false;
+    final left = encodeStampedSettings(a);
+    final right = encodeStampedSettings(b);
+    for (final entry in left.entries) {
+      if (!right.containsKey(entry.key) ||
+          jsonEncode(entry.value) != jsonEncode(right[entry.key])) {
+        return false;
+      }
+    }
+    return true;
   }
 }
 

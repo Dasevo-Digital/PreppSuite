@@ -138,6 +138,17 @@ stehen bei den Releases auf GitHub.
   Laufwerks nicht weiterkommt, bleibt nicht mehr auf „läuft“ stehen, sondern
   gilt als angehalten und lässt sich fortsetzen (#340).
 
+### Gemeinsamer Ordner
+
+- Jeder Abgleich, auch einer ohne Neuigkeiten, schrieb alle zwei Minuten
+  eine Probedatei in den gemeinsamen Ordner und weckte damit den
+  Cloud-Dienst auf allen Geräten; außerdem speicherte er jedes Mal die
+  Einstellungen neu, unter Windows und Linux durch Neuschreiben der ganzen
+  Einstellungsdatei, die ein Stromausfall in diesem Moment beschädigen
+  konnte. Jetzt prüft die App den Ordner nur beim ersten Abgleich und nach
+  einem Fehler, speichert die Einstellungen nur bei einer Änderung und liest
+  für die Fotolisten nur Einträge mit Foto (#317).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

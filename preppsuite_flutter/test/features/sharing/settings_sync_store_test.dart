@@ -127,6 +127,28 @@ void main() {
       expect(out['pegelStation']!.at, tuesday);
     });
 
+    test('nothing unchanged is written again (#317)', () async {
+      // Every folder run read these, every two minutes, and saved them
+      // each time; on Linux and Windows a save rewrites the whole
+      // preferences file in place.
+      final prefs = await device({'pegelStation': 'DRESDEN'});
+      await readSyncedSettings(preferences: prefs, now: monday);
+      // The same stamps, written differently: a save would put them back
+      // in its own form.
+      final stored = prefs.getString('carriedSettingStampsV1')!;
+      final spaced = const JsonEncoder.withIndent(' ').convert(
+        jsonDecode(stored),
+      );
+      await prefs.setString('carriedSettingStampsV1', spaced);
+
+      await readSyncedSettings(preferences: prefs, now: tuesday);
+      expect(prefs.getString('carriedSettingStampsV1'), spaced);
+
+      await prefs.setString('pegelStation', 'MAGDEBURG');
+      await readSyncedSettings(preferences: prefs, now: tuesday);
+      expect(prefs.getString('carriedSettingStampsV1'), isNot(spaced));
+    });
+
     test('only what the household shares, not how this device looks', () {
       // Syncing the theme would mean the desktop going dark because
       // somebody turned the telephone dark on the train.

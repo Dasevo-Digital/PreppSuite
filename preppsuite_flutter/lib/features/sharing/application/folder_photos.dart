@@ -147,8 +147,8 @@ Future<int> fillSeenPhotoLists(
   }
 
   var changed = 0;
-  for (final row in await db.inventoryItemsForSync(householdId)) {
-    if (row.deletedAt != null) continue;
+  // Only the rows with a picture, filtered by the database (#317).
+  for (final row in await db.inventoryItemsWithPhotos(householdId)) {
     final stored = decodePhotoList(
       row.photoHashes,
       places: inventoryPhotoPlaces,
@@ -166,8 +166,7 @@ Future<int> fillSeenPhotoLists(
       hashes: encodePhotoList(list),
     );
   }
-  for (final row in await db.possessionsForSync(householdId)) {
-    if (row.deletedAt != null) continue;
+  for (final row in await db.possessionsWithPhotos(householdId)) {
     final stored = decodePhotoList(
       row.photoHashes,
       places: possessionPhotoPlaces,

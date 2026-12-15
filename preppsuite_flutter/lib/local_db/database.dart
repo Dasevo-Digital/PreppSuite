@@ -1658,6 +1658,39 @@ class AppDatabase extends _$AppDatabase {
     )..where((t) => t.householdId.equals(householdId))).get();
   }
 
+  /// The household's live rows that name a picture, for
+  /// `fillSeenPhotoLists` (#317).
+  ///
+  /// That runs with every folder run, every two minutes, and read every
+  /// row with every deletion mark to find the few with a picture: a third
+  /// of a run that found nothing new.
+  Future<List<InventoryItem>> inventoryItemsWithPhotos(String householdId) {
+    return (select(inventoryItems)..where(
+          (t) =>
+              t.householdId.equals(householdId) &
+              t.deletedAt.isNull() &
+              (_names(t.photoPath) |
+                  _names(t.secondPhotoPath) |
+                  _names(t.thirdPhotoPath)),
+        ))
+        .get();
+  }
+
+  /// [possessionsForSync], only the live rows with a picture; see
+  /// [inventoryItemsWithPhotos].
+  Future<List<Possession>> possessionsWithPhotos(String householdId) {
+    return (select(possessions)..where(
+          (t) =>
+              t.householdId.equals(householdId) &
+              t.deletedAt.isNull() &
+              _names(t.photoPath),
+        ))
+        .get();
+  }
+
+  static Expression<bool> _names(GeneratedColumn<String> path) =>
+      path.isNotNull() & path.equals('').not();
+
   Future<List<ChecklistTemplate>> checklistTemplatesForSync(
     String householdId,
   ) {

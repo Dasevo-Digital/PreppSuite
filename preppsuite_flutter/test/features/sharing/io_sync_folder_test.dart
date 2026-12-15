@@ -10,6 +10,7 @@ import 'package:preppsuite_flutter/features/sharing/application/household_file.d
 import 'package:preppsuite_flutter/features/sharing/application/shared_folder_sync_service.dart';
 import 'package:preppsuite_flutter/features/sharing/application/sync_folder.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The only part of sharing that touches a real disk, and the part whose
 /// failures happen on the user's machine rather than in a merge.
@@ -23,6 +24,46 @@ void main() {
   });
 
   tearDown(() => root.deleteSync(recursive: true));
+
+  test('a run that finds nothing new writes nothing into the folder, '
+      'not even a probe (#317)', () async {
+    // Every run wrote a probe file into the folder and deleted it again,
+    // every two minutes, and the cloud engine woke on every device for it.
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final identity = HouseholdFile(
+      householdId: 'home',
+      name: 'Familie',
+      countryCode: 'DE',
+      createdAt: DateTime.utc(2026),
+    );
+    SharedFolderSyncService service({required bool checkWritable}) =>
+        SharedFolderSyncService(
+          database: db,
+          folder: folder,
+          deviceId: 'phone',
+          identity: identity,
+          checkWritable: checkWritable,
+        );
+    Map<String, DateTime> stamps() => {
+      for (final entry in root.listSync(recursive: true))
+        entry.path: entry.statSync().modified,
+    };
+
+    final first = await service(checkWritable: true).sync();
+    expect(first.error, isNull);
+    expect(first.published, isTrue);
+    final before = stamps();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    final quiet = await service(checkWritable: false).sync();
+
+    expect(quiet.error, isNull);
+    expect(quiet.published, isFalse);
+    expect(stamps(), before);
+  });
 
   test(
     'oversized identity is an error rather than an absent household',
