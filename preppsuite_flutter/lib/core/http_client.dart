@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
+import 'app_user_agent.dart';
+
 /// The HTTP client every feature starts from, with a limit on waiting
 /// (#139).
 ///
@@ -18,6 +20,9 @@ import 'package:http/http.dart' as http;
 /// * [idleTimeout] for the body to stop arriving. A map or an encyclopedia
 ///   may take an hour and is fine as long as bytes keep coming; one that
 ///   stalls for a minute has stalled.
+///
+/// Every request goes out under the app's name and version
+/// ([currentAppUserAgent]) unless it names itself (#437).
 ///
 /// Clients passed in by tests are taken as they are; this is only the
 /// default.
@@ -36,6 +41,11 @@ class TimeoutClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    // Header names are case-insensitive in package:http, so a request
+    // that set "user-agent" keeps its own.
+    if (!request.headers.containsKey('User-Agent')) {
+      request.headers['User-Agent'] = currentAppUserAgent();
+    }
     final abort = Completer<void>();
     _active.add(abort);
     void stop() {

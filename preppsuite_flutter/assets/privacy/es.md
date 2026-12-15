@@ -1,6 +1,6 @@
 # Información sobre privacidad de PreppSuite
 
-Fecha: 3 de diciembre de 2026
+Fecha: 15 de diciembre de 2026
 
 Esta información se aplica a PreppSuite en iPhone y iPad, Android, macOS, Windows y Linux. Describe qué guarda la app en el dispositivo, a qué servicios consulta y cuándo, y qué averiguan esos servicios. La versión alemana es la que prevalece.
 
@@ -38,7 +38,7 @@ La app guarda lo que introduces: hogar y personas, tarjetas de emergencia con da
 
 ## Conexiones de red
 
-Todas las consultas van por HTTPS directamente desde el dispositivo al servicio correspondiente. Cada proveedor conoce la dirección IP, la hora y lo que se consulta; algunos reciben además el nombre «PreppSuite» en el agente de usuario. Lo que se envía además de la dirección IP se indica en cada servicio.
+Todas las consultas van por HTTPS directamente desde el dispositivo al servicio correspondiente. Cada proveedor conoce la dirección IP, la hora y lo que se consulta y, en el agente de usuario, el nombre y la versión de la app con la dirección de su código fuente (`PreppSuite/<versión> (+https://github.com/Dasevo-Digital/PreppSuite)`). Ese nombre es el mismo en todos los dispositivos con la misma versión y no dice nada del dispositivo ni de la persona. Lo que se envía además de la dirección IP se indica en cada servicio.
 
 ### Sin que hagas nada
 

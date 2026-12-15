@@ -18,7 +18,7 @@
 
 # Datenschutzhinweise für PreppSuite
 
-Stand: 3. Dezember 2026
+Stand: 15. Dezember 2026
 
 Diese Hinweise gelten für PreppSuite auf iPhone und iPad, Android, macOS, Windows und Linux. Sie beschreiben, was die App auf dem Gerät speichert, welche Dienste sie wann fragt und was diese dabei erfahren.
 
@@ -56,7 +56,7 @@ Die App speichert, was man in ihr einträgt: Haushalt und Personen, Notfallkarte
 
 ## Netzwerkverbindungen
 
-Alle Abfragen gehen über HTTPS direkt vom Gerät an den jeweiligen Dienst. Jeder Anbieter erfährt die IP-Adresse, den Zeitpunkt und die angefragten Angaben; einige erhalten zusätzlich die Kennung „PreppSuite“ im User-Agent. Was über die IP-Adresse hinaus übertragen wird, steht bei jedem Dienst.
+Alle Abfragen gehen über HTTPS direkt vom Gerät an den jeweiligen Dienst. Jeder Anbieter erfährt die IP-Adresse, den Zeitpunkt und die angefragten Angaben, dazu im User-Agent Name und Version der App mit der Adresse ihres Quelltexts (`PreppSuite/<Version> (+https://github.com/Dasevo-Digital/PreppSuite)`). Diese Kennung ist auf allen Geräten mit derselben Version gleich und sagt nichts über Gerät oder Person. Was über die IP-Adresse hinaus übertragen wird, steht bei jedem Dienst.
 
 ### Ohne eigenes Zutun
 

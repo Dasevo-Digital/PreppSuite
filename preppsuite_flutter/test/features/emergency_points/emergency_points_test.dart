@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:preppsuite_flutter/core/app_user_agent.dart';
 import 'package:preppsuite_flutter/features/emergency_points/application/emergency_points.dart';
 import 'package:preppsuite_flutter/features/emergency_points/presentation/emergency_points_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
@@ -28,7 +29,7 @@ void main() {
       retryDelay: Duration.zero,
       httpClient: MockClient((request) async {
         query = request.bodyFields['data'];
-        expect(request.headers['User-Agent'], 'PreppSuite/1.0');
+        expect(request.headers['User-Agent'], appUserAgent());
         return http.Response.bytes(
           utf8.encode(
             jsonEncode({

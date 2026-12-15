@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'heavy_rain_hazard.dart' show samplePoints;
 import '../../../core/http_client.dart';
+import '../../../core/app_user_agent.dart';
 
 /// River floods at one address, from the Land's own hazard maps (#124).
 ///
@@ -445,7 +446,7 @@ class RiverFloodClient {
     final http.Response response;
     try {
       response = await _httpClient
-          .get(uri, headers: {'User-Agent': 'PreppSuite/1.0'})
+          .get(uri, headers: {'User-Agent': currentAppUserAgent()})
           .timeout(const Duration(seconds: 20));
     } on Object {
       return (body: null, reached: false);

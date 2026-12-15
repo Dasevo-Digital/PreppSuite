@@ -26,6 +26,7 @@ import '../../first_aid/application/defibrillators.dart';
 import '../../shelters/application/geo_bounds.dart';
 import '../../shelters/application/overpass_shelter_client.dart';
 import 'emergency_points.dart';
+import '../../../core/app_user_agent.dart';
 
 /// What OpenStreetMap has in one box: the defibrillators and the three
 /// kinds of emergency point.
@@ -178,7 +179,7 @@ Future<NearbyPointSet> askQlever(
         .post(
           Uri.parse(qleverEndpoint),
           headers: {
-            'User-Agent': 'PreppSuite/1.0',
+            'User-Agent': currentAppUserAgent(),
             'Accept': 'text/tab-separated-values',
           },
           body: {'query': qleverQuery(box)},

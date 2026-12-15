@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'map_area_download.dart';
 import '../../../core/http_client.dart';
+import '../../../core/app_user_agent.dart';
 
 /// A place someone can download the map of.
 class PlaceResult {
@@ -80,8 +81,6 @@ class PlaceSearchClient {
 
   final http.Client _httpClient;
 
-  static const _userAgent = 'PreppSuite/1.0';
-
   /// Places matching [query], best match first. An empty list is an
   /// ordinary answer; only an unreachable service is an error.
   Future<List<PlaceResult>> search(
@@ -102,7 +101,7 @@ class PlaceSearchClient {
 
     final response = await _httpClient.get(
       uri,
-      headers: const {'User-Agent': _userAgent},
+      headers: {'User-Agent': currentAppUserAgent()},
     );
     if (response.statusCode != 200) {
       throw PlaceSearchException(

@@ -1,5 +1,6 @@
 import 'package:openfoodfacts/openfoodfacts.dart';
 
+import '../../../core/app_user_agent.dart';
 import 'food_amount.dart';
 import 'package_nutrition.dart';
 
@@ -128,9 +129,13 @@ class OpenFoodFactsService {
   const OpenFoodFactsService();
 
   static void configure() {
+    // The package builds its own User-Agent and does not go through
+    // TimeoutClient, so it is told name, version and address here (#437);
+    // `main` has asked for the version by now.
     OpenFoodAPIConfiguration.userAgent = UserAgent(
       name: 'PreppSuite',
-      url: 'https://github.com',
+      version: knownAppVersion(),
+      url: appProjectUrl,
     );
     OpenFoodAPIConfiguration.globalLanguages = [OpenFoodFactsLanguage.GERMAN];
   }

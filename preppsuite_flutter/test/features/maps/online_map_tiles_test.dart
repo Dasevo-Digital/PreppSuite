@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:preppsuite_flutter/core/app_user_agent.dart';
 import 'package:preppsuite_flutter/features/maps/application/offline_map_providers.dart';
 import 'package:preppsuite_flutter/features/maps/application/online_map_tiles.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -53,9 +54,9 @@ void main() {
         'https://tiles.openfreemap.org/planet',
         'https://tiles.openfreemap.org/planet/20261122_124456_pt/10/544/339.pbf',
       ]);
-      expect(asked.last.headers['User-Agent'], 'PreppSuite/1.0');
+      expect(asked.last.headers['User-Agent'], appUserAgent());
       // The description too, and not as an offline download (#427).
-      expect(asked.first.headers['User-Agent'], 'PreppSuite/1.0');
+      expect(asked.first.headers['User-Agent'], appUserAgent());
     });
 
     test('the renderer is told what the schema and the tiles are', () {

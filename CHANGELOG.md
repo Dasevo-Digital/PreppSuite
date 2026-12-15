@@ -237,6 +237,15 @@ stehen bei den Releases auf GitHub.
   die App „Seit einem Tag durchgehend erhöht“ und erklärt, was das BfS dazu
   sagt (#324).
 
+### Datenschutz und Abrufe
+
+- Jede Anfrage der App nennt jetzt Name und Version der App mit der Adresse
+  ihres Quelltexts. Bisher schickten einige Abrufe eine feste Kennung
+  „PreppSuite/1.0“, die Warnungen, Pegel, Strahlung und andere Messwerte
+  dagegen gar keine eigene; ein Dienst, der solche Anfragen ablehnt, hätte
+  Warnungen still ausfallen lassen können. Die Datenschutzhinweise
+  beschreiben die Kennung (#437).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

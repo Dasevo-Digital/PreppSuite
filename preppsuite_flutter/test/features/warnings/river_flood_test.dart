@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:preppsuite_flutter/core/app_user_agent.dart';
 import 'package:preppsuite_flutter/features/warnings/application/river_flood.dart';
 
 /// River floods from the Land's own map: Niedersachsen (#124), Bayern
@@ -171,7 +172,7 @@ void main() {
       final client = RiverFloodClient(
         httpClient: MockClient((request) async {
           asked = request.url;
-          expect(request.headers['User-Agent'], 'PreppSuite/1.0');
+          expect(request.headers['User-Agent'], appUserAgent());
           return http.Response.bytes(
             utf8.encode(bavarian({'wt_hq100': 'größer 1,0 - 2,0 m'})),
             200,

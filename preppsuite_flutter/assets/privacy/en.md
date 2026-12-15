@@ -1,6 +1,6 @@
 # Privacy notes for PreppSuite
 
-As of 3 December 2026
+As of 15 December 2026
 
 These notes apply to PreppSuite on iPhone and iPad, Android, macOS, Windows and Linux. They describe what the app stores on the device, which services it asks and when, and what those services learn. The German version is the authoritative one.
 
@@ -38,7 +38,7 @@ The app stores what you enter: household and people, emergency cards with health
 
 ## Network connections
 
-All requests go over HTTPS directly from the device to the service concerned. Each provider learns the IP address, the time and what was asked for; some also receive the name "PreppSuite" in the user agent. What is sent beyond the IP address is stated for each service.
+All requests go over HTTPS directly from the device to the service concerned. Each provider learns the IP address, the time and what was asked for, and, in the user agent, the app's name and version with the address of its source code (`PreppSuite/<version> (+https://github.com/Dasevo-Digital/PreppSuite)`). That name is the same on every device running the same version and says nothing about the device or the person. What is sent beyond the IP address is stated for each service.
 
 ### Without any action of yours
 

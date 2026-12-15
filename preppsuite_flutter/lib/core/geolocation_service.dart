@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../features/household/application/german_states.dart';
 import 'http_client.dart';
+import 'app_user_agent.dart';
 
 /// Why the device's location could not be had.
 enum LocationRefusal {
@@ -154,7 +155,7 @@ class GeolocationService {
     final response = await _httpClient
         .get(
           uri,
-          headers: {'User-Agent': 'PreppSuite/1.0'},
+          headers: {'User-Agent': currentAppUserAgent()},
         )
         .timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
@@ -293,8 +294,9 @@ class GeolocationService {
         .get(
           uri,
           // Nominatim's usage policy requires an identifying User-Agent for
-          // non-browser clients.
-          headers: {'User-Agent': 'PreppSuite/1.0'},
+          // non-browser clients. Named here and not only by the default
+          // client, so that no client passed in can drop it (#437).
+          headers: {'User-Agent': currentAppUserAgent()},
         )
         .timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) return null;

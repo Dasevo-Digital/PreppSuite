@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:preppsuite_flutter/core/app_user_agent.dart';
 import 'package:preppsuite_flutter/core/error_text.dart';
 import 'package:preppsuite_flutter/features/emergency_points/application/emergency_points.dart';
 import 'package:preppsuite_flutter/features/emergency_points/application/osm_point_sources.dart';
@@ -289,7 +290,7 @@ void main() {
         httpClient: MockClient((request) async {
           if (_isOverpass(request)) return http.Response('', 502);
           expect(_isQlever(request), isTrue);
-          expect(request.headers['User-Agent'], 'PreppSuite/1.0');
+          expect(request.headers['User-Agent'], appUserAgent());
           sparql = request.bodyFields['query'];
           return http.Response.bytes(utf8.encode(_tsv), 200);
         }),

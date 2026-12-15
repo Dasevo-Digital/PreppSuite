@@ -171,6 +171,25 @@ fully usable offline; nothing blocks on the network.
 (BBK, MeteoAlarm, OpenFoodFacts, Overpass, WWBOTA, Nominatim) and are called
 from there. All are public and key-less.
 
+**Every request names the app and its version** (#437). Each client
+starts from `TimeoutClient` (`core/http_client.dart`), which sets
+`appUserAgent` — `PreppSuite/<version> (+https://github.com/Dasevo-Digital/PreppSuite)`,
+the version asked of the platform once, by `main` before the first
+screen (`installedAppVersion`) — on any request that does not name
+itself. `currentAppUserAgent` does not wait: a channel call before every
+request would also stall widget tests, whose fake clock the platform
+never answers in; a background isolate's first request goes without the
+version and asks for it. Until 3.0.9 six places sent a fixed
+`PreppSuite/1.0` and the warning feeds, gauges and probes went out as
+`Dart/<version> (dart:io)`, which Overpass answers with 406 (#119).
+Nominatim, Overpass, QLever, the flood map and the online map still set
+the header themselves, from the same function, because their terms ask
+for it and a client passed in must not drop it. Open Food Facts goes
+through its package, which gets name, version and address in its own
+format. `app_user_agent_test` refuses a client of its own (other than the
+local handover, which talks to another phone) and a fixed User-Agent
+string anywhere in `lib/`.
+
 **Warnings are fetched by the app.** `WarningPollService` runs from two
 places that must stay interchangeable: `WarningSyncController` while a screen
 is open, and `runWarningBackgroundPoll` in a separate isolate via WorkManager.
@@ -5484,8 +5503,8 @@ ersten Anfrage ab (`MapDownloadOverLimit`), nimmt höchstens
 und jeder neue Weg zum Kachelserver geht über diese Grenzen. Jede Anfrage
 eines Downloads, auch die nach der Beschreibung der Quelle, nennt App,
 Version und Zweck (`mapDownloadUserAgent`, ohne die Adresse einer Person);
-die Onlinekarte fragt unter ihrem eigenen
-(`OpenFreeMapTileProvider.userAgent`).
+die Onlinekarte fragt unter dem Namen der App (`currentAppUserAgent`,
+#437).
 
 **Gezählt wird, was über die Leitung kam, Kachel für Kachel** (#427).
 `fetchedLength` summiert die gzip-Länge jeder abgelegten Kachel, auch einer

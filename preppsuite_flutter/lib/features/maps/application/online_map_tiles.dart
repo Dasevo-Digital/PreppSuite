@@ -10,6 +10,7 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart' show Theme;
 import '../../../core/http_client.dart';
 import 'offline_map_providers.dart' show mapThemeProvider;
 import 'tile_source.dart';
+import '../../../core/app_user_agent.dart';
 
 /// The map from the network: OpenFreeMap's vector tiles, drawn by the same
 /// renderer and in the same style as the offline map (#424).
@@ -35,14 +36,9 @@ class OpenFreeMapTileProvider implements VectorTileProvider {
     this.onFailure,
     DateTime Function()? clock,
   }) : _http = httpClient ?? TimeoutClient(),
-       _clock = clock ?? DateTime.now {
-    // The description names the app as the tiles do; without a value
-    // of its own the client would say "offline map download" (#427).
-    _sources = TileSourceClient(httpClient: _http, userAgent: userAgent);
-  }
+       _clock = clock ?? DateTime.now;
 
   final http.Client _http;
-  late final TileSourceClient _sources;
   final DateTime Function() _clock;
 
   /// Called whenever a tile did not arrive for a reason other than "there
@@ -57,11 +53,6 @@ class OpenFreeMapTileProvider implements VectorTileProvider {
   /// stops being the current one with the next planet build. An app left
   /// open for days would otherwise keep asking for a build that is gone.
   static const descriptionLifetime = Duration(hours: 1);
-
-  /// Who is asking. OpenFreeMap asks an app that downloads from it to name
-  /// itself, and the map does the same, as the calls to Nominatim and
-  /// Overpass do.
-  static const userAgent = 'PreppSuite/1.0';
 
   Future<VectorTileSource>? _description;
   DateTime? _describedAt;
@@ -88,7 +79,10 @@ class OpenFreeMapTileProvider implements VectorTileProvider {
       final source = await _source();
       response = await _http.get(
         source.tileUrl(tile.z, tile.x, tile.y),
-        headers: const {'User-Agent': userAgent},
+        // Who is asking. OpenFreeMap asks an app that downloads from it
+        // to name itself, and the map does the same, with the installed
+        // version (#437).
+        headers: {'User-Agent': currentAppUserAgent()},
       );
     } on Exception catch (error) {
       // No connection, a timeout, or no usable description: in each case
@@ -122,6 +116,13 @@ class OpenFreeMapTileProvider implements VectorTileProvider {
   /// once than once for every tile on screen.
   Future<VectorTileSource> describe() => _source();
 
+  /// The description names the app as the tiles do; without a value of
+  /// its own the client would say "offline map download" (#427).
+  Future<VectorTileSource> _describe() => TileSourceClient(
+    httpClient: _http,
+    userAgent: currentAppUserAgent(),
+  ).load(MapTileProvider.openFreeMap);
+
   /// The description, read once and shared by every tile asked for while
   /// it is read. A failed read is forgotten, so the next tile asks again
   /// instead of every tile failing on one bad moment.
@@ -135,7 +136,7 @@ class OpenFreeMapTileProvider implements VectorTileProvider {
       return current;
     }
 
-    final loading = _sources.load(MapTileProvider.openFreeMap);
+    final loading = _describe();
     _description = loading;
     _describedAt = now;
     unawaited(

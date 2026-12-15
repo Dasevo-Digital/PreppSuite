@@ -16,6 +16,7 @@ import 'features/downloads/application/relink_files.dart';
 import 'features/inventory/application/inventory_photo_service.dart';
 import 'features/inventory/application/open_food_facts_service.dart';
 import 'features/maps/application/dropped_tile_work.dart';
+import 'core/app_user_agent.dart';
 import 'core/error_log.dart';
 import 'core/error_display.dart';
 import 'core/app_database_directory.dart';
@@ -120,6 +121,12 @@ void main(List<String> args) async {
   // this is for the ones nobody looks at. See `photo_vault.dart`.
   unawaited(_sealStoredPhotos());
 
+  // Before the first request: every one names the app with its version
+  // (#437), and asking the platform for each would be wasted.
+  await installedAppVersion().timeout(
+    const Duration(seconds: 2),
+    onTimeout: () => null,
+  );
   OpenFoodFactsService.configure();
 
   runApp(

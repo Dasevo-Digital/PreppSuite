@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import 'geo_bounds.dart';
 import '../../../core/http_client.dart';
+import '../../../core/app_user_agent.dart';
 
 /// A bunker/shelter-tagged OpenStreetMap element (node or way — ways are
 /// requested with `out center`, so both shapes end up with a single
@@ -232,7 +233,7 @@ Future<http.Response> askOverpass(
               // 406 since autumn 2026 -- measured on 2026-10-06, the same
               // query with this header answered 200. Nominatim has asked for
               // the same thing all along.
-              headers: {'User-Agent': 'PreppSuite/1.0'},
+              headers: {'User-Agent': currentAppUserAgent()},
               body: {'data': query},
             )
             .timeout(timeout);

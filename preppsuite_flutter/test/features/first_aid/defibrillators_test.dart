@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:preppsuite_flutter/core/app_user_agent.dart';
 import 'package:preppsuite_flutter/features/emergency_points/application/offline_nearby_points.dart';
 import 'package:preppsuite_flutter/features/first_aid/application/defibrillators.dart';
 import 'package:preppsuite_flutter/features/shelters/application/geo_bounds.dart';
@@ -58,7 +59,7 @@ void main() {
       httpClient: MockClient((request) async {
         query = request.bodyFields['data'];
         // overpass-api.de answers Dart's own user agent with 406.
-        expect(request.headers['User-Agent'], 'PreppSuite/1.0');
+        expect(request.headers['User-Agent'], appUserAgent());
         return http.Response.bytes(utf8.encode(answer), 200);
       }),
     );

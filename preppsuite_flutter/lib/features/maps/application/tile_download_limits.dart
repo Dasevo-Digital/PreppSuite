@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:package_info_plus/package_info_plus.dart';
+import '../../../core/app_user_agent.dart';
 
 /// What OpenFreeMap's terms allow one offline download, as they stand
 /// since 24 November 2026 (#427).
@@ -75,30 +75,16 @@ class TileDownloadLimits {
   }
 }
 
-/// Where the app can be found, for a server that wants to know who is
-/// asking. The public mirror of the code.
-const _projectUrl = 'https://github.com/Dasevo-Digital/PreppSuite';
-
 /// The User-Agent a map download sends with every request, the TileJSON
 /// included.
 ///
 /// OpenFreeMap's terms ask for one that identifies the app; a client's
 /// default (`Dart/<version> (dart:io)`) is shared by every Dart program
-/// there is. No address of anybody in it, only the app, its version and
-/// where its code is.
-String mapDownloadUserAgent([String? version]) {
-  final named = version == null || version.isEmpty
-      ? 'PreppSuite'
-      : 'PreppSuite/$version';
-  return '$named (offline map download; +$_projectUrl)';
-}
+/// there is. The app's own name ([appUserAgent]) with the purpose added.
+String mapDownloadUserAgent([String? version]) =>
+    appUserAgent(version, 'offline map download');
 
 /// [mapDownloadUserAgent] with the installed version, or without a
 /// version where the platform does not say.
-Future<String> installedMapDownloadUserAgent() async {
-  try {
-    return mapDownloadUserAgent((await PackageInfo.fromPlatform()).version);
-  } on Object {
-    return mapDownloadUserAgent();
-  }
-}
+Future<String> installedMapDownloadUserAgent() =>
+    installedAppUserAgent(purpose: 'offline map download');
