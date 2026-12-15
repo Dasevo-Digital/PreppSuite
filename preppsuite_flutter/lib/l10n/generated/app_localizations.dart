@@ -10954,6 +10954,66 @@ abstract class AppLocalizations {
   /// **'That is not a complete address.'**
   String get firstAidVideoPackBadUrl;
 
+  /// No description provided for @firstAidVideoPackProblemLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {problem}'**
+  String firstAidVideoPackProblemLine(String title, String problem);
+
+  /// No description provided for @firstAidPackProblemNotAPack.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a pack description.'**
+  String get firstAidPackProblemNotAPack;
+
+  /// No description provided for @firstAidPackProblemNewerFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'This pack needs a newer version of the app.'**
+  String get firstAidPackProblemNewerFormat;
+
+  /// No description provided for @firstAidPackProblemNoVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'The pack description lists no videos.'**
+  String get firstAidPackProblemNoVideos;
+
+  /// No description provided for @firstAidPackProblemUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The address could not be reached.'**
+  String get firstAidPackProblemUnreachable;
+
+  /// No description provided for @firstAidPackProblemServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server answered with an error.'**
+  String get firstAidPackProblemServerError;
+
+  /// No description provided for @firstAidPackProblemNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'The pack gives no address for this video.'**
+  String get firstAidPackProblemNoAddress;
+
+  /// No description provided for @firstAidPackProblemFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not there.'**
+  String get firstAidPackProblemFileMissing;
+
+  /// No description provided for @firstAidPackProblemWrongSize.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not the size the pack states.'**
+  String get firstAidPackProblemWrongSize;
+
+  /// No description provided for @firstAidPackProblemChecksum.
+  ///
+  /// In en, this message translates to:
+  /// **'The file does not match its checksum.'**
+  String get firstAidPackProblemChecksum;
+
   /// No description provided for @firstAidVideoPackClose.
   ///
   /// In en, this message translates to:

@@ -6650,6 +6650,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstAidVideoPackBadUrl => 'That is not a complete address.';
 
   @override
+  String firstAidVideoPackProblemLine(String title, String problem) {
+    return '$title: $problem';
+  }
+
+  @override
+  String get firstAidPackProblemNotAPack => 'That is not a pack description.';
+
+  @override
+  String get firstAidPackProblemNewerFormat =>
+      'This pack needs a newer version of the app.';
+
+  @override
+  String get firstAidPackProblemNoVideos =>
+      'The pack description lists no videos.';
+
+  @override
+  String get firstAidPackProblemUnreachable =>
+      'The address could not be reached.';
+
+  @override
+  String get firstAidPackProblemServerError =>
+      'The server answered with an error.';
+
+  @override
+  String get firstAidPackProblemNoAddress =>
+      'The pack gives no address for this video.';
+
+  @override
+  String get firstAidPackProblemFileMissing => 'The file is not there.';
+
+  @override
+  String get firstAidPackProblemWrongSize =>
+      'The file is not the size the pack states.';
+
+  @override
+  String get firstAidPackProblemChecksum =>
+      'The file does not match its checksum.';
+
+  @override
   String get firstAidVideoPackClose => 'Close';
 
   @override

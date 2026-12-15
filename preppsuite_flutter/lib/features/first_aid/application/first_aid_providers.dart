@@ -103,6 +103,15 @@ final firstAidPackUrlProvider = FutureProvider<String>((ref) {
   return const FirstAidPackUrlStore().read();
 });
 
+/// A clip that did not arrive: the named [problem] where it is known,
+/// otherwise the [error] the download failed with. Worded by the screen,
+/// in the reader's language (#344).
+typedef FirstAidVideoProblem = ({
+  String title,
+  FirstAidPackProblem? problem,
+  Object? error,
+});
+
 /// How far the pack download has got.
 class FirstAidDownloadState {
   const FirstAidDownloadState({
@@ -122,10 +131,10 @@ class FirstAidDownloadState {
   final int done;
   final int total;
 
-  /// One sentence per clip that did not make it. The rest of the pack is
+  /// One entry per clip that did not make it. The rest of the pack is
   /// installed anyway — a household that gets eight of ten videos is
   /// better off than one that gets none because one mirror was down.
-  final List<String> problems;
+  final List<FirstAidVideoProblem> problems;
 
   final bool finished;
 
@@ -165,12 +174,13 @@ class FirstAidDownloadController extends Notifier<FirstAidDownloadState> {
     try {
       response = await httpClient.get(url);
     } on Object {
-      throw const FormatException('The address could not be reached.');
+      throw FirstAidPackException(FirstAidPackProblem.unreachable);
     } finally {
       if (own) httpClient.close();
     }
     if (response.statusCode != 200) {
-      throw FormatException(
+      throw FirstAidPackException(
+        FirstAidPackProblem.serverError,
         'The server answered ${response.statusCode}.',
       );
     }
@@ -223,7 +233,7 @@ class FirstAidDownloadController extends Notifier<FirstAidDownloadState> {
 
     state = FirstAidDownloadState(total: videos.length);
 
-    final problems = <String>[];
+    final problems = <FirstAidVideoProblem>[];
     var done = 0;
 
     for (final video in videos) {
@@ -231,7 +241,11 @@ class FirstAidDownloadController extends Notifier<FirstAidDownloadState> {
 
       final url = pack.resolve(video);
       if (url == null) {
-        problems.add('${video.title}: the pack gives no address.');
+        problems.add((
+          title: video.title,
+          problem: FirstAidPackProblem.noAddress,
+          error: null,
+        ));
         continue;
       }
 
@@ -244,14 +258,14 @@ class FirstAidDownloadController extends Notifier<FirstAidDownloadState> {
 
       try {
         await _fetch(url, library.fileFor(video).path, video);
-        final problem = await library.verify(video);
+        final problem = await library.check(video);
         if (problem != null) {
-          problems.add('${video.title}: $problem');
+          problems.add((title: video.title, problem: problem, error: null));
         } else {
           done++;
         }
       } on Object catch (error) {
-        problems.add('${video.title}: $error');
+        problems.add((title: video.title, problem: null, error: error));
       }
     }
 

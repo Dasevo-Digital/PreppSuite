@@ -6685,6 +6685,45 @@ class AppLocalizationsDe extends AppLocalizations {
   String get firstAidVideoPackBadUrl => 'Das ist keine vollständige Adresse.';
 
   @override
+  String firstAidVideoPackProblemLine(String title, String problem) {
+    return '$title: $problem';
+  }
+
+  @override
+  String get firstAidPackProblemNotAPack => 'Das ist keine Paketbeschreibung.';
+
+  @override
+  String get firstAidPackProblemNewerFormat =>
+      'Dieses Paket braucht eine neuere Fassung der App.';
+
+  @override
+  String get firstAidPackProblemNoVideos =>
+      'Die Paketbeschreibung nennt keine Videos.';
+
+  @override
+  String get firstAidPackProblemUnreachable =>
+      'Die Adresse war nicht erreichbar.';
+
+  @override
+  String get firstAidPackProblemServerError =>
+      'Der Server hat mit einem Fehler geantwortet.';
+
+  @override
+  String get firstAidPackProblemNoAddress =>
+      'Das Paket nennt keine Adresse für dieses Video.';
+
+  @override
+  String get firstAidPackProblemFileMissing => 'Die Datei ist nicht da.';
+
+  @override
+  String get firstAidPackProblemWrongSize =>
+      'Die Datei hat nicht die Größe, die das Paket angibt.';
+
+  @override
+  String get firstAidPackProblemChecksum =>
+      'Die Datei passt nicht zu ihrer Prüfsumme.';
+
+  @override
   String get firstAidVideoPackClose => 'Schließen';
 
   @override

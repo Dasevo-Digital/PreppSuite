@@ -195,10 +195,23 @@ class _FirstAidVideosScreenState extends ConsumerState<FirstAidVideosScreen> {
       final pack = await downloads.fetchManifest(url);
       await downloads.rememberAddress(text);
       if (mounted) setState(() => _offered = pack);
-    } on FormatException catch (error) {
-      if (mounted) setState(() => _problem = error.message);
+    } on FirstAidPackException catch (error) {
+      // Said in the reader's language, not the English the reason is
+      // kept in (#344).
+      if (mounted) {
+        setState(
+          () => _problem = firstAidPackProblemText(
+            AppLocalizations.of(context)!,
+            error.problem,
+          ),
+        );
+      }
     } on Object catch (error) {
-      if (mounted) setState(() => _problem = '$error');
+      if (mounted) {
+        setState(
+          () => _problem = describeError(AppLocalizations.of(context)!, error),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -417,7 +430,16 @@ class _Progress extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    problem,
+                    l10n.firstAidVideoPackProblemLine(
+                      problem.title,
+                      switch (problem) {
+                        (problem: final named?, error: _, title: _) =>
+                          firstAidPackProblemText(l10n, named),
+                        (error: final error?, problem: null, title: _) =>
+                          describeError(l10n, error),
+                        _ => l10n.errorGeneric,
+                      },
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.error,
                     ),
@@ -479,3 +501,20 @@ class PackProvenance extends StatelessWidget {
     );
   }
 }
+
+/// [problem] in the reader's language (#344).
+@visibleForTesting
+String firstAidPackProblemText(
+  AppLocalizations l10n,
+  FirstAidPackProblem problem,
+) => switch (problem) {
+  FirstAidPackProblem.notAPack => l10n.firstAidPackProblemNotAPack,
+  FirstAidPackProblem.newerFormat => l10n.firstAidPackProblemNewerFormat,
+  FirstAidPackProblem.noVideos => l10n.firstAidPackProblemNoVideos,
+  FirstAidPackProblem.unreachable => l10n.firstAidPackProblemUnreachable,
+  FirstAidPackProblem.serverError => l10n.firstAidPackProblemServerError,
+  FirstAidPackProblem.noAddress => l10n.firstAidPackProblemNoAddress,
+  FirstAidPackProblem.fileMissing => l10n.firstAidPackProblemFileMissing,
+  FirstAidPackProblem.wrongSize => l10n.firstAidPackProblemWrongSize,
+  FirstAidPackProblem.checksum => l10n.firstAidPackProblemChecksum,
+};

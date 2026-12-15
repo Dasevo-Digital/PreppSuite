@@ -32,6 +32,36 @@ import 'package:path/path.dart' as p;
 /// refused with a sentence instead of half-read.
 const firstAidPackFormat = 1;
 
+/// What can be wrong with a pack or one of its videos.
+///
+/// Named rather than worded: the screen says it in the reader's language
+/// (#344). Until then the English sentence in [message] went onto the
+/// screen of a German or Spanish household as it was. It stays as what
+/// the exceptions carry and what [FirstAidVideoLibrary.importZip] answers.
+enum FirstAidPackProblem {
+  notAPack('That is not a pack description.'),
+  newerFormat('This pack needs a newer version of the app.'),
+  noVideos('The pack description lists no videos.'),
+  unreachable('The address could not be reached.'),
+  serverError('The server answered with an error.'),
+  noAddress('The pack gives no address.'),
+  fileMissing('The file is not there.'),
+  wrongSize('The file is not the size the pack states.'),
+  checksum('The file does not match its checksum.');
+
+  const FirstAidPackProblem(this.message);
+
+  final String message;
+}
+
+/// A pack description that cannot be used, and why.
+class FirstAidPackException extends FormatException {
+  FirstAidPackException(this.problem, [String? message])
+    : super(message ?? problem.message);
+
+  final FirstAidPackProblem problem;
+}
+
 /// The manifest's name inside a pack folder and inside a pack zip.
 const firstAidPackFileName = 'paket.json';
 
@@ -210,25 +240,26 @@ class FirstAidVideoPack {
     try {
       decoded = jsonDecode(source);
     } on FormatException {
-      throw const FormatException('That is not a pack description.');
+      throw FirstAidPackException(FirstAidPackProblem.notAPack);
     }
     if (decoded is! Map<String, Object?>) {
-      throw const FormatException('That is not a pack description.');
+      throw FirstAidPackException(FirstAidPackProblem.notAPack);
     }
 
     final format = (decoded['format'] as num?)?.toInt();
     if (format == null) {
-      throw const FormatException('That is not a pack description.');
+      throw FirstAidPackException(FirstAidPackProblem.notAPack);
     }
     if (format > firstAidPackFormat) {
-      throw FormatException(
+      throw FirstAidPackException(
+        FirstAidPackProblem.newerFormat,
         'This pack needs a newer version of the app (format $format).',
       );
     }
 
     final rawVideos = decoded['videos'];
     if (rawVideos is! List) {
-      throw const FormatException('The pack description lists no videos.');
+      throw FirstAidPackException(FirstAidPackProblem.noVideos);
     }
 
     final videos = <FirstAidVideo>[];
@@ -244,7 +275,7 @@ class FirstAidVideoPack {
       }
     }
     if (videos.isEmpty) {
-      throw const FormatException('The pack description lists no videos.');
+      throw FirstAidPackException(FirstAidPackProblem.noVideos);
     }
 
     final base = decoded['baseUrl'];
@@ -373,14 +404,18 @@ class FirstAidVideoLibrary {
   /// Returns null when it is sound, and otherwise a sentence saying what
   /// is wrong. The file is deleted in that case: a half-file kept under
   /// its final name is a file the app would later play.
-  Future<String?> verify(FirstAidVideo video) async {
+  Future<String?> verify(FirstAidVideo video) async =>
+      (await check(video))?.message;
+
+  /// [verify], with the problem named for the screen (#344).
+  Future<FirstAidPackProblem?> check(FirstAidVideo video) async {
     final file = fileFor(video);
-    if (!await file.exists()) return 'The file is not there.';
+    if (!await file.exists()) return FirstAidPackProblem.fileMissing;
 
     final expected = video.bytes;
     if (expected != null && await file.length() != expected) {
       await file.delete();
-      return 'The file is not the size the pack states.';
+      return FirstAidPackProblem.wrongSize;
     }
 
     final digest = video.sha256;
@@ -388,7 +423,7 @@ class FirstAidVideoLibrary {
       final actual = await _sha256OfFile(file);
       if (actual != digest) {
         await file.delete();
-        return 'The file does not match its checksum.';
+        return FirstAidPackProblem.checksum;
       }
     }
     return null;

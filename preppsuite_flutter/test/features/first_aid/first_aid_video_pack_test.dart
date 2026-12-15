@@ -2,8 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/first_aid/application/first_aid_video_pack.dart';
+import 'package:preppsuite_flutter/features/first_aid/presentation/first_aid_videos_screen.dart';
+import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 
 /// A pack description is a document fetched from an address somebody
 /// typed, or a zip off a stick somebody was handed. Both are untrusted
@@ -90,6 +93,46 @@ void main() {
             'That is not a pack description.',
           ),
         ),
+      );
+    });
+
+    test('the reason is named, so the screen can say it in any language '
+        '(#344)', () {
+      expect(
+        () => FirstAidVideoPack.parse('<html></html>'),
+        throwsA(
+          isA<FirstAidPackException>().having(
+            (e) => e.problem,
+            'problem',
+            FirstAidPackProblem.notAPack,
+          ),
+        ),
+      );
+      expect(
+        () => FirstAidVideoPack.parse(manifest(format: 99)),
+        throwsA(
+          isA<FirstAidPackException>().having(
+            (e) => e.problem,
+            'problem',
+            FirstAidPackProblem.newerFormat,
+          ),
+        ),
+      );
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = lookupAppLocalizations(locale);
+        final texts = {
+          for (final problem in FirstAidPackProblem.values)
+            firstAidPackProblemText(l10n, problem),
+        };
+        expect(texts, hasLength(FirstAidPackProblem.values.length));
+        expect(texts, everyElement(isNotEmpty));
+      }
+      expect(
+        firstAidPackProblemText(
+          lookupAppLocalizations(const Locale('de')),
+          FirstAidPackProblem.checksum,
+        ),
+        'Die Datei passt nicht zu ihrer Prüfsumme.',
       );
     });
 

@@ -495,7 +495,8 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
       if (_searchError != null) ...[
         const SizedBox(height: 4),
         Text(
-          l10n.mapDownloadSearchFailed(_searchError.toString()),
+          // In words, not the exception's own English (#344).
+          l10n.mapDownloadSearchFailed(describeError(l10n, _searchError!)),
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.error,
           ),

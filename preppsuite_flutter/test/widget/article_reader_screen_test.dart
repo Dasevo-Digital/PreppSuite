@@ -119,6 +119,9 @@ void main() {
       find.text('Der Artikel konnte nicht gelesen werden.'),
       findsOneWidget,
     );
+    // Beneath it, words and not the exception's own English (#344).
+    expect(find.textContaining('Exception'), findsNothing);
+    expect(find.textContaining('404'), findsNothing);
   });
 
   testWidgets('a page with no text says that, which is a different thing', (

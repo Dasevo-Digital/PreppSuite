@@ -198,6 +198,10 @@ stehen bei den Releases auf GitHub.
 - Die exportierten Dateien für Ablaufdaten (Kalender), Vorräte (CSV) und
   eigene Orte (GPX/KML) tragen jetzt einen Namen in der eingestellten
   Sprache, wie die PDFs schon bisher (#344)
+- Scheitert das Abrufen oder Laden eines Erste-Hilfe-Videopakets, das Öffnen
+  eines Artikels oder die Ortssuche beim Kartendownload, sagt die App jetzt
+  in der eingestellten Sprache, was los ist, statt englischer
+  Fehlermeldungen aus dem Inneren der App (#344)
 
 ## 3.0.9 – 2026-12-08
 

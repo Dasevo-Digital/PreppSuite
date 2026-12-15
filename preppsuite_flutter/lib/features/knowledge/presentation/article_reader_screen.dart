@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/article_document.dart';
 import '../application/article_viewer.dart';
+import '../../../core/error_text.dart';
 import '../../../core/http_client.dart';
 
 /// Reads an article without a browser engine.
@@ -52,7 +53,10 @@ class _ArticleReaderScreenState extends State<ArticleReaderScreen> {
   final _scroll = ScrollController();
 
   ArticleDocument? _document;
-  String? _failure;
+
+  /// Why the article could not be read, put in words when it is shown:
+  /// it went onto the screen as the exception's own English (#344).
+  Object? _failure;
   var _loading = true;
 
   @override
@@ -90,7 +94,7 @@ class _ArticleReaderScreenState extends State<ArticleReaderScreen> {
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
-        _failure = '$error';
+        _failure = error;
         _loading = false;
       });
     }
@@ -172,7 +176,10 @@ class _ArticleReaderScreenState extends State<ArticleReaderScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _failure != null
-          ? _Message(text: l10n.articleReaderFailed, detail: _failure)
+          ? _Message(
+              text: l10n.articleReaderFailed,
+              detail: describeError(l10n, _failure!),
+            )
           : document == null || document.isEmpty
           ? _Message(text: l10n.articleReaderEmpty)
           : _article(l10n, document),
