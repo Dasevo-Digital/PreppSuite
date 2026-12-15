@@ -184,6 +184,9 @@ stehen bei den Releases auf GitHub.
   Offline-Bereitschaft, Offline-Pakete, wichtige Angaben) sind für
   Bildschirmleser jetzt als Überschriften ausgezeichnet, man kann also
   direkt zu ihnen springen (#344)
+- Die Schrittnummern in den Erste-Hilfe-Anleitungen, bei Gefahrstoffaustritt
+  und beim Einbruchschutz wachsen bei großer Schrift mit und werden nicht
+  mehr am Kreisrand abgeschnitten (#344)
 
 ### Krisenorganisation
 

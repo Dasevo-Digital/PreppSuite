@@ -214,3 +214,43 @@ class SectionHeading extends StatelessWidget {
     );
   }
 }
+
+/// The number in front of a step, in a filled circle.
+///
+/// The circle is [size] across at the usual font size and grows with the
+/// person's own. It was a fixed 28 or 32 dp, and at twice the font size
+/// the number needed 40 and 48 and was cut off at the edge (#344). Every
+/// badge of a list grows alike, so the steps' text still starts on one
+/// vertical line.
+class StepNumberBadge extends StatelessWidget {
+  const StepNumberBadge(this.number, {super.key, this.size = 28, this.style});
+
+  final int number;
+  final double size;
+
+  /// The number's text style; the colour is the circle's own.
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final diameter = MediaQuery.textScalerOf(context).scale(size);
+    return Container(
+      width: diameter,
+      height: diameter,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        '$number',
+        maxLines: 1,
+        softWrap: false,
+        style: (style ?? Theme.of(context).textTheme.labelLarge)?.copyWith(
+          color: scheme.onPrimaryContainer,
+        ),
+      ),
+    );
+  }
+}
