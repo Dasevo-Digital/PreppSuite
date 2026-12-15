@@ -171,6 +171,31 @@ void main() {
     expect(find.text('Wissensarchive'), findsOneWidget);
   });
 
+  testWidgets('its headings are headings to a screen reader (#344)', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await show(tester, const Locale('de'));
+    for (final heading in [
+      'Aktuelle Warnungen',
+      'Offline-Bereitschaft',
+      'Offline-Pakete',
+      'Wichtige Angaben',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(heading),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        tester.getSemantics(find.text(heading)),
+        isSemantics(label: heading, isHeader: true),
+        reason: heading,
+      );
+    }
+    semantics.dispose();
+  });
+
   testWidgets('the comic has an entry of its own and opens from it', (
     tester,
   ) async {

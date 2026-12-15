@@ -304,10 +304,7 @@ class EmergencyScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Text(
-            l10n.emergencyCurrentWarnings,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          _Heading(l10n.emergencyCurrentWarnings),
           const SizedBox(height: 8),
           Card(
             child: warnings.isEmpty && unheard
@@ -354,10 +351,7 @@ class EmergencyScreen extends ConsumerWidget {
                   ),
           ),
           const SizedBox(height: 20),
-          Text(
-            l10n.readinessTitle,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          _Heading(l10n.readinessTitle),
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.monitor_heart_outlined),
@@ -394,10 +388,7 @@ class EmergencyScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
-            l10n.readinessOfflinePackages,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          _Heading(l10n.readinessOfflinePackages),
           const SizedBox(height: 8),
           Card(
             child: Column(
@@ -435,10 +426,7 @@ class EmergencyScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
-            l10n.emergencyPlanHeading,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          _Heading(l10n.emergencyPlanHeading),
           const SizedBox(height: 8),
           Card(
             child: plan == null
@@ -592,5 +580,20 @@ class _EntryCard extends StatelessWidget {
           ),
       ],
     ),
+  );
+}
+
+/// A heading of this screen, marked as one (#344). A screen reader jumps
+/// from heading to heading; these four read as plain text and could only
+/// be reached line by line, on the screen somebody opens in a hurry.
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(text, style: Theme.of(context).textTheme.titleLarge),
   );
 }

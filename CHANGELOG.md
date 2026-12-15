@@ -180,6 +180,10 @@ stehen bei den Releases auf GitHub.
   oben. Auch der Weg zum Treffpunkt lässt sich scrollen, und bei der Zahl
   der Erwachsenen, Kinder und Tiere bricht das Wort nicht mehr mitten durch
   (#344)
+- Die Überschriften im Notfall-Bereich (aktuelle Warnungen,
+  Offline-Bereitschaft, Offline-Pakete, wichtige Angaben) sind für
+  Bildschirmleser jetzt als Überschriften ausgezeichnet, man kann also
+  direkt zu ihnen springen (#344)
 
 ### Krisenorganisation
 
