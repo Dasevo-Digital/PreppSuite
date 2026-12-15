@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.1.0 – 2026-12-15
+
 ### Übergabe zwischen Geräten
 
 - Konnte das zeigende Gerät eine Übergabe nicht abschließen, etwa wegen
