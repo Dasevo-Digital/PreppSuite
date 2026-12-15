@@ -5,6 +5,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../../../core/bounded_input.dart';
 
 import '../../../local_db/database.dart';
@@ -788,20 +790,41 @@ Duration exchangeTimeoutFor(int bodyBytes) =>
 /// Loopback is left out: a guest cannot reach it, and offering an address
 /// that cannot work turns a handover that would have succeeded on the
 /// second address into one that looks broken.
+///
+/// Link-local addresses are offered, last (#352). They were left out, and
+/// they are all two devices have on a cable between them or behind a
+/// router that hands out no addresses. Last, because the guest tries the
+/// addresses in turn, and one that leads nowhere costs it a connection
+/// timeout before the next.
 Future<List<String>> localAddresses() async {
   try {
     final interfaces = await NetworkInterface.list(
       type: InternetAddressType.IPv4,
       includeLoopback: false,
-      includeLinkLocal: false,
+      includeLinkLocal: true,
     );
-    return [
-      for (final interface in interfaces)
-        for (final address in interface.addresses) address.address,
-    ];
+    return orderedLocalAddresses([
+      for (final interface in interfaces) ...interface.addresses,
+    ]);
   } on Object {
     return const [];
   }
+}
+
+/// [addresses] as an invitation names them: loopback dropped, link-local
+/// ones after the rest, the order otherwise kept (#352).
+@visibleForTesting
+List<String> orderedLocalAddresses(Iterable<InternetAddress> addresses) {
+  final usable = [
+    for (final address in addresses)
+      if (!address.isLoopback) address,
+  ];
+  return [
+    for (final address in usable)
+      if (!address.isLinkLocal) address.address,
+    for (final address in usable)
+      if (address.isLinkLocal) address.address,
+  ];
 }
 
 /// A key for this one handover, from the platform's own randomness.

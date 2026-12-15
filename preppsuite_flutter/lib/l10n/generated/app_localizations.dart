@@ -9601,7 +9601,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferSendOverNetworkHint.
   ///
   /// In en, this message translates to:
-  /// **'Both devices are on the same network — home wifi, a hotspot, a campsite. The code here is the key: only whoever films it gets in. The whole household crosses in one go, in both directions.'**
+  /// **'Both devices are on the same network — home wifi, or a hotspot from one of the two phones. Guest, hotel and campsite wifi often keep devices apart; then the run of pictures works without a network. The code here is the key: only whoever films it gets in. The whole household crosses in one go, in both directions.'**
   String get transferSendOverNetworkHint;
 
   /// No description provided for @transferSendWaiting.
@@ -9655,7 +9655,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferUnreachable.
   ///
   /// In en, this message translates to:
-  /// **'The other device cannot be reached. Are both on the same network?'**
+  /// **'The other device cannot be reached. Are both on the same network? Guest, hotel and campsite wifi often keep devices apart. Then tap “Show without a network instead” on the other device and film the pictures.'**
   String get transferUnreachable;
 
   /// No description provided for @portableTitle.

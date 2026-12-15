@@ -5852,7 +5852,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transferSendOverNetworkHint =>
-      'Los dos dispositivos están en la misma red: wifi de casa, un punto de acceso, un camping. El código de aquí es la llave: solo entra quien lo graba. Todo el hogar pasa de una vez, en ambas direcciones.';
+      'Los dos dispositivos están en la misma red: wifi de casa o el punto de acceso de uno de los dos teléfonos. Las wifi de invitados, hoteles y campings a menudo aíslan los dispositivos entre sí; en ese caso queda la secuencia de imágenes, sin red. El código de aquí es la llave: solo entra quien lo graba. Todo el hogar pasa de una vez, en ambas direcciones.';
 
   @override
   String get transferSendWaiting => 'Esperando al otro dispositivo …';
@@ -5893,7 +5893,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transferUnreachable =>
-      'No se puede acceder al otro dispositivo. ¿Están los dos en la misma red?';
+      'No se puede acceder al otro dispositivo. ¿Están los dos en la misma red? Las wifi de invitados, hoteles y campings a menudo aíslan los dispositivos entre sí. En ese caso, toca «Mostrar sin red» en el otro dispositivo y graba las imágenes.';
 
   @override
   String get portableTitle => 'Carpeta de datos';

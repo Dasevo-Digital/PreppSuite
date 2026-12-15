@@ -32,6 +32,11 @@ stehen bei den Releases auf GitHub.
   ein gemeinsamer Ordner meldete danach einen anderen Haushalt. Jetzt bleibt
   das Gerät in diesem Fall in seinem eigenen Haushalt, mit allen Einträgen
   und Einstellungen wie vorher (#352).
+- Ist das andere Gerät nicht erreichbar, nennt die Meldung jetzt Gäste-,
+  Hotel- und Campingplatz-WLANs, die Geräte oft voneinander trennen, und den
+  Weg über die Bilderfolge ohne Netz. Außerdem klappt die Übergabe jetzt
+  auch, wenn zwei Geräte nur per Kabel verbunden sind oder ein Router keine
+  Adressen verteilt (#352).
 
 ## 3.0.9 – 2026-12-08
 

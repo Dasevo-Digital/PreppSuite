@@ -5811,7 +5811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferSendOverNetworkHint =>
-      'Both devices are on the same network — home wifi, a hotspot, a campsite. The code here is the key: only whoever films it gets in. The whole household crosses in one go, in both directions.';
+      'Both devices are on the same network — home wifi, or a hotspot from one of the two phones. Guest, hotel and campsite wifi often keep devices apart; then the run of pictures works without a network. The code here is the key: only whoever films it gets in. The whole household crosses in one go, in both directions.';
 
   @override
   String get transferSendWaiting => 'Waiting for the other device …';
@@ -5852,7 +5852,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferUnreachable =>
-      'The other device cannot be reached. Are both on the same network?';
+      'The other device cannot be reached. Are both on the same network? Guest, hotel and campsite wifi often keep devices apart. Then tap “Show without a network instead” on the other device and film the pictures.';
 
   @override
   String get portableTitle => 'Data folder';

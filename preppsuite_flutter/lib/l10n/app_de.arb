@@ -2160,7 +2160,7 @@
   "transferWrongHousehold": "Das ist ein anderer Haushalt. Übernommen wird nur, was zu diesem hier gehört.",
   "transferCameraNeeded": "Für das Abfilmen wird die Kamera gebraucht.",
   "transferSendOverNetwork": "Über das Netz (schnell)",
-  "transferSendOverNetworkHint": "Beide Geräte hängen im selben Netz – WLAN zu Hause, ein Hotspot, ein Campingplatz. Der Code hier ist der Schlüssel: Nur wer ihn abfilmt, kommt herein. Der ganze Haushalt geht in einem Zug hinüber, in beide Richtungen.",
+  "transferSendOverNetworkHint": "Beide Geräte hängen im selben Netz – WLAN zu Hause oder der Hotspot eines der beiden Telefone. Gäste-, Hotel- und Campingplatz-WLANs trennen Geräte oft voneinander; dann bleibt der Weg über die Bilderfolge ohne Netz. Der Code hier ist der Schlüssel: Nur wer ihn abfilmt, kommt herein. Der ganze Haushalt geht in einem Zug hinüber, in beide Richtungen.",
   "transferSendWaiting": "Warte auf das andere Gerät …",
   "transferSendNoNetwork": "Dieses Gerät hängt in keinem Netz. Es bleibt der Weg über die Bilderfolge.",
   "transferUseChain": "Stattdessen ohne Netz zeigen",
@@ -2183,7 +2183,7 @@
     }
   },
   "transferHandoverNothing": "Abgeglichen. Auf diesem Gerät kam nichts Neues an.",
-  "transferUnreachable": "Das andere Gerät ist nicht erreichbar. Hängen beide im selben Netz?",
+  "transferUnreachable": "Das andere Gerät ist nicht erreichbar. Hängen beide im selben Netz? Gäste-, Hotel- und Campingplatz-WLANs lassen Geräte oft nicht zueinander. Dann am anderen Gerät „Stattdessen ohne Netz zeigen“ antippen und die Bilder abfilmen.",
   "portableTitle": "Datenordner",
   "portableInstalled": "Auf diesem Rechner",
   "portableInstalledHint": "Haushalt, Vorräte, Fotos und Einstellungen liegen dort, wo dieses Betriebssystem sie für Programme vorsieht.",

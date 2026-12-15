@@ -5844,7 +5844,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transferSendOverNetworkHint =>
-      'Beide Geräte hängen im selben Netz – WLAN zu Hause, ein Hotspot, ein Campingplatz. Der Code hier ist der Schlüssel: Nur wer ihn abfilmt, kommt herein. Der ganze Haushalt geht in einem Zug hinüber, in beide Richtungen.';
+      'Beide Geräte hängen im selben Netz – WLAN zu Hause oder der Hotspot eines der beiden Telefone. Gäste-, Hotel- und Campingplatz-WLANs trennen Geräte oft voneinander; dann bleibt der Weg über die Bilderfolge ohne Netz. Der Code hier ist der Schlüssel: Nur wer ihn abfilmt, kommt herein. Der ganze Haushalt geht in einem Zug hinüber, in beide Richtungen.';
 
   @override
   String get transferSendWaiting => 'Warte auf das andere Gerät …';
@@ -5885,7 +5885,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transferUnreachable =>
-      'Das andere Gerät ist nicht erreichbar. Hängen beide im selben Netz?';
+      'Das andere Gerät ist nicht erreichbar. Hängen beide im selben Netz? Gäste-, Hotel- und Campingplatz-WLANs lassen Geräte oft nicht zueinander. Dann am anderen Gerät „Stattdessen ohne Netz zeigen“ antippen und die Bilder abfilmen.';
 
   @override
   String get portableTitle => 'Datenordner';

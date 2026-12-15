@@ -922,6 +922,26 @@ void main() {
     });
   });
 
+  group('the addresses an invitation names (#352)', () {
+    test('link-local ones are offered, after the rest', () {
+      expect(
+        orderedLocalAddresses([
+          InternetAddress('169.254.12.7'),
+          InternetAddress('192.168.1.20'),
+          InternetAddress('127.0.0.1'),
+          InternetAddress('10.0.0.4'),
+        ]),
+        ['192.168.1.20', '10.0.0.4', '169.254.12.7'],
+      );
+    });
+
+    test('a cable between two devices is enough', () {
+      expect(orderedLocalAddresses([InternetAddress('169.254.3.9')]), [
+        '169.254.3.9',
+      ]);
+    });
+  });
+
   group('the invitation', () {
     test('survives being written out and read back', () {
       final invitation = LocalHandoverInvitation(

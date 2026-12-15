@@ -3382,7 +3382,7 @@
   "transferWrongHousehold": "That is a different household. Only what belongs to this one is taken in.",
   "transferCameraNeeded": "Filming needs the camera.",
   "transferSendOverNetwork": "Over the network (fast)",
-  "transferSendOverNetworkHint": "Both devices are on the same network — home wifi, a hotspot, a campsite. The code here is the key: only whoever films it gets in. The whole household crosses in one go, in both directions.",
+  "transferSendOverNetworkHint": "Both devices are on the same network — home wifi, or a hotspot from one of the two phones. Guest, hotel and campsite wifi often keep devices apart; then the run of pictures works without a network. The code here is the key: only whoever films it gets in. The whole household crosses in one go, in both directions.",
   "transferSendWaiting": "Waiting for the other device …",
   "transferSendNoNetwork": "This device is on no network. That leaves the run of images.",
   "transferUseChain": "Show without a network instead",
@@ -3405,7 +3405,7 @@
     }
   },
   "transferHandoverNothing": "Synced. Nothing new arrived on this device.",
-  "transferUnreachable": "The other device cannot be reached. Are both on the same network?",
+  "transferUnreachable": "The other device cannot be reached. Are both on the same network? Guest, hotel and campsite wifi often keep devices apart. Then tap “Show without a network instead” on the other device and film the pictures.",
   "portableTitle": "Data folder",
   "portableInstalled": "On this machine",
   "portableInstalledHint": "Household, stock, photos and settings sit where this operating system keeps them for programs.",
