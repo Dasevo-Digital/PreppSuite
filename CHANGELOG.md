@@ -218,6 +218,14 @@ stehen bei den Releases auf GitHub.
   immer deutsch. Die Kategorie der Dokumentfristen trägt nicht mehr den
   Titel der ersten Erinnerung (#344)
 
+### Pegel
+
+- Liefert die Pegelquelle statt Daten eine Webseite, etwa die Anmeldeseite
+  eines Hotel-WLANs oder eine Wartungsseite, lud der Pegel-Bildschirm endlos
+  und der Aktualisieren-Knopf blieb gesperrt. Jetzt zeigt er den zuletzt
+  abgerufenen Wert mit dem Hinweis „Keine Verbindung“, und die Pegelliste
+  sagt, dass sie sich nicht laden ließ (#460).
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

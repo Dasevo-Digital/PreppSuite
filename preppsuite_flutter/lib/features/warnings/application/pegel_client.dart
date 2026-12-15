@@ -40,13 +40,17 @@ class PegelStation {
     final name = json['shortname'];
     final water = json['water'];
     if (uuid is! String || name is! String) return null;
+    // Type tests rather than casts: one gauge with an odd field should
+    // cost that field, not throw and take the whole list with it (#460).
+    final waterName = water is Map<String, Object?>
+        ? water['shortname']
+        : water;
+    final longName = json['longname'];
     return PegelStation(
       uuid: uuid,
       name: name,
-      water: water is Map<String, Object?>
-          ? (water['shortname'] as String? ?? '')
-          : (water as String? ?? ''),
-      longName: json['longname'] as String?,
+      water: waterName is String ? waterName : '',
+      longName: longName is String ? longName : null,
       latitude: _number(json['latitude']),
       longitude: _number(json['longitude']),
       kilometre: _number(json['km']),
@@ -87,7 +91,7 @@ class PegelClient {
   Future<List<PegelStation>> fetchStations() async {
     final body = await _get('$_baseUrl/stations.json');
     if (body == null) return const [];
-    final decoded = jsonDecode(body);
+    final decoded = _decode(body);
     if (decoded is! List) return const [];
     return [for (final entry in decoded) ?PegelStation.fromJson(entry)];
   }
@@ -106,13 +110,14 @@ class PegelClient {
     );
     if (body == null) return null;
 
-    final decoded = jsonDecode(body);
+    final decoded = _decode(body);
     if (decoded is! Map<String, Object?>) return null;
 
     final current = decoded['currentMeasurement'];
     if (current is! Map<String, Object?>) return null;
     final value = _number(current['value']);
-    final at = DateTime.tryParse(current['timestamp'] as String? ?? '');
+    final timestamp = current['timestamp'];
+    final at = timestamp is String ? DateTime.tryParse(timestamp) : null;
     if (value == null || at == null) return null;
 
     final references = <PegelReference, double>{};
@@ -146,17 +151,34 @@ class PegelClient {
       '$_baseUrl/stations/${station.uuid}/W/measurements.json?start=P2D',
     );
     if (body == null) return null;
-    final decoded = jsonDecode(body);
+    final decoded = _decode(body);
     if (decoded is! List) return null;
 
     final samples = <({DateTime at, double value})>[];
     for (final entry in decoded) {
       if (entry is! Map<String, Object?>) continue;
-      final at = DateTime.tryParse(entry['timestamp'] as String? ?? '');
+      final timestamp = entry['timestamp'];
+      final at = timestamp is String ? DateTime.tryParse(timestamp) : null;
       final value = _number(entry['value']);
       if (at != null && value != null) samples.add((at: at, value: value));
     }
     return changeOverDay(samples);
+  }
+
+  /// The parsed body, or null when it is not JSON at all.
+  ///
+  /// A hotel's or a train's Wi-Fi answers every request with its login
+  /// page, 200 and HTML, and so does the service during maintenance.
+  /// `jsonDecode` throws on that, and until #460 the throw went past the
+  /// screen, which kept its spinner forever and its refresh button off.
+  /// Reading it as "no answer" lets the screen say it is offline and keep
+  /// the last level it read.
+  static Object? _decode(String body) {
+    try {
+      return jsonDecode(body);
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<String?> _get(String url) async {

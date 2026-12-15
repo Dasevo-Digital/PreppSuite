@@ -241,4 +241,57 @@ void main() {
       expect(stations.first.name, 'KÖLN');
     });
   });
+
+  group('an answer that is not JSON (#460)', () {
+    // A hotel's Wi-Fi login page, or the service's own maintenance page:
+    // 200, and HTML. `jsonDecode` threw on it, and the screen waited for
+    // an answer that never came.
+    const loginPage =
+        '<!DOCTYPE html><html><body>Bitte melden Sie sich an</body></html>';
+
+    PegelClient captive() => PegelClient(
+      httpClient: MockClient(
+        (request) async => http.Response(
+          loginPage,
+          200,
+          headers: const {'content-type': 'text/html'},
+        ),
+      ),
+    );
+
+    test('is no reading', () async {
+      expect(await captive().fetchReading(koeln), isNull);
+    });
+
+    test('is no gauge list', () async {
+      expect(await captive().fetchStations(), isEmpty);
+    });
+
+    test('in the series costs the trend and not the reading', () async {
+      final reading = await clientFor(series: loginPage).fetchReading(koeln);
+
+      expect(reading!.centimetres, 66.0);
+      expect(reading.changeOverDay, isNull);
+    });
+
+    test('a field of the wrong type costs that field, not the list', () async {
+      final stations = await clientFor(
+        stations:
+            '[{"uuid": "a", "shortname": "A", "water": 7, "longname": 1},'
+            ' {"uuid": "b", "shortname": "B", "water": "RHEIN"}]',
+      ).fetchStations();
+
+      expect(stations.map((s) => s.name), ['A', 'B']);
+      expect(stations.first.water, '');
+      expect(stations.first.longName, isNull);
+    });
+
+    test('a timestamp of the wrong type is no reading', () async {
+      final reading = await clientFor(
+        level: '{"currentMeasurement": {"timestamp": 1757520900, "value": 66}}',
+      ).fetchReading(koeln);
+
+      expect(reading, isNull);
+    });
+  });
 }

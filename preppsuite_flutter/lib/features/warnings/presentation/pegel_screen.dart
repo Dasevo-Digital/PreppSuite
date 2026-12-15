@@ -69,16 +69,28 @@ class _PegelScreenState extends State<PegelScreen> {
     if (station == null) return;
     setState(() => _loading = true);
 
-    final fetched = await _client.fetchReading(station);
-    if (fetched != null) await widget.store.saveReading(station, fetched);
-    if (!mounted) return;
-    setState(() {
-      _loading = false;
-      // A failed fetch keeps whatever was last read rather than blanking
-      // the screen; the banner says which of the two is on show.
-      _offline = fetched == null;
-      _reading = fetched ?? _reading;
-    });
+    PegelReading? fetched;
+    try {
+      fetched = await _client.fetchReading(station);
+      if (fetched != null) await widget.store.saveReading(station, fetched);
+    } on Object {
+      // Whatever went wrong, the spinner has to stop and the refresh
+      // button come back: until #460 a throw here left both stuck for
+      // as long as the screen was open. The client already reads a bad
+      // answer as none; this is for what it did not foresee.
+    } finally {
+      if (mounted) {
+        final read = fetched;
+        setState(() {
+          _loading = false;
+          // A failed fetch keeps whatever was last read rather than
+          // blanking the screen; the banner says which of the two is on
+          // show.
+          _offline = read == null;
+          _reading = read ?? _reading;
+        });
+      }
+    }
   }
 
   Future<void> _choose() async {
@@ -333,7 +345,13 @@ class _StationPickerState extends State<_StationPicker> {
   }
 
   Future<void> _load() async {
-    final fetched = await widget.client.fetchStations();
+    var fetched = const <PegelStation>[];
+    try {
+      fetched = await widget.client.fetchStations();
+    } on Object {
+      // An empty list says "could not load" below; a throw would leave
+      // the spinner turning (#460).
+    }
     if (!mounted) return;
     setState(() {
       // Copied before sorting: a failed fetch hands back a const empty

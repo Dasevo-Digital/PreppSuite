@@ -59,15 +59,22 @@ void main() {
     return '[${samples.join(',')}]';
   }
 
+  /// What a hotel's Wi-Fi answers before its login (#460).
+  const loginPage =
+      '<!DOCTYPE html><html><body>Bitte melden Sie sich an</body></html>';
+
   PegelClient client({
     String? level,
     bool levelFails = false,
     bool stationsFail = false,
+    String? stations,
   }) => PegelClient(
     httpClient: MockClient((request) async {
       final path = request.url.path;
       if (path.endsWith('/stations.json')) {
-        return stationsFail ? respond('', 503) : respond(stationsFixture, 200);
+        return stationsFail
+            ? respond('', 503)
+            : respond(stations ?? stationsFixture, 200);
       }
       if (path.endsWith('/measurements.json')) return respond(series(), 200);
       return levelFails
@@ -157,6 +164,17 @@ void main() {
 
       expect(find.textContaining('einmal eine Verbindung'), findsOneWidget);
     });
+
+    testWidgets('a login page instead of the gauge list stops loading', (
+      tester,
+    ) async {
+      await show(tester, pegel: client(stations: loginPage));
+      await tester.tap(find.text('Pegel wählen'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.textContaining('einmal eine Verbindung'), findsOneWidget);
+    });
   });
 
   group('with a gauge chosen', () {
@@ -224,6 +242,31 @@ void main() {
 
       expect(find.text('712 cm'), findsOneWidget);
       expect(find.textContaining('letzte abgerufene Wert'), findsOneWidget);
+    });
+
+    testWidgets('a login page instead of the level reads as offline', (
+      tester,
+    ) async {
+      // Until #460 the spinner turned for good and the refresh button
+      // stayed off: the one place a traveller checks a river was stuck.
+      SharedPreferences.setMockInitialValues({
+        'pegelStation':
+            '{"uuid":"koeln","shortname":"KÖLN","water":"RHEIN","km":688.0}',
+        'pegelLastReading':
+            '{"stationName":"KÖLN","water":"RHEIN","centimetres":712.0,'
+            '"measuredAt":"2026-09-10T16:15:00Z","changeOverDay":30.0,'
+            '"references":{"MHW":725.0,"MW":297.0}}',
+      });
+
+      await show(tester, pegel: client(level: loginPage));
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('712 cm'), findsOneWidget);
+      expect(find.textContaining('letzte abgerufene Wert'), findsOneWidget);
+      final refresh = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.refresh),
+      );
+      expect(refresh.onPressed, isNotNull);
     });
 
     testWidgets('a gauge with no references says the number has no scale', (
