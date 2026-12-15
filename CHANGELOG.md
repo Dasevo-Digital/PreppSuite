@@ -129,6 +129,14 @@ stehen bei den Releases auf GitHub.
   weitergeladen wurden, entfernt die App beim Start, denn Kiwix-Archive
   erscheinen monatlich unter neuem Namen und lassen sich dann nicht mehr
   fortsetzen (#325).
+- Lief beim Herunterladen eines Archivs oder einer Offline-Karte der
+  Speicher voll oder verschwand das Laufwerk, blieb die Anzeige stehen,
+  „Abbrechen“ reagierte nicht und jeder weitere Download galt als schon
+  laufend, bis die App neu startete. Jetzt endet der Download sofort mit der
+  Meldung, dass kein Platz mehr ist; ein Datenträgerfehler heißt nicht mehr
+  „Datei unlesbar“. Ein Suchindex, der wegen eines vollen oder fehlenden
+  Laufwerks nicht weiterkommt, bleibt nicht mehr auf „läuft“ stehen, sondern
+  gilt als angehalten und lässt sich fortsetzen (#340).
 
 ## 3.0.9 – 2026-12-08
 

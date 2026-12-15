@@ -82,6 +82,11 @@ String describeError(AppLocalizations l10n, Object error) {
     // disk, a folder the user tidied, a permission that did not survive.
     PmTilesException() || ZimException() => l10n.errorArchiveUnreadable,
 
+    // A full disk, said as such (#340). A download that ran into one
+    // reported the file as unreadable, which sent people looking for a
+    // damaged archive instead of for room.
+    FileSystemException(:final osError?) when isDiskFull(osError) =>
+      l10n.errorDiskFull,
     FileSystemException() => l10n.errorFileUnreadable,
 
     DownloadException() => l10n.errorDownloadFailed,
@@ -148,3 +153,11 @@ String describeError(AppLocalizations l10n, Object error) {
     _ => l10n.errorGeneric,
   };
 }
+
+/// Whether [error] is the system saying the disk is full (#340).
+///
+/// `ENOSPC` is 28 on Linux, Android, macOS and iOS; Windows says
+/// `ERROR_DISK_FULL` (112) or `ERROR_HANDLE_DISK_FULL` (39).
+bool isDiskFull(OSError error) => Platform.isWindows
+    ? error.errorCode == 112 || error.errorCode == 39
+    : error.errorCode == 28;

@@ -363,7 +363,14 @@ class ArchiveDownloader {
       if (!await partial.exists()) await partial.create();
       await _excludeFromBackup(partial.path);
 
-      final sink = partial.openWrite(
+      // A [RandomAccessFile] and each chunk awaited, not an [IOSink]
+      // (#340). A sink whose write fails outside a `flush` -- a full disk,
+      // a USB disk pulled out -- only fails its `done`, and the next
+      // `flush` waited for ever: the banner hung, `cancel` never returned,
+      // and the next download counted as already running until a restart.
+      // Awaiting each write also keeps a fast link from filling memory
+      // while a slow disk catches up, which the flushes were for.
+      final file = await partial.open(
         mode: append ? FileMode.append : FileMode.write,
       );
 
@@ -373,21 +380,17 @@ class ArchiveDownloader {
 
         bodyListened = true;
         await for (final chunk in response.stream) {
-          sink.add(chunk);
+          await file.writeFrom(chunk);
           received += chunk.length;
 
           final now = DateTime.now();
           if (now.difference(reported) >= _reportEvery) {
             reported = now;
-            // Flushing on the same beat as reporting keeps a fast link from
-            // filling memory while a slow disk catches up.
-            await sink.flush();
             yield DownloadProgress(received: received, total: total);
           }
         }
-        await sink.flush();
       } finally {
-        await sink.close();
+        await file.close();
       }
 
       final onDisk = await partial.length();

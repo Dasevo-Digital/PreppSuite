@@ -728,9 +728,30 @@ class KnowledgeIndexController extends AsyncNotifier<KnowledgeIndexState> {
     // Read back rather than assumed: a run stopped during the scan never
     // touched the index, which is then as it was -- partial, or not there
     // at all for an archive that was never begun.
-    final stored = await index.indexedArchive() == fingerprint
-        ? await _stored(index, archiveId)
-        : const KnowledgeIndexState();
+    final KnowledgeIndexState stored;
+    try {
+      stored = await index.indexedArchive() == fingerprint
+          ? await _stored(index, archiveId)
+          : const KnowledgeIndexState();
+    } on Object catch (error, stack) {
+      // The index would not even say how far it got: a full disk, or the
+      // disk it is on gone (#340). The run is over all the same, and left
+      // "running" the panel waited for ever and its stop did nothing. It
+      // stands as stopped where it was last seen, to be taken up again.
+      if (!ours()) return;
+      ErrorLog.instance.record(error, stack, context: 'Volltextindex');
+      final last = state.value;
+      state = AsyncData(
+        KnowledgeIndexState(
+          status: KnowledgeIndexStatus.partial,
+          progress: last?.progress,
+          articleCount: last?.articleCount,
+          storageBytes: last?.storageBytes ?? 0,
+          ranked: last?.ranked ?? true,
+        ),
+      );
+      return;
+    }
     if (!ours()) return;
     state = AsyncData(
       finished && plan != null

@@ -37,6 +37,15 @@ void main() {
       const PmTilesException('bad magic'): (l) => l.errorArchiveUnreadable,
       const ZimException('bad header'): (l) => l.errorArchiveUnreadable,
       const FileSystemException('no such file'): (l) => l.errorFileUnreadable,
+      // A full disk is said as such, not as an unreadable file (#340).
+      FileSystemException(
+        'write failed',
+        '/archiv.zim.part',
+        Platform.isWindows
+            ? const OSError('There is not enough space on the disk.', 112)
+            : const OSError('No space left on device', 28),
+      ): (l) =>
+          l.errorDiskFull,
       const DownloadException('got 3 of 9 bytes'): (l) => l.errorDownloadFailed,
       DriftWrappedException(
         message: 'insert',

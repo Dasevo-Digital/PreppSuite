@@ -29,7 +29,11 @@ class PmTilesWriter {
   final File _scratchFile;
   final File _journalFile;
 
-  IOSink? _journal;
+  /// A [RandomAccessFile], not an [IOSink] (#340): a sink whose write
+  /// fails outside a `flush` -- a full disk, a disk that went away -- only
+  /// fails its `done`, and the next `flush` waited for ever. The download
+  /// hung with its banner, and cancelling it never returned.
+  RandomAccessFile? _journal;
 
   /// One per distinct tile id, sorted only at the end.
   final _entries = <_WriteEntry>[];
@@ -72,7 +76,7 @@ class PmTilesWriter {
       scratch,
       journal,
     );
-    writer._openJournal();
+    await writer._openJournal();
     return writer;
   }
 
@@ -121,12 +125,12 @@ class PmTilesWriter {
       .._addressedTiles = entries.length
       .._fetchedLength = entries.fold(0, (sum, entry) => sum + entry.length);
     writer._entries.addAll(entries);
-    writer._openJournal();
+    await writer._openJournal();
     return writer;
   }
 
-  void _openJournal() =>
-      _journal = _journalFile.openWrite(mode: FileMode.append);
+  Future<void> _openJournal() async =>
+      _journal = await _journalFile.open(mode: FileMode.append);
 
   /// The tiles already stored, so a resumed download can skip them.
   Set<int> get storedTileIds => {
@@ -178,7 +182,7 @@ class PmTilesWriter {
           length: existing.length,
         ),
       );
-      _record(id, existing.offset, existing.length);
+      await _record(id, existing.offset, existing.length);
       return;
     }
 
@@ -199,11 +203,11 @@ class PmTilesWriter {
         length: placement.length,
       ),
     );
-    _record(id, placement.offset, placement.length);
+    await _record(id, placement.offset, placement.length);
   }
 
-  void _record(int tileId, int offset, int length) =>
-      _journal?.writeln('$tileId $offset $length');
+  Future<void> _record(int tileId, int offset, int length) async =>
+      _journal?.writeString('$tileId $offset $length\n');
 
   /// Assembles the archive at [path] and discards the working files.
   Future<void> finish({
@@ -245,10 +249,11 @@ class PmTilesWriter {
     final leafOffset = metadataOffset + metadataBytes.length;
     final tileDataOffset = leafOffset + directories.leaves.length;
 
-    final output = File(path);
-    final sink = output.openWrite();
+    // Written through a [RandomAccessFile] for the same reason as the
+    // journal (#340): a full disk ends this with an error, not a wait.
+    final output = await File(path).open(mode: FileMode.write);
     try {
-      sink.add(
+      await output.writeFrom(
         _header(
           rootOffset: rootOffset,
           rootLength: directories.root.length,
@@ -268,15 +273,16 @@ class PmTilesWriter {
           maxLatitude: maxLatitude,
         ),
       );
-      sink.add(directories.root);
-      sink.add(metadataBytes);
-      sink.add(directories.leaves);
+      await output.writeFrom(directories.root);
+      await output.writeFrom(metadataBytes);
+      await output.writeFrom(directories.leaves);
 
       // Streamed rather than read: this is the whole archive.
-      await sink.addStream(_scratchFile.openRead());
-      await sink.flush();
+      await for (final chunk in _scratchFile.openRead()) {
+        await output.writeFrom(chunk);
+      }
     } finally {
-      await sink.close();
+      await output.close();
       if (await _scratchFile.exists()) await _scratchFile.delete();
       if (await _journalFile.exists()) await _journalFile.delete();
     }
@@ -306,7 +312,6 @@ class PmTilesWriter {
     final journal = _journal;
     _journal = null;
     if (journal == null) return;
-    await journal.flush();
     await journal.close();
   }
 
