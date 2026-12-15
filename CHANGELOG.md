@@ -26,6 +26,12 @@ stehen bei den Releases auf GitHub.
   Bildschirm verlässt. Bisher schaltete er sich nach der üblichen Sperrzeit
   ab, und bei einem großen Vorrat, der über die Bilderfolge eine Minute und
   länger braucht, brach die Übertragung damit ab (#352).
+- Wer beim Abfilmen eines anderen Haushalts „Zusammenführen“ wählte und die
+  Übergabe dann scheiterte, etwa weil das andere Gerät nicht erreichbar war,
+  blieb trotzdem in den anderen Haushalt umgezogen, ohne dessen Daten, und
+  ein gemeinsamer Ordner meldete danach einen anderen Haushalt. Jetzt bleibt
+  das Gerät in diesem Fall in seinem eigenen Haushalt, mit allen Einträgen
+  und Einstellungen wie vorher (#352).
 
 ## 3.0.9 – 2026-12-08
 

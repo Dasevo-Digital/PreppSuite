@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 
@@ -13,7 +14,9 @@ import '../../../core/keep_screen_on.dart';
 import '../../../core/camera_unavailable.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../household/application/household_providers.dart';
+import '../../../model/household_profile.dart';
 import '../../sharing/application/carried_settings.dart';
+import '../../sharing/application/settings_sync.dart' show StampedSetting;
 import '../../sharing/application/snapshot_exchange.dart';
 import '../../sharing/application/settings_sync_store.dart';
 import '../../sharing/application/shared_folder_store.dart';
@@ -221,6 +224,7 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
 
   Future<void> _handover(LocalHandoverInvitation invitation) async {
     final l10n = AppLocalizations.of(context)!;
+    final household = ref.read(householdProfileProvider.notifier);
     setState(() {});
     try {
       final move = await _resolve(invitation.householdId);
@@ -231,8 +235,11 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
       }
       final householdId = move.id;
       // Merging has to move first: what this device offers is read under
-      // the new id, so its rows must already be there. That costs nothing
-      // if the handover then fails — they are re-stamped, not gone.
+      // the new id, so its rows must already be there. If the handover
+      // then fails before the other device's rows are in, the move is
+      // taken back (#352): it used to stay, and the device sat in a
+      // household it had none of the data of, with a folder it shares
+      // reporting a different household.
       //
       // Replacing waits until the other device's rows are in. Its offer is
       // read under the new id too, where this device holds nothing, so
@@ -240,19 +247,31 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
       // discarded for a handover that never arrived. It moves before the
       // other device's settings are applied, though: the move forgets
       // this device's own, and theirs must not go with them (#313).
+      final before = ref.read(householdProfileProvider).value;
+      final undo = !move.discard && before != null && move.id != before.id
+          ? (profile: before, settings: await householdSettingStamps())
+          : null;
       if (!move.discard) await _moveInto(move);
-      final result = await joinLocalHandover(
-        db: ref.read(appDatabaseProvider),
-        deviceId: await const SharedFolderStore().deviceId(),
-        householdId: householdId,
-        invitation: invitation,
-        replacing: move.discard,
-        whenRowsAreIn: move.discard
-            ? () async {
-                if (mounted) await _moveInto(move);
-              }
-            : null,
-      );
+      var arrived = false;
+      final LocalHandoverResult result;
+      try {
+        result = await joinLocalHandover(
+          db: ref.read(appDatabaseProvider),
+          deviceId: await const SharedFolderStore().deviceId(),
+          householdId: householdId,
+          invitation: invitation,
+          replacing: move.discard,
+          whenRowsAreIn: () async {
+            arrived = true;
+            if (move.discard && mounted) await _moveInto(move);
+          },
+        );
+      } on Object {
+        if (undo != null && !arrived) {
+          await _moveBack(household, undo.profile, move.id, undo.settings);
+        }
+        rethrow;
+      }
       if (!mounted) return;
       if (widget.adoptHousehold && mounted) {
         await _adoptSetup(householdId, result.household);
@@ -285,6 +304,27 @@ class _QrReceiveScreenState extends ConsumerState<QrReceiveScreen> {
       _fail(describeError(l10n, error));
     } on Object {
       _fail(l10n.transferHandoverBroken);
+    }
+  }
+
+  /// Takes back a merge that moved ahead of a handover that then did not
+  /// arrive (#352). Its own failure is only logged: the person is told
+  /// why the handover failed, which is what they can act on.
+  Future<void> _moveBack(
+    HouseholdProfileController household,
+    HouseholdProfile original,
+    String from,
+    Map<String, StampedSetting> settings,
+  ) async {
+    try {
+      await household.moveBack(original, from: from, settings: settings);
+    } on Object catch (error, stack) {
+      developer.log(
+        'a merge could not be taken back after a failed handover',
+        name: 'preppsuite.transfer',
+        error: error,
+        stackTrace: stack,
+      );
     }
   }
 

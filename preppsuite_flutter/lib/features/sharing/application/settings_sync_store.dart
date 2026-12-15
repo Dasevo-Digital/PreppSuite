@@ -93,6 +93,28 @@ Future<void> yieldHouseholdSettings() => _serialized(() async {
   }, prefs);
 });
 
+/// The stamps behind this device's settings as they stand, for a move
+/// that may have to be taken back (#352). See [restoreHouseholdSettings].
+Future<Map<String, StampedSetting>> householdSettingStamps() =>
+    _serialized(() async {
+      final prefs = await SharedPreferences.getInstance();
+      return const SettingsSyncStore().load(prefs);
+    });
+
+/// Puts back the stamps [householdSettingStamps] read before a merge
+/// that did not happen after all (#352).
+///
+/// [yieldHouseholdSettings] put every setting below the household
+/// merged into. Left so after a handover that never arrived, this
+/// device's own plan, contacts and clock would lose to every value its
+/// own household holds elsewhere, set however long ago. The values
+/// themselves never moved; only their stamps go back.
+Future<void> restoreHouseholdSettings(Map<String, StampedSetting> stamps) =>
+    _serialized(() async {
+      final prefs = await SharedPreferences.getInstance();
+      await const SettingsSyncStore().save(stamps, prefs);
+    });
+
 Map<String, StampedSetting> _shareable(Map<String, StampedSetting> values) => {
   for (final entry in values.entries)
     if (carriedSettings[entry.key]?.when == CarriedWhen.always &&

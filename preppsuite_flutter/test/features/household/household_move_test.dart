@@ -659,6 +659,34 @@ void main() {
       expect(there['radioFrequencies']!.value, '{"NDR 2":87.6}');
     });
 
+    test('a merge taken back (#352) leaves the device as it was', () async {
+      final prefs = await settingsOfTheHouseholdLeft();
+      await addWater();
+      final heldBefore = await held(prefs);
+      final stamps = await householdSettingStamps();
+
+      await profiles().moveInto(mine, 'theirs');
+      // What a handover reads for its offer under the new id.
+      await readSyncedSettings(now: today);
+      await profiles().moveBack(mine, from: 'theirs', settings: stamps);
+
+      expect(await names(mine.id), ['Trinkwasser']);
+      expect(await names('theirs'), isEmpty);
+      for (final profile in [
+        container.read(householdProfileProvider).value!,
+        (await const HouseholdProfileStore().load())!,
+      ]) {
+        expect(profile.id, mine.id);
+        expect(profile.name, mine.name);
+        expect(profile.children, mine.children);
+      }
+      expect(await held(prefs), heldBefore);
+      // The stamps are this household's again, not "brought along".
+      final out = await readSyncedSettings(now: today);
+      expect(out['energyDraws']!.at, lastWeek);
+      expect(out['radioFrequencies']!.at, isNot(settingsBroughtAlong));
+    });
+
     test('a change made after merging wins as any change does', () async {
       final prefs = await settingsOfTheHouseholdLeft();
       await profiles().moveInto(mine, 'theirs');

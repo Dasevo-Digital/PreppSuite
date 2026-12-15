@@ -9,6 +9,7 @@ import '../../checklists/application/checklist_seeder.dart';
 import '../../../model/household_profile.dart';
 import '../../inventory/application/inventory_photo_service.dart';
 import '../../../model/household_profile_store.dart';
+import '../../sharing/application/settings_sync.dart' show StampedSetting;
 import '../../sharing/application/settings_sync_store.dart';
 import '../../warnings/application/warning_region_filter.dart';
 import '../../warnings/application/warning_region_store.dart';
@@ -106,6 +107,46 @@ class HouseholdProfileController extends AsyncNotifier<HouseholdProfile?> {
       await _settleSettings(discardOwnRows: discardOwnRows);
       await _persist(moved);
       return moved;
+    });
+  }
+
+  /// Takes back a merging [moveInto] whose other household never
+  /// arrived (#352).
+  ///
+  /// A local handover merges by moving first, because what this device
+  /// offers is read under the other household's id. When the other device
+  /// then could not be reached, the move stayed: this device sat in a
+  /// household it had none of the data of, and a folder it shares
+  /// reported a different household. Now the rows go back under
+  /// [original]'s id, the settings get back the stamps [settings] held
+  /// before the move (`householdSettingStamps`), and the profile is
+  /// [original] again.
+  ///
+  /// Only while nothing of the other household is here: every row under
+  /// [from] goes back. "Replace" never needs this -- it moves once the
+  /// other household's rows are in. A failure with the settings costs
+  /// their stamps, never the way back, as in [moveInto].
+  Future<void> moveBack(
+    HouseholdProfile original, {
+    required String from,
+    required Map<String, StampedSetting> settings,
+  }) {
+    if (from == original.id) return Future.value();
+    return ref.read(householdTurnsProvider).take(() async {
+      await ref
+          .read(appDatabaseProvider)
+          .adoptHouseholdId(from: from, to: original.id);
+      try {
+        await restoreHouseholdSettings(settings);
+      } on Object catch (error, stack) {
+        developer.log(
+          'the settings could not be put back after a move was taken back',
+          name: 'preppsuite.household',
+          error: error,
+          stackTrace: stack,
+        );
+      }
+      await _persist(original);
     });
   }
 

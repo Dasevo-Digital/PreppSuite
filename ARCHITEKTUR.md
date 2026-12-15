@@ -255,7 +255,11 @@ failed. The move also settles the household settings: "replace" forgets
 this device's own, "merge" puts them below the other household's, and
 every road applies the other household's settings after the move (#313).
 Merging a handover still moves first,
-because the offer is read under the new id; that loses nothing. The move
+because the offer is read under the new id. Should the handover then fail
+before the other device's rows are in, `moveBack` takes the move back --
+the rows, the settings' stamps from before it, the profile (#352): left
+standing, the device sat in a household it had none of the data of, and a
+folder it shares reported a different household. The move
 takes turns with `HouseholdProfileController.forHousehold` and `forget`
 (`HouseholdTurns`, #397): work for one household that starts on its own
 -- the built-in checklists -- never runs beside it, and work queued
