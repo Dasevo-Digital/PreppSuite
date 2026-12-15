@@ -950,7 +950,7 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
           title: Text(plan.station),
           subtitle: Text(
             _l10n.hubRadioDetails(
-              plan.band,
+              radioBandLabel(plan.band, fm: _l10n.hubRadioBandFm),
               plan.frequency,
               plan.receiver,
               plan.power,
@@ -1138,6 +1138,7 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
           evacuationPlaces: l10n.hubFolderReportPlaces,
           communication: l10n.hubCommunicationTitle,
           radio: l10n.hubRadioTitle,
+          radioBandFm: l10n.hubRadioBandFm,
           autonomy: l10n.hubFolderReportAutonomy,
           folder: l10n.hubFolderTitle,
           folderCopiesReady: l10n.hubFolderCopies,
@@ -1305,7 +1306,7 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
     final frequency = TextEditingController();
     final receiver = TextEditingController();
     final power = TextEditingController(text: _l10n.hubRadioPowerExample);
-    var band = 'UKW';
+    var band = radioBandFm;
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -1327,9 +1328,14 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
                   decoration: InputDecoration(
                     labelText: _l10n.hubRadioBand,
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'UKW', child: Text('UKW')),
-                    DropdownMenuItem(value: 'DAB+', child: Text('DAB+')),
+                  // Stored as "UKW" in every language, shown as each
+                  // calls it (#344).
+                  items: [
+                    DropdownMenuItem(
+                      value: radioBandFm,
+                      child: Text(_l10n.hubRadioBandFm),
+                    ),
+                    const DropdownMenuItem(value: 'DAB+', child: Text('DAB+')),
                   ],
                   onChanged: (value) => setDialogState(() => band = value!),
                 ),
@@ -1718,7 +1724,7 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
               pw.Text(
                 _l10n.hubBriefingRadioLine(
                   radio.station,
-                  radio.band,
+                  radioBandLabel(radio.band, fm: _l10n.hubRadioBandFm),
                   radio.frequency,
                   radio.receiver,
                 ),

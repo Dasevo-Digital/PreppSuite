@@ -2351,7 +2351,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String emergencyCardsCount(int count) {
-    return '$count Personen';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen',
+      one: '1 Person',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5012,6 +5018,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get radiationTitle => 'Gammastrahlung';
 
   @override
+  String radiationValueSpoken(String value) {
+    return '$value Mikrosievert pro Stunde';
+  }
+
+  @override
   String get radiationEntryHint =>
       'Ortsdosisleistung an einer Messstelle des BfS';
 
@@ -7130,6 +7141,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get hubRadioBand => 'Band';
+
+  @override
+  String get hubRadioBandFm => 'UKW';
 
   @override
   String get hubRadioFrequency => 'Frequenz oder Kanal';

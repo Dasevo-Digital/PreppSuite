@@ -187,6 +187,15 @@ stehen bei den Releases auf GitHub.
   jetzt, was sie entfernen, auch dem Bildschirmleser. Ein entfernter Eintrag
   lässt sich mit „Rückgängig“ zurückholen (#344)
 
+### Sprache
+
+- „UKW“ heißt im Radio-Empfangsplan auf Englisch und Spanisch jetzt „FM“,
+  auch im Briefing und im Notfallordner. Der Strahlungswert wird in der
+  eingestellten Sprache vorgelesen, der Link zu MeteoAlarm öffnet die Seite
+  in der eingestellten Sprache, und bei einer einzigen Notfallkarte steht „1
+  Person“ statt „1 Personen“. Auf Spanisch schließt der Hinweis zu
+  Jodtabletten 45-Jährige nicht mehr in beide Gruppen ein (#344)
+
 ## 3.0.9 – 2026-12-08
 
 ### macOS

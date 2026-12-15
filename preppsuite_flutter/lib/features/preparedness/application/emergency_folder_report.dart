@@ -53,6 +53,7 @@ class EmergencyFolderReportStrings {
     required this.evacuationPlaces,
     required this.communication,
     required this.radio,
+    required this.radioBandFm,
     required this.autonomy,
     required this.folder,
     required this.folderCopiesReady,
@@ -84,6 +85,9 @@ class EmergencyFolderReportStrings {
 
   final String communication;
   final String radio;
+
+  /// What FM is called in the reader's language (#344).
+  final String radioBandFm;
   final String autonomy;
 
   final String folder;
@@ -184,7 +188,9 @@ class EmergencyFolderReport {
           title: strings.radio,
           rows: [
             for (final plan in hub.radioPlans)
-              '${plan.station}: ${plan.band} ${plan.frequency} · '
+              '${plan.station}: '
+                  '${radioBandLabel(plan.band, fm: strings.radioBandFm)} '
+                  '${plan.frequency} · '
                   '${plan.receiver} · ${plan.power}',
           ],
         ),

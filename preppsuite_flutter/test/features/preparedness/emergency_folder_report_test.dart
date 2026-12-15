@@ -53,6 +53,7 @@ void main() {
     evacuationPlaces: 'Wichtige Orte',
     communication: 'Kommunikationsplan',
     radio: 'Radio-Empfangsplan',
+    radioBandFm: 'UKW',
     autonomy: 'Autarkie',
     folder: 'Notfallmappe',
     folderCopiesReady: 'Kopien vorhanden',

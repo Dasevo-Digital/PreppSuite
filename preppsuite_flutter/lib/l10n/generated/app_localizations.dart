@@ -3895,7 +3895,7 @@ abstract class AppLocalizations {
   /// No description provided for @emergencyCardsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} people'**
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
   String emergencyCardsCount(int count);
 
   /// No description provided for @emergencyCardAdd.
@@ -8182,6 +8182,12 @@ abstract class AppLocalizations {
   /// **'Gamma radiation'**
   String get radiationTitle;
 
+  /// No description provided for @radiationValueSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} microsieverts per hour'**
+  String radiationValueSpoken(String value);
+
   /// No description provided for @radiationEntryHint.
   ///
   /// In en, this message translates to:
@@ -11697,6 +11703,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Band'**
   String get hubRadioBand;
+
+  /// No description provided for @hubRadioBandFm.
+  ///
+  /// In en, this message translates to:
+  /// **'FM'**
+  String get hubRadioBandFm;
 
   /// No description provided for @hubRadioFrequency.
   ///

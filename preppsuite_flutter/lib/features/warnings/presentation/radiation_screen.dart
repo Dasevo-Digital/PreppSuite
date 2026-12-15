@@ -245,10 +245,12 @@ class _RadiationScreenState extends State<RadiationScreen> {
             children: [
               // Read out as a unit rather than left to a screen reader to
               // spell "µSv/h" letter by letter.
+              // In the reader's language: it said "Mikrosievert pro
+              // Stunde" to English and Spanish ears as well (#344).
               Semantics(
-                value:
-                    '${number.format(reading.microsievertsPerHour)} '
-                    'Mikrosievert pro Stunde',
+                value: l10n.radiationValueSpoken(
+                  number.format(reading.microsievertsPerHour),
+                ),
                 child: Text(
                   '${number.format(reading.microsievertsPerHour)} µSv/h',
                   style: theme.textTheme.displaySmall,

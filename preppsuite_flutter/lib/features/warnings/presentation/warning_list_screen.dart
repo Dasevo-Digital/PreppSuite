@@ -781,9 +781,11 @@ class _WarningDetails extends ConsumerWidget {
                     'warnung.bund.de',
                     '/meldungen/${warning.externalId}',
                   ),
+                  // In the app's language, which the site has all three
+                  // of; it opened in German for everybody (#344).
                   WarningSource.meteoalarm => Uri.https(
                     'meteoalarm.org',
-                    '/de/live/',
+                    '/${meteoalarmLanguage(l10n.localeName)}/live/',
                   ),
                 },
                 mode: LaunchMode.externalApplication,
@@ -1048,3 +1050,13 @@ class _ResponseListButton extends ConsumerWidget {
     );
   }
 }
+
+/// The language of MeteoAlarm's own page for [localeName]. The site has
+/// all three of the app's; anything else gets English, which it has too.
+@visibleForTesting
+String meteoalarmLanguage(String localeName) =>
+    switch (localeName.split(RegExp('[_-]')).first) {
+      'de' => 'de',
+      'es' => 'es',
+      _ => 'en',
+    };

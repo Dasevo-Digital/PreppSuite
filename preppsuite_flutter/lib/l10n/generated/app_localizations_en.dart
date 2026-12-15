@@ -2334,7 +2334,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emergencyCardsCount(int count) {
-    return '$count people';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4984,6 +4990,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get radiationTitle => 'Gamma radiation';
 
   @override
+  String radiationValueSpoken(String value) {
+    return '$value microsieverts per hour';
+  }
+
+  @override
   String get radiationEntryHint =>
       'Ambient dose rate at a BfS monitoring station';
 
@@ -7096,6 +7107,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hubRadioBand => 'Band';
+
+  @override
+  String get hubRadioBandFm => 'FM';
 
   @override
   String get hubRadioFrequency => 'Frequency or channel';

@@ -1337,7 +1337,7 @@
   "emergencyCardsTitle": "Emergency cards",
   "emergencyCardsIntro": "What an ambulance would want to know, for each person in the household. Only the name is needed — a card that says nothing but a name and an allergy is worth having.",
   "emergencyCardsEmpty": "No cards yet.",
-  "emergencyCardsCount": "{count} people",
+  "emergencyCardsCount": "{count, plural, =1{1 person} other{{count} people}}",
   "@emergencyCardsCount": {
     "placeholders": {
       "count": {
@@ -2927,6 +2927,14 @@
   "articleReload": "Reload",
   "knowledgeArchiveNoCover": "No cover in this archive",
   "radiationTitle": "Gamma radiation",
+  "radiationValueSpoken": "{value} microsieverts per hour",
+  "@radiationValueSpoken": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "radiationEntryHint": "Ambient dose rate at a BfS monitoring station",
   "radiationNoneChosen": "No station chosen yet",
   "radiationChoose": "Choose a station",
@@ -4120,6 +4128,7 @@
   "hubRadioDialogTitle": "Add radio reception",
   "hubRadioStation": "Station",
   "hubRadioBand": "Band",
+  "hubRadioBandFm": "FM",
   "hubRadioFrequency": "Frequency or channel",
   "hubRadioReceiver": "Receiver",
   "hubRadioPower": "Power supply",

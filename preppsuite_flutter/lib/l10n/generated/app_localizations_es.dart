@@ -720,7 +720,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get iodineWhoOver45 =>
-      'A partir de los 45 se desaconseja. Ahí el riesgo de efectos secundarios supera al cáncer de tiroides evitado.';
+      'Por encima de los 45 se desaconseja. Ahí el riesgo de efectos secundarios supera al cáncer de tiroides evitado.';
 
   @override
   String get iodineWhoThyroid =>
@@ -2348,7 +2348,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String emergencyCardsCount(int count) {
-    return '$count personas';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5022,6 +5028,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get radiationTitle => 'Radiación gamma';
 
   @override
+  String radiationValueSpoken(String value) {
+    return '$value microsieverts por hora';
+  }
+
+  @override
   String get radiationEntryHint =>
       'Tasa de dosis ambiental en una estación de medición de la BfS';
 
@@ -7143,6 +7154,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hubRadioBand => 'Banda';
+
+  @override
+  String get hubRadioBandFm => 'FM';
 
   @override
   String get hubRadioFrequency => 'Frecuencia o canal';

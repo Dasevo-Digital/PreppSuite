@@ -349,6 +349,19 @@ class AutonomySnapshot {
   }
 }
 
+/// What a radio plan stores for FM.
+///
+/// The German word it was first saved as, and it stays that: it is a value
+/// in every stored plan and backup, and in the shared folder between
+/// devices in different languages. Only what is shown for it is translated
+/// (#344), see [radioBandLabel].
+const radioBandFm = 'UKW';
+
+/// [band] as a reader of [fm]'s language calls it. DAB+ is the same word
+/// everywhere.
+String radioBandLabel(String band, {required String fm}) =>
+    band == radioBandFm ? fm : band;
+
 class RadioReceptionPlan {
   const RadioReceptionPlan({
     required this.id,
