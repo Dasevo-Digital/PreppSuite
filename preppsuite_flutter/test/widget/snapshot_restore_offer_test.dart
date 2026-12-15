@@ -12,10 +12,12 @@ import 'package:preppsuite_flutter/features/household/presentation/snapshot_rest
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 /// One copy, put back when asked.
 class _OneCopy extends DatabaseSnapshots {
-  _OneCopy(this.copy) : super(File('${copy.parent.parent.path}/app.sqlite'));
+  _OneCopy(this.copy, {File? database})
+    : super(database ?? File('${copy.parent.parent.path}/app.sqlite'));
 
   final File copy;
   File? restored;
@@ -124,5 +126,58 @@ void main() {
     expect(databases, 2, reason: 'opened anew after the copy went back');
     container.read(householdProfileProvider);
     expect(_Profile.builds, 2, reason: 'the household is loaded again');
+  });
+
+  group('offered only when the database itself is damaged (#316)', () {
+    // The screen also comes up for unreadable preferences. There a copy
+    // pushed a healthy database aside and the profile stayed unreadable.
+    late Directory folder;
+    late File copy;
+
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('snapshot_offer');
+      copy = File('${folder.path}/snapshots/app-20261203.sqlite')
+        ..createSync(recursive: true);
+    });
+    tearDown(() => folder.deleteSync(recursive: true));
+
+    Future<void> pump(WidgetTester tester, File database) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SnapshotRestoreOffer(
+                snapshots: _OneCopy(copy, database: database),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a healthy database is not replaced', (tester) async {
+      final database = File('${folder.path}/app.sqlite');
+      sqlite3.open(database.path)
+        ..execute('CREATE TABLE items (name TEXT)')
+        ..execute("INSERT INTO items VALUES ('Trinkwasser')")
+        ..close();
+
+      await pump(tester, database);
+
+      expect(find.byIcon(Icons.history), findsNothing);
+    });
+
+    testWidgets('a damaged one is', (tester) async {
+      final database = File('${folder.path}/app.sqlite')
+        ..writeAsBytesSync(List.filled(8192, 3));
+
+      await pump(tester, database);
+
+      expect(find.byIcon(Icons.history), findsOneWidget);
+    });
   });
 }

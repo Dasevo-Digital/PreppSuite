@@ -112,6 +112,13 @@ stehen bei den Releases auf GitHub.
   hatte. Eine Kopie, deren Zeitstempel mehr als einen Tag in der Zukunft
   liegt, zählt jetzt nicht mehr und wird mit der nächsten Kopie entfernt
   (#474).
+- Die tägliche Kopie der Datenbank wurde nur angeboten, wenn die
+  Einstellungen unlesbar waren, nicht wenn die Datenbank selbst beschädigt
+  war; dann zeigte jeder Bereich seinen eigenen Fehler. Eine Datenbank, die
+  sich nicht öffnen lässt, führt jetzt zur Seite „Der Haushalt lässt sich
+  gerade nicht laden“ mit dem Angebot der Kopie. Ist die Datenbank in
+  Ordnung, bietet die App keine Kopie mehr an, die sie samt den Änderungen
+  seit der Kopie beiseiteschieben würde (#316).
 
 ## 3.0.9 – 2026-12-08
 

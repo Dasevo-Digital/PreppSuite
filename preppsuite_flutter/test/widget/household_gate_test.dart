@@ -2,12 +2,15 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/core/app_database_providers.dart';
 import 'package:preppsuite_flutter/core/emergency_access.dart';
 import 'package:preppsuite_flutter/core/error_log.dart';
 import 'package:preppsuite_flutter/features/household/application/household_providers.dart';
 import 'package:preppsuite_flutter/features/household/presentation/household_gate.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
+import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:preppsuite_flutter/features/settings/presentation/error_log_card.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
 
@@ -87,10 +90,65 @@ void main() {
     expect(find.byType(ErrorLogCard), findsOneWidget);
     await tester.runAsync(ErrorLog.instance.clear);
   });
+
+  testWidgets('a database that does not open stops at this screen, even '
+      'with the profile in order (#316)', (tester) async {
+    // The profile is in the preferences, the household in the database:
+    // a damaged database never failed the profile, and the day's copy
+    // was offered only for broken preferences.
+    final folder = Directory.systemTemp.createTempSync('gate_db');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final junk = File('${folder.path}/preppsuite.sqlite')
+      ..writeAsBytesSync(List.filled(8192, 3));
+    var databases = 0;
+    await tester.runAsync(ErrorLog.instance.clear);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          householdProfileProvider.overrideWith(_Loaded.new),
+          appDatabaseProvider.overrideWith((ref) {
+            databases++;
+            final db = AppDatabase.forTesting(NativeDatabase(junk));
+            ref.onDispose(db.close);
+            return db;
+          }),
+        ],
+        child: const MaterialApp(
+          locale: Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HouseholdGate(),
+        ),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Der Haushalt lässt sich gerade nicht laden'),
+      findsOneWidget,
+    );
+    expect(find.byType(EmergencyAccessButton), findsOneWidget);
+    final log = (await tester.runAsync(ErrorLog.instance.read))!;
+    expect(log, contains('Haushalt laden'));
+
+    // "Try again" opens a new connection rather than asking the failed one.
+    await tester.tap(find.text('Erneut versuchen'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(databases, 2);
+    await tester.runAsync(ErrorLog.instance.clear);
+  });
 }
 
 class _Unknown extends HouseholdProfileController {
   @override
   Future<HouseholdProfile?> build() =>
       Future.error(ArgumentError.value('Instance of JObject'));
+}
+
+class _Loaded extends HouseholdProfileController {
+  @override
+  Future<HouseholdProfile?> build() async =>
+      const HouseholdProfile(id: 'home', name: 'Zuhause', countryCode: 'DE');
 }

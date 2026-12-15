@@ -17,6 +17,11 @@ import '../application/household_providers.dart';
 /// Only one that passes SQLite's quick check under this device's key is
 /// offered. A copy that is damaged itself, or one this device cannot read,
 /// would only replace one error with the next.
+///
+/// And only when the database itself does not pass it (#316). The screen
+/// this stands on also comes up for unreadable preferences, and there a
+/// copy pushed the healthy database aside, lost what changed since, and
+/// left the profile as unreadable as before.
 class SnapshotRestoreOffer extends ConsumerStatefulWidget {
   const SnapshotRestoreOffer({super.key, this.snapshots});
 
@@ -49,8 +54,10 @@ class _SnapshotRestoreOfferState extends ConsumerState<SnapshotRestoreOffer> {
               localDatabaseFilePrefix,
             ),
           );
+      final encryption = LocalDatabaseEncryption.instance;
+      if (encryption.opensCleanly(snapshots.databaseFile)) return;
       for (final copy in await snapshots.list()) {
-        if (!LocalDatabaseEncryption.instance.opensCleanly(copy)) continue;
+        if (!encryption.opensCleanly(copy)) continue;
         if (!mounted) return;
         setState(() {
           _snapshots = snapshots;
@@ -97,8 +104,12 @@ class _SnapshotRestoreOfferState extends ConsumerState<SnapshotRestoreOffer> {
       // Closed first and awaited: Windows will not rename a file that is
       // still open, and nothing may write into it while it is moved.
       await providers.read(appDatabaseProvider).close();
-      providers.invalidate(appDatabaseProvider);
+      // Invalidated only once the copy is in place (#316). Invalidating
+      // hands the next reader a new connection, and the household screen
+      // watches whether the database opens: it would open the file again
+      // in the middle of the swap (see `local_encryption_card.dart`).
       await snapshots.restore(copy);
+      providers.invalidate(appDatabaseProvider);
       providers.invalidate(householdProfileProvider);
     } on Object {
       if (!mounted) return;

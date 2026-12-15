@@ -125,9 +125,20 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
     );
   }
 
+  /// Lets go of a database that did not open and opens it anew (#316).
+  /// Closed first and awaited, as for a restore: the next connection must
+  /// not meet the old one still holding the file.
+  Future<void> _reopenDatabase() async {
+    try {
+      await ref.read(appDatabaseProvider).close();
+    } on Object {
+      // A connection that never opened has nothing to let go of.
+    }
+    if (mounted) ref.invalidate(appDatabaseProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final profile = ref.watch(householdProfileProvider);
     // A household that does not load said only "an unexpected error" on
     // a phone after the update to 2.6.3 (#210), and the why went nowhere:
@@ -142,62 +153,94 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
 
     return profile.when(
       loading: () => const LoadingWithEmergencyAccess(),
-      // A database that does not open used to leave only this sentence,
-      // and with it no way to 112 or to first aid -- neither of which
-      // needs the database (#136).
-      error: (error, stackTrace) => Scaffold(
-        // Scrolls: with the log below it no longer fits a small phone, nor
-        // any phone at a large text size.
-        body: Center(
-          child: SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Icon(Icons.error_outline, size: 48),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.householdLoadFailedTitle,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      describeError(l10n, error),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () => ref.invalidate(householdProfileProvider),
-                      child: Text(l10n.householdLoadRetry),
-                    ),
-                    // The day's automatic copy, if one opens cleanly (#140).
-                    const SnapshotRestoreOffer(),
-                    const SizedBox(height: 24),
-                    const EmergencyAccessButton(),
-                    const SizedBox(height: 16),
-                    // What actually failed, for whoever has to find out:
-                    // the sentence above is kept plain on purpose.
-                    const ErrorLogCard(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+      error: (error, stackTrace) => _failed(
+        context,
+        error,
+        onRetry: () => ref.invalidate(householdProfileProvider),
       ),
       data: (profile) {
         if (profile == null) return const SetupChoiceScreen();
+
+        // The profile is in the preferences; the household itself is in
+        // the database, and a damaged one has to stop here, where the
+        // day's copy is offered, not in every tab on its own (#316).
+        // The tabs would wait for the same connection anyway.
+        final opens = ref.watch(appDatabaseOpensProvider);
+        if (opens.hasError) {
+          final error = opens.error!;
+          if (!identical(error, _logged)) {
+            _logged = error;
+            ErrorLog.instance.record(
+              error,
+              opens.stackTrace,
+              context: 'Haushalt laden',
+            );
+          }
+          return _failed(context, error, onRetry: _reopenDatabase);
+        }
+        if (!opens.hasValue) return const LoadingWithEmergencyAccess();
 
         _seedChecklists(profile.id);
         _removePhotosOfDeletedRows();
 
         return HomeShell(profile: profile);
       },
+    );
+  }
+
+  /// The screen of a household that does not load.
+  ///
+  /// A database that does not open used to leave only this sentence, and
+  /// with it no way to 112 or to first aid -- neither of which needs the
+  /// database (#136).
+  Widget _failed(
+    BuildContext context,
+    Object error, {
+    required VoidCallback onRetry,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      // Scrolls: with the log below it no longer fits a small phone, nor
+      // any phone at a large text size.
+      body: Center(
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Icon(Icons.error_outline, size: 48),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.householdLoadFailedTitle,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(describeError(l10n, error), textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: onRetry,
+                    child: Text(l10n.householdLoadRetry),
+                  ),
+                  // The day's automatic copy, if one opens cleanly and the
+                  // database itself does not (#140, #316).
+                  const SnapshotRestoreOffer(),
+                  const SizedBox(height: 24),
+                  const EmergencyAccessButton(),
+                  const SizedBox(height: 16),
+                  // What actually failed, for whoever has to find out:
+                  // the sentence above is kept plain on purpose.
+                  const ErrorLogCard(),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
