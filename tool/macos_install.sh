@@ -25,6 +25,14 @@
 #   tool/macos_install.sh                        # the last build
 #   tool/macos_install.sh path/to/PreppSuite.app
 #   tool/macos_install.sh path/to/PreppSuite-x.y.z-macos.zip
+#   tool/macos_install.sh --app-store-ersetzen <…>  # see below (#477)
+#
+# A PreppSuite from the Mac App Store is left alone (#477). Replacing it
+# costs the machine its updates from the store without a word, and the
+# store installs its bundle as root: the old copy could be moved aside but
+# not deleted, the run died on it, and the test app was never updated.
+# Such an install stops the script before anything is quit or copied;
+# --app-store-ersetzen replaces it anyway and names what is left over.
 #
 # A release signed with the Developer ID and notarized (#387) goes in as
 # it is: re-signing it would cost it the ticket stapled to it. The test
@@ -36,13 +44,24 @@ set -euo pipefail
 readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly BUILD_APP="$REPO_ROOT/preppsuite_flutter/build/macos/Build/Products/Release/PreppSuite.app"
 
-readonly PROD_APP="/Applications/PreppSuite.app"
-readonly TEST_APP="/Applications/PreppSuite Test.app"
+# Overridable only so tool/macos_install_test.sh can run the checks
+# against a folder of its own. Quitting by identifier and the Spotlight
+# cleanup reach the real apps whatever the folder, so they only happen
+# when it is /Applications.
+readonly APPS_DIR="${PREPPSUITE_APPS_DIR:-/Applications}"
+readonly PROD_APP="$APPS_DIR/PreppSuite.app"
+readonly TEST_APP="$APPS_DIR/PreppSuite Test.app"
 readonly TEST_ID="de.dasevo.preppsuite.test"
 readonly TEST_NAME="PreppSuite Test"
 
 die() { echo "FEHLER: $*" >&2; exit 1; }
+real_apps() { [ "$APPS_DIR" = /Applications ]; }
 
+replace_app_store=false
+if [ "${1:-}" = "--app-store-ersetzen" ]; then
+  replace_app_store=true
+  shift
+fi
 source="${1:-$BUILD_APP}"
 [ -e "$source" ] || die "nichts unter $source"
 
@@ -61,6 +80,27 @@ fi
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
   "$source/Contents/Info.plist")"
 echo "Quelle: $source (Fassung $version)"
+
+# Everything that would stop the run halfway is asked here, before an app
+# is quit or a file moved (#477).
+if [ -e "$PROD_APP/Contents/_MASReceipt" ]; then
+  store_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' \
+    "$PROD_APP/Contents/Info.plist" 2>/dev/null || echo '?')"
+  if ! $replace_app_store; then
+    die "$PROD_APP ist die Fassung $store_version aus dem Mac App Store. Ersetzt bekäme dieser Mac keine Updates mehr aus dem Store, und das Bündel gehört root. Nichts verändert. Zum Ersetzen trotzdem: tool/macos_install.sh --app-store-ersetzen $*"
+  fi
+  echo "Hinweis: ersetzt die Fassung $store_version aus dem Mac App Store (--app-store-ersetzen)"
+fi
+
+# What an earlier run put aside has to go before this one puts anything
+# aside, or the old one would be moved onto it. A bundle of root's — from
+# the App Store — cannot be deleted without an administrator.
+for app in "$PROD_APP" "$TEST_APP"; do
+  [ -e "$app.vorher" ] || continue
+  rm -rf "$app.vorher" 2>/dev/null || true
+  [ -e "$app.vorher" ] &&
+    die "$app.vorher ist von einem früheren Lauf übrig und lässt sich ohne Administratorrechte nicht löschen: sudo rm -rf \"$app.vorher\". Nichts verändert."
+done
 
 # Replacing a running app leaves the running one on a deleted bundle,
 # which is how you get a version number that lies — and worse.
@@ -85,9 +125,11 @@ QUIT_GRACE="${QUIT_GRACE:-30}"
 
 # The former identifiers too: the first install under the new ones
 # replaces apps that still carry the old.
-for id in de.dasevo.preppsuite "$TEST_ID" de.status403.preppsuite de.status403.preppsuite.test; do
-  osascript -e "quit app id \"$id\"" >/dev/null 2>&1 || true
-done
+if real_apps; then
+  for id in de.dasevo.preppsuite "$TEST_ID" de.status403.preppsuite de.status403.preppsuite.test; do
+    osascript -e "quit app id \"$id\"" >/dev/null 2>&1 || true
+  done
+fi
 
 # Matches on the executable path, so it cannot mistake this script — or a
 # build sitting somewhere else — for the installed app.
@@ -128,7 +170,7 @@ grep -q '^Authority=Developer ID Application' <<<"$signature" && developer_id=tr
 # copy or a signature that failed left the household without its app. The
 # folder sits in /Applications so that moving in is a rename on the same
 # volume, and is hidden; macos_spotlight_clean.sh below forgets it again.
-stage="$(mktemp -d /Applications/.preppsuite-install.XXXXXX)"
+stage="$(mktemp -d "$APPS_DIR/.preppsuite-install.XXXXXX")"
 trap 'rm -rf "$workspace" "$stage"' EXIT
 staged_prod="$stage/$(basename "$PROD_APP")"
 staged_test="$stage/$(basename "$TEST_APP")"
@@ -167,10 +209,12 @@ fi
 # back if that fails. Aside means beside it, not into the staging folder,
 # which goes when the script ends, and without .app, so nothing offers it
 # as an app. Signing took a while, so whether one of the two was started
-# again meanwhile is asked once more.
+# again meanwhile is asked once more. An old bundle that cannot be deleted
+# (root's, from the App Store) is named at the end rather than ending the
+# run with the second app still to do (#477).
+leftovers=()
 put_in_place() {
   local staged="$1" target="$2" old="$2.vorher"
-  rm -rf "$old"
   still_running "$target" &&
     die "$(basename "$target") wurde inzwischen wieder gestartet. Beende es und starte noch einmal."
   if [ -e "$target" ]; then
@@ -180,7 +224,9 @@ put_in_place() {
     [ -e "$old" ] && mv "$old" "$target"
     die "$target liess sich nicht ersetzen; die bisherige Fassung ist geblieben"
   fi
-  rm -rf "$old"
+  rm -rf "$old" 2>/dev/null || true
+  [ -e "$old" ] && leftovers+=("$old")
+  return 0
 }
 put_in_place "$staged_prod" "$PROD_APP"
 put_in_place "$staged_test" "$TEST_APP"
@@ -189,8 +235,10 @@ rm -rf "$stage"
 # Nothing should be left where Spotlight would offer it as a third app,
 # and removing the bundle is only half of that: Launch Services keeps its
 # entry afterwards and goes on offering it. The cleanup does both.
-echo
-"$REPO_ROOT/tool/macos_spotlight_clean.sh"
+if real_apps; then
+  echo
+  "$REPO_ROOT/tool/macos_spotlight_clean.sh"
+fi
 
 echo
 echo "== installiert =="
@@ -200,3 +248,11 @@ for app in "$PROD_APP" "$TEST_APP"; do
     "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" \
     "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
 done
+
+if [ "${#leftovers[@]}" -gt 0 ]; then
+  echo
+  echo "Übrig, nur mit Administratorrechten zu löschen:"
+  for old in "${leftovers[@]}"; do
+    echo "  sudo rm -rf \"$old\""
+  done
+fi

@@ -15,6 +15,8 @@ python3 "$ROOT/tool/release_tools_test.py"
 
 if [[ "$(uname -s)" == Darwin ]]; then
   python3 "$ROOT/tool/storage_bridge_check.py"
+  # The Mac install leaves an App Store copy alone (#477); needs PlistBuddy.
+  bash "$ROOT/tool/macos_install_test.sh"
 fi
 
 # The hosted checks build with the Flutter pinned in the workflows, the

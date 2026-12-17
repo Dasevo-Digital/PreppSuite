@@ -1622,7 +1622,11 @@ tree; the test suite deliberately targets that layer rather than the UI.
   Developer ID". `tool/release.sh` checks identity, profiles and key
   before it builds anything; `RELEASE_MAC_AD_HOC=1` is the old package.
   `tool/macos_install.sh` installs a notarized release as it is and signs
-  the test copy again with its own profile. A household that ran
+  the test copy again with its own profile. It refuses to replace a copy
+  from the Mac App Store (`Contents/_MASReceipt`) unless given
+  `--app-store-ersetzen`, because that copy belongs to root and would stop
+  getting updates; a bundle it cannot delete afterwards is named with the
+  `sudo` command instead of ending the run (#477). A household that ran
   unencrypted stays so until somebody starts the encryption on the
   "Lokale Verschlüsselung" card; a new one starts encrypted.
 - **An ad-hoc signed macOS build has no data key, so nothing on it is
