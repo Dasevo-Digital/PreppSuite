@@ -53,13 +53,9 @@ void main() {
       // AM H - Abruf 37". Watching several motorways at once, a card
       // that does not say which road it belongs to is useless, so the
       // screen prefixes it. What has to hold is that the client knows
-      // the road for every event, whatever the title says.
+      // the road for every event, whatever the title says. How many lack
+      // it changes by the day: none of eight on 23 December 2026.
       expect(events.every((e) => e.road == 'A2'), isTrue);
-      expect(
-        events.any((e) => !e.title.startsWith('A2')),
-        isTrue,
-        reason: 'if this ever stops being true the prefix can go',
-      );
 
       // The service states a direction for practically everything, and
       // that is the field a driver needs.

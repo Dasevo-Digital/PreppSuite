@@ -41,6 +41,13 @@ folder once the release text is written -- see
 The hand-run steps below are what the script does, and what to fall back
 on when one machine is not available.
 
+The first one ends by asking the public services themselves
+(`test/live`, #263) and names what failed there without stopping: the
+other tests read kept answers and stay green when a service renames a
+field, which is how the flood map came to call all of Lower Saxony dry
+(#489). Each name on that list is a service that is down or one that has
+changed; the second kind is an issue before the release goes out.
+
 The device check runs the integration tests on an **iPhone simulator,
 never this Mac** — `flutter test -d macos` would start the app under its
 production identifier beside the household's real data. It writes
@@ -4277,7 +4284,8 @@ parallel one.
   OpenStreetMap out of both. Lists of both from before are split by the
   prefix of their ids; a source such a list does not name is unknown, not
   "none here". An empty list is "nothing found" only when both have said so
-  (`ShelterList.incomplete`). Geocoding has a 15-second timeout; WWBOTA and Overpass requests have 20/30-second timeouts.
+  (`ShelterList.incomplete`). Geocoding has a 15-second timeout; WWBOTA and
+  Overpass requests have 20/30-second timeouts.
 - Inventory search combines terms across name, barcode, location and notes.
   Category, location and status filters can be combined; sorting supports name,
   expiry and attention. Expiry filters use calendar dates (today remains valid)

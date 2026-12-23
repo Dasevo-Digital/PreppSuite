@@ -50,3 +50,25 @@ TZ=Europe/Berlin flutter test --no-pub \
   test/features/home/home_overview_test.dart \
   test/core/calendar_days_test.dart
 flutter test --no-pub
+
+# What the public services answer today (#263). Every other test reads
+# answers kept from some earlier day, so a field a service has renamed
+# leaves them green; the flood map called all of Lower Saxony dry for two
+# months that way (#489). A warning and never a stop: a service that is
+# down is not a reason to hold a release back, but somebody has to look.
+live_log=$(mktemp "${TMPDIR:-/tmp}/preppsuite-live.XXXXXX")
+printf '\nAsking the public services (test/live) ...\n'
+if PREPPSUITE_TEST_NETWORK=1 flutter test --no-pub -j 2 test/live \
+  >"$live_log" 2>&1; then
+  rm -f "$live_log"
+  printf 'The public services answer as the app expects.\n'
+else
+  {
+    printf '\n!! WARNING: public services do not answer as the app expects.\n'
+    printf '!! This does not stop the release. Find out for each whether the\n'
+    printf '!! service is down or has changed, and what the app says then:\n'
+    grep -E '\[E\]$' "$live_log" | sed -E 's|^.*/test/live/|   |; s| \[E\]$||' |
+      sort -u || true
+    printf '!! Full output: %s\n' "$live_log"
+  } >&2
+fi
