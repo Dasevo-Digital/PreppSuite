@@ -36,7 +36,7 @@ part 'database.g.dart';
 )
 class AppDatabase extends _$AppDatabase {
   /// Shown in the settings version information without opening the database.
-  static const currentSchemaVersion = 31;
+  static const currentSchemaVersion = 32;
 
   AppDatabase() : super(_openConnection()) {
     OpenDatabases.track(this);
@@ -699,6 +699,16 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'CREATE INDEX IF NOT EXISTS $name ON warnings ($column)',
           );
+        }
+      }
+      if (from < 32) {
+        // When a poll set out to announce a warning (#479). Null for every
+        // row, which is "nobody is announcing it"; what was announced
+        // before keeps its `notified`.
+        if (!await _hasTable('warnings')) {
+          await m.createTable(warnings);
+        } else {
+          await _addColumnOnce(m, warnings, warnings.claimedAt);
         }
       }
     },
@@ -1400,9 +1410,45 @@ class AppDatabase extends _$AppDatabase {
   /// its own transaction — a journal write and an fsync apiece. This runs
   /// four times a day in a background isolate on a phone on battery, so
   /// 130 of them is not free.
+  ///
+  /// A row that is already here at the same level keeps having been
+  /// announced, and keeps being announced right now, whatever [rows] says.
+  /// The caller decided that from what it read a moment ago, and another
+  /// poll in another isolate may have announced the warning since: written
+  /// as it came, the row was pending again and the warning rang twice
+  /// (#479). A different level is taken as it comes, and nobody is
+  /// announcing that one yet.
   Future<void> upsertWarnings(List<WarningsCompanion> rows) async {
     if (rows.isEmpty) return;
-    await batch((b) => b.insertAllOnConflictUpdate(warnings, rows));
+    await batch((b) {
+      for (final row in rows) {
+        b.insert(
+          warnings,
+          row,
+          onConflict: DoUpdate<$WarningsTable, Warning>.withExcluded((
+            old,
+            excluded,
+          ) {
+            final sameLevel = old.severity.equalsExp(excluded.severity);
+            return RawValuesInsertable({
+              ...row.toColumns(true),
+              warnings.notified.name: CaseWhenExpression<bool>(
+                cases: [
+                  CaseWhen(
+                    sameLevel,
+                    then: old.notified | excluded.notified,
+                  ),
+                ],
+                orElse: excluded.notified,
+              ),
+              warnings.claimedAt.name: CaseWhenExpression<DateTime>(
+                cases: [CaseWhen(sameLevel, then: old.claimedAt)],
+              ),
+            });
+          }),
+        );
+      }
+    });
   }
 
   /// Runs every watcher of the warnings again.
@@ -1457,9 +1503,35 @@ class AppDatabase extends _$AppDatabase {
     return row != null;
   }
 
-  /// Warnings that have not been announced yet.
-  Future<List<Warning>> unnotifiedWarnings() {
-    return (select(warnings)..where((t) => t.notified.equals(false))).get();
+  /// How long a poll that set out to announce a warning has it to itself
+  /// ([claimWarningsForNotification]).
+  ///
+  /// Far longer than a notification takes to go up, so that two polls at
+  /// once never show one twice, and shorter than the time between two
+  /// polls, so that the next one announces what a poll that was ended
+  /// did not (#479).
+  static const warningClaimHoldsFor = Duration(minutes: 2);
+
+  /// Not announced, and nobody announcing it at [now].
+  ///
+  /// A claim from the future is measured like one from the past: the clock
+  /// was set back since, and a claim that only ended once the clock had
+  /// caught up again would keep the warning quiet for as long as that.
+  Expression<bool> _openForAnnouncement($WarningsTable t, DateTime now) =>
+      t.notified.equals(false) &
+      (t.claimedAt.isNull() |
+          t.claimedAt.isSmallerOrEqualValue(
+            now.subtract(warningClaimHoldsFor),
+          ) |
+          t.claimedAt.isBiggerOrEqualValue(now.add(warningClaimHoldsFor)));
+
+  /// Warnings that have not been announced yet, and that no other poll is
+  /// announcing right now.
+  Future<List<Warning>> unnotifiedWarnings({DateTime? now}) {
+    final at = now ?? DateTime.now();
+    return (select(
+      warnings,
+    )..where((t) => _openForAnnouncement(t, at))).get();
   }
 
   Future<void> markWarningsNotified(
@@ -1490,58 +1562,90 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
-  /// Takes [pending] for announcement before it is shown, and returns the
-  /// rows this caller got (#463).
+  /// Takes [pending] for announcement right before it is shown, and
+  /// returns the rows this caller got (#463).
   ///
   /// A foreground poll and the background worker can run at once, each in
   /// its own isolate with its own connection. Both read the unannounced
   /// rows before either marked them, both showed the same warning, and on
   /// Android it rang twice -- for an extreme one in the channel that
-  /// breaks through "Do not disturb" (#264). Each row is now claimed by a
-  /// single UPDATE that only matches while it is unannounced and still the
-  /// version that was read, so SQLite's own write lock decides, and only
-  /// the caller whose UPDATE hit a row shows it. The version is its
-  /// severity, its `sent` and when it was written: an escalation, even one
-  /// that reuses its timestamp, is a newer version and stays pending.
+  /// breaks through "Do not disturb" (#264). Each row is claimed by a
+  /// single UPDATE that only matches while it is unannounced, unclaimed
+  /// and still the version that was read, so SQLite's own write lock
+  /// decides, and only the caller whose UPDATE hit a row shows it. The
+  /// version is its severity, its `sent` and when it was written: an
+  /// escalation, even one that reuses its timestamp, is a newer version
+  /// and stays pending.
+  ///
+  /// The claim is for [warningClaimHoldsFor] from [now], and `notified`
+  /// stays as it is until [confirmWarningNotifications]. In 3.1.0 the
+  /// claim was `notified` itself, set for everything pending before the
+  /// first of it was shown: a poll that was ended in between -- the app
+  /// swiped away, iOS taking the time back, an empty battery -- left the
+  /// rest booked as told, and no later poll announced them (#479).
   Future<List<Warning>> claimWarningsForNotification(
-    List<Warning> pending,
-  ) {
+    List<Warning> pending, {
+    required DateTime now,
+  }) {
     return transaction(() async {
       final claimed = <Warning>[];
       for (final warning in pending) {
-        if (warning.notified) continue;
         final hit =
             await (update(warnings)..where(
                   (t) =>
                       t.source.equals(warning.source) &
                       t.externalId.equals(warning.externalId) &
-                      t.notified.equals(false) &
+                      _openForAnnouncement(t, now) &
                       t.severity.equals(warning.severity) &
                       t.sent.equals(warning.sent) &
                       t.updatedAt.equals(warning.updatedAt),
                 ))
-                .write(const WarningsCompanion(notified: Value(true)));
+                .write(WarningsCompanion(claimedAt: Value(now)));
         if (hit > 0) claimed.add(warning);
       }
       return claimed;
     });
   }
 
-  /// Gives back rows [claimWarningsForNotification] took and that were not
-  /// shown after all, so the next poll announces them (#463). Not a row
-  /// written since at another level: that is an escalation, pending again
-  /// on its own.
-  Future<void> releaseWarningNotifications(List<Warning> claimed) {
+  /// Books rows [claimWarningsForNotification] took at [claimedAt] as
+  /// told, now that their notification is up.
+  ///
+  /// Only rows still under that claim and at that level. An escalation
+  /// written since is another warning to whoever reads it, and nobody has
+  /// been told of it ([upsertWarnings] takes the claim off it).
+  Future<void> confirmWarningNotifications(
+    List<Warning> claimed, {
+    required DateTime claimedAt,
+  }) => _endClaim(claimed, claimedAt: claimedAt, told: true);
+
+  /// Gives back rows [claimWarningsForNotification] took at [claimedAt]
+  /// and that were not shown after all, so that the next poll announces
+  /// them without waiting for the claim to run out (#463).
+  Future<void> releaseWarningNotifications(
+    List<Warning> claimed, {
+    required DateTime claimedAt,
+  }) => _endClaim(claimed, claimedAt: claimedAt, told: false);
+
+  Future<void> _endClaim(
+    List<Warning> claimed, {
+    required DateTime claimedAt,
+    required bool told,
+  }) {
     return transaction(() async {
       for (final warning in claimed) {
         await (update(warnings)..where(
               (t) =>
                   t.source.equals(warning.source) &
                   t.externalId.equals(warning.externalId) &
-                  t.notified.equals(true) &
+                  t.claimedAt.equals(claimedAt) &
                   t.severity.equals(warning.severity),
             ))
-            .write(const WarningsCompanion(notified: Value(false)));
+            .write(
+              WarningsCompanion(
+                notified: told ? const Value(true) : const Value.absent(),
+                claimedAt: const Value(null),
+              ),
+            );
       }
     });
   }

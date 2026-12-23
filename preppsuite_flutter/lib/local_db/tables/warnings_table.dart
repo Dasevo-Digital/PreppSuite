@@ -58,6 +58,15 @@ class Warnings extends Table {
   /// becoming newsworthy again.
   BoolColumn get notified => boolean().withDefault(const Constant(false))();
 
+  /// When a poll last set out to announce this warning (schema 32, #479).
+  ///
+  /// A claim, not a record: it keeps a second poll from showing the same
+  /// warning at the same moment, for `AppDatabase.warningClaimHoldsFor`,
+  /// and [notified] is only set once the notification is up. A poll that
+  /// ends in between leaves the warning unannounced, and the next one
+  /// announces it. This device's own business, like everything here.
+  DateTimeColumn get claimedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {source, externalId};
 }

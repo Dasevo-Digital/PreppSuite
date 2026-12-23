@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/error_log.dart';
 import '../../../model/categories.dart';
 
@@ -58,11 +60,19 @@ class WarningPollService {
     BbkClient? bbkClient,
     MeteoAlarmClient? meteoAlarmClient,
     this.detailBudget = const Duration(seconds: 80),
+    this.showTimeout = const Duration(seconds: 10),
+    DateTime Function()? now,
   }) : _db = database,
        _bbk = bbkClient ?? BbkClient(),
-       _meteoAlarm = meteoAlarmClient ?? MeteoAlarmClient();
+       _meteoAlarm = meteoAlarmClient ?? MeteoAlarmClient(),
+       _now = now ?? DateTime.now;
 
   final Duration detailBudget;
+
+  /// How long [announce] waits for one notification to be up.
+  final Duration showTimeout;
+
+  final DateTime Function() _now;
   final AppDatabase _db;
   final BbkClient _bbk;
   final MeteoAlarmClient _meteoAlarm;
@@ -379,7 +389,8 @@ class WarningPollService {
 
   /// The subset of [candidates] that should actually produce a
   /// notification: severe enough, not already expired, not already
-  /// announced, and placed as well as it can be.
+  /// announced nor being announced by another poll, and placed as well as
+  /// it can be.
   ///
   /// Reads the stored rows rather than trusting the caller's list, so a
   /// crash between polling and notifying cannot lose an announcement — the
@@ -387,11 +398,11 @@ class WarningPollService {
   Future<List<Warning>> pendingNotifications({
     required bool Function(Warning) isRelevant,
   }) async {
-    final now = DateTime.now().toUtc();
+    final now = _now().toUtc();
     final floor = warningSeverityRank(notifySeverityFloor);
 
     return [
-      for (final warning in await _db.unnotifiedWarnings())
+      for (final warning in await _db.unnotifiedWarnings(now: now))
         if (warningSeverityRank(warningSeverityFromName(warning.severity)) >=
                 floor &&
             !(warning.expires?.isBefore(now) ?? false) &&
@@ -422,35 +433,69 @@ class WarningPollService {
   }
 
   /// Announces [pending] through [show], one notification per message
-  /// ([announcementsFor]), and returns what was shown.
+  /// ([announcementsFor]), the most severe first, and returns what was
+  /// shown.
   ///
-  /// Claims the rows first and shows only what this run got (#463): the
-  /// foreground poll and the background worker read the same pending rows
-  /// when they overlap, and each used to show them before either marked
-  /// them. All of [pending] is claimed, not only what is shown, because
-  /// the other areas of an announced message are told with it. A message
-  /// whose notification failed is given back, together with every message
-  /// after it, and the error goes on to the caller as before.
+  /// Each message is claimed right before its [show] and booked as told
+  /// right after it (#463, #479). The foreground poll and the background
+  /// worker read the same pending rows when they overlap, and the claim is
+  /// what keeps the second from showing one the first is showing. Whatever
+  /// ends this poll in between -- the app swiped away, the system taking
+  /// the time back -- costs at most the one message under way, and that
+  /// one is pending again once its claim has run out. It may then have
+  /// been up already and ring a second time, which is the better of the
+  /// two mistakes. All rows of a message are claimed and booked with it,
+  /// because the other areas are told with the one shown.
+  ///
+  /// A notification that fails is given back at once and costs only
+  /// itself; the first error goes on to the caller when the others are
+  /// through. One that is not up after [showTimeout] keeps its claim, for
+  /// it may yet appear, and is booked if it does. After the second of
+  /// those the plugin is taken to be gone, and the rest stay pending.
   Future<List<Warning>> announce(
     List<Warning> pending, {
     required WarningRegionFilter filter,
     required Future<void> Function(Warning warning) show,
   }) async {
-    final claimed = await _db.claimWarningsForNotification(pending);
+    final messages = <String, List<Warning>>{};
+    for (final warning in pending) {
+      (messages[_messageKey(warning)] ??= []).add(warning);
+    }
     final shown = <Warning>[];
-    final told = <String>{};
-    try {
-      for (final warning in announcementsFor(claimed, filter: filter)) {
+    (Object, StackTrace)? failure;
+    var unanswered = 0;
+    for (final next in announcementsFor(pending, filter: filter)) {
+      final claimedAt = _now();
+      final claimed = await _db.claimWarningsForNotification(
+        messages[_messageKey(next)]!,
+        now: claimedAt,
+      );
+      if (claimed.isEmpty) continue;
+      // From what this run got: another poll may have taken an area.
+      final warning = announcementsFor(claimed, filter: filter).single;
+
+      var up = false;
+      Future<void> tell() async {
         await show(warning);
-        shown.add(warning);
-        told.add(_messageKey(warning));
+        up = true;
+        await _db.confirmWarningNotifications(claimed, claimedAt: claimedAt);
       }
-    } on Object {
-      await _db.releaseWarningNotifications([
-        for (final warning in claimed)
-          if (!told.contains(_messageKey(warning))) warning,
-      ]);
-      rethrow;
+
+      try {
+        await tell().timeout(showTimeout);
+        shown.add(warning);
+      } on TimeoutException catch (error, stack) {
+        failure ??= (error, stack);
+        if (++unanswered == 2) break;
+      } on Object catch (error, stack) {
+        failure ??= (error, stack);
+        if (!up) {
+          await _db.releaseWarningNotifications(claimed, claimedAt: claimedAt);
+        }
+      }
+    }
+    if (failure case (final error, final stack)) {
+      Error.throwWithStackTrace(error, stack);
     }
     return shown;
   }
@@ -463,14 +508,16 @@ class WarningPollService {
   }
 }
 
-/// What of [pending] goes out as a notification: one per message (#395).
+/// What of [pending] goes out as a notification: one per message (#395),
+/// the most severe first, because whatever ends the run early ends the
+/// rest of the list with it (#479).
 ///
 /// MeteoAlarm keeps a row per message and area, and one message can name
 /// dozens of areas. A household that follows a Land, or none, would
 /// have had a notification for every one of them, all saying the same.
 /// The one shown is the area nearest the household by
 /// [warningRelevanceRank], the first of them at a tie; the others are
-/// marked as told with it ([WarningPollService.markNotified]).
+/// booked as told with it ([WarningPollService.announce]).
 List<Warning> announcementsFor(
   List<Warning> pending, {
   required WarningRegionFilter filter,
@@ -485,7 +532,16 @@ List<Warning> announcementsFor(
       chosen[message] = warning;
     }
   }
-  return chosen.values.toList();
+  int level(Warning warning) =>
+      warningSeverityRank(warningSeverityFromName(warning.severity));
+  // By level and otherwise in the order they came; `sort` alone does not
+  // keep that.
+  final order = chosen.values.indexed.toList()
+    ..sort((a, b) {
+      final byLevel = level(b.$2).compareTo(level(a.$2));
+      return byLevel != 0 ? byLevel : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, warning) in order) warning];
 }
 
 /// The message a stored row belongs to: a MeteoAlarm message has a row per

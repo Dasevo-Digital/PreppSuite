@@ -7668,6 +7668,17 @@ class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _claimedAtMeta = const VerificationMeta(
+    'claimedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> claimedAt = GeneratedColumn<DateTime>(
+    'claimed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     source,
@@ -7689,6 +7700,7 @@ class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
     sent,
     updatedAt,
     notified,
+    claimedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7858,6 +7870,12 @@ class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
         notified.isAcceptableOrUnknown(data['notified']!, _notifiedMeta),
       );
     }
+    if (data.containsKey('claimed_at')) {
+      context.handle(
+        _claimedAtMeta,
+        claimedAt.isAcceptableOrUnknown(data['claimed_at']!, _claimedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -7943,6 +7961,10 @@ class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
         DriftSqlType.bool,
         data['${effectivePrefix}notified'],
       )!,
+      claimedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}claimed_at'],
+      ),
     );
   }
 
@@ -7995,6 +8017,15 @@ class Warning extends DataClass implements Insertable<Warning> {
   /// [updatedAt] because a warning can be rewritten by its source without
   /// becoming newsworthy again.
   final bool notified;
+
+  /// When a poll last set out to announce this warning (schema 32, #479).
+  ///
+  /// A claim, not a record: it keeps a second poll from showing the same
+  /// warning at the same moment, for [AppDatabase.warningClaimHoldsFor],
+  /// and [notified] is only set once the notification is up. A poll that
+  /// ends in between leaves the warning unannounced, and the next one
+  /// announces it. This device's own business, like everything here.
+  final DateTime? claimedAt;
   const Warning({
     required this.source,
     required this.externalId,
@@ -8015,6 +8046,7 @@ class Warning extends DataClass implements Insertable<Warning> {
     required this.sent,
     required this.updatedAt,
     required this.notified,
+    this.claimedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8056,6 +8088,9 @@ class Warning extends DataClass implements Insertable<Warning> {
     map['sent'] = Variable<DateTime>(sent);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['notified'] = Variable<bool>(notified);
+    if (!nullToAbsent || claimedAt != null) {
+      map['claimed_at'] = Variable<DateTime>(claimedAt);
+    }
     return map;
   }
 
@@ -8098,6 +8133,9 @@ class Warning extends DataClass implements Insertable<Warning> {
       sent: Value(sent),
       updatedAt: Value(updatedAt),
       notified: Value(notified),
+      claimedAt: claimedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(claimedAt),
     );
   }
 
@@ -8126,6 +8164,7 @@ class Warning extends DataClass implements Insertable<Warning> {
       sent: serializer.fromJson<DateTime>(json['sent']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       notified: serializer.fromJson<bool>(json['notified']),
+      claimedAt: serializer.fromJson<DateTime?>(json['claimedAt']),
     );
   }
   @override
@@ -8151,6 +8190,7 @@ class Warning extends DataClass implements Insertable<Warning> {
       'sent': serializer.toJson<DateTime>(sent),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'notified': serializer.toJson<bool>(notified),
+      'claimedAt': serializer.toJson<DateTime?>(claimedAt),
     };
   }
 
@@ -8174,6 +8214,7 @@ class Warning extends DataClass implements Insertable<Warning> {
     DateTime? sent,
     DateTime? updatedAt,
     bool? notified,
+    Value<DateTime?> claimedAt = const Value.absent(),
   }) => Warning(
     source: source ?? this.source,
     externalId: externalId ?? this.externalId,
@@ -8200,6 +8241,7 @@ class Warning extends DataClass implements Insertable<Warning> {
     sent: sent ?? this.sent,
     updatedAt: updatedAt ?? this.updatedAt,
     notified: notified ?? this.notified,
+    claimedAt: claimedAt.present ? claimedAt.value : this.claimedAt,
   );
   Warning copyWithCompanion(WarningsCompanion data) {
     return Warning(
@@ -8240,6 +8282,7 @@ class Warning extends DataClass implements Insertable<Warning> {
       sent: data.sent.present ? data.sent.value : this.sent,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       notified: data.notified.present ? data.notified.value : this.notified,
+      claimedAt: data.claimedAt.present ? data.claimedAt.value : this.claimedAt,
     );
   }
 
@@ -8264,7 +8307,8 @@ class Warning extends DataClass implements Insertable<Warning> {
           ..write('expires: $expires, ')
           ..write('sent: $sent, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('notified: $notified')
+          ..write('notified: $notified, ')
+          ..write('claimedAt: $claimedAt')
           ..write(')'))
         .toString();
   }
@@ -8290,6 +8334,7 @@ class Warning extends DataClass implements Insertable<Warning> {
     sent,
     updatedAt,
     notified,
+    claimedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -8313,7 +8358,8 @@ class Warning extends DataClass implements Insertable<Warning> {
           other.expires == this.expires &&
           other.sent == this.sent &&
           other.updatedAt == this.updatedAt &&
-          other.notified == this.notified);
+          other.notified == this.notified &&
+          other.claimedAt == this.claimedAt);
 }
 
 class WarningsCompanion extends UpdateCompanion<Warning> {
@@ -8336,6 +8382,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
   final Value<DateTime> sent;
   final Value<DateTime> updatedAt;
   final Value<bool> notified;
+  final Value<DateTime?> claimedAt;
   final Value<int> rowid;
   const WarningsCompanion({
     this.source = const Value.absent(),
@@ -8357,6 +8404,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     this.sent = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.notified = const Value.absent(),
+    this.claimedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WarningsCompanion.insert({
@@ -8379,6 +8427,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     required DateTime sent,
     required DateTime updatedAt,
     this.notified = const Value.absent(),
+    this.claimedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : source = Value(source),
        externalId = Value(externalId),
@@ -8409,6 +8458,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     Expression<DateTime>? sent,
     Expression<DateTime>? updatedAt,
     Expression<bool>? notified,
+    Expression<DateTime>? claimedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8431,6 +8481,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
       if (sent != null) 'sent': sent,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (notified != null) 'notified': notified,
+      if (claimedAt != null) 'claimed_at': claimedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8455,6 +8506,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     Value<DateTime>? sent,
     Value<DateTime>? updatedAt,
     Value<bool>? notified,
+    Value<DateTime?>? claimedAt,
     Value<int>? rowid,
   }) {
     return WarningsCompanion(
@@ -8477,6 +8529,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
       sent: sent ?? this.sent,
       updatedAt: updatedAt ?? this.updatedAt,
       notified: notified ?? this.notified,
+      claimedAt: claimedAt ?? this.claimedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8541,6 +8594,9 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     if (notified.present) {
       map['notified'] = Variable<bool>(notified.value);
     }
+    if (claimedAt.present) {
+      map['claimed_at'] = Variable<DateTime>(claimedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8569,6 +8625,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
           ..write('sent: $sent, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('notified: $notified, ')
+          ..write('claimedAt: $claimedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();

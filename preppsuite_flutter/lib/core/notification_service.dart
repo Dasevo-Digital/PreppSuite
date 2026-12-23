@@ -108,9 +108,16 @@ List<AndroidNotificationChannel> androidNotificationChannels(
 ];
 
 /// What a warning of [severity] looks like on Android.
+///
+/// [mayBeUp] is a notification that a poll which was ended may already have
+/// shown (#479): if it is still there, putting it up again is silent. Never
+/// for a warning that rose to a higher level, which has to ring again
+/// although it replaces the one that is up.
 @visibleForTesting
-AndroidNotificationDetails warningAndroidDetails(WarningSeverity severity) =>
-    severity == WarningSeverity.extreme
+AndroidNotificationDetails warningAndroidDetails(
+  WarningSeverity severity, {
+  bool mayBeUp = false,
+}) => severity == WarningSeverity.extreme
     ? AndroidNotificationDetails(
         extremeWarningChannel.id,
         extremeWarningChannel.name,
@@ -120,12 +127,14 @@ AndroidNotificationDetails warningAndroidDetails(WarningSeverity severity) =>
         // A warning is public information, and the lock screen is where
         // it is read at night.
         visibility: NotificationVisibility.public,
+        onlyAlertOnce: mayBeUp,
       )
-    : const AndroidNotificationDetails(
+    : AndroidNotificationDetails(
         'warnings',
         'Warnungen',
         importance: Importance.high,
         priority: Priority.high,
+        onlyAlertOnce: mayBeUp,
       );
 
 /// The title of a warning's notification: what the app calls it in
@@ -414,6 +423,10 @@ class NotificationService {
         ),
         android: warningAndroidDetails(
           WarningSeverity.fromName(warning.severity),
+          // A claim that ran out: the poll that held it was ended before
+          // it could say whether the notification was up. A rise in level
+          // clears the claim, so it is never taken for that.
+          mayBeUp: warning.claimedAt != null,
         ),
       ),
     );

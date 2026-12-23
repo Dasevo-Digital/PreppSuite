@@ -220,6 +220,21 @@ rule that lets an unchanged row keep its own, not an acknowledgement --
 and the other areas of an announced MeteoAlarm message are acknowledged
 together with the one that was announced.
 
+**A warning is claimed before it is shown and told after it** (#463,
+#479). `WarningPollService.announce` takes one message at a time, the most
+severe first: `claimed_at` right before its `show`, `notified` once the
+notification is up. The claim is one UPDATE that only matches an
+unannounced, unclaimed row, so of two polls in two isolates exactly one
+shows it. It ends by itself after `warningClaimHoldsFor` (two minutes),
+measured in both directions so that a clock that was set back cannot
+stretch it: whatever ends a poll half way costs a second ring at worst,
+never a warning. In 3.1.0 the claim was `notified` itself, set for
+everything pending beforehand, and the rest of the list was lost with the
+process. A row's level decides what a claim is worth: `upsertWarnings`
+keeps `notified` and the claim of a row at the same level, whatever the
+poll that writes it had read, and drops both when the level changed. The
+column is this device's own; no folder and no backup carries it.
+
 **A watched query cannot say "now".** drift binds a value once, when the
 query is built, and runs the query again with that value on every change.
 `watchActiveWarnings` compared `expires` with the moment the banner first
@@ -4807,8 +4822,8 @@ der Kennung allein gespeichert gewann der letzte Eintrag. Die Zeile heißt
 jetzt `<identifier>#<EMMA_ID>` (`meteoAlarmExternalId`;
 `meteoAlarmMessageId` liest die Meldung daraus). Gemeldet wird je Meldung
 einmal, im Controller wie im Hintergrundlauf: `announcementsFor` nimmt das
-Gebiet, das dem Haushalt am nächsten ist, `markNotified` quittiert alle
-anstehenden Zeilen der Meldung. Eine Zeile aus der Zeit davor gibt ihr
+Gebiet, das dem Haushalt am nächsten ist, und `announce` verbucht alle
+anstehenden Zeilen der Meldung mit ihm. Eine Zeile aus der Zeit davor gibt ihr
 `notified` an die Gebietszeilen weiter und endet mit dem nächsten
 vollständigen Abruf.
 

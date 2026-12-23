@@ -46,5 +46,15 @@ void main() {
         expect(details.channelId, isNot(extremeWarningChannel.id));
       }
     });
+
+    test('only one that may already be up is put up again in silence '
+        '(#479)', () {
+      for (final severity in WarningSeverity.values) {
+        expect(warningAndroidDetails(severity).onlyAlertOnce, isFalse);
+        final again = warningAndroidDetails(severity, mayBeUp: true);
+        expect(again.onlyAlertOnce, isTrue);
+        expect(again.channelId, warningAndroidDetails(severity).channelId);
+      }
+    });
   });
 }

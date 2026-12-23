@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -1017,6 +1018,315 @@ void main() {
         await foreground.pendingNotifications(isRelevant: (_) => true),
         hasLength(1),
       );
+    });
+  });
+
+  // In 3.1.0 a poll booked everything pending as told and only then showed
+  // it, one after the other: whatever ended the app in between lost the
+  // rest for good (#479).
+  group('a poll that is ended while it announces (#479)', () {
+    late Directory dir;
+    late File file;
+    const filter = WarningRegionFilter(countryCode: 'DE');
+    final start = DateTime.utc(2026, 12, 23, 6);
+    final lapsed = start.add(AppDatabase.warningClaimHoldsFor);
+
+    WarningsCompanion row(
+      String id, {
+      String severity = 'extreme',
+      bool notified = false,
+    }) => WarningsCompanion.insert(
+      source: 'bbk',
+      externalId: id,
+      countryCode: 'DE',
+      regionKey: const Value('NI'),
+      severity: severity,
+      eventType: 'Test',
+      headline: 'Warnung $id',
+      effective: DateTime.utc(2026),
+      sent: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+      notified: Value(notified),
+    );
+
+    /// The app as it is started again: its own connection to the file.
+    WarningPollService startedAgain({required DateTime at}) {
+      final again = AppDatabase.forTesting(NativeDatabase(file));
+      addTearDown(again.close);
+      return WarningPollService(database: again, now: () => at);
+    }
+
+    setUp(() async {
+      await db.close();
+      dir = await Directory.systemTemp.createTemp('warning_ended_');
+      addTearDown(() => dir.delete(recursive: true));
+      file = File('${dir.path}/app.sqlite');
+      db = AppDatabase.forTesting(NativeDatabase(file));
+      for (var i = 1; i <= 5; i++) {
+        await db.upsertWarning(row('extreme-$i'));
+      }
+    });
+
+    test('loses none of the warnings it had not shown', () async {
+      final service = WarningPollService(database: db, now: () => start);
+      final pending = await service.pendingNotifications(
+        isRelevant: (_) => true,
+      );
+      final shown = <String>[];
+      final ended = Completer<void>();
+      unawaited(
+        service.announce(
+          pending,
+          filter: filter,
+          show: (warning) async {
+            if (shown.length == 1) {
+              ended.complete();
+              // Nothing comes back from here: the process is gone.
+              return Completer<void>().future;
+            }
+            shown.add(warning.externalId);
+          },
+        ),
+      );
+      await ended.future;
+
+      final atOnce = await startedAgain(
+        at: start,
+      ).pendingNotifications(isRelevant: (_) => true);
+      expect(atOnce, hasLength(3), reason: 'only the one under way is held');
+
+      final later = await startedAgain(
+        at: lapsed,
+      ).pendingNotifications(isRelevant: (_) => true);
+      expect(shown, ['extreme-1']);
+      expect(later.map((w) => w.externalId), [
+        for (var i = 2; i <= 5; i++) 'extreme-$i',
+      ]);
+
+      // And the next poll shows exactly those, and is done.
+      final next = startedAgain(at: lapsed);
+      await next.announce(
+        later,
+        filter: filter,
+        show: (warning) async => shown.add(warning.externalId),
+      );
+      expect(shown, [for (var i = 1; i <= 5; i++) 'extreme-$i']);
+      expect(
+        await next.pendingNotifications(isRelevant: (_) => true),
+        isEmpty,
+      );
+    });
+
+    test(
+      'a claim from a clock that was ahead does not hold for ever',
+      () async {
+        // Claimed at 2030, then the clock is put right: measured as it
+        // stands, the claim would have ended in four years.
+        final ahead = DateTime.utc(2030);
+        final pending = await db.unnotifiedWarnings(now: ahead);
+        expect(
+          await db.claimWarningsForNotification(pending, now: ahead),
+          hasLength(5),
+        );
+
+        expect(await db.unnotifiedWarnings(now: ahead), isEmpty);
+        expect(await db.unnotifiedWarnings(now: start), hasLength(5));
+        // A second or two is the same clock being trimmed.
+        expect(
+          await db.unnotifiedWarnings(
+            now: ahead.subtract(const Duration(seconds: 2)),
+          ),
+          isEmpty,
+        );
+      },
+    );
+
+    test('a notification that never answers holds up nobody else', () async {
+      final service = WarningPollService(
+        database: db,
+        now: () => start,
+        showTimeout: const Duration(milliseconds: 50),
+      );
+      final late = Completer<void>();
+      final shown = <String>[];
+      final pending = await service.pendingNotifications(
+        isRelevant: (_) => true,
+      );
+
+      await expectLater(
+        service.announce(
+          pending,
+          filter: filter,
+          show: (warning) {
+            if (warning.externalId == 'extreme-2') return late.future;
+            shown.add(warning.externalId);
+            return Future.value();
+          },
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(shown, ['extreme-1', 'extreme-3', 'extreme-4', 'extreme-5']);
+
+      // It went up after all, so it is not shown a second time.
+      late.complete();
+      await pumpEventQueue();
+      expect(
+        await service.pendingNotifications(isRelevant: (_) => true),
+        isEmpty,
+      );
+      expect((await db.findWarning('bbk', 'extreme-2'))!.notified, isTrue);
+    });
+
+    test('a plugin that answers nothing is not waited for each time', () async {
+      final service = WarningPollService(
+        database: db,
+        now: () => start,
+        showTimeout: const Duration(milliseconds: 20),
+      );
+      var calls = 0;
+      await expectLater(
+        service.announce(
+          await service.pendingNotifications(isRelevant: (_) => true),
+          filter: filter,
+          show: (_) {
+            calls++;
+            return Completer<void>().future;
+          },
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(calls, 2);
+      expect(await db.unnotifiedWarnings(now: start), hasLength(3));
+      expect(await db.unnotifiedWarnings(now: lapsed), hasLength(5));
+    });
+
+    test('one that fails costs only itself', () async {
+      final service = WarningPollService(database: db, now: () => start);
+      await expectLater(
+        service.announce(
+          await service.pendingNotifications(isRelevant: (_) => true),
+          filter: filter,
+          show: (warning) async {
+            if (warning.externalId == 'extreme-1') throw StateError('no icon');
+          },
+        ),
+        throwsStateError,
+      );
+      expect(
+        (await db.unnotifiedWarnings(now: start)).map((w) => w.externalId),
+        ['extreme-1'],
+      );
+    });
+
+    test('the most severe goes first', () async {
+      await db.upsertWarning(row('a-moderate', severity: 'moderate'));
+      await db.upsertWarning(row('b-severe', severity: 'severe'));
+      final service = WarningPollService(database: db, now: () => start);
+      final shown = await service.announce(
+        await service.pendingNotifications(isRelevant: (_) => true),
+        filter: filter,
+        show: (_) async {},
+      );
+      expect(shown.map((w) => w.severity), [
+        ...List.filled(5, 'extreme'),
+        'severe',
+        'moderate',
+      ]);
+    });
+
+    test('a rise in level while one is going up is not held back', () async {
+      await db.upsertWarnings([row('rising', severity: 'severe')]);
+      final service = WarningPollService(database: db, now: () => start);
+      final pending = [
+        for (final warning in await service.pendingNotifications(
+          isRelevant: (_) => true,
+        ))
+          if (warning.externalId == 'rising') warning,
+      ];
+      await service.announce(
+        pending,
+        filter: filter,
+        // The other poll stores the higher level just now.
+        show: (_) => db.upsertWarnings([row('rising')]),
+      );
+
+      final after = await db.findWarning('bbk', 'rising');
+      expect(after!.severity, 'extreme');
+      expect(after.notified, isFalse, reason: 'nobody was told of this one');
+      expect(after.claimedAt, isNull);
+      expect(
+        (await db.unnotifiedWarnings(
+          now: start,
+        )).map((w) => w.externalId),
+        contains('rising'),
+      );
+    });
+
+    test('what another poll announced since it was read stays told', () async {
+      // Both polls read the feed before either wrote. The first stores,
+      // shows and books; the second still thinks the warning is new.
+      final service = WarningPollService(database: db, now: () => start);
+      await service.announce(
+        await service.pendingNotifications(isRelevant: (_) => true),
+        filter: filter,
+        show: (_) async {},
+      );
+      await db.upsertWarnings([row('extreme-1'), row('extreme-6')]);
+
+      expect(
+        (await db.unnotifiedWarnings(now: start)).map((w) => w.externalId),
+        ['extreme-6'],
+      );
+
+      // And one it is showing at this moment stays its.
+      final open = await db.unnotifiedWarnings(now: start);
+      await db.claimWarningsForNotification(open, now: start);
+      await db.upsertWarnings([row('extreme-6')]);
+      expect(await db.unnotifiedWarnings(now: start), isEmpty);
+    });
+
+    test('two isolates at the same moment show each warning once', () async {
+      await db.close();
+      void waiting(dynamic raw) =>
+          // ignore: avoid_dynamic_calls
+          raw.execute('PRAGMA busy_timeout = 5000');
+      final databases = [
+        for (var i = 0; i < 2; i++)
+          AppDatabase.forTesting(
+            NativeDatabase.createInBackground(file, setup: waiting),
+          ),
+      ];
+      await databases.first.upsertWarnings([
+        for (var i = 6; i <= 30; i++) row('extreme-$i'),
+      ]);
+      final shown = <String>[];
+      final services = [
+        for (final database in databases)
+          WarningPollService(database: database, now: () => start),
+      ];
+      final pending = [
+        for (final service in services)
+          await service.pendingNotifications(isRelevant: (_) => true),
+      ];
+      await Future.wait([
+        for (final (i, service) in services.indexed)
+          service.announce(
+            pending[i],
+            filter: filter,
+            show: (warning) async {
+              await Future<void>.delayed(const Duration(milliseconds: 1));
+              shown.add(warning.externalId);
+            },
+          ),
+      ]);
+
+      expect(shown, hasLength(30));
+      expect(shown.toSet(), hasLength(30));
+      expect(await databases.first.unnotifiedWarnings(now: lapsed), isEmpty);
+      for (final database in databases) {
+        await database.close();
+      }
+      db = AppDatabase.forTesting(NativeDatabase.memory());
     });
   });
 

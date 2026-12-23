@@ -44,6 +44,11 @@ stehen bei den Releases auf GitHub.
   Zehntel der bisherigen Datenmenge, sobald alle Geräte darin aktualisiert
   sind; mit älteren Geräten läuft der Abgleich weiter wie bisher (#500).
 
+### Warnungen
+
+- Wird die App beendet, während sie Warnungen meldet, geht keine mehr
+  verloren: Der nächste Abruf meldet, was noch nicht angezeigt wurde (#479).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten
