@@ -83,6 +83,7 @@ void main() {
       'InventoryItemFormScreen',
       'PossessionFormScreen',
       'NeighbourOfferFormScreen',
+      'OutageDeviceFormScreen',
       // One of the household's offers, shown as its QR code.
       'NeighbourOfferCodeScreen',
       // Need a document, an archive or a file.

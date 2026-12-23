@@ -1657,6 +1657,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationChannelOutageRunning => 'Laufender Stromausfall';
 
   @override
+  String get notificationChannelOutageDevices =>
+      'Eigene Geräte bei Stromausfall';
+
+  @override
   String get notificationChannelWarningDay => 'Bundesweiter Warntag';
 
   @override
@@ -6440,6 +6444,164 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get outageReminderUnsupported =>
       'Auf diesem System kann die App keine Mitteilung vorausplanen. Schau selbst auf die Uhr.';
+
+  @override
+  String get outageDevicesTitle => 'Eigene Geräte';
+
+  @override
+  String get outageDevicesIntro =>
+      'Geräte mit Akku, die weiterlaufen sollen. Aus deiner Angabe rechnet die App, bis wann ein Akku reicht, und zeigt, was dann vereinbart ist.';
+
+  @override
+  String get outageDevicesLimits =>
+      'Die App überwacht nichts und weiß nicht, ob ein Gerät läuft. Alte Akkus halten kürzer, als in der Anleitung steht. Eine Mitteilung kann überhört werden oder ausbleiben, etwa bei „Nicht stören“. Kommt es darauf an, stell zusätzlich einen Wecker.';
+
+  @override
+  String get outageDevicesHere =>
+      'Die Liste bleibt auf diesem Gerät und in seiner Datensicherung. Startet ein anderes Gerät die Uhr, kommen Mitteilungen erst, nachdem die App hier geöffnet war.';
+
+  @override
+  String outageDevicesMore(int count) {
+    return 'Geplant sind immer nur die nächsten $count Mitteilungen. Öffne die App zwischendurch, damit die späteren dazukommen.';
+  }
+
+  @override
+  String get outageDeviceAdd => 'Gerät hinzufügen';
+
+  @override
+  String get outageDeviceEdit => 'Gerät ändern';
+
+  @override
+  String get outageDeviceName => 'Bezeichnung';
+
+  @override
+  String get outageDeviceNameHint => 'Wie das Gerät bei euch heißt';
+
+  @override
+  String get outageDeviceNameRequired => 'Gib dem Gerät eine Bezeichnung.';
+
+  @override
+  String get outageDeviceRuntime => 'Laufzeit eines Akkus laut Anleitung';
+
+  @override
+  String get outageDeviceRuntimeHint =>
+      'Die App kennt das Gerät nicht und schlägt keine Zahl vor.';
+
+  @override
+  String get outageDeviceHours => 'Stunden';
+
+  @override
+  String get outageDeviceMinutes => 'Minuten';
+
+  @override
+  String get outageDeviceRuntimeInvalid =>
+      'Gib eine Laufzeit zwischen 1 Minute und 30 Tagen an.';
+
+  @override
+  String get outageDeviceSpares => 'Geladene Ersatzakkus';
+
+  @override
+  String get outageDeviceNextStep => 'Was dann?';
+
+  @override
+  String get outageDeviceNextStepHint =>
+      'Was ihr für diesen Fall vereinbart habt';
+
+  @override
+  String get outageDevicePhone => 'Telefonnummer';
+
+  @override
+  String get outageDeviceLead => 'Vorher melden';
+
+  @override
+  String get outageDeviceLeadNone => 'Nur am Ende';
+
+  @override
+  String outageDeviceLeadBefore(int minutes) {
+    return '$minutes Min. vorher';
+  }
+
+  @override
+  String get outageDeviceLeadHint =>
+      'Sind Mitteilungen eingeschaltet, kommt immer auch eine am Ende der Laufzeit. Welches Gerät gemeint ist, steht nicht darin.';
+
+  @override
+  String get outageDeviceRemoved => 'Gerät gelöscht.';
+
+  @override
+  String outageDeviceLasts(String duration) {
+    return 'Laut Anleitung $duration je Akku';
+  }
+
+  @override
+  String outageDeviceUntil(String time) {
+    return 'Akku bis $time';
+  }
+
+  @override
+  String outageDeviceOver(String time) {
+    return 'Laufzeit um seit $time';
+  }
+
+  @override
+  String outageDeviceSparesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Ersatzakkus',
+      one: '1 Ersatzakku',
+      zero: 'Kein Ersatzakku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String outageDeviceSparesUntil(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mit $count Ersatzakkus bis $time',
+      one: 'Mit 1 Ersatzakku bis $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String outageDeviceThen(String step) {
+    return 'Dann: $step';
+  }
+
+  @override
+  String get outageDeviceSwapped => 'Akku gewechselt';
+
+  @override
+  String get outageDeviceCharged => 'Wieder geladen';
+
+  @override
+  String outageDeviceSince(String time) {
+    return 'Dieser Akku läuft seit $time.';
+  }
+
+  @override
+  String get outageDeviceSinceQuestion => 'Seit wann läuft dieser Akku?';
+
+  @override
+  String get outageDeviceSinceTooEarly =>
+      'Dieser Zeitpunkt liegt vor dem Stromausfall. Nichts wurde geändert.';
+
+  @override
+  String outageDeviceNotice(String time) {
+    return 'Eigene Geräte: Akku bis $time';
+  }
+
+  @override
+  String outageDeviceNoticeOver(String time) {
+    return 'Eigene Geräte: Akkulaufzeit um seit $time';
+  }
+
+  @override
+  String get outageDeviceNoticeBody =>
+      'Welches Gerät und was dann vereinbart ist, steht in der App.';
 
   @override
   String get outageChangeStart => 'Anderer Zeitpunkt';

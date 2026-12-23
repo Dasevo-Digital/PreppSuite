@@ -537,7 +537,8 @@ device somebody kept using cannot wind the plan back. Crisis mode is not
 in the plan at all — see below.
 
 `preparednessHubV1`, `personalMapPlaces.v1` and, since #315,
-`nearbyEmergencyContacts` are `deviceOnly` in the carried settings. Neither
+`nearbyEmergencyContacts` are `deviceOnly` in the carried settings, as are
+`reviewHere.v1` (#486) and `outageDevices.v1` (#488). Neither
 setup nor synchronization accepts them from another device, including values
 from older senders. The local backup retains them. Old
 comparison baselines are filtered through the same boundary before use.
@@ -4169,6 +4170,26 @@ Deshalb nennt jeder Text die Uhrzeit („Seit 22:30“) und nicht nur, dass
 etwas um ist. Die laufende Mitteilung dort ist ein Countdown, den das
 System zeichnet; sie nimmt sich mit `timeoutAfter` selbst weg. Die Texte
 nennen nie, was im Vorrat steht.
+
+**Eigene Geräte sind ein Zeitgeber, kein Medizinprodukt** (#488). Die Liste
+rechnet aus Startzeit und eingetragener Laufzeit ein Ende aus und zeigt,
+was vereinbart ist; mehr nicht. Deshalb gibt es keine Vorlage, kein
+Beispiel und keinen Vorschlag für eine Zahl, keine Bewertung und kein
+Wort, nach dem die App etwas überwacht, und was sie nicht kann, steht über
+jeder Liste. `outage_devices_test.dart` sucht in den drei Sprachen nach
+Wörtern, die das ändern würden. Eine Mitteilung sagt nie, welches Gerät
+gemeint ist.
+
+Gespeichert wird in den privaten Einstellungen (`outageDevices.v1`,
+`deviceOnly`) und nicht in einer Tabelle. Worauf jemand angewiesen ist,
+sagt mehr als die meiste Notfallkarte, und eine Tabelle stünde in jedem
+Snapshot, bis jeder Weg nach draußen sie einzeln auslässt. Folge: Startet
+ein anderes Gerät die Uhr, plant dieses seine Mitteilungen erst, wenn die
+App hier offen war; das steht auf dem Bildschirm. Ein gewechselter Akku
+zählt nur, wenn der Wechsel nach dem Beginn des laufenden Ausfalls liegt,
+sonst gälte er noch im nächsten. Geplant werden höchstens neun auf einmal
+(`maxOutageDeviceNotices`), die nächsten zuerst, für jeden Ersatzakku auch
+dann, wenn niemand den Wechsel antippt.
 
 ### Texterkennung: die Systeme lesen, die App zeichnet
 

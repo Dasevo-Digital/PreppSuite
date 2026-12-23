@@ -346,7 +346,15 @@ List<AppDestination> appDestinations() => [
     icon: Icons.kitchen_outlined,
     area: ShellDestination.emergency,
     open: (p) => OutageScreen(householdId: p.id),
-    aliases: ['stromausfall', 'blackout', 'kuehlschrank', 'gefrierschrank'],
+    aliases: [
+      'stromausfall',
+      'blackout',
+      'kuehlschrank',
+      'gefrierschrank',
+      'ersatzakku',
+      'akkulaufzeit',
+      'spare battery',
+    ],
   ),
   AppDestination(
     id: 'energy',

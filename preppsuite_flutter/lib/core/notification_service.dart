@@ -107,6 +107,11 @@ List<AndroidNotificationChannel> androidNotificationChannels(
   AndroidNotificationChannel('review-reminder', l10n.notificationChannelReview),
   AndroidNotificationChannel('outage', l10n.notificationChannelOutage),
   AndroidNotificationChannel(
+    'outage-devices',
+    l10n.notificationChannelOutageDevices,
+    importance: Importance.high,
+  ),
+  AndroidNotificationChannel(
     'outage-running',
     l10n.notificationChannelOutageRunning,
     importance: Importance.low,
@@ -179,15 +184,21 @@ class OutageNotice {
     required this.at,
     required this.title,
     required this.body,
+    this.ownDevice = false,
   });
 
   /// One of [NotificationService.outageReminderIds].
   final int id;
   final DateTime at;
 
-  /// Read on a locked screen: never what is in the stock.
+  /// Read on a locked screen: never what is in the stock, and never the
+  /// name of a device.
   final String title;
   final String body;
+
+  /// About a battery and not about food (#488). On Android a channel of
+  /// its own, louder and apart in the system's settings.
+  final bool ownDevice;
 }
 
 /// A stretch of a running blackout that Android counts down (#444).
@@ -884,15 +895,22 @@ class NotificationService {
         scheduledDate: tz.TZDateTime.from(notice.at.toUtc(), tz.UTC),
         // An exact alarm would be a permission of its own.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        notificationDetails: const NotificationDetails(
-          macOS: DarwinNotificationDetails(),
-          iOS: DarwinNotificationDetails(),
-          android: AndroidNotificationDetails(
-            'outage',
-            'Stromausfall-Uhr',
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-          ),
+        notificationDetails: NotificationDetails(
+          macOS: const DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
+          android: notice.ownDevice
+              ? const AndroidNotificationDetails(
+                  'outage-devices',
+                  'Eigene Geräte bei Stromausfall',
+                  importance: Importance.high,
+                  priority: Priority.high,
+                )
+              : const AndroidNotificationDetails(
+                  'outage',
+                  'Stromausfall-Uhr',
+                  importance: Importance.defaultImportance,
+                  priority: Priority.defaultPriority,
+                ),
         ),
       );
     }
@@ -952,16 +970,18 @@ class NotificationService {
     }
   }
 
-  /// The power is back: takes every notification of the blackout off,
-  /// pending or on the screen (#444).
-  Future<void> cancelOutageNotices() async {
+  /// Takes the blackout's notifications [ids] off, pending or on the
+  /// screen; without any, all of them: the power is back (#444).
+  Future<void> cancelOutageNotices([Iterable<int>? ids]) async {
     if (!supportsScheduledNotifications) return;
     await _ensureInitialized();
-    for (final id in [
-      ...outageReminderIds,
-      if (defaultTargetPlatform == TargetPlatform.android)
-        ..._outageCountdownIds,
-    ]) {
+    for (final id
+        in ids ??
+            [
+              ...outageReminderIds,
+              if (defaultTargetPlatform == TargetPlatform.android)
+                ..._outageCountdownIds,
+            ]) {
       await _plugin.cancel(id: id);
     }
   }

@@ -239,6 +239,9 @@ zur Starkregenprüfung sagten, das Ergebnis bleibe auf dem Gerät.
   einem offenen Ordner** (siehe oben).
 - **Eigene Orte der Karte, nahe Notfallkontakte und der Krisenplan** in
   jedem Ordner; sie bleiben auf dem Gerät.
+- **Eigene Geräte auf der Stromausfall-Uhr** (#488), in keinem Ordner und
+  in keiner Übergabe. Worauf jemand angewiesen ist, steht nur auf dem
+  Gerät, auf dem es eingetragen wurde, und in dessen Sicherung.
 - **Warnungen.** Ein Zwischenspeicher, den jedes Gerät in Minuten selbst
   wieder füllt.
 - **Alles, was das Gerät über sich selbst weiß:** Region, Personenzahl,

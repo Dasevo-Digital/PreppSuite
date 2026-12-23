@@ -528,6 +528,10 @@ Quelle auf dem Bildschirm – eine deutsche Behörde veröffentlicht dazu
 keine. Die Uhr läuft über einen Neustart hinweg weiter, und wenn eine
 Zeit um ist, kommt eine Mitteilung, auch ohne Netz und bei geschlossener
 App (nicht unter Linux, das keine Mitteilungen vorausplanen kann).
+Darunter lassen sich eigene Geräte mit Akku eintragen: Laufzeit laut
+Anleitung, Ersatzakkus, was dann und wen man anruft. Die App rechnet nur
+die Uhrzeit aus und überwacht nichts; die Liste bleibt auf dem Gerät und
+in seiner Sicherung.
 
 **Medikamente.** Dieselbe Reichweitenrechnung wie bei Vorräten und
 Brennstoff: Bestand geteilt durch Tagesverbrauch, mit dem, was zuerst

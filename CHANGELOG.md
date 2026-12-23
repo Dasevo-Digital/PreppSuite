@@ -108,6 +108,10 @@ stehen bei den Releases auf GitHub.
   Gefriergerät um ist, auch ohne Netz und bei geschlossener App; unter
   Android läuft dazu ein stiller Countdown mit, unter Linux ist das nicht
   möglich (#444).
+- Auf der Stromausfall-Uhr lassen sich eigene Geräte mit Akku eintragen; sie
+  zeigt, bis wann ein Akku laut Anleitung reicht und was dann vereinbart
+  ist, und meldet sich vorher, ohne das Gerät zu nennen. Die Liste bleibt
+  auf dem Gerät und in seiner Sicherung (#488).
 
 ### Datensicherung
 

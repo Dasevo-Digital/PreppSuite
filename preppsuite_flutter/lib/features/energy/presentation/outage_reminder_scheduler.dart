@@ -8,6 +8,7 @@ import '../../../core/notification_service.dart';
 import '../../../core/notifications_provider.dart';
 import '../../../core/settings_arrival.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../application/outage_devices.dart';
 import '../application/outage_food_safety.dart';
 import '../application/outage_steps.dart';
 import '../application/outage_store.dart';
@@ -32,26 +33,39 @@ class OutageReminderScheduler extends ConsumerStatefulWidget {
 class _OutageReminderSchedulerState
     extends ConsumerState<OutageReminderScheduler> {
   static const _store = OutageClockStore();
+  static const _deviceStore = OutageDeviceStore();
 
-  StreamSubscription<void>? _changes;
+  final _changes = <StreamSubscription<void>>[];
 
   /// What this run planned for; null until it has. An arrival that says
   /// nothing new about the blackout plans nothing again.
   (DateTime?, FreezerFill?, bool, String)? _planned;
+
+  /// The household's own devices as they were planned for (#488). Apart
+  /// from [_planned], because a changed battery makes nothing wrong that
+  /// was shown about the refrigerator.
+  String? _plannedDevices;
   var _running = false;
   var _again = false;
 
   @override
   void initState() {
     super.initState();
-    _changes = OutageClockStore.changes.listen((_) => unawaited(_follow()));
+    for (final changes in [
+      OutageClockStore.changes,
+      OutageDeviceStore.changes,
+    ]) {
+      _changes.add(changes.listen((_) => unawaited(_follow())));
+    }
     // After the first frame, which the texts of the language need.
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_follow()));
   }
 
   @override
   void dispose() {
-    unawaited(_changes?.cancel());
+    for (final changes in _changes) {
+      unawaited(changes.cancel());
+    }
     super.dispose();
   }
 
@@ -77,6 +91,10 @@ class _OutageReminderSchedulerState
     if (!mounted) return;
     await ref.read(notificationsEnabledProvider.notifier).ensureLoaded();
     final clock = await _store.load();
+    if (clock == null) await _deviceStore.forgetSwaps();
+    final devices = clock == null
+        ? const <OutageDevice>[]
+        : await _deviceStore.load();
     if (!mounted) return;
     final enabled = ref.read(notificationsEnabledProvider);
     final l10n = AppLocalizations.of(context)!;
@@ -86,9 +104,12 @@ class _OutageReminderSchedulerState
       enabled,
       l10n.localeName,
     );
-    if (plan == _planned) return;
+    final devicePlan = encodeOutageDevices(devices);
+    final samePlan = plan == _planned;
+    if (samePlan && devicePlan == _plannedDevices) return;
     final first = _planned == null;
     _planned = plan;
+    _plannedDevices = devicePlan;
 
     final service = NotificationService.instance;
     if (clock == null || !enabled) {
@@ -97,12 +118,26 @@ class _OutageReminderSchedulerState
       if (enabled || !first) await service.cancelOutageNotices();
       return;
     }
-    // Another start or another freezer makes what was already shown wrong;
-    // a start of the app does not, and leaves it where it is.
-    if (!first) await service.cancelOutageNotices();
+    final firstDeviceId =
+        NotificationService.firstOutageReminderId + OutageStage.values.length;
+    // Another start or another freezer makes what was already shown wrong,
+    // and another battery what was shown about devices; a start of the app
+    // makes nothing wrong, and leaves it where it is.
+    if (!samePlan && !first) {
+      await service.cancelOutageNotices();
+    } else if (!first) {
+      await service.cancelOutageNotices([
+        for (var i = 0; i < maxOutageDeviceNotices; i++) firstDeviceId + i,
+      ]);
+    }
 
     final now = widget.now().toUtc();
     final steps = outageStepsAhead(clock, now);
+    final ownDevices = outageDeviceNotices(
+      devices,
+      clock,
+      now: now,
+    ).take(maxOutageDeviceNotices);
     await service.scheduleOutageNotices([
       for (final step in steps)
         OutageNotice(
@@ -111,7 +146,16 @@ class _OutageReminderSchedulerState
           title: outageNoticeTitle(l10n, step),
           body: outageNoticeBody(l10n, step),
         ),
+      for (final (index, notice) in ownDevices.indexed)
+        OutageNotice(
+          id: firstDeviceId + index,
+          at: notice.at,
+          title: outageDeviceNoticeTitle(l10n, notice),
+          body: l10n.outageDeviceNoticeBody,
+          ownDevice: true,
+        ),
     ]);
+    if (samePlan) return;
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     await service.showOutageCountdowns([
       for (final step in steps)
@@ -149,6 +193,18 @@ class _OutageReminderSchedulerState
       ..listen(notificationsEnabledProvider, (_, _) => unawaited(_follow()));
     return const SizedBox.shrink();
   }
+}
+
+/// What a notification about the household's own devices is headed (#488):
+/// until when, or since when, and never which device.
+String outageDeviceNoticeTitle(
+  AppLocalizations l10n,
+  OutageDeviceNotice notice,
+) {
+  final time = outageClockTime(notice.endsAt, l10n.localeName, now: notice.at);
+  return notice.isEnd
+      ? l10n.outageDeviceNoticeOver(time)
+      : l10n.outageDeviceNotice(time);
 }
 
 /// What a notification for [step] is headed. The hours it was counted

@@ -13,8 +13,10 @@ import '../../inventory/application/inventory_controller.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/application/stock_today.dart';
 import '../application/cold_store_contents.dart';
+import '../application/outage_devices.dart';
 import '../application/outage_food_safety.dart';
 import '../application/outage_store.dart';
+import 'outage_devices_section.dart';
 import 'outage_reminder_note.dart';
 import 'outage_warmth_links.dart';
 
@@ -51,6 +53,10 @@ class _OutageScreenState extends State<OutageScreen>
   var _loading = true;
   var _freezerFill = OutageClockStore.unansweredFill;
 
+  /// The household's own battery devices (#488).
+  var _devices = const <OutageDevice>[];
+  StreamSubscription<void>? _devicesChanged;
+
   /// Whether the freezer question has an answer (#310). Without one the
   /// clock counts with the safe [OutageClockStore.unansweredFill], and the
   /// screen shows that it does instead of selecting it as if chosen.
@@ -65,6 +71,9 @@ class _OutageScreenState extends State<OutageScreen>
   void initState() {
     super.initState();
     unawaited(_load());
+    _devicesChanged = OutageDeviceStore.changes.listen(
+      (_) => unawaited(_loadDevices()),
+    );
     // A minute is the resolution the numbers are stated in; a second
     // would spend battery redrawing during the one situation where the
     // battery is what is left.
@@ -76,6 +85,7 @@ class _OutageScreenState extends State<OutageScreen>
   @override
   void dispose() {
     _tick?.cancel();
+    unawaited(_devicesChanged?.cancel());
     super.dispose();
   }
 
@@ -88,12 +98,23 @@ class _OutageScreenState extends State<OutageScreen>
     final clock = await widget.store.load();
     final fill = clock?.freezerFill ?? await widget.store.loadFill();
     final answered = await widget.store.fillAnswered();
+    final devices = await const OutageDeviceStore().load();
     if (!mounted) return;
     setState(() {
+      _devices = devices;
       _clock = clock;
       _freezerFill = fill;
       _fillAnswered = answered;
       _loading = false;
+      _now = DateTime.now().toUtc();
+    });
+  }
+
+  Future<void> _loadDevices() async {
+    final devices = await const OutageDeviceStore().load();
+    if (!mounted) return;
+    setState(() {
+      _devices = devices;
       _now = DateTime.now().toUtc();
     });
   }
@@ -314,6 +335,11 @@ class _OutageScreenState extends State<OutageScreen>
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final clock = _clock;
+    final devices = OutageDevicesSection(
+      devices: _devices,
+      clock: clock,
+      now: _now,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.outageTitle)),
@@ -336,21 +362,23 @@ class _OutageScreenState extends State<OutageScreen>
                     else ...[
                       _stores(clock, l10n),
                       const SizedBox(height: 8),
-                      Row(
+                      // Beneath each other where the text is large: side by
+                      // side the button ran off the screen.
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
                         children: [
-                          Expanded(
-                            child: Text(
-                              l10n.outageRunningSince(
-                                // With the day, today too (#310): a start
-                                // on the wrong day read like the right one.
-                                outageClockTime(
-                                  clock.startedAt,
-                                  l10n.localeName,
-                                  withDay: true,
-                                ),
+                          Text(
+                            l10n.outageRunningSince(
+                              // With the day, today too (#310): a start
+                              // on the wrong day read like the right one.
+                              outageClockTime(
+                                clock.startedAt,
+                                l10n.localeName,
+                                withDay: true,
                               ),
-                              style: theme.textTheme.bodySmall,
                             ),
+                            style: theme.textTheme.bodySmall,
                           ),
                           TextButton(
                             onPressed: _editStart,
@@ -371,6 +399,9 @@ class _OutageScreenState extends State<OutageScreen>
                     ],
                   ],
                 ),
+
+                // Right after the clock for whoever has any.
+                if (_devices.isNotEmpty) devices,
 
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -416,6 +447,8 @@ class _OutageScreenState extends State<OutageScreen>
                     ),
                   ],
                 ),
+
+                if (_devices.isEmpty) devices,
 
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,8 +536,12 @@ class _StoreCard extends StatelessWidget {
               spoilt
                   ? l10n.outageSpoilt
                   : over
-                  ? l10n.outageGrace(_words(l10n, status.graceRemaining))
-                  : l10n.outageRemaining(_words(l10n, status.remaining)),
+                  ? l10n.outageGrace(
+                      outageDurationText(l10n, status.graceRemaining),
+                    )
+                  : l10n.outageRemaining(
+                      outageDurationText(l10n, status.remaining),
+                    ),
               style: theme.textTheme.headlineSmall,
             ),
             const SizedBox(height: 6),
@@ -565,12 +602,6 @@ class _StoreCard extends StatelessWidget {
   static String _names(List<InventoryItem> items) {
     final shown = items.take(3).map((item) => item.name).join(', ');
     return items.length > 3 ? '$shown +${items.length - 3}' : shown;
-  }
-
-  /// Hours and minutes, or minutes alone under an hour.
-  static String _words(AppLocalizations l10n, Duration left) {
-    if (left.inHours < 1) return l10n.outageRemainingMinutes(left.inMinutes);
-    return l10n.outageRemainingHours(left.inHours, left.inMinutes % 60);
   }
 }
 
@@ -689,3 +720,9 @@ String outageClockTime(
       ? DateFormat.Hm(localeName).format(local)
       : DateFormat.MEd(localeName).add_Hm().format(local);
 }
+
+/// Hours and minutes, or minutes alone under an hour.
+String outageDurationText(AppLocalizations l10n, Duration left) =>
+    left.inHours < 1
+    ? l10n.outageRemainingMinutes(left.inMinutes)
+    : l10n.outageRemainingHours(left.inHours, left.inMinutes % 60);

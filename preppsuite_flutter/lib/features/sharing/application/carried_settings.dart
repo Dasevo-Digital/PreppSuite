@@ -94,6 +94,7 @@ const _privateSettings = {
   'heavyRainHazard.v1',
   'nearbyEmergencyContacts',
   'reviewHere.v1',
+  'outageDevices.v1',
   // Where the sun is worked out for, usually home (#342). Still sent as
   // numbers and a name: only how this device keeps them changed.
   'daylightLatitude',
@@ -180,6 +181,12 @@ const carriedSettings = <String, CarriedSetting>{
   // review, and since when it counts (#486). About this device: each has
   // its own warning region, and which one that is stays here.
   'reviewHere.v1': (kind: CarriedKind.text, when: _deviceOnly),
+
+  // The battery devices the household counts down in a blackout (#488).
+  // What somebody depends on, and what happens when it stops, says more
+  // about a person than most of the emergency card, which only goes into
+  // a sealed folder. This goes into none.
+  'outageDevices.v1': (kind: CarriedKind.text, when: _deviceOnly),
 
   // Who is told that the household is alive. Typed in once, and the
   // thing nobody wants to be typing on a second phone after the event.

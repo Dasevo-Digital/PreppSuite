@@ -756,6 +756,7 @@
   "notificationChannelReview": "Review of your own details",
   "notificationChannelOutage": "Power cut clock",
   "notificationChannelOutageRunning": "Power cut in progress",
+  "notificationChannelOutageDevices": "Your own devices in a power cut",
   "notificationChannelWarningDay": "National warning day",
   "settingsExtremeWarningsHint": "Android sets this per channel, and only you can allow it. Opens the channel “Extreme Warnungen”; switch on “Override Do Not Disturb” there. Other warnings stay quiet.",
   "settingsExtremeWarningsFailed": "The setting could not be opened. It is under Settings → Apps → PreppSuite → Notifications → Extreme Warnungen.",
@@ -3736,6 +3737,124 @@
   "outageReminderOff": "Notifications are switched off. The app does not tell you when the time is up.",
   "outageReminderTurnOn": "Switch on notifications",
   "outageReminderUnsupported": "On this system the app cannot plan a notification ahead. Keep an eye on the clock yourself.",
+  "outageDevicesTitle": "Your own devices",
+  "outageDevicesIntro": "Devices with a battery that are to keep running. From what you enter the app works out how long a battery lasts, and shows what has been agreed for then.",
+  "outageDevicesLimits": "The app monitors nothing and does not know whether a device is running. Old batteries last shorter than the manual says. A notification can be missed or fail to appear, for example in “Do not disturb”. If it matters, set an alarm clock as well.",
+  "outageDevicesHere": "The list stays on this device and in its backup. If another device starts the clock, notifications come only after the app has been opened here.",
+  "outageDevicesMore": "Only the next {count} notifications are planned at a time. Open the app now and then so that the later ones are added.",
+  "@outageDevicesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceAdd": "Add a device",
+  "outageDeviceEdit": "Change device",
+  "outageDeviceName": "Name",
+  "outageDeviceNameHint": "What you call the device",
+  "outageDeviceNameRequired": "Give the device a name.",
+  "outageDeviceRuntime": "Runtime of one battery according to the manual",
+  "outageDeviceRuntimeHint": "The app does not know the device and suggests no figure.",
+  "outageDeviceHours": "Hours",
+  "outageDeviceMinutes": "Minutes",
+  "outageDeviceRuntimeInvalid": "Enter a runtime between 1 minute and 30 days.",
+  "outageDeviceSpares": "Charged spare batteries",
+  "outageDeviceNextStep": "What then?",
+  "outageDeviceNextStepHint": "What you have agreed for that case",
+  "outageDevicePhone": "Telephone number",
+  "outageDeviceLead": "Notify ahead",
+  "outageDeviceLeadNone": "At the end only",
+  "outageDeviceLeadBefore": "{minutes} min ahead",
+  "@outageDeviceLeadBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceLeadHint": "With notifications switched on, there is always one at the end of the runtime as well. It does not say which device is meant.",
+  "outageDeviceRemoved": "Device deleted.",
+  "outageDeviceLasts": "{duration} per battery according to the manual",
+  "@outageDeviceLasts": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceUntil": "Battery until {time}",
+  "@outageDeviceUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceOver": "Runtime over since {time}",
+  "@outageDeviceOver": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSparesCount": "{count, plural, =0{No spare battery} =1{1 spare battery} other{{count} spare batteries}}",
+  "@outageDeviceSparesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceSparesUntil": "{count, plural, =1{With 1 spare battery until {time}} other{With {count} spare batteries until {time}}}",
+  "@outageDeviceSparesUntil": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceThen": "Then: {step}",
+  "@outageDeviceThen": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSwapped": "Battery changed",
+  "outageDeviceCharged": "Charged again",
+  "outageDeviceSince": "This battery has been in use since {time}.",
+  "@outageDeviceSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSinceQuestion": "Since when has this battery been in use?",
+  "outageDeviceSinceTooEarly": "That time is before the power cut. Nothing was changed.",
+  "outageDeviceNotice": "Your own devices: battery until {time}",
+  "@outageDeviceNotice": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceNoticeOver": "Your own devices: battery runtime over since {time}",
+  "@outageDeviceNoticeOver": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceNoticeBody": "Which device, and what has been agreed for then, is in the app.",
   "outageChangeStart": "Different time",
   "outageStartQuestion": "Since when has the power been off?",
   "outageStartInFuture": "That time has not come yet. Nothing was changed.",

@@ -28,6 +28,10 @@ import 'package:preppsuite_flutter/features/first_aid/presentation/first_aid_scr
 import 'package:preppsuite_flutter/features/first_aid/presentation/first_aid_videos_screen.dart';
 import 'package:preppsuite_flutter/features/home/application/check_in.dart';
 import 'package:preppsuite_flutter/features/home/presentation/check_in_screen.dart';
+import 'package:preppsuite_flutter/features/energy/application/outage_devices.dart';
+import 'package:preppsuite_flutter/features/energy/application/outage_food_safety.dart';
+import 'package:preppsuite_flutter/features/energy/application/outage_store.dart';
+import 'package:preppsuite_flutter/features/energy/presentation/outage_device_form_screen.dart';
 import 'package:preppsuite_flutter/features/energy/presentation/outage_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/presentation/medication_range_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/presentation/rotation_screen.dart';
@@ -279,6 +283,40 @@ void _screens(Locale locale) {
 
   testWidgets('the blackout clock', (tester) async {
     await pump(tester, const OutageScreen());
+  });
+
+  testWidgets('the blackout clock with a device of the household', (
+    tester,
+  ) async {
+    await const OutageClockStore().save(
+      OutageClock(
+        startedAt: DateTime.now().toUtc(),
+        freezerFill: FreezerFill.half,
+      ),
+    );
+    await const OutageDeviceStore().put(
+      OutageDevice(
+        id: 'g1',
+        label: 'Notstromgerät im Arbeitszimmer',
+        runtime: const Duration(hours: 8),
+        spares: 3,
+        nextStep: 'Zu den Nachbarn im Erdgeschoss gehen und dort warten',
+        phone: '+49 531 12345678',
+        swappedAt: DateTime.now().add(const Duration(minutes: 1)).toUtc(),
+        swaps: 1,
+      ),
+    );
+    await pump(tester, const OutageScreen());
+    await tester.scrollUntilVisible(
+      find.textContaining('+49 531 12345678'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a device of the household', (tester) async {
+    await pump(tester, const OutageDeviceFormScreen());
   });
 
   testWidgets('the household plan', (tester) async {

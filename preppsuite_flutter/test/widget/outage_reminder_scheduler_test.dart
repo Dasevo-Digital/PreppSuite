@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/notification_service.dart';
 import 'package:preppsuite_flutter/core/notifications_provider.dart';
 import 'package:preppsuite_flutter/core/settings_arrival.dart';
+import 'package:preppsuite_flutter/features/energy/application/outage_devices.dart';
 import 'package:preppsuite_flutter/features/energy/application/outage_food_safety.dart';
 import 'package:preppsuite_flutter/features/energy/application/outage_store.dart';
 import 'package:preppsuite_flutter/features/energy/presentation/outage_reminder_scheduler.dart';
@@ -274,6 +275,150 @@ void main() {
       expect(pending[id]!['payload'], NotificationService.outagePayload);
     }
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  group('the household\'s own devices (#488)', () {
+    const devices = OutageDeviceStore();
+    const first = 90423;
+    const device = OutageDevice(
+      id: 'g1',
+      label: 'Kasten im Flur',
+      runtime: Duration(hours: 8),
+      spares: 1,
+      nextStep: 'Zur Wache fahren',
+      phone: '0531 1234',
+    );
+
+    Map<int, DateTime> own() => {
+      for (final MapEntry(:key, :value) in reminders().entries)
+        if (key >= first) key: value,
+    };
+
+    testWidgets('are announced ahead and at the end, without saying which', (
+      tester,
+    ) async {
+      mock();
+      on();
+      await devices.put(device);
+      await store.save(
+        OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+      );
+      await start(tester);
+      expect(own(), {
+        first: now.add(const Duration(hours: 7)),
+        first + 1: now.add(const Duration(hours: 8)),
+        first + 2: now.add(const Duration(hours: 15)),
+        first + 3: now.add(const Duration(hours: 16)),
+      });
+      for (final id in own().keys) {
+        // Everything Android is handed, not the title and body alone.
+        final whole = '${pending[id]}';
+        for (final secret in ['Kasten', 'Flur', 'Wache', '0531']) {
+          expect(whole, isNot(contains(secret)));
+        }
+        expect(pending[id]!['title'], matches(RegExp(r'\d\d:\d\d')));
+      }
+      expect(
+        pending[first]!['platformSpecifics']['channelId'],
+        'outage-devices',
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('a corrected start and a changed battery move them, and '
+        'what was shown about the food stays', (tester) async {
+      mock();
+      on();
+      await devices.put(device);
+      await store.save(
+        OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+      );
+      await start(tester, at: now.add(const Duration(hours: 5)));
+      shown[fridge] = {'id': fridge};
+      shown[first] = {'id': first};
+
+      final swapped = now.add(const Duration(hours: 5));
+      await devices.noteSwap('g1', swapped, 1);
+      await settle(tester);
+      expect(own().values, [
+        swapped.add(const Duration(hours: 7)),
+        swapped.add(const Duration(hours: 8)),
+      ]);
+      expect(shown, contains(fridge));
+      expect(shown, isNot(contains(first)));
+
+      // The power went only an hour ago: that change was before it.
+      final later = now.add(const Duration(hours: 5, minutes: 30));
+      await store.save(
+        OutageClock(startedAt: later, freezerFill: FreezerFill.half),
+      );
+      await settle(tester);
+      expect(own()[first + 1], later.add(const Duration(hours: 8)));
+      expect(own(), hasLength(4));
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('after a restart in the blackout they are planned again', (
+      tester,
+    ) async {
+      mock();
+      on();
+      await devices.put(device);
+      await store.save(
+        OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+      );
+      await start(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      pending.clear();
+      await start(tester, at: now.add(const Duration(hours: 9)));
+      expect(own().values, [
+        now.add(const Duration(hours: 15)),
+        now.add(const Duration(hours: 16)),
+      ]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('never more than the dozen that is set aside', (tester) async {
+      mock();
+      on();
+      for (var i = 0; i < 6; i++) {
+        await devices.put(
+          OutageDevice(
+            id: 'g$i',
+            label: 'Gerät $i',
+            runtime: Duration(minutes: 90 + i * 7),
+            spares: 5,
+          ),
+        );
+      }
+      await store.save(
+        OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+      );
+      await start(tester);
+      expect(reminders(), hasLength(NotificationService.outageReminderCount));
+      expect(own().values.first, now.add(const Duration(minutes: 30)));
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('power back takes them off and forgets the changed battery', (
+      tester,
+    ) async {
+      mock();
+      on();
+      await devices.put(device);
+      await store.save(
+        OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+      );
+      await start(tester);
+      await devices.noteSwap('g1', now.add(const Duration(hours: 1)), 1);
+      await settle(tester);
+      await store.clear();
+      await settle(tester);
+      expect(pending, isEmpty);
+      expect((await devices.load()).single.swappedAt, isNull);
+      expect((await devices.load()).single.swaps, 0);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
   });
 
   testWidgets('Android keeps a silent countdown up that takes itself down', (

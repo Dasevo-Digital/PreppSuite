@@ -485,6 +485,7 @@
   "notificationChannelReview": "Revisión de los propios datos",
   "notificationChannelOutage": "Reloj del apagón",
   "notificationChannelOutageRunning": "Apagón en curso",
+  "notificationChannelOutageDevices": "Aparatos propios en un apagón",
   "notificationChannelWarningDay": "Día nacional de alerta",
   "settingsExtremeWarningsHint": "Android lo decide por canal y solo tú puedes permitirlo. Abre el canal «Extreme Warnungen»; activa allí «Ignorar No molestar». Los demás avisos siguen en silencio.",
   "settingsExtremeWarningsFailed": "No se pudo abrir el ajuste. Está en Ajustes → Aplicaciones → PreppSuite → Notificaciones → Extreme Warnungen.",
@@ -1883,6 +1884,124 @@
   "outageReminderOff": "Los avisos están desactivados. La app no avisa cuando se acaba el tiempo.",
   "outageReminderTurnOn": "Activar avisos",
   "outageReminderUnsupported": "En este sistema la app no puede programar avisos. Mira tú el reloj.",
+  "outageDevicesTitle": "Aparatos propios",
+  "outageDevicesIntro": "Aparatos con batería que deben seguir funcionando. Con tus datos, la app calcula hasta cuándo dura una batería y muestra lo acordado para entonces.",
+  "outageDevicesLimits": "La app no vigila nada y no sabe si un aparato funciona. Las baterías viejas duran menos de lo que dicen las instrucciones. Un aviso puede pasar inadvertido o no aparecer, por ejemplo con “No molestar”. Si es importante, pon también un despertador.",
+  "outageDevicesHere": "La lista queda en este dispositivo y en su copia de seguridad. Si otro dispositivo pone en marcha el reloj, los avisos solo llegan después de abrir la app aquí.",
+  "outageDevicesMore": "Solo se programan los próximos {count} avisos. Abre la app de vez en cuando para que se añadan los siguientes.",
+  "@outageDevicesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceAdd": "Añadir aparato",
+  "outageDeviceEdit": "Cambiar aparato",
+  "outageDeviceName": "Nombre",
+  "outageDeviceNameHint": "Cómo llamáis al aparato",
+  "outageDeviceNameRequired": "Pon un nombre al aparato.",
+  "outageDeviceRuntime": "Duración de una batería según las instrucciones",
+  "outageDeviceRuntimeHint": "La app no conoce el aparato y no propone ninguna cifra.",
+  "outageDeviceHours": "Horas",
+  "outageDeviceMinutes": "Minutos",
+  "outageDeviceRuntimeInvalid": "Indica una duración entre 1 minuto y 30 días.",
+  "outageDeviceSpares": "Baterías de repuesto cargadas",
+  "outageDeviceNextStep": "¿Y después?",
+  "outageDeviceNextStepHint": "Lo que habéis acordado para ese caso",
+  "outageDevicePhone": "Número de teléfono",
+  "outageDeviceLead": "Avisar antes",
+  "outageDeviceLeadNone": "Solo al final",
+  "outageDeviceLeadBefore": "{minutes} min antes",
+  "@outageDeviceLeadBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceLeadHint": "Con los avisos activados, siempre hay también uno al final de la duración. No dice de qué aparato se trata.",
+  "outageDeviceRemoved": "Aparato eliminado.",
+  "outageDeviceLasts": "{duration} por batería según las instrucciones",
+  "@outageDeviceLasts": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceUntil": "Batería hasta {time}",
+  "@outageDeviceUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceOver": "Duración agotada desde {time}",
+  "@outageDeviceOver": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSparesCount": "{count, plural, =0{Ninguna batería de repuesto} =1{1 batería de repuesto} other{{count} baterías de repuesto}}",
+  "@outageDeviceSparesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceSparesUntil": "{count, plural, =1{Con 1 batería de repuesto hasta {time}} other{Con {count} baterías de repuesto hasta {time}}}",
+  "@outageDeviceSparesUntil": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceThen": "Después: {step}",
+  "@outageDeviceThen": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSwapped": "Batería cambiada",
+  "outageDeviceCharged": "Cargada de nuevo",
+  "outageDeviceSince": "Esta batería está en uso desde {time}.",
+  "@outageDeviceSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSinceQuestion": "¿Desde cuándo está en uso esta batería?",
+  "outageDeviceSinceTooEarly": "Ese momento es anterior al apagón. No se ha cambiado nada.",
+  "outageDeviceNotice": "Aparatos propios: batería hasta {time}",
+  "@outageDeviceNotice": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceNoticeOver": "Aparatos propios: duración agotada desde {time}",
+  "@outageDeviceNoticeOver": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceNoticeBody": "Qué aparato es y lo acordado para entonces está en la app.",
   "outageChangeStart": "Otra hora",
   "outageStartQuestion": "¿Desde cuándo no hay luz?",
   "outageStartInFuture": "Ese momento aún no ha llegado. No se ha cambiado nada.",

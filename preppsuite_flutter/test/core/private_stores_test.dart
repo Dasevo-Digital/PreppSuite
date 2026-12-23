@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:preppsuite_flutter/core/local_database_encryption.dart';
 import 'package:preppsuite_flutter/core/private_preferences.dart';
 import 'package:preppsuite_flutter/features/daylight/application/daylight_store.dart';
+import 'package:preppsuite_flutter/features/energy/application/outage_devices.dart';
 import 'package:preppsuite_flutter/features/home/application/nearby_emergency_contacts.dart';
 import 'package:preppsuite_flutter/features/maps/application/personal_place.dart';
 import 'package:preppsuite_flutter/features/preparedness/application/preparedness_hub_store.dart';
@@ -154,6 +155,19 @@ void main() {
       address: 'Hauptstrasse 4',
       coordinates: '52.2689, 10.5268',
     );
+
+    test('and so are the devices of the blackout clock (#488)', () async {
+      const store = OutageDeviceStore();
+      await store.put(
+        const OutageDevice(
+          id: 'g1',
+          label: 'Kasten im Flur',
+          runtime: Duration(hours: 8),
+        ),
+      );
+      await expectSealed(OutageDeviceStore.key, clear: 'Kasten');
+      expect((await store.load()).single.label, 'Kasten im Flur');
+    }, skip: _skip);
 
     test('is sealed as it is written', () async {
       const store = NearbyEmergencyContactStore();

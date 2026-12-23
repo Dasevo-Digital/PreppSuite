@@ -9,6 +9,7 @@ import 'package:preppsuite_flutter/features/household/application/review_provide
 import 'package:preppsuite_flutter/features/daylight/application/daylight_store.dart';
 import 'package:preppsuite_flutter/features/energy/application/energy_range.dart';
 import 'package:preppsuite_flutter/features/energy/application/energy_store.dart';
+import 'package:preppsuite_flutter/features/energy/application/outage_devices.dart';
 import 'package:preppsuite_flutter/features/energy/application/outage_food_safety.dart';
 import 'package:preppsuite_flutter/features/energy/application/outage_store.dart';
 import 'package:preppsuite_flutter/features/first_aid/application/first_aid_providers.dart';
@@ -116,6 +117,13 @@ void main() {
           coordinates: '52.2689, 10.5268',
         ),
       ],
+    );
+    await const OutageDeviceStore().put(
+      const OutageDevice(
+        id: 'g1',
+        label: 'Funkgerät',
+        runtime: Duration(hours: 8),
+      ),
     );
     await const HeavyRainStore().save(
       HeavyRainHazard(

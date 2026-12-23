@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/app_theme.dart';
 import 'package:preppsuite_flutter/features/checklists/application/checklist_seeder.dart';
 import 'package:preppsuite_flutter/features/first_aid/application/first_aid_providers.dart';
+import 'package:preppsuite_flutter/features/energy/application/outage_devices.dart';
+import 'package:preppsuite_flutter/features/energy/presentation/outage_device_form_screen.dart';
 import 'package:preppsuite_flutter/features/energy/presentation/outage_screen.dart';
 import 'package:preppsuite_flutter/features/first_aid/presentation/first_aid_screen.dart';
 import 'package:preppsuite_flutter/features/home/presentation/home_shell.dart';
@@ -81,7 +83,25 @@ void main() {
     await icons.load();
   });
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  // A blackout under way, with a device of the household's own.
+  setUp(
+    () => SharedPreferences.setMockInitialValues({
+      'outageStartedAt': DateTime.now()
+          .subtract(const Duration(hours: 1))
+          .toUtc()
+          .toIso8601String(),
+      OutageDeviceStore.key: encodeOutageDevices(const [
+        OutageDevice(
+          id: 'g1',
+          label: 'Funkgerät',
+          runtime: Duration(hours: 8),
+          spares: 2,
+          nextStep: 'Zum Vereinsheim gehen, dort steht ein Ladegerät',
+          phone: '0531 1234',
+        ),
+      ]),
+    }),
+  );
 
   Future<AppDatabase> seeded(WidgetTester tester) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -372,6 +392,7 @@ void main() {
       subjects: ['people', 'contact', 'kit'],
     ),
     'outage': const OutageScreen(householdId: householdId),
+    'outagedevice': const OutageDeviceFormScreen(),
   };
   for (final MapEntry(key: name, value: screen) in screens.entries) {
     testWidgets('$name phone', (tester) async {

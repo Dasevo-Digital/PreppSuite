@@ -531,6 +531,7 @@
   "notificationChannelReview": "Durchsicht der eigenen Angaben",
   "notificationChannelOutage": "Stromausfall-Uhr",
   "notificationChannelOutageRunning": "Laufender Stromausfall",
+  "notificationChannelOutageDevices": "Eigene Geräte bei Stromausfall",
   "notificationChannelWarningDay": "Bundesweiter Warntag",
   "settingsExtremeWarningsHint": "Android legt das je Kanal fest, und nur du kannst es erlauben. Öffnet den Kanal „Extreme Warnungen“; dort „Bitte nicht stören“ ignorieren einschalten. Andere Warnungen bleiben still.",
   "settingsExtremeWarningsFailed": "Die Einstellung ließ sich nicht öffnen. Sie steht unter Einstellungen → Apps → PreppSuite → Benachrichtigungen → Extreme Warnungen.",
@@ -2483,6 +2484,124 @@
   "outageReminderOff": "Mitteilungen sind ausgeschaltet. Die App meldet sich nicht, wenn die Zeit um ist.",
   "outageReminderTurnOn": "Mitteilungen einschalten",
   "outageReminderUnsupported": "Auf diesem System kann die App keine Mitteilung vorausplanen. Schau selbst auf die Uhr.",
+  "outageDevicesTitle": "Eigene Geräte",
+  "outageDevicesIntro": "Geräte mit Akku, die weiterlaufen sollen. Aus deiner Angabe rechnet die App, bis wann ein Akku reicht, und zeigt, was dann vereinbart ist.",
+  "outageDevicesLimits": "Die App überwacht nichts und weiß nicht, ob ein Gerät läuft. Alte Akkus halten kürzer, als in der Anleitung steht. Eine Mitteilung kann überhört werden oder ausbleiben, etwa bei „Nicht stören“. Kommt es darauf an, stell zusätzlich einen Wecker.",
+  "outageDevicesHere": "Die Liste bleibt auf diesem Gerät und in seiner Datensicherung. Startet ein anderes Gerät die Uhr, kommen Mitteilungen erst, nachdem die App hier geöffnet war.",
+  "outageDevicesMore": "Geplant sind immer nur die nächsten {count} Mitteilungen. Öffne die App zwischendurch, damit die späteren dazukommen.",
+  "@outageDevicesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceAdd": "Gerät hinzufügen",
+  "outageDeviceEdit": "Gerät ändern",
+  "outageDeviceName": "Bezeichnung",
+  "outageDeviceNameHint": "Wie das Gerät bei euch heißt",
+  "outageDeviceNameRequired": "Gib dem Gerät eine Bezeichnung.",
+  "outageDeviceRuntime": "Laufzeit eines Akkus laut Anleitung",
+  "outageDeviceRuntimeHint": "Die App kennt das Gerät nicht und schlägt keine Zahl vor.",
+  "outageDeviceHours": "Stunden",
+  "outageDeviceMinutes": "Minuten",
+  "outageDeviceRuntimeInvalid": "Gib eine Laufzeit zwischen 1 Minute und 30 Tagen an.",
+  "outageDeviceSpares": "Geladene Ersatzakkus",
+  "outageDeviceNextStep": "Was dann?",
+  "outageDeviceNextStepHint": "Was ihr für diesen Fall vereinbart habt",
+  "outageDevicePhone": "Telefonnummer",
+  "outageDeviceLead": "Vorher melden",
+  "outageDeviceLeadNone": "Nur am Ende",
+  "outageDeviceLeadBefore": "{minutes} Min. vorher",
+  "@outageDeviceLeadBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceLeadHint": "Sind Mitteilungen eingeschaltet, kommt immer auch eine am Ende der Laufzeit. Welches Gerät gemeint ist, steht nicht darin.",
+  "outageDeviceRemoved": "Gerät gelöscht.",
+  "outageDeviceLasts": "Laut Anleitung {duration} je Akku",
+  "@outageDeviceLasts": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceUntil": "Akku bis {time}",
+  "@outageDeviceUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceOver": "Laufzeit um seit {time}",
+  "@outageDeviceOver": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSparesCount": "{count, plural, =0{Kein Ersatzakku} =1{1 Ersatzakku} other{{count} Ersatzakkus}}",
+  "@outageDeviceSparesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outageDeviceSparesUntil": "{count, plural, =1{Mit 1 Ersatzakku bis {time}} other{Mit {count} Ersatzakkus bis {time}}}",
+  "@outageDeviceSparesUntil": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceThen": "Dann: {step}",
+  "@outageDeviceThen": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSwapped": "Akku gewechselt",
+  "outageDeviceCharged": "Wieder geladen",
+  "outageDeviceSince": "Dieser Akku läuft seit {time}.",
+  "@outageDeviceSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceSinceQuestion": "Seit wann läuft dieser Akku?",
+  "outageDeviceSinceTooEarly": "Dieser Zeitpunkt liegt vor dem Stromausfall. Nichts wurde geändert.",
+  "outageDeviceNotice": "Eigene Geräte: Akku bis {time}",
+  "@outageDeviceNotice": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceNoticeOver": "Eigene Geräte: Akkulaufzeit um seit {time}",
+  "@outageDeviceNoticeOver": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceNoticeBody": "Welches Gerät und was dann vereinbart ist, steht in der App.",
   "outageChangeStart": "Anderer Zeitpunkt",
   "outageStartQuestion": "Seit wann ist der Strom weg?",
   "outageStartInFuture": "Dieser Zeitpunkt liegt noch in der Zukunft. Nichts wurde geändert.",

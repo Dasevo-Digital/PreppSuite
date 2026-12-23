@@ -2848,6 +2848,12 @@ abstract class AppLocalizations {
   /// **'Power cut in progress'**
   String get notificationChannelOutageRunning;
 
+  /// No description provided for @notificationChannelOutageDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own devices in a power cut'**
+  String get notificationChannelOutageDevices;
+
   /// No description provided for @notificationChannelWarningDay.
   ///
   /// In en, this message translates to:
@@ -10533,6 +10539,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On this system the app cannot plan a notification ahead. Keep an eye on the clock yourself.'**
   String get outageReminderUnsupported;
+
+  /// No description provided for @outageDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own devices'**
+  String get outageDevicesTitle;
+
+  /// No description provided for @outageDevicesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices with a battery that are to keep running. From what you enter the app works out how long a battery lasts, and shows what has been agreed for then.'**
+  String get outageDevicesIntro;
+
+  /// No description provided for @outageDevicesLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'The app monitors nothing and does not know whether a device is running. Old batteries last shorter than the manual says. A notification can be missed or fail to appear, for example in “Do not disturb”. If it matters, set an alarm clock as well.'**
+  String get outageDevicesLimits;
+
+  /// No description provided for @outageDevicesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'The list stays on this device and in its backup. If another device starts the clock, notifications come only after the app has been opened here.'**
+  String get outageDevicesHere;
+
+  /// No description provided for @outageDevicesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the next {count} notifications are planned at a time. Open the app now and then so that the later ones are added.'**
+  String outageDevicesMore(int count);
+
+  /// No description provided for @outageDeviceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a device'**
+  String get outageDeviceAdd;
+
+  /// No description provided for @outageDeviceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change device'**
+  String get outageDeviceEdit;
+
+  /// No description provided for @outageDeviceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get outageDeviceName;
+
+  /// No description provided for @outageDeviceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you call the device'**
+  String get outageDeviceNameHint;
+
+  /// No description provided for @outageDeviceNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the device a name.'**
+  String get outageDeviceNameRequired;
+
+  /// No description provided for @outageDeviceRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime of one battery according to the manual'**
+  String get outageDeviceRuntime;
+
+  /// No description provided for @outageDeviceRuntimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not know the device and suggests no figure.'**
+  String get outageDeviceRuntimeHint;
+
+  /// No description provided for @outageDeviceHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get outageDeviceHours;
+
+  /// No description provided for @outageDeviceMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get outageDeviceMinutes;
+
+  /// No description provided for @outageDeviceRuntimeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a runtime between 1 minute and 30 days.'**
+  String get outageDeviceRuntimeInvalid;
+
+  /// No description provided for @outageDeviceSpares.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged spare batteries'**
+  String get outageDeviceSpares;
+
+  /// No description provided for @outageDeviceNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'What then?'**
+  String get outageDeviceNextStep;
+
+  /// No description provided for @outageDeviceNextStepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have agreed for that case'**
+  String get outageDeviceNextStepHint;
+
+  /// No description provided for @outageDevicePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Telephone number'**
+  String get outageDevicePhone;
+
+  /// No description provided for @outageDeviceLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify ahead'**
+  String get outageDeviceLead;
+
+  /// No description provided for @outageDeviceLeadNone.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end only'**
+  String get outageDeviceLeadNone;
+
+  /// No description provided for @outageDeviceLeadBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ahead'**
+  String outageDeviceLeadBefore(int minutes);
+
+  /// No description provided for @outageDeviceLeadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With notifications switched on, there is always one at the end of the runtime as well. It does not say which device is meant.'**
+  String get outageDeviceLeadHint;
+
+  /// No description provided for @outageDeviceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Device deleted.'**
+  String get outageDeviceRemoved;
+
+  /// No description provided for @outageDeviceLasts.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} per battery according to the manual'**
+  String outageDeviceLasts(String duration);
+
+  /// No description provided for @outageDeviceUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery until {time}'**
+  String outageDeviceUntil(String time);
+
+  /// No description provided for @outageDeviceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime over since {time}'**
+  String outageDeviceOver(String time);
+
+  /// No description provided for @outageDeviceSparesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No spare battery} =1{1 spare battery} other{{count} spare batteries}}'**
+  String outageDeviceSparesCount(int count);
+
+  /// No description provided for @outageDeviceSparesUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{With 1 spare battery until {time}} other{With {count} spare batteries until {time}}}'**
+  String outageDeviceSparesUntil(int count, String time);
+
+  /// No description provided for @outageDeviceThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then: {step}'**
+  String outageDeviceThen(String step);
+
+  /// No description provided for @outageDeviceSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery changed'**
+  String get outageDeviceSwapped;
+
+  /// No description provided for @outageDeviceCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged again'**
+  String get outageDeviceCharged;
+
+  /// No description provided for @outageDeviceSince.
+  ///
+  /// In en, this message translates to:
+  /// **'This battery has been in use since {time}.'**
+  String outageDeviceSince(String time);
+
+  /// No description provided for @outageDeviceSinceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Since when has this battery been in use?'**
+  String get outageDeviceSinceQuestion;
+
+  /// No description provided for @outageDeviceSinceTooEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'That time is before the power cut. Nothing was changed.'**
+  String get outageDeviceSinceTooEarly;
+
+  /// No description provided for @outageDeviceNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own devices: battery until {time}'**
+  String outageDeviceNotice(String time);
+
+  /// No description provided for @outageDeviceNoticeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own devices: battery runtime over since {time}'**
+  String outageDeviceNoticeOver(String time);
+
+  /// No description provided for @outageDeviceNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Which device, and what has been agreed for then, is in the app.'**
+  String get outageDeviceNoticeBody;
 
   /// No description provided for @outageChangeStart.
   ///
