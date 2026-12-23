@@ -594,7 +594,7 @@ zu der die App ihn zuletzt geschrieben hat, und öffnet beim Antippen die
 App.
 
 **Suchen.** Eine Lupe über die ganze App: Bildschirme, Vorräte,
-Checklistenpunkte und Hausrat. Jeder Treffer sagt, wo er liegt – „Pegel ·
+Checklistenpunkte, Hausrat und die Anleitungen der Ersten Hilfe. Jeder Treffer sagt, wo er liegt – „Pegel ·
 Warnungen", „Basmatireis · Keller" –, denn beim nächsten Mal soll man es
 selbst finden. Wer „Hochwasser" tippt, bekommt den Pegel, auch wenn das
 Wort nirgends im Titel steht; wer die Umlaute weglässt, bekommt trotzdem
