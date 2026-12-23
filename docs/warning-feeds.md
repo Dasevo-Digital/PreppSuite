@@ -323,6 +323,22 @@ erfundene Skala, die diese App nicht ausgibt. Auf der Karte steht die
 Anweisung der Behörde selbst, und daneben ein Satz, der sagt, dass die App
 dazu keine eigenen Zahlen hat.
 
+**Bei einem Abkochgebot führt die Warnung zu einer Liste, sonst nie**
+(#485). Die Liste trennt, was nur mit abgekochtem Wasser geht (trinken,
+Zähne putzen, Säuglingsnahrung) und was weitergeht (duschen, Wäsche ab
+40 °C). Gegen Chemie wäre sie falsch und gefährlich, deshalb irrt
+`isBoilWaterNotice` anders als `isDrinkingWaterWarning` zum Nein. Der Titel
+allein entscheidet nicht: Am 23.12.2026 standen zwei Trinkwassermeldungen im
+Live-Feed, beide ohne „abkoch“ im Titel und beide ohne Abkochgebot;
+„Trinkwasserverunreinigung“ heißt die eine Meldung wie die andere. Gesucht
+wird ein Satz, der das Abkochen verlangt. Ein „nicht verwenden“, eine
+Chemikalie oder „Abkochen hilft nicht“ irgendwo in der Meldung, ein
+Rohrbruch im Titel und jede Entwarnung schließen die Liste aus.
+
+Wie weit der eigene Vorrat reicht, steht auch in den Einzelheiten der
+Warnung, aus derselben Rechnung wie auf der Karte und im Krisen-Hub
+(`water_reach.dart`), und ohne Zahl mit dem Grund dafür.
+
 ## Bekannte Einschränkungen
 
 - **MeteoAlarm-Warnungen außerhalb Deutschlands werden nicht nach Region

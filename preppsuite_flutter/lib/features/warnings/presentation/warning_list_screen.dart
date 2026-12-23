@@ -17,6 +17,8 @@ import '../../checklists/application/checklist_providers.dart';
 import '../../checklists/application/hazard_response_lists.dart';
 import '../../checklists/presentation/checklist_detail_screen.dart';
 import '../../household/application/household_providers.dart';
+import '../../preparedness/application/water_reach.dart';
+import '../application/drinking_water_warning.dart';
 import '../application/warning_filter.dart';
 import '../application/warning_language_provider.dart';
 import '../application/warning_translations.dart';
@@ -774,7 +776,10 @@ class _WarningDetails extends ConsumerWidget {
           // Before the link to the official page, which needs a browser
           // and a network. This one is the app's own answer to the
           // question the warning raises, and it works with neither.
-          _ResponseListButton(eventType: warning.eventType, l10n: l10n),
+          if (!warning.isAllClear &&
+              (isDrinkingWaterWarning(warning) || isBoilWaterNotice(warning)))
+            _OwnWater(l10n: l10n),
+          _ResponseListButton(warning: warning, l10n: l10n),
           Text(
             l10n.warningDetailsOfflineHint,
             style: theme.textTheme.bodySmall,
@@ -1008,20 +1013,51 @@ class _WarningAreaMap extends StatelessWidget {
   }
 }
 
+/// How far the household's own water lasts, under a drinking water warning
+/// (#485). The warning cannot know it, and it decides whether anybody has
+/// to go for water today. The same figure as on the situation map.
+class _OwnWater extends ConsumerWidget {
+  const _OwnWater({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(householdProfileProvider).value;
+    final reach = profile == null
+        ? null
+        : ref.watch(waterReachProvider(profile));
+    if (reach == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Icon(
+            Icons.water_drop_outlined,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Text(waterReachText(l10n, reach))),
+        ],
+      ),
+    );
+  }
+}
+
 /// The way from a warning to the list of what to do about it.
 ///
 /// Renders nothing at all when the event has no matching list — most
 /// warnings do not, and an offer that does not fit is worse than none on
 /// a screen somebody is reading in a hurry. See `hazard_response_lists`.
 class _ResponseListButton extends ConsumerWidget {
-  const _ResponseListButton({required this.eventType, required this.l10n});
+  const _ResponseListButton({required this.warning, required this.l10n});
 
-  final String eventType;
+  final Warning warning;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final clientId = responseListFor(eventType);
+    final clientId = responseListForWarning(warning);
     if (clientId == null) return const SizedBox.shrink();
 
     final profile = ref.watch(householdProfileProvider).value;

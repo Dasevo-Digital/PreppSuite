@@ -161,7 +161,7 @@ sind, und beantwortet auf einen Tipp die Frage, die man dabei wirklich
 hat: Nein, dein Vorrat wird nicht umgeschrieben. Die vier Einheiten im
 Hinweis sind zum Antippen, nicht zum Abschreiben.
 
-**Checklisten.** 24 mitgelieferte Listen nach dem BBK-Ratgeber – von
+**Checklisten.** 25 mitgelieferte Listen nach dem BBK-Ratgeber – von
 Wasser, Lebensmitteln und Erster Hilfe über Strom- und Heizungsausfall,
 Hochwasser, Hitze und Sturm bis zu Haustieren, Säuglingen und
 Falschmeldungen; eine davon, das Verhalten während eines Stromausfalls,
@@ -179,7 +179,9 @@ Rückstauklappe, Dach und Versicherung und lagen unter „Im Ereignis" –
 wer mit steigendem Wasser nachsah, las als Erstes, er möge seine Police
 prüfen. Die akuten Schritte stehen jetzt in „Hochwasser: wenn es soweit
 ist" und „Sturm und Unwetter: wenn es soweit ist", und „Heizung aus im
-Winter" sagt, was zu tun ist, während die Wohnung auskühlt. Eigene Listen wählen
+Winter" sagt, was zu tun ist, während die Wohnung auskühlt. „Abkochgebot"
+trennt, was nur mit abgekochtem Wasser geht und was weitergeht; eine Warnung
+führt nur dorthin, wenn die Behörde das Abkochen anordnet. Eigene Listen wählen
 selbst, wohin sie gehören.
 
 **Fehlende Ausrüstung.** Aus den Checklisten heraus ein PDF-Bericht der

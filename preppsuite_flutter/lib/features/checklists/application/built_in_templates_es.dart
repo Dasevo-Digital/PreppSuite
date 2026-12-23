@@ -583,4 +583,43 @@ const builtInChecklistsEs = <String, String>{
   '00000000-0000-4000-8000-000000002613':
       'Alguien está somnoliento o confuso, o deja de tiritar: llamar al 112, '
       'es una hipotermia – los pasos están en Primeros auxilios',
+  // Abkochgebot: was mit Leitungswasser geht
+  '00000000-0000-4000-8000-000000000027':
+      'Orden de hervir el agua: para qué sirve el agua del grifo',
+  '00000000-0000-4000-8000-000000002701':
+      'Primero, leer el aviso: si dice «nicht verwenden» (no usar), esta '
+      'lista no vale; en ese caso, hervir tampoco ayuda',
+  '00000000-0000-4000-8000-000000002702':
+      'Cuánto tiempo hay que hervir y dejar enfriar el agua lo dice el aviso',
+  '00000000-0000-4000-8000-000000002703':
+      'Solo agua hervida o embotellada: beber, también en infusiones, zumos '
+      'diluidos y en la cafetera',
+  '00000000-0000-4000-8000-000000002704':
+      'Solo agua hervida o embotellada: biberones y papillas',
+  '00000000-0000-4000-8000-000000002705':
+      'Solo agua hervida o embotellada: lavarse los dientes',
+  '00000000-0000-4000-8000-000000002706':
+      'Solo agua hervida o embotellada: lavar fruta, verdura y ensalada, y '
+      'todo lo que se come crudo',
+  '00000000-0000-4000-8000-000000002707':
+      'Solo agua hervida o embotellada: cubitos de hielo',
+  '00000000-0000-4000-8000-000000002708':
+      'Solo agua hervida o embotellada: fregar los platos a mano',
+  '00000000-0000-4000-8000-000000002709':
+      'Solo agua hervida y enfriada: limpiar heridas abiertas; lavar con '
+      'ella también a niños pequeños, enfermos y personas con pocas defensas',
+  '00000000-0000-4000-8000-000000002710':
+      'Se puede seguir: ducharse sin tragar agua y lavarse las manos con '
+      'jabón; antes, cubrir las heridas abiertas con un apósito impermeable',
+  '00000000-0000-4000-8000-000000002711':
+      'Se puede seguir: lavadora a partir de 40 °C, lavavajillas a partir de '
+      '60 °C',
+  '00000000-0000-4000-8000-000000002712':
+      'Se puede seguir: tirar de la cisterna',
+  '00000000-0000-4000-8000-000000002713':
+      'El agua caliente quema: dejar la olla y el hervidor fuera del alcance '
+      'de los niños',
+  '00000000-0000-4000-8000-000000002714':
+      'Avisar a los vecinos; seguir hirviendo hasta que la autoridad '
+      'sanitaria levante la orden',
 };

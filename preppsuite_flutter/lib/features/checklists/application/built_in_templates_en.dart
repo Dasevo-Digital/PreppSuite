@@ -541,4 +541,40 @@ const builtInChecklistsEn = <String, String>{
   '00000000-0000-4000-8000-000000002613':
       'Somebody turns drowsy or confused, or the shivering stops: call 112, '
       'that is hypothermia – the steps are under First aid',
+  // Abkochgebot: was mit Leitungswasser geht
+  '00000000-0000-4000-8000-000000000027':
+      'Boil water notice: what tap water is good for',
+  '00000000-0000-4000-8000-000000002701':
+      'Read the warning first: if it says "do not use", this list does not '
+      'apply – boiling does not help then either',
+  '00000000-0000-4000-8000-000000002702':
+      'How long the water has to boil and cool is in the warning',
+  '00000000-0000-4000-8000-000000002703':
+      'Boiled or bottled water only: drinking, also as tea, in squash and in '
+      'the coffee machine',
+  '00000000-0000-4000-8000-000000002704':
+      'Boiled or bottled water only: baby formula',
+  '00000000-0000-4000-8000-000000002705':
+      'Boiled or bottled water only: brushing teeth',
+  '00000000-0000-4000-8000-000000002706':
+      'Boiled or bottled water only: washing fruit, vegetables and salad, '
+      'and anything served raw',
+  '00000000-0000-4000-8000-000000002707':
+      'Boiled or bottled water only: ice cubes',
+  '00000000-0000-4000-8000-000000002708':
+      'Boiled or bottled water only: washing up by hand',
+  '00000000-0000-4000-8000-000000002709':
+      'Boiled and cooled water only: cleaning open wounds; wash small '
+      'children, ill people and people with weak immunity with it too',
+  '00000000-0000-4000-8000-000000002710':
+      'Still fine: showering without swallowing any water, and washing hands '
+      'with soap; cover open wounds with a waterproof plaster first',
+  '00000000-0000-4000-8000-000000002711':
+      'Still fine: laundry at 40 °C or more, dishwasher at 60 °C or more',
+  '00000000-0000-4000-8000-000000002712': 'Still fine: flushing the toilet',
+  '00000000-0000-4000-8000-000000002713':
+      'Hot water scalds: put pot and kettle where children cannot reach them',
+  '00000000-0000-4000-8000-000000002714':
+      'Tell the neighbours; keep boiling until the health office lifts the '
+      'order',
 };

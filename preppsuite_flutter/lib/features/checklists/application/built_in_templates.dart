@@ -72,6 +72,10 @@ class BuiltInItem {
 /// "Heizung aus im Winter", which the blackout clock leads to (#483).
 const heatingOutTemplateId = '00000000-0000-4000-8000-000000000026';
 
+/// "Abkochgebot", which only a warning that says to boil the water leads to
+/// (#485); see `isBoilWaterNotice`.
+const boilWaterTemplateId = '00000000-0000-4000-8000-000000000027';
+
 const builtInTemplates = [
   BuiltInTemplate(
     '00000000-0000-4000-8000-000000000001',
@@ -1284,6 +1288,87 @@ const builtInTemplates = [
         'Jemand wird schläfrig oder verwirrt, oder das Zittern hört auf: '
             '112 anrufen, das ist eine Unterkühlung – die Schritte stehen '
             'unter Erste Hilfe',
+      ),
+    ],
+    kind: ChecklistKind.response,
+  ),
+  // Abkochgebot (#485). Was abgekocht gehört und was weitergeht, nach der
+  // Empfehlung des Umweltbundesamts zu den §§ 62–68 TrinkwV (Stand
+  // 11.02.2026, Anhang A.3 und A.4), dazu die Hinweise zweier Landkreise
+  // (Pfaffenhofen 17.06.2025, Unterallgäu 06.06.2024) für Kaffeemaschine,
+  // Handabwasch und Duschen; geprüft am 23.12.2026. Der erste Punkt steht
+  // oben, weil "nicht verwenden" eine andere Anordnung ist: Gegen Chemie
+  // hilft kein Kochen. Eine Kochzeit steht hier nicht, die nennt die
+  // Behörde (siehe `drinking_water_warning.dart`). Haustiere fehlen, weil
+  // die Quellen sich widersprechen.
+  BuiltInTemplate(
+    boilWaterTemplateId,
+    'Abkochgebot: was mit Leitungswasser geht',
+    ChecklistCategory.water,
+    [
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002701',
+        'Zuerst die Warnung lesen: Heißt es „nicht verwenden“, gilt '
+            'diese Liste nicht – dann hilft auch Abkochen nicht',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002702',
+        'Wie lange das Wasser kochen und abkühlen muss, steht in der '
+            'Warnung',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002703',
+        'Nur abgekocht oder abgepackt: trinken, auch als Tee, '
+            'Saftschorle und aus der Kaffeemaschine',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002704',
+        'Nur abgekocht oder abgepackt: Säuglingsnahrung',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002705',
+        'Nur abgekocht oder abgepackt: Zähne putzen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002706',
+        'Nur abgekocht oder abgepackt: Obst, Gemüse und Salat waschen, '
+            'dazu alles, was roh auf den Tisch kommt',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002707',
+        'Nur abgekocht oder abgepackt: Eiswürfel',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002708',
+        'Nur abgekocht oder abgepackt: Abwasch von Hand',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002709',
+        'Nur abgekocht und abgekühlt: offene Wunden reinigen; damit auch '
+            'Kleinkinder, Kranke und Menschen mit schwacher Abwehr waschen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002710',
+        'Geht weiter: duschen, ohne Wasser zu schlucken, und Hände mit '
+            'Seife waschen; offene Wunden vorher wasserdicht abdecken',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002711',
+        'Geht weiter: Wäsche ab 40 °C, Spülmaschine ab 60 °C',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002712',
+        'Geht weiter: Toilette spülen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002713',
+        'Heißes Wasser verbrüht: Topf und Kocher so abstellen, dass '
+            'Kinder nicht herankommen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002714',
+        'Nachbarn Bescheid sagen; weiter abkochen, bis das '
+            'Gesundheitsamt das Gebot aufhebt',
       ),
     ],
     kind: ChecklistKind.response,

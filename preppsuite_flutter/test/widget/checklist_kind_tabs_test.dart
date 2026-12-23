@@ -105,8 +105,9 @@ void main() {
     expect(find.text(l10n.checklistKindResponseIntro), findsOneWidget);
     expect(find.text('Wenn der Strom ausfällt'), findsOneWidget);
     expect(find.text('Schutz suchen'), findsOneWidget);
-    // The one about what to buy stays on the other side.
-    expect(find.text('Wasser'), findsNothing);
+    // The one about what to buy stays on the other side. "Wasser" itself
+    // is on this one too, as the heading above "Abkochgebot" (#485).
+    expect(find.widgetWithText(ListTile, 'Wasser'), findsNothing);
     expect(find.text('Strom- und Heizungsausfall'), findsNothing);
   });
 

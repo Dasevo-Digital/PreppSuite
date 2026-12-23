@@ -67,6 +67,9 @@ stehen bei den Releases auf GitHub.
   das eigene Bundesland, im Wortlaut und mit Ausgabezeit: was er in den
   nächsten vier Tagen erwartet, mit dem Weg zu den Handlungskarten, auch
   ohne Netz mit Altersangabe (#484).
+- Verlangt eine Warnung das Abkochen des Trinkwassers, führt sie zur neuen
+  Liste „Abkochgebot“ (was nur abgekocht geht, was weitergeht), und jede
+  Trinkwasserwarnung zeigt, wie weit der eigene Vorrat reicht (#485).
 
 ### Karte
 

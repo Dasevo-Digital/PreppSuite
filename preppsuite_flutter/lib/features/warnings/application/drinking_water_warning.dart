@@ -21,14 +21,14 @@
 library;
 
 import '../../../local_db/database.dart';
+import '../../search/application/app_search.dart' show foldForSearch;
+import 'warning_translations.dart';
 
 /// Lower-case fragments that mean the drinking water, in the wording the
 /// German and English feeds actually use.
 const _markers = {
   'trinkwasser',
-  'abkochgebot',
-  'abkochanordnung',
-  'abkochanweisung',
+  'abkoch',
   'wasserverunreinigung',
   'wasserversorgung',
   'boil water',
@@ -49,3 +49,100 @@ List<Warning> drinkingWaterWarnings(Iterable<Warning> warnings) => [
   for (final warning in warnings)
     if (isDrinkingWaterWarning(warning)) warning,
 ];
+
+/// Whether [warning] tells people to boil their tap water (#485).
+///
+/// Unlike [isDrinkingWaterWarning] this must not guess: it opens a list
+/// that says what boiled water is good for, and against a chemical, or
+/// where the water is not to be used at all, that list would be wrong and
+/// dangerous. So it fails towards *no*, and the authority's own words stay
+/// on the screen either way.
+///
+/// The title is not enough. Of the two drinking water messages on the
+/// live feed on 2026-12-23 neither said "abkoch" in it: "Trinkwasserverunreinigung
+/// - Aktualisierung - …" is the title of a boil water
+/// notice and of its opposite alike. What decides is a sentence in the
+/// message that asks for boiling.
+///
+/// So:
+/// - Never for an all-clear, a title that lifts the order, or a pipe burst.
+/// - Never when any sentence says not to use the water, names chemicals,
+///   or says that boiling does not help.
+/// - Otherwise a title that says "Abkochgebot", or one sentence that asks
+///   for boiling without a "nicht" or "kein" in it.
+bool isBoilWaterNotice(Warning warning) {
+  if (warning.isAllClear) return false;
+  final title = foldForSearch('${warning.eventType}. ${warning.headline}');
+  if (_ended.hasMatch(title) || _pipeBurst.hasMatch(title)) return false;
+
+  final sentences = foldForSearch(
+    [
+      title,
+      warning.description ?? '',
+      warning.instruction ?? '',
+    ].join('. ').replaceAll(RegExp(r'\s+'), ' '),
+  ).split(RegExp('[.!?;]'));
+  if (!sentences.any(_water.hasMatch)) return false;
+  if (sentences.any(_boilingIsNoAnswer)) return false;
+  return sentences.any(_asksForBoiling);
+}
+
+/// Folded as [foldForSearch] leaves them: "ä" is "a", and "ß" is "ss".
+final _boil = RegExp(
+  // "Abkochgebot", "abkochen", "abgekocht", "abzukochen", and the
+  // separable form, "Kochen Sie das Leitungswasser ab".
+  r'abkoch|abgekocht|abzukochen|\bkoch(?:en|t)\b.*(?:wasser|\bes)\b.*\bab\b'
+  // English. Not "boiler".
+  r'|\bboil(?:ed|ing)?\b.*\bwater\b|\bwater\b.*\bboil(?:ed|ing)?\b',
+);
+final _water = RegExp('wasser|water|abkoch(?:gebot|anordnung|anweisung)');
+final _ended = RegExp(
+  'entwarnung|aufgehoben|aufhebung|nicht mehr|lifted|no longer|all clear',
+);
+final _pipeBurst = RegExp(
+  r'rohrbruch|leitungsbruch|burst (?:pipe|water main)|'
+  r'(?:pipe|water main) (?:burst|break)',
+);
+final _negation = RegExp(r'\b(?:nicht|kein\w*|not|no|without|ohne)\b');
+
+/// "Nicht unabgekocht trinken", "do not drink it without boiling": two
+/// negatives that ask for boiling after all.
+final _doubleNegative = RegExp(
+  r'(?:nicht|kein\w*)\b.*\b(?:unabgekocht\w*|ohne\b.*ab(?:zu)?koch\w*)'
+  r'|\bnot\b.*\bwithout\b.*\bboil',
+);
+
+bool _asksForBoiling(String sentence) =>
+    _boil.hasMatch(sentence) &&
+    !_ended.hasMatch(sentence) &&
+    (!_negation.hasMatch(sentence) || _doubleNegative.hasMatch(sentence));
+
+/// Water that boiling does not make usable, in the wording of the
+/// recommendation of the Umweltbundesamt ("Nicht zum Trinken und Kochen
+/// verwenden") and of the CDC's "Do not use" and "Do not drink".
+final _doNotUse = RegExp(
+  r'\bnicht (?:zu |mehr )?(?:verwend|benutz|nutz|genutz|gebrauch)'
+  r'|\bnicht (?:zum|furs?|fur das) trinken\b.*\bkoch'
+  r'|\bkein (?:leitungs|trink)?wasser (?:zu )?(?:verwend|benutz|nutz|gebrauch)'
+  r'|\b(?:verwenden|benutzen|nutzen) sie (?:bitte )?kein (?:leitungs|trink)?wasser\b'
+  r'|\bdo not use\b',
+);
+final _chemical = RegExp(
+  'chemi|losungsmittel|heizol|mineralol|pestizid|pfas|giftstoff|vergift'
+  '|poison|toxic',
+);
+final _doesNotHelp = RegExp(
+  r'\b(?:hilft|reicht|genugt|schutzt|entfern\w*|beseitig\w*|verringer\w*'
+  r'|help\w*|remove\w*)\b',
+);
+
+bool _boilingIsNoAnswer(String sentence) {
+  if (_doNotUse.hasMatch(sentence) || _chemical.hasMatch(sentence)) return true;
+  if (sentence.contains('do not drink') && !_boil.hasMatch(sentence)) {
+    return true;
+  }
+  if (!_boil.hasMatch(sentence)) return false;
+  // "Auch nicht abgekocht", "abgekocht nicht", "Abkochen hilft nicht".
+  return RegExp(r'\bauch (?:nicht )?abgekocht').hasMatch(sentence) ||
+      (_doesNotHelp.hasMatch(sentence) && _negation.hasMatch(sentence));
+}

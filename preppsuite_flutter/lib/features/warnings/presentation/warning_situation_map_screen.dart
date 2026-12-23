@@ -10,14 +10,13 @@ import '../../../core/content_swap.dart';
 import '../../../local_db/database.dart';
 import '../../../model/categories.dart';
 import '../../../model/household_profile.dart';
-import '../../energy/application/energy_store.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../maps/application/offline_poi_search.dart';
 import '../../maps/presentation/base_map_layer.dart';
 import '../../maps/presentation/nearby_screen.dart';
 import '../../preparedness/application/autonomy_overview.dart';
 import '../../preparedness/application/preparedness_hub_store.dart';
-import '../../inventory/application/supply_calculator.dart';
+import '../../preparedness/application/water_reach.dart';
 import '../application/drinking_water_warning.dart';
 import '../application/warning_polygon_codec.dart';
 import '../application/warning_providers.dart';
@@ -68,17 +67,7 @@ class _WarningSituationMapScreenState
   /// moment somebody taps would answer "still loading" — which on this
   /// card would read as "you have no water".
   AutonomyReach _waterReach(List<InventoryItem> items) {
-    return autonomyReaches(
-      items: items,
-      household: SupplyHousehold(
-        adults: widget.profile.personCount,
-        children: widget.profile.children,
-        dogs: widget.profile.dogs,
-        cats: widget.profile.cats,
-      ),
-      energy: const EnergyPlan(),
-      entered: _entered,
-    ).firstWhere((reach) => reach.resource == AutonomyResource.water);
+    return waterReach(items: items, profile: widget.profile, entered: _entered);
   }
 
   // Decoding the areas is the expensive part of drawing this screen, and
@@ -296,10 +285,7 @@ class _DrinkingWater extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              switch (reach.days) {
-                final days? => l10n.mapWaterStock(l10n.hubAutonomyDays(days)),
-                _ => l10n.mapWaterStockUnknown(l10n.hubAutonomyOpen),
-              },
+              waterReachText(l10n, reach),
               style: TextStyle(color: theme.colorScheme.onSecondaryContainer),
             ),
             const SizedBox(height: 4),

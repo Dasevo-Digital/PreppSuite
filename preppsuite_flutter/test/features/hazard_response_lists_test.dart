@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:preppsuite_flutter/features/checklists/application/built_in_templates.dart';
 import 'package:preppsuite_flutter/features/checklists/application/hazard_response_lists.dart';
+import 'package:preppsuite_flutter/local_db/database.dart';
 
 void main() {
   const flood = '00000000-0000-4000-8000-000000000020';
@@ -64,5 +65,62 @@ void main() {
     ]) {
       expect(responseListFor(event), isNull, reason: event);
     }
+  });
+
+  group('a boil water notice (#485)', () {
+    Warning message(String title, [String? instruction]) => Warning(
+      source: 'bbk',
+      externalId: 'w',
+      countryCode: 'DE',
+      severity: 'severe',
+      eventType: title,
+      headline: title,
+      instruction: instruction,
+      effective: DateTime.utc(2026),
+      sent: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+      notified: false,
+    );
+
+    test('leads to its list, and only to that', () {
+      expect(
+        builtInTemplates.any((t) => t.clientId == boilWaterTemplateId),
+        isTrue,
+      );
+      for (final notice in [
+        message('Abkochgebot Ortsteil Nord'),
+        message('Trinkwasserverunreinigung', 'Bitte Wasser abkochen.'),
+        message('Trinkwasser nach Hochwasser verunreinigt', 'Wasser abkochen!'),
+      ]) {
+        expect(
+          responseListForWarning(notice),
+          boilWaterTemplateId,
+          reason: notice.headline,
+        );
+      }
+    });
+
+    test('a general drinking water warning leads nowhere', () {
+      for (final notice in [
+        message('Vogelsbergkreis meldet: Warnung Trinkwasserunfall'),
+        message('Rohrbruch in der Hauptstraße'),
+        message('Trinkwasser verunreinigt', 'Leitungswasser nicht verwenden.'),
+        message('Abkochgebot', 'Chemikalie im Netz: Wasser nicht verwenden.'),
+      ]) {
+        expect(
+          responseListForWarning(notice),
+          isNull,
+          reason: notice.headline,
+        );
+      }
+    });
+
+    test('a flood warning that asks for boiling is still about the flood', () {
+      expect(
+        responseListForWarning(message('Hochwasser', 'Wasser abkochen.')),
+        flood,
+      );
+      expect(responseListForWarning(message('Orkanböen')), storm);
+    });
   });
 }

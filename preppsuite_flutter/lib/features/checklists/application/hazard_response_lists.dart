@@ -1,4 +1,7 @@
+import '../../../local_db/database.dart';
 import '../../search/application/app_search.dart' show foldForSearch;
+import '../../warnings/application/drinking_water_warning.dart';
+import 'built_in_templates.dart' show boilWaterTemplateId;
 
 /// Which list of steps answers which warning.
 ///
@@ -60,4 +63,22 @@ String? responseListFor(String eventType) {
     }
   }
   return null;
+}
+
+/// The list that answers [warning], or null.
+///
+/// The event decides, as in [responseListFor]. Only the boil water list
+/// needs the whole message (#485): the event says "Trinkwasser" whether
+/// the water is to be boiled or not to be used at all, and the second must
+/// never lead to a list about boiling. See [isBoilWaterNotice].
+///
+/// A flood warning may ask for boiling in its last sentence and is about
+/// the flood all the same, so there the weather goes first. Where the
+/// title names the drinking water, the water does, even in a title that
+/// says "nach Hochwasser".
+String? responseListForWarning(Warning warning) {
+  final boil = isBoilWaterNotice(warning);
+  if (boil && isDrinkingWaterWarning(warning)) return boilWaterTemplateId;
+  return responseListFor(warning.eventType) ??
+      (boil ? boilWaterTemplateId : null);
 }
