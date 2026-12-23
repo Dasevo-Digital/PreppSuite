@@ -13,6 +13,12 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Wissen
+
+- Eine Seite aus einem Wissensarchiv, deren Aufbau außergewöhnlich tief
+  verschachtelt ist, lässt sich jetzt lesen. Bisher brach die eingebaute
+  Artikelansicht dabei mit einer Fehlermeldung ab (#482).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten

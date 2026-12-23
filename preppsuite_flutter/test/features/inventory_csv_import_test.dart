@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/core/resource_limits.dart';
 import 'package:preppsuite_flutter/model/categories.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_csv_import.dart';
 
@@ -122,6 +123,21 @@ void main() {
           'Wasser,water,1,Flasche,Keller\n'
           '\n'
           'Brot,food,1,Stück,Speisekammer';
+
+      final result = parseInventoryCsv(csv);
+
+      expect(result.rows, hasLength(2));
+      expect(result.rows.every((row) => row.isValid), isTrue);
+    });
+
+    test('rows of nothing but separators do not use up the row limit', () {
+      // What a spreadsheet writes below the table when its format reaches
+      // further down than its content.
+      final csv =
+          'name;category;quantity;unit;storageLocation\n'
+          'Wasser;water;1;Flasche;Keller\n'
+          '${';;;;\n' * (maxImportRows + 10)}'
+          'Brot;food;1;Stück;Speisekammer\n';
 
       final result = parseInventoryCsv(csv);
 

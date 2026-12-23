@@ -127,7 +127,7 @@ dependencies:
   path: ^1.9.1
   flutter_local_notifications: ^22.3.1
   geolocator: ^14.1.1
-  http: ^1.6.0
+  http: ^1.7.0
   # Parses MeteoAlarm's Atom+CAP feed, which the app now fetches itself
   # instead of going through a server.
   xml: ^7.1.0
@@ -136,7 +136,7 @@ dependencies:
   # parsing is the part worth taking from somewhere that maintains it,
   # the drawing is this app's own. See
   # lib/features/knowledge/application/article_document.dart.
-  html: ^0.15.6
+  html: ^0.15.8
   # Periodic background polling for warnings. Android runs it through
   # WorkManager (15-minute floor, a platform limit); on iOS it maps to
   # BGAppRefreshTask, which the system schedules when it feels like it.

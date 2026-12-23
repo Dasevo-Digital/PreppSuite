@@ -246,8 +246,12 @@ InventoryCsvParseResult parseInventoryCsv(String content) {
   // `autoDetect` picks between `,` and `;` per line — German spreadsheet
   // exports commonly use `;` since `,` is the decimal separator there.
   final table = <List<dynamic>>[];
-  final decoder = Csv(autoDetect: true).decoder
-      .startChunkedConversion(_BoundedCsvRows(table));
+  // `skipEmptyLinesGreedy`: rows of nothing but separators, which spreadsheet
+  // programs append by the thousand, must not use up the row limit.
+  final decoder = Csv(
+    autoDetect: true,
+    skipEmptyLinesGreedy: true,
+  ).decoder.startChunkedConversion(_BoundedCsvRows(table));
   decoder.add(content);
   decoder.close();
 

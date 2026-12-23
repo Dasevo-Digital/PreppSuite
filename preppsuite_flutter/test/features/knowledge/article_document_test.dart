@@ -323,4 +323,20 @@ void main() {
 
     expect((document.blocks.single as ArticleCode).text, 'eins\n  zwei');
   });
+
+  test('a page nested beyond all reason is still read (#482)', () {
+    const depth = 2000;
+    final document = parse(
+      '<p>davor</p>${'<div>' * depth}Tief${'</div>' * depth}<p>danach</p>',
+    );
+
+    expect(
+      document.blocks.map((block) => (block as ArticleParagraph).text.plain),
+      [
+        'davor',
+        'Tief',
+        'danach',
+      ],
+    );
+  });
 }

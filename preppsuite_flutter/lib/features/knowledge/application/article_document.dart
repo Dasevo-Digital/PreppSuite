@@ -231,13 +231,30 @@ class _Builder {
     }
   }
 
+  /// How many elements enclose the one being visited.
+  var _nesting = 0;
+
+  /// Beyond this, an element stands as its words. No article nests like
+  /// that, but an archive may hold anything, and following every level
+  /// ended in a stack overflow (#482).
+  static const _maxNesting = 500;
+
   void visit(dom.Node node, {_Style style = const _Style()}) {
     if (node is dom.Text) {
       _addText(node.data, style);
       return;
     }
     if (node is! dom.Element) return;
+    if (_nesting >= _maxNesting) {
+      _addText(node.text, style);
+      return;
+    }
+    _nesting++;
+    _visitElement(node, style);
+    _nesting--;
+  }
 
+  void _visitElement(dom.Element node, _Style style) {
     final tag = node.localName?.toLowerCase() ?? '';
     if (_skippedTags.contains(tag) || _isFurniture(node)) return;
 
