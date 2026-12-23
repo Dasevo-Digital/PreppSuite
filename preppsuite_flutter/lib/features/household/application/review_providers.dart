@@ -194,7 +194,9 @@ class ReviewController {
   ///
   /// Read from the database rather than handed over, so that what is
   /// noted is what is stored. To be called by everything that prints
-  /// them, once the print dialog says it did.
+  /// them, once the print dialog says it did. Not by the cards for the
+  /// wallet (#487): there is one record for all of it, and a card for one
+  /// child would make last year's plan look like a current printout.
   Future<void> recordPrintout({
     required bool withCards,
     bool withPlan = true,
