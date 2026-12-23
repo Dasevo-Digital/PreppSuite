@@ -7887,6 +7887,22 @@ class AppLocalizationsEs extends AppLocalizations {
       '¿Ya existe este hogar en otro dispositivo? Entonces tráelo en lugar de empezar uno nuevo; si no, acabarás con dos hogares uno al lado del otro que nunca se fusionan.';
 
   @override
+  String get setupChoiceLeftTitle => 'Recuperar el hogar de este dispositivo';
+
+  @override
+  String setupChoiceLeftBody(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'En este dispositivo quedan $count entradas de un hogar, modificadas por última vez el $date.',
+      one:
+          'En este dispositivo queda 1 entrada de un hogar, modificada el $date.',
+    );
+    return '$_temp0 Solo falta su perfil. Si empiezas de nuevo, dejarás de verlas.';
+  }
+
+  @override
   String get setupChoiceNewTitle => 'Empezar un hogar nuevo';
 
   @override
@@ -7930,6 +7946,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupRestoreDefaultName => 'Hogar restaurado';
+
+  @override
+  String get setupLeftIntro =>
+      'Las entradas siguen aquí. El nombre, el lugar y el número de personas estaban en el perfil y hay que indicarlos de nuevo. Si después también faltan el plan de emergencia o los ajustes, una copia de seguridad los recupera.';
+
+  @override
+  String get setupLeftSubmit => 'Recuperar hogar';
+
+  @override
+  String setupLeftDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hogar con $count entradas recuperado.',
+      one: 'Hogar con 1 entrada recuperado.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get setupFolderSearching => 'Leyendo la carpeta …';

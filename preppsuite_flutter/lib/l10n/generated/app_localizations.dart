@@ -12913,6 +12913,18 @@ abstract class AppLocalizations {
   /// **'Does this household already exist on another device? Then bring it over instead of starting a new one — otherwise you end up with two households side by side that never merge.'**
   String get setupChoiceIntro;
 
+  /// No description provided for @setupChoiceLeftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over the household on this device'**
+  String get setupChoiceLeftTitle;
+
+  /// No description provided for @setupChoiceLeftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This device still holds 1 entry of a household, changed on {date}.} other{This device still holds {count} entries of a household, last changed on {date}.}} Only its profile is missing. Starting anew leaves them out of sight.'**
+  String setupChoiceLeftBody(int count, String date);
+
   /// No description provided for @setupChoiceNewTitle.
   ///
   /// In en, this message translates to:
@@ -12984,6 +12996,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restored household'**
   String get setupRestoreDefaultName;
+
+  /// No description provided for @setupLeftIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The entries are still here. The name, the place and the number of people were in the profile and have to be entered again. If the emergency plan or settings are missing afterwards too, a backup brings them back.'**
+  String get setupLeftIntro;
+
+  /// No description provided for @setupLeftSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over household'**
+  String get setupLeftSubmit;
+
+  /// No description provided for @setupLeftDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Household with 1 entry taken over.} other{Household with {count} entries taken over.}}'**
+  String setupLeftDone(int count);
 
   /// No description provided for @setupFolderSearching.
   ///

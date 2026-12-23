@@ -3452,10 +3452,26 @@ Datenbank unsichtbar. Im mitgeführten Ordner lag das alles in einer Datei
 ohne zweite Fassung, und bis 3.1.0 galt jeder Fehler beim Lesen als „leer“:
 ein Zeichen zu viel, ein Virenscanner, der die Datei gerade hielt, ein
 Start zwischen Schreiben und Umbenennen. Die nächste gespeicherte
-Einstellung schrieb dann die leere Fassung über den Haushalt (#496).
+Einstellung schrieb dann die leere Fassung über den Haushalt (#496). Die
+Installation unter Windows und Linux war nicht besser dran: Das Paket
+`shared_preferences` schreibt dort ohne flush direkt in seine einzige
+Datei, bei jedem Warnabruf mehrmals. Ein Stromausfall in diesem Moment
+ließ sie halb zurück, und dann startete die App gar nicht mehr, oder leer,
+und dann begann sie von vorn (#480).
 
-`SettingsFileStore` (`lib/core/settings_file_store.dart`) hält sich an fünf
-Regeln:
+`SettingsFileStore` (`lib/core/settings_file_store.dart`) steht deshalb an
+beiden Stellen: im mitgeführten Ordner als `einstellungen.json`, und seit
+#480 unter Windows und Linux (`useInstalledSettingsFile`, in `main` vor
+`startPortableData`) in der Datei des Pakets, `shared_preferences.json`, an
+ihrem alten Ort und in ihrem alten Format, damit auch eine ältere Fassung
+sie weiter liest. Auf den Telefonen und unter macOS führt das System die
+Einstellungen, ganz oder gar nicht; dort bleibt es dabei. Verschlüsselt
+wird darüber, in `PrivatePreferences`: Datei und Kopie tragen dieselben
+Umschläge. Nicht benutzen: `SharedPreferencesAsync` und
+`SharedPreferencesWithCache`. Sie gehen am eingesetzten Speicher vorbei zum
+Paket und schrieben dieselbe Datei auf die alte Weise.
+
+Der Speicher hält sich an fünf Regeln:
 
 - **Daneben schreiben, flush, umbenennen** (`….neu`), danach dasselbe für
   die letzte gute Kopie (`….vorher`). Nie beide zugleich.
@@ -3471,13 +3487,27 @@ Regeln:
   höchstens drei davon.
 - **Ein Schreibvorgang trägt nur die eigenen Änderungen ein**, in das, was
   gerade in der Datei steht, unter einer Sperre
-  (`.einstellungen.json.sperre`). Ein zweites Fenster verliert nichts, und
+  (`.<Dateiname>.sperre`). Ein zweites Fenster verliert nichts, und
   `reload()` sieht, was das andere schrieb.
 - **Ein gescheiterter Schreibvorgang meldet `false`.** Der Wert bleibt für
   diesen Lauf im Speicher und geht mit dem nächsten mit.
 
 „Haushalt löschen“ entfernt am Ende auch, was beiseitegelegt wurde
-(`forgetDamagedSettings`): Darin steht dasselbe Profil.
+(`forgetDamagedSettings`): Darin steht dasselbe Profil. Ebenso die
+Umstellung auf Verschlüsselung, denn eine beschädigte Fassung von vorher
+liegt noch im Klartext.
+
+**Fehlt das Profil und liegen Einträge in der Datenbank, bietet die
+Einrichtung diesen Haushalt an** (`findLeftHouseholds`, #480), auf allen
+Plattformen und vor allem anderen. Sonst legt sie einen neuen an, dessen
+Kennung zu keiner Zeile passt. Gezählt wird wie bei der Frage nach zwei
+Haushalten (`countOwnEntries`): keine gelöschten Zeilen, keine unberührten
+mitgelieferten Listen. Bei mehreren kommt der mit den meisten Einträgen
+zuerst, dann der zuletzt geänderte. Übernommen wird nur die Kennung;
+Name, Ort und Personenzahl fragt das Formular neu, und gelöscht wird
+nichts. Deshalb prüft `HouseholdGate` auch **vor** der Einrichtung, ob die
+Datenbank aufgeht: Wer über einer beschädigten einen neuen Haushalt anlegt,
+hat nach dem Zurückholen der Tageskopie die falsche Kennung.
 
 
 ### Sicherungsformat 2, und der Weg zurück

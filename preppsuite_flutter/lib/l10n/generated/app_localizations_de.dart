@@ -7868,6 +7868,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gibt es diesen Haushalt schon auf einem anderen Gerät? Dann hol ihn dir hierher, statt ihn neu anzulegen — sonst stehen am Ende zwei Haushalte nebeneinander, die sich nie wieder vereinigen.';
 
   @override
+  String get setupChoiceLeftTitle => 'Haushalt auf diesem Gerät übernehmen';
+
+  @override
+  String setupChoiceLeftBody(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Auf diesem Gerät liegen noch $count Einträge eines Haushalts, zuletzt geändert am $date.',
+      one:
+          'Auf diesem Gerät liegt noch 1 Eintrag eines Haushalts, geändert am $date.',
+    );
+    return '$_temp0 Nur sein Profil fehlt. Wer neu anfängt, sieht sie nicht mehr.';
+  }
+
+  @override
   String get setupChoiceNewTitle => 'Neuen Haushalt anlegen';
 
   @override
@@ -7910,6 +7926,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupRestoreDefaultName => 'Wiederhergestellter Haushalt';
+
+  @override
+  String get setupLeftIntro =>
+      'Die Einträge sind noch da. Name, Ort und Personenzahl standen im Profil und müssen neu angegeben werden. Fehlen danach auch Notfallplan oder Einstellungen, bringt eine Sicherung sie zurück.';
+
+  @override
+  String get setupLeftSubmit => 'Haushalt übernehmen';
+
+  @override
+  String setupLeftDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Haushalt mit $count Einträgen übernommen.',
+      one: 'Haushalt mit 1 Eintrag übernommen.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get setupFolderSearching => 'Ordner wird gelesen …';

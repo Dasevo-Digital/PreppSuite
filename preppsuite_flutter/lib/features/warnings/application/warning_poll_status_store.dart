@@ -54,6 +54,11 @@ class WarningPollStatusStore {
   /// in full. All of them share one timestamp with the attempt, which is
   /// how [WarningPollStatus.lagging] can tell that a feed failed in the
   /// latest run rather than in some older one.
+  ///
+  /// Handed over in one go, which a settings file (Windows, Linux, the
+  /// carried folder) writes in one go too: this runs every quarter of an
+  /// hour, and each of these times used to be a write of the whole file
+  /// (#480).
   Future<void> record({
     required bool complete,
     Map<String, bool> sourcesOk = const {},
@@ -61,11 +66,12 @@ class WarningPollStatusStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       final now = DateTime.now().toUtc().toIso8601String();
-      await prefs.setString(_attemptKey, now);
-      if (complete) await prefs.setString(_completeKey, now);
-      for (final MapEntry(key: source, value: ok) in sourcesOk.entries) {
-        if (ok) await prefs.setString('$_sourcePrefix$source', now);
-      }
+      await Future.wait([
+        prefs.setString(_attemptKey, now),
+        if (complete) prefs.setString(_completeKey, now),
+        for (final MapEntry(key: source, value: ok) in sourcesOk.entries)
+          if (ok) prefs.setString('$_sourcePrefix$source', now),
+      ]);
     } on Object {
       // A warning refresh must not be reported as failed merely because
       // its diagnostic timestamp cannot be saved.

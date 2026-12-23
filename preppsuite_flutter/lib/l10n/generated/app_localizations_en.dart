@@ -7835,6 +7835,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Does this household already exist on another device? Then bring it over instead of starting a new one — otherwise you end up with two households side by side that never merge.';
 
   @override
+  String get setupChoiceLeftTitle => 'Take over the household on this device';
+
+  @override
+  String setupChoiceLeftBody(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This device still holds $count entries of a household, last changed on $date.',
+      one: 'This device still holds 1 entry of a household, changed on $date.',
+    );
+    return '$_temp0 Only its profile is missing. Starting anew leaves them out of sight.';
+  }
+
+  @override
   String get setupChoiceNewTitle => 'Start a new household';
 
   @override
@@ -7877,6 +7892,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupRestoreDefaultName => 'Restored household';
+
+  @override
+  String get setupLeftIntro =>
+      'The entries are still here. The name, the place and the number of people were in the profile and have to be entered again. If the emergency plan or settings are missing afterwards too, a backup brings them back.';
+
+  @override
+  String get setupLeftSubmit => 'Take over household';
+
+  @override
+  String setupLeftDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Household with $count entries taken over.',
+      one: 'Household with 1 entry taken over.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get setupFolderSearching => 'Reading the folder …';

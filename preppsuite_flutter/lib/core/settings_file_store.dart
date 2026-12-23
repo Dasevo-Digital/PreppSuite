@@ -454,11 +454,20 @@ class SettingsFileStore extends SharedPreferencesStorePlatform {
   }
 }
 
-/// After a household was deleted: what the settings file left beside itself
-/// goes too. Nothing to do where the platform keeps the settings.
+/// Deletes what the settings file left beside itself: after a household was
+/// deleted, and after the device began to encrypt, since a damaged file may
+/// still hold it all in the clear.
+///
+/// Nothing to do where the platform keeps the settings. Never throws; it is
+/// the last step of something that has succeeded.
 Future<void> forgetDamagedSettings() async {
   final store = SharedPreferencesStorePlatform.instance;
-  if (store is SettingsFileStore) await store.forgetDamaged();
+  if (store is! SettingsFileStore) return;
+  try {
+    await store.forgetDamaged();
+  } on Object catch (error, stack) {
+    ErrorLog.instance.record(error, stack, context: 'settings');
+  }
 }
 
 /// Where the settings were found.

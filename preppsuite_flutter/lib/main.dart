@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/closes_databases_on_exit.dart';
 import 'core/former_identity.dart';
+import 'core/installed_preferences.dart';
 import 'core/keychain_accessibility_move.dart';
 import 'core/local_database_encryption.dart';
 import 'core/photo_vault.dart';
@@ -73,6 +74,11 @@ void main(List<String> args) async {
   // folder as well as the databases. It cannot throw and it cannot stop
   // startup.
   await takeOverFormerIdentity();
+
+  // Windows and Linux: the settings in a file that a power cut does not
+  // take (#480). After the folder they are in has been carried over, and
+  // before anything reads one.
+  useInstalledSettingsFile();
 
   // Before anything reads a setting or opens a database: this is what
   // decides whether they come from the platform's own place or from a

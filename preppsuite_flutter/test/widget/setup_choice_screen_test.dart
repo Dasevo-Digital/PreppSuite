@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/portable_data.dart';
 import 'package:preppsuite_flutter/features/household/application/household_providers.dart';
+import 'package:preppsuite_flutter/features/household/application/left_households.dart';
 import 'package:preppsuite_flutter/features/household/presentation/setup_choice_screen.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
 import 'package:preppsuite_flutter/features/sharing/application/household_file.dart';
@@ -39,6 +40,12 @@ class _NoProfile extends HouseholdProfileController {
   );
 
   @override
+  Future<void> adopt(HouseholdProfile profile) async => adopted = profile;
+
+  /// The profile handed over with an id of its own.
+  HouseholdProfile? adopted;
+
+  @override
   Future<void> forget() async {}
 }
 
@@ -53,13 +60,19 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  Future<_NoProfile> show(WidgetTester tester) async {
+  Future<_NoProfile> show(
+    WidgetTester tester, {
+    List<LeftHousehold> left = const [],
+  }) async {
     final controller = _NoProfile();
     await tester.binding.setSurfaceSize(const Size(500, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [householdProfileProvider.overrideWith(() => controller)],
+        overrides: [
+          householdProfileProvider.overrideWith(() => controller),
+          leftHouseholdsProvider.overrideWith((_) async => left),
+        ],
         child: const MaterialApp(
           locale: Locale('de'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -130,6 +143,69 @@ void main() {
 
     expect(find.text('Der gewählte Datenordner fehlt'), findsOneWidget);
     expect(find.textContaining(workspace.path), findsOneWidget);
+  });
+
+  group('entries without a profile (#480)', () {
+    final left = [
+      LeftHousehold(
+        id: 'left-1',
+        entries: 42,
+        lastChange: DateTime.utc(2026, 12, 20, 12),
+      ),
+      LeftHousehold(
+        id: 'left-2',
+        entries: 1,
+        lastChange: DateTime.utc(2025, 1, 2, 12),
+      ),
+    ];
+
+    testWidgets('are offered before anything else', (tester) async {
+      await show(tester, left: left);
+
+      final offers = find.text('Haushalt auf diesem Gerät übernehmen');
+      expect(offers, findsNWidgets(2));
+      expect(find.textContaining('noch 42 Einträge'), findsOneWidget);
+      expect(find.textContaining('20. Dez. 2026'), findsOneWidget);
+      expect(find.textContaining('noch 1 Eintrag'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.textContaining('noch 42 Einträge')).dy,
+        lessThan(tester.getTopLeft(find.textContaining('noch 1 Eintrag')).dy),
+      );
+      // A new household is still to be had, but "no data of its own yet"
+      // is not true here.
+      expect(find.text('Neuen Haushalt anlegen'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'noch keine eigenen Daten',
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
+      await expectAccessible(tester);
+    });
+
+    testWidgets('come back under the id they carry', (tester) async {
+      final controller = await show(tester, left: left);
+
+      await tester.tap(find.textContaining('noch 42 Einträge'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Die Einträge sind noch da'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Haushalt übernehmen'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Haushalt übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(controller.adopted?.id, 'left-1');
+      expect(controller.adopted?.name, 'Wiederhergestellter Haushalt');
+      expect(find.text('Name des Haushalts'), findsNothing);
+      expect(
+        find.text('Haushalt mit 42 Einträgen übernommen.'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('it says why two households cannot be merged later', (

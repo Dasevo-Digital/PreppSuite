@@ -4533,6 +4533,18 @@
   "mapWaterAdviceNote": "What to do with the water is in the warning itself. This app publishes no figures of its own on that.",
   "setupChoiceTitle": "Set up a household",
   "setupChoiceIntro": "Does this household already exist on another device? Then bring it over instead of starting a new one — otherwise you end up with two households side by side that never merge.",
+  "setupChoiceLeftTitle": "Take over the household on this device",
+  "setupChoiceLeftBody": "{count, plural, =1{This device still holds 1 entry of a household, changed on {date}.} other{This device still holds {count} entries of a household, last changed on {date}.}} Only its profile is missing. Starting anew leaves them out of sight.",
+  "@setupChoiceLeftBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "setupChoiceNewTitle": "Start a new household",
   "setupChoiceNewBody": "The first device. Everything else can be handed over from here later.",
   "setupChoiceFolderTitle": "Choose a shared folder",
@@ -4546,6 +4558,10 @@
   "@setupRestoreDone": {"placeholders": {"count": {"type": "int"}}},
   "setupRestoreFailed": "This file could not be read. Wrong password, or not a PreppSuite backup.",
   "setupRestoreDefaultName": "Restored household",
+  "setupLeftIntro": "The entries are still here. The name, the place and the number of people were in the profile and have to be entered again. If the emergency plan or settings are missing afterwards too, a backup brings them back.",
+  "setupLeftSubmit": "Take over household",
+  "setupLeftDone": "{count, plural, =1{Household with 1 entry taken over.} other{Household with {count} entries taken over.}}",
+  "@setupLeftDone": {"placeholders": {"count": {"type": "int"}}},
   "setupFolderSearching": "Reading the folder …",
   "setupFolderFound": "Household found: {name}",
   "@setupFolderFound": {

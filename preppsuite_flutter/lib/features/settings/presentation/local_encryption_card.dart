@@ -6,6 +6,7 @@ import '../../../core/app_database_providers.dart';
 import '../../../core/error_text.dart';
 import '../../../core/local_database_encryption.dart';
 import '../../../core/portable_data.dart';
+import '../../../core/settings_file_store.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/backup_container.dart';
 import '../application/backup_service.dart';
@@ -304,6 +305,7 @@ class _LocalEncryptionCardState extends ConsumerState<LocalEncryptionCard> {
       await ref.read(appDatabaseProvider).close();
 
       await LocalDatabaseEncryption.instance.migrateExistingDatabases();
+      await forgetDamagedSettings();
       if (!mounted) return;
       await _showRestartRequired(
         l10n.settingsLocalEncryptionDoneTitle,

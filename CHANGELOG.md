@@ -109,6 +109,9 @@ stehen bei den Releases auf GitHub.
 - Reicht der Speicher zum Zurückholen einer automatischen Sicherung nicht,
   bleibt alles, wie es war, und die App nennt den Grund; bisher konnte
   danach ein leerer Haushalt erscheinen (#497).
+- Ein Stromausfall beim Speichern kostet unter Windows und Linux nicht mehr
+  den Haushalt; fehlt das Profil und liegen die Einträge noch auf dem Gerät,
+  bietet die Einrichtung sie auf allen Geräten zur Übernahme an (#480).
 
 ### Windows und Linux
 

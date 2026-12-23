@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/app_database_providers.dart';
+import '../../../core/emergency_access.dart';
 import '../../../core/error_text.dart';
 import '../../../core/portable_data.dart';
 import '../../settings/application/backup_service.dart';
@@ -18,6 +20,7 @@ import '../../sharing/presentation/shared_folder_card.dart'
     show sharingJoinErrorText;
 import '../../transfer/presentation/qr_receive_screen.dart';
 import '../application/household_providers.dart';
+import '../application/left_households.dart';
 import 'profile_setup_screen.dart';
 
 /// What the form says above itself when a device joins the folder whose
@@ -67,6 +70,11 @@ class _SetupChoiceScreenState extends ConsumerState<SetupChoiceScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    // Waited for, so that nothing moves under a finger about to tap. The
+    // gate has the database open by now.
+    final left = ref.watch(leftHouseholdsProvider);
+    if (left.isLoading) return const LoadingWithEmergencyAccess();
+    final households = left.value ?? const <LeftHousehold>[];
     return Scaffold(
       appBar: AppBar(title: Text(l10n.setupChoiceTitle)),
       body: SafeArea(
@@ -83,6 +91,19 @@ class _SetupChoiceScreenState extends ConsumerState<SetupChoiceScreen> {
                   MissingDataFolderNotice(path: chosen),
                   const SizedBox(height: 16),
                 ],
+                for (final household in households)
+                  _Option(
+                    icon: Icons.inventory_2_outlined,
+                    title: l10n.setupChoiceLeftTitle,
+                    body: l10n.setupChoiceLeftBody(
+                      household.entries,
+                      DateFormat.yMMMd(
+                        l10n.localeName,
+                      ).format(household.lastChange.toLocal()),
+                    ),
+                    onTap: _busy ? null : () => _takeBack(household),
+                  ),
+                if (households.isNotEmpty) const SizedBox(height: 12),
                 Text(l10n.setupChoiceIntro, style: theme.textTheme.bodyLarge),
                 const SizedBox(height: 24),
                 _Option(
@@ -109,11 +130,14 @@ class _SetupChoiceScreenState extends ConsumerState<SetupChoiceScreen> {
                   body: l10n.setupChoiceRestoreBody,
                   onTap: _busy ? null : _restoreBackup,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.setupChoiceSafeNote,
-                  style: theme.textTheme.bodySmall,
-                ),
+                // Not true with a household's entries still here.
+                if (households.isEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.setupChoiceSafeNote,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
               ],
             ),
           ),
@@ -209,6 +233,28 @@ class _SetupChoiceScreenState extends ConsumerState<SetupChoiceScreen> {
       await picked?.source.close();
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Gives a household whose entries are still here its profile back.
+  ///
+  /// Its name, its place and who lives there were in the settings and are
+  /// gone, so the form asks. The id is the one the entries carry, which is
+  /// all it takes to see them again; nothing is copied or re-stamped.
+  void _takeBack(LeftHousehold household) {
+    final l10n = AppLocalizations.of(context)!;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileSetupScreen(
+          householdId: household.id,
+          intro: l10n.setupLeftIntro,
+          initialName: l10n.setupRestoreDefaultName,
+          submitLabel: l10n.setupLeftSubmit,
+          onFilled: (_) async => _leaveSetup(
+            confirmation: l10n.setupLeftDone(household.entries),
+          ),
+        ),
+      ),
+    );
   }
 
   void _startFresh() => Navigator.of(context).push(

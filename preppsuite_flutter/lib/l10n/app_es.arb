@@ -2166,6 +2166,18 @@
   "mapWaterAdviceNote": "Qué hacer con el agua lo dice el propio aviso. Esta app no publica cifras propias sobre ello.",
   "setupChoiceTitle": "Configurar un hogar",
   "setupChoiceIntro": "¿Ya existe este hogar en otro dispositivo? Entonces tráelo en lugar de empezar uno nuevo; si no, acabarás con dos hogares uno al lado del otro que nunca se fusionan.",
+  "setupChoiceLeftTitle": "Recuperar el hogar de este dispositivo",
+  "setupChoiceLeftBody": "{count, plural, =1{En este dispositivo queda 1 entrada de un hogar, modificada el {date}.} other{En este dispositivo quedan {count} entradas de un hogar, modificadas por última vez el {date}.}} Solo falta su perfil. Si empiezas de nuevo, dejarás de verlas.",
+  "@setupChoiceLeftBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "setupChoiceNewTitle": "Empezar un hogar nuevo",
   "setupChoiceNewBody": "El primer dispositivo. Todo lo demás se puede entregar desde aquí más adelante.",
   "setupChoiceFolderTitle": "Elegir una carpeta compartida",
@@ -2178,6 +2190,10 @@
   "setupRestoreDone": "{count} registros restaurados.",
   "setupRestoreFailed": "No se ha podido leer este archivo. Contraseña incorrecta, o no es una copia de seguridad de PreppSuite.",
   "setupRestoreDefaultName": "Hogar restaurado",
+  "setupLeftIntro": "Las entradas siguen aquí. El nombre, el lugar y el número de personas estaban en el perfil y hay que indicarlos de nuevo. Si después también faltan el plan de emergencia o los ajustes, una copia de seguridad los recupera.",
+  "setupLeftSubmit": "Recuperar hogar",
+  "setupLeftDone": "{count, plural, =1{Hogar con 1 entrada recuperado.} other{Hogar con {count} entradas recuperado.}}",
+  "@setupLeftDone": {"placeholders": {"count": {"type": "int"}}},
   "setupFolderSearching": "Leyendo la carpeta …",
   "setupFolderFound": "Hogar encontrado: {name}",
   "setupFolderFoundSealed": "En esta carpeta hay un hogar cifrado. Este dispositivo se unirá a él. Solo puede leer el nombre del hogar con la frase de contraseña, así que aquí vale el nombre que indiques. El país viene de la carpeta; la región y el tamaño del hogar se quedan en este dispositivo.",

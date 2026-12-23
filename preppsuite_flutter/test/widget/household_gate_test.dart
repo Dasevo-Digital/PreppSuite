@@ -139,6 +139,86 @@ void main() {
     expect(databases, 2);
     await tester.runAsync(ErrorLog.instance.clear);
   });
+
+  group('without a profile (#480)', () {
+    Future<void> pumpGate(WidgetTester tester, AppDatabase db) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            householdProfileProvider.overrideWith(_None.new),
+            appDatabaseProvider.overrideWithValue(db),
+          ],
+          child: const MaterialApp(
+            locale: Locale('de'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: HouseholdGate(),
+          ),
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump();
+      }
+    }
+
+    testWidgets('the setup offers the household the database holds', (
+      tester,
+    ) async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(() => tester.runAsync(db.close));
+      await tester.runAsync(
+        () => db.upsertInventoryItem(
+          InventoryItemsCompanion.insert(
+            clientId: 'rice',
+            householdId: 'left',
+            name: 'Reis',
+            category: 'food',
+            quantity: 2,
+            unit: 'kg',
+            storageLocation: 'Keller',
+            updatedAt: DateTime.utc(2026, 5),
+          ),
+        ),
+      );
+
+      await pumpGate(tester, db);
+
+      expect(find.textContaining('noch 1 Eintrag'), findsOneWidget);
+      expect(find.text('Neuen Haushalt anlegen'), findsOneWidget);
+    });
+
+    testWidgets('a database that does not open comes before the setup', (
+      tester,
+    ) async {
+      // Set up over it, the household would have another id than the day's
+      // copy that is put back afterwards.
+      final folder = Directory.systemTemp.createTempSync('gate_db');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      await tester.runAsync(ErrorLog.instance.clear);
+      final db = AppDatabase.forTesting(
+        NativeDatabase(
+          File('${folder.path}/preppsuite.sqlite')
+            ..writeAsBytesSync(List.filled(8192, 3)),
+        ),
+      );
+      addTearDown(() => tester.runAsync(db.close));
+
+      await pumpGate(tester, db);
+
+      expect(
+        find.text('Der Haushalt lässt sich gerade nicht laden'),
+        findsOneWidget,
+      );
+      expect(find.text('Neuen Haushalt anlegen'), findsNothing);
+      await tester.runAsync(ErrorLog.instance.clear);
+    });
+  });
+}
+
+class _None extends HouseholdProfileController {
+  @override
+  Future<HouseholdProfile?> build() async => null;
 }
 
 class _Unknown extends HouseholdProfileController {

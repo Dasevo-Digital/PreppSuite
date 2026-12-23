@@ -169,12 +169,14 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
         onRetry: () => ref.invalidate(householdProfileProvider),
       ),
       data: (profile) {
-        if (profile == null) return const SetupChoiceScreen();
-
         // The profile is in the preferences; the household itself is in
         // the database, and a damaged one has to stop here, where the
         // day's copy is offered, not in every tab on its own (#316).
         // The tabs would wait for the same connection anyway.
+        //
+        // Before the setup too (#480): what took the profile can have taken
+        // the database as well, and a household set up over it would have
+        // another id than the copy that is then put back.
         final opens = ref.watch(appDatabaseOpensProvider);
         if (opens.hasError) {
           final error = opens.error!;
@@ -189,6 +191,8 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
           return _failed(context, error, onRetry: _reopenDatabase);
         }
         if (!opens.hasValue) return const LoadingWithEmergencyAccess();
+
+        if (profile == null) return const SetupChoiceScreen();
 
         _seedChecklists(profile.id);
         _removePhotosOfDeletedRows();

@@ -3270,6 +3270,18 @@
   "mapWaterAdviceNote": "Was mit dem Wasser zu tun ist, steht in der Warnung selbst. Diese App gibt dazu keine eigenen Zahlen aus.",
   "setupChoiceTitle": "Haushalt einrichten",
   "setupChoiceIntro": "Gibt es diesen Haushalt schon auf einem anderen Gerät? Dann hol ihn dir hierher, statt ihn neu anzulegen — sonst stehen am Ende zwei Haushalte nebeneinander, die sich nie wieder vereinigen.",
+  "setupChoiceLeftTitle": "Haushalt auf diesem Gerät übernehmen",
+  "setupChoiceLeftBody": "{count, plural, =1{Auf diesem Gerät liegt noch 1 Eintrag eines Haushalts, geändert am {date}.} other{Auf diesem Gerät liegen noch {count} Einträge eines Haushalts, zuletzt geändert am {date}.}} Nur sein Profil fehlt. Wer neu anfängt, sieht sie nicht mehr.",
+  "@setupChoiceLeftBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "setupChoiceNewTitle": "Neuen Haushalt anlegen",
   "setupChoiceNewBody": "Das erste Gerät. Alles Weitere lässt sich später von hier aus übertragen.",
   "setupChoiceFolderTitle": "Gemeinsamen Ordner wählen",
@@ -3283,6 +3295,10 @@
   "@setupRestoreDone": {"placeholders": {"count": {"type": "int"}}},
   "setupRestoreFailed": "Diese Datei liess sich nicht lesen. Passwort falsch oder keine PreppSuite-Sicherung.",
   "setupRestoreDefaultName": "Wiederhergestellter Haushalt",
+  "setupLeftIntro": "Die Einträge sind noch da. Name, Ort und Personenzahl standen im Profil und müssen neu angegeben werden. Fehlen danach auch Notfallplan oder Einstellungen, bringt eine Sicherung sie zurück.",
+  "setupLeftSubmit": "Haushalt übernehmen",
+  "setupLeftDone": "{count, plural, =1{Haushalt mit 1 Eintrag übernommen.} other{Haushalt mit {count} Einträgen übernommen.}}",
+  "@setupLeftDone": {"placeholders": {"count": {"type": "int"}}},
   "setupFolderSearching": "Ordner wird gelesen …",
   "setupFolderFound": "Haushalt gefunden: {name}",
   "@setupFolderFound": {

@@ -191,10 +191,6 @@ class ResetCard extends ConsumerWidget {
     await ref.read(householdProfileProvider.notifier).clear();
     // Settings that were set aside as damaged hold the same profile and the
     // same plan (#496). After the last setting is gone.
-    try {
-      await forgetDamagedSettings();
-    } on Object {
-      // The folder went away with the stick. There is nothing left to do.
-    }
+    await forgetDamagedSettings();
   }
 }

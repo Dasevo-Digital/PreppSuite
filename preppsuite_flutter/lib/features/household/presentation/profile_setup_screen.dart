@@ -25,6 +25,7 @@ class ProfileSetupScreen extends ConsumerStatefulWidget {
     this.submitLabel,
     this.initialName,
     this.initialCountryCode,
+    this.householdId,
   });
 
   /// Called instead of creating the profile outright.
@@ -44,6 +45,10 @@ class ProfileSetupScreen extends ConsumerStatefulWidget {
   /// What a shared folder already says the household is called.
   final String? initialName;
   final String? initialCountryCode;
+
+  /// The household whose entries are already on this device (#480). It gets
+  /// its profile back instead of a new household being made.
+  final String? householdId;
 
   @override
   ConsumerState<ProfileSetupScreen> createState() => _ProfileSetupScreenState();
@@ -78,17 +83,31 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     final region = _countryCode == 'DE'
         ? readRegionKey(_regionController.text).district
         : null;
-    final profile = await ref
-        .read(householdProfileProvider.notifier)
-        .create(
-          name: _nameController.text.trim(),
-          countryCode: _countryCode,
-          regionKey: region,
-          personCount: _personCount,
-          children: _children,
-          dogs: _dogs,
-          cats: _cats,
-        );
+    final controller = ref.read(householdProfileProvider.notifier);
+    final HouseholdProfile profile;
+    if (widget.householdId case final id?) {
+      profile = HouseholdProfile(
+        id: id,
+        name: _nameController.text.trim(),
+        countryCode: _countryCode,
+        regionKey: region,
+        personCount: _personCount,
+        children: _children,
+        dogs: _dogs,
+        cats: _cats,
+      );
+      await controller.adopt(profile);
+    } else {
+      profile = await controller.create(
+        name: _nameController.text.trim(),
+        countryCode: _countryCode,
+        regionKey: region,
+        personCount: _personCount,
+        children: _children,
+        dogs: _dogs,
+        cats: _cats,
+      );
+    }
     final next = widget.onFilled;
     if (next == null) return;
     try {
