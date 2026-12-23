@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 
 import '../../../core/app_database_providers.dart';
 import '../../../core/database_snapshots.dart';
+import '../../../core/error_log.dart';
+import '../../../core/error_text.dart';
 import '../../../core/local_database_encryption.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../application/household_providers.dart';
@@ -53,6 +55,7 @@ class _SnapshotRestoreOfferState extends ConsumerState<SnapshotRestoreOffer> {
             LocalDatabaseEncryption.instance.databaseFile(
               localDatabaseFilePrefix,
             ),
+            opensCleanly: LocalDatabaseEncryption.instance.opensCleanly,
           );
       final encryption = LocalDatabaseEncryption.instance;
       if (encryption.opensCleanly(snapshots.databaseFile)) return;
@@ -111,12 +114,24 @@ class _SnapshotRestoreOfferState extends ConsumerState<SnapshotRestoreOffer> {
       await snapshots.restore(copy);
       providers.invalidate(appDatabaseProvider);
       providers.invalidate(householdProfileProvider);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      ErrorLog.instance.record(
+        error,
+        stackTrace,
+        context: 'Tageskopie zurückholen',
+      );
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.snapshotRestoreFailed)));
+      // With the reason: a full disk is the one somebody can do something
+      // about (#497). The damaged database is back in its place, and so is
+      // this offer.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${l10n.snapshotRestoreFailed} ${describeError(l10n, error)}',
+          ),
+        ),
+      );
     }
   }
 

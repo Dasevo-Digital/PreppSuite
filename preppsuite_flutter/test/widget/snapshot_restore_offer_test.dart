@@ -180,4 +180,74 @@ void main() {
       expect(find.byIcon(Icons.history), findsOneWidget);
     });
   });
+
+  testWidgets('a restore that finds no room says so and stays on offer, with '
+      'the damaged database where it was (#497)', (tester) async {
+    final folder = Directory.systemTemp.createTempSync('snapshot_offer');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final database = File('${folder.path}/app.sqlite')
+      ..writeAsBytesSync(List.filled(8192, 3));
+    final copy = File('${folder.path}/snapshots/app-20261203T070000.sqlite')
+      ..createSync(recursive: true);
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWith(
+          (ref) => AppDatabase.forTesting(NativeDatabase.memory()),
+        ),
+        householdProfileProvider.overrideWith(_Profile.new),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SnapshotRestoreOffer(
+              snapshots: DatabaseSnapshots(
+                database,
+                copyFile: (_, _) async => throw const FileSystemException(
+                  'write failed',
+                  '',
+                  OSError('No space left on device', 28),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    // The files are real, and answer outside the test's clock.
+    Future<void> until(Finder finder) async {
+      for (var i = 0; i < 100 && finder.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    await until(find.byIcon(Icons.history));
+    await tester.tap(find.byIcon(Icons.history));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zurückholen'));
+    await until(find.byType(SnackBar));
+
+    final l10n = lookupAppLocalizations(const Locale('de'));
+    expect(
+      find.text('${l10n.snapshotRestoreFailed} ${l10n.errorDiskFull}'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.history), findsOneWidget);
+    expect(copy.existsSync(), isTrue);
+    expect(database.readAsBytesSync(), List.filled(8192, 3));
+    expect(
+      folder.listSync().whereType<File>().map((file) => file.path),
+      [database.path],
+    );
+  });
 }

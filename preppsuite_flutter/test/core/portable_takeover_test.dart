@@ -271,6 +271,22 @@ void main() {
       );
     });
 
+    test('nor with a restore cut off between its renames (#497)', () async {
+      _writeHousehold(
+        p.join(installation.path, 'preppsuite.sqlite.damaged-20261223T080000'),
+        'Beispielhaushalt',
+      );
+
+      expect(
+        await takeOver(settings: InMemorySharedPreferencesStore.empty()),
+        PortableTakeover.failed,
+      );
+      expect(
+        File(p.join(folder.path, 'preppsuite.sqlite')).existsSync(),
+        isFalse,
+      );
+    });
+
     for (final leftover in [
       'preppsuite.sqlite.aes256cbc-recovery',
       'preppsuite.sqlite.rekeying',

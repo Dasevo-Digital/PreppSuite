@@ -152,6 +152,14 @@ Future<PortableTakeover> _putTogether({
   final databases = <File>[];
   final photos = <File>[];
   if (installation != null && await installation.exists()) {
+    // A database under no name of its own: an upgrade or a restore (#497)
+    // that stopped between two renames. The installation repairs it at its
+    // next start; a household without it would arrive empty.
+    for (final database in await LocalDatabaseEncryption.databaseFilesIn(
+      installation,
+    )) {
+      if (!await database.exists()) return PortableTakeover.failed;
+    }
     await for (final entity in installation.list(followLinks: false)) {
       if (entity is! File) continue;
       final name = p.basename(entity.path);

@@ -5330,6 +5330,24 @@ die Datei steht in `failed`. Ein beschädigtes Längenfeld oder eine
 abgeschnittene Datei beendet die Wiederherstellung weiterhin: Die Längen
 sind nicht authentifiziert.
 
+**Eine Tageskopie nimmt den Platz der Datenbank erst ein, wenn sie fertig
+und geprüft danebenliegt** (#497). `DatabaseSnapshots.restore` benannte zuerst
+die beschädigte Datenbank um und kopierte dann; scheiterte die Kopie an einem
+vollen Datenträger, lag unter dem Namen nichts mehr, und „Erneut versuchen“
+legte einen leeren Haushalt an. Jetzt: Kopie nach `<Datei>.restoring`,
+`flush`, `opensCleanly`, dann `<Datei>` und ihre Journale nach
+`.damaged-<Stempel>`, zuletzt die Kopie unter den Namen. Die Datenbank geht vor
+ihren Journalen und kommt nach ihnen zurück: Fehlt sie, während eine
+`.damaged-<Stempel>` da ist, wurde ein Zurückholen unterbrochen
+(`strandedDamagedDatabase`). Zurückgestellt wird das nur beim Start, mit der
+Sperre für sich allein, und von „Erneut versuchen“ (`putBackDamagedDatabase`);
+ein Hintergrundlauf sieht ein laufendes Zurückholen genauso und öffnet nichts.
+`LocalDatabaseEncryption.open` legt in diesem Zustand keine Datenbank an. „Neu
+einrichten“ nimmt auch `.damaged-` mit beiseite, sonst holte der nächste Start
+sie als Haushalt zurück. Wer Dateien so ersetzt, nimmt `durable_files.dart`:
+`flushFile` und `renameOver`, das unter Windows wartet, solange ein
+Virenscanner die Datei offen hat.
+
 **„Sicherung prüfen“ misst das Alter der Sicherung, nicht den Zeitpunkt der
 Prüfung** (#406). Eine Sicherung von vor einem Jahr gab die Umstellung für
 24 Stunden frei. `LocalEncryptionReadinessStore` speichert jetzt, wann die

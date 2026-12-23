@@ -11,6 +11,11 @@ import 'package:sqlite3/sqlite3.dart'
     show Database, OpenMode, SqliteException, sqlite3;
 
 import 'app_database_directory.dart';
+import 'database_snapshots.dart'
+    show
+        damagedDatabaseBaseName,
+        putBackDamagedDatabase,
+        strandedDamagedDatabase;
 import 'error_log.dart';
 import 'secure_storage.dart';
 import 'portable_data.dart';
@@ -318,7 +323,8 @@ class LocalDatabaseEncryption {
     if (repairInterruptedMigration &&
         !_opened &&
         (holdAgainstOtherInstances ||
-            await _cipherUpgradeDue(resolvedDirectory))) {
+            await _cipherUpgradeDue(resolvedDirectory) ||
+            await _restoreCutOff(resolvedDirectory))) {
       _releaseInstanceHold();
       alone = _UseLock.exclusive(resolvedDirectory);
     }
@@ -329,7 +335,10 @@ class LocalDatabaseEncryption {
         _mode = LocalDatabaseEncryptionMode.recoveryRequired;
         return;
       }
-      if (alone != null) await _settleCipherUpgrade(resolvedDirectory);
+      if (alone != null) {
+        await _settleCipherUpgrade(resolvedDirectory);
+        await _settleRestore(resolvedDirectory);
+      }
       await _initializeInstallation(
         resolvedDirectory,
         repairInterruptedMigration: repairInterruptedMigration,
@@ -509,6 +518,7 @@ class LocalDatabaseEncryption {
   /// New files are never encrypted (see [open]).
   Future<void> _initializeCarried(Directory directory) async {
     _key = await _storedKey();
+    await _settleRestore(directory);
     if (await _hasStrandedCopies(directory)) {
       _mode = LocalDatabaseEncryptionMode.recoveryRequired;
       return;
@@ -541,15 +551,58 @@ class LocalDatabaseEncryption {
   ///
   /// Between the two renames of an upgrade the household is called
   /// `.plaintext-recovery`, and nothing is called by its own name. A start
-  /// that took that for an empty folder created a new database there.
+  /// that took that for an empty folder created a new database there. The
+  /// same between the renames of a restore, where the household is called
+  /// `.damaged-<stamp>` (#497).
+  ///
+  /// [_databaseBaseFiles] names a database that is not there only where a
+  /// file under one of those names is.
   static Future<bool> _hasStrandedCopies(Directory directory) async {
     for (final base in await _databaseBaseFiles(directory)) {
-      if (await base.exists()) continue;
-      for (final suffix in _inFlightSuffixes) {
-        if (await File('${base.path}$suffix').exists()) return true;
-      }
+      if (!await base.exists()) return true;
     }
     return false;
+  }
+
+  /// Whether a restore stopped after it had set the damaged database aside
+  /// and before the copy had its name (#497).
+  static Future<bool> _restoreCutOff(Directory directory) async {
+    for (final path in await _damagedDatabases(directory)) {
+      if (!await File(path).exists()) return true;
+    }
+    return false;
+  }
+
+  /// Puts back the damaged database of a restore that was cut off, so that
+  /// the household screen can offer the copy again (#497). What does not go
+  /// back is found by [_hasStrandedCopies], and the start goes to recovery.
+  static Future<void> _settleRestore(Directory directory) async {
+    for (final path in await _damagedDatabases(directory)) {
+      putBackDamagedDatabase(File(path));
+    }
+  }
+
+  /// The names of the databases a restore has set aside in [directory].
+  static Future<Set<String>> _damagedDatabases(Directory directory) async {
+    if (!await directory.exists()) return const {};
+    return {
+      await for (final entity in directory.list(followLinks: false))
+        if (entity is File) ?_damagedBasePath(entity),
+    };
+  }
+
+  static String? _damagedBasePath(File file) {
+    final name = file.uri.pathSegments.last;
+    final base = damagedDatabaseBaseName(name);
+    if (base == null ||
+        !base.startsWith(localDatabaseFilePrefix) ||
+        !base.endsWith(_databaseExtension)) {
+      return null;
+    }
+    return file.path.substring(
+      0,
+      file.path.length - name.length + base.length,
+    );
   }
 
   /// Holds the databases shared for a run outside the app's start, the
@@ -720,11 +773,21 @@ class LocalDatabaseEncryption {
     if (directory == null) return;
     final stamp = DateTime.now().toUtc().toIso8601String().replaceAll(':', '-');
     for (final base in await _databaseBaseFiles(directory)) {
+      final name = base.uri.pathSegments.last;
       for (final file in [
         base,
         for (final suffix in _inFlightSuffixes) File('${base.path}$suffix'),
         File('${base.path}-wal'),
         File('${base.path}-shm'),
+        File('${base.path}-journal'),
+        // What an earlier restore kept. Left under that name without a
+        // database beside it, it would be put back as the household of the
+        // installation that starts here (#497).
+        await for (final entity in directory.list(followLinks: false))
+          if (entity is File &&
+              entity.uri.pathSegments.last.startsWith('$name.damaged-') &&
+              !entity.uri.pathSegments.last.contains('.locked-'))
+            entity,
       ]) {
         if (await file.exists()) {
           await file.rename('${file.path}.locked-$stamp');
@@ -830,6 +893,13 @@ class LocalDatabaseEncryption {
     final file = File(
       '${directory.path}${Platform.pathSeparator}$name$_databaseExtension',
     );
+    // A restore that could not be undone leaves the household under its
+    // `.damaged-` name. SQLite would create an empty one in its place, and
+    // "try again" is one tap away (#497). Refused here and not repaired:
+    // this may be the background poll, beside a restore that is running.
+    if (strandedDamagedDatabase(file) != null) {
+      throw const LocalDataUnavailable();
+    }
     _opened = true;
     final key = _key;
     if (_mode == LocalDatabaseEncryptionMode.encrypted && key != null) {
@@ -1011,7 +1081,8 @@ class LocalDatabaseEncryption {
   /// suffixes are folded back onto the name they belong to, which is what
   /// makes an interrupted upgrade recoverable at all: in the moment between
   /// the two renames the database exists under neither its own name nor any
-  /// name ending in `.sqlite`.
+  /// name ending in `.sqlite`. A database a restore has set aside is folded
+  /// back the same way (#497).
   static Future<List<File>> _databaseBaseFiles(Directory directory) async {
     if (!await directory.exists()) return const [];
     final paths = <String>{};
@@ -1022,6 +1093,10 @@ class LocalDatabaseEncryption {
       final path = entity.path;
       if (name.endsWith(_databaseExtension)) {
         paths.add(path);
+        continue;
+      }
+      if (_damagedBasePath(entity) case final base?) {
+        paths.add(base);
         continue;
       }
       for (final suffix in _inFlightSuffixes) {

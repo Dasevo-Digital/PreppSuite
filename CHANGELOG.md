@@ -106,6 +106,9 @@ stehen bei den Releases auf GitHub.
 - Wer das Teilen-Blatt ohne Auswahl schließt, bekommt keine „Letzte
   Datensicherung: heute“ mehr, sondern den Hinweis, dass keine
   Datensicherung gespeichert wurde (#495).
+- Reicht der Speicher zum Zurückholen einer automatischen Sicherung nicht,
+  bleibt alles, wie es war, und die App nennt den Grund; bisher konnte
+  danach ein leerer Haushalt erscheinen (#497).
 
 ## 3.1.0 – 2026-12-15
 

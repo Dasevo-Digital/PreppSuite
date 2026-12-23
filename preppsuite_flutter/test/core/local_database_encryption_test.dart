@@ -1085,6 +1085,130 @@ void main() {
       expect(storage.values, {_modeKey: 'encrypted', _keyKey: key});
     }, skip: noCipher);
   });
+
+  // A restore of a daily copy sets the damaged database aside before the
+  // copy gets its name. Stopped in between, nothing is called by the
+  // database's name, and a start that took that for an empty folder would
+  // create an empty household there.
+  group('a restore cut off between its renames (#497)', () {
+    late Directory folder;
+    late _MemoryKeyStorage storage;
+    late String path;
+
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('restore-cut-off');
+      storage = _MemoryKeyStorage();
+      path = p.join(folder.path, 'preppsuite.sqlite');
+    });
+    tearDown(() {
+      resetPortableData();
+      folder.deleteSync(recursive: true);
+    });
+
+    String aside([String suffix = '']) =>
+        '$path.damaged-20261223T080000$suffix';
+
+    test('is put back by the next start, for the household to be offered '
+        'its copy again', () async {
+      final key = _freshKey();
+      storage.values.addAll({_modeKey: 'encrypted', _keyKey: key});
+      _writeHousehold(aside(), 'Beispielperson', key: key);
+      File(aside('-journal')).writeAsStringSync('dazu');
+      File('$path.restoring').writeAsStringSync('fertige Kopie');
+
+      final encryption = LocalDatabaseEncryption(storage: storage);
+      await encryption.initializeOrMarkUnavailable(directory: folder);
+
+      expect(encryption.mode, LocalDatabaseEncryptionMode.encrypted);
+      expect(File('$path-journal').readAsStringSync(), 'dazu');
+      File('$path-journal').deleteSync();
+      expect(_readHousehold(path, key: key), 'Beispielperson');
+      expect(File(aside()).existsSync(), isFalse);
+    });
+
+    test('is put back in a carried folder as well', () async {
+      _writeHousehold(aside(), 'Beispielperson');
+      final stick = await startPortableData(
+        environment: {portableEnvironmentVariable: folder.path},
+        installationDirectory: () async => folder,
+        installationKeys: storage,
+      );
+      expect(stick.isPortable, isTrue);
+
+      final encryption = LocalDatabaseEncryption(storage: storage);
+      await encryption.initializeOrMarkUnavailable(directory: folder);
+
+      expect(encryption.mode, LocalDatabaseEncryptionMode.plaintext);
+      expect(_readHousehold(path), 'Beispielperson');
+    });
+
+    test('is left alone by the background run, which opens nothing in its '
+        'place', () async {
+      storage.values.addAll({_modeKey: 'plaintext'});
+      _writeHousehold(aside(), 'Beispielperson');
+
+      final background = LocalDatabaseEncryption(storage: storage);
+      await background.initialize(
+        directory: folder,
+        repairInterruptedMigration: false,
+      );
+      background.finishBackgroundRun();
+
+      expect(background.mode, LocalDatabaseEncryptionMode.recoveryRequired);
+      expect(File(path).existsSync(), isFalse);
+      expect(File(aside()).existsSync(), isTrue);
+    });
+
+    test('keeps a connection from creating an empty database', () async {
+      storage.values.addAll({_modeKey: 'plaintext'});
+      _writeHousehold(path, 'Beispielperson');
+      final encryption = LocalDatabaseEncryption(storage: storage);
+      await encryption.initialize(directory: folder);
+      File(path).renameSync(aside());
+
+      expect(
+        () => encryption.open(localDatabaseFilePrefix),
+        throwsA(isA<LocalDataUnavailable>()),
+      );
+      expect(File(path).existsSync(), isFalse);
+    });
+
+    test('beside a database that is there means nothing', () async {
+      storage.values.addAll({_modeKey: 'plaintext'});
+      _writeHousehold(path, 'zurückgeholt');
+      _writeHousehold(aside(), 'beschädigt');
+
+      final encryption = LocalDatabaseEncryption(storage: storage);
+      await encryption.initializeOrMarkUnavailable(directory: folder);
+
+      expect(encryption.mode, LocalDatabaseEncryptionMode.plaintext);
+      expect(_readHousehold(path), 'zurückgeholt');
+      expect(File(aside()).existsSync(), isTrue);
+    });
+
+    test('is not brought back by "start over"', () async {
+      storage.values.addAll({_modeKey: 'encrypted'});
+      _writeHousehold(path, 'gesperrt', key: _freshKey());
+      _writeHousehold(aside(), 'beschädigt', key: _freshKey());
+      final encryption = LocalDatabaseEncryption(storage: storage);
+      await encryption.initializeOrMarkUnavailable(directory: folder);
+      expect(encryption.mode, LocalDatabaseEncryptionMode.recoveryRequired);
+
+      await encryption.startOverKeepingUnreadableFiles();
+
+      expect(encryption.mode, LocalDatabaseEncryptionMode.encrypted);
+      expect(File(path).existsSync(), isFalse);
+      final names = [
+        for (final entry in folder.listSync()) p.basename(entry.path),
+      ];
+      expect(
+        names.where((name) => name.contains('.locked-')),
+        hasLength(2),
+        reason: 'both are kept, set aside',
+      );
+      expect(File(aside()).existsSync(), isFalse);
+    });
+  });
 }
 
 /// A key store that misses a read of the key now and then, the way a

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -233,5 +234,178 @@ void main() {
       isNull,
     );
     expect(first!.existsSync(), isTrue);
+  });
+
+  // It used to make room first and copy afterwards. A copy that failed left
+  // nothing under the database's name, and the next attempt to open it
+  // created an empty household there.
+  group('a restore that does not get through (#497)', () {
+    final later = day.add(const Duration(days: 1));
+    const stamp = '20261010T080000';
+    late File copy;
+
+    /// Everything beside the database, by name and contents.
+    Map<String, List<int>> folder() => {
+      for (final entry in dir.listSync())
+        if (entry is File) entry.path.split('/').last: entry.readAsBytesSync(),
+    };
+
+    setUp(() async {
+      copy = (await DatabaseSnapshots(
+        live,
+      ).takeIfDue(db.snapshotTo, now: day))!;
+      await db.close();
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      live.writeAsBytesSync(Uint8List.fromList(List.filled(8192, 3)));
+      File('${live.path}-journal').writeAsStringSync('half a transaction');
+    });
+
+    const full = FileSystemException(
+      'write failed',
+      '',
+      OSError('No space left on device', 28),
+    );
+
+    test('for want of room leaves everything as it was', () async {
+      final before = folder();
+      final snapshots = DatabaseSnapshots(
+        live,
+        copyFile: (from, to) async {
+          File(to).writeAsBytesSync(List.filled(100, 1));
+          throw full;
+        },
+      );
+
+      await expectLater(snapshots.restore(copy, now: later), throwsA(full));
+
+      expect(folder(), before);
+    });
+
+    test('for a copy that arrived damaged leaves everything as it '
+        'was', () async {
+      final before = folder();
+      final snapshots = DatabaseSnapshots(
+        live,
+        opensCleanly: LocalDatabaseEncryption.instance.opensCleanly,
+        copyFile: (from, to) async {
+          final bytes = from.readAsBytesSync();
+          bytes.fillRange(4096, 8192, 7);
+          File(to).writeAsBytesSync(bytes);
+        },
+      );
+
+      await expectLater(
+        snapshots.restore(copy, now: later),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      expect(folder(), before);
+    });
+
+    test('for a copy that was cut short leaves everything as it was', () async {
+      final before = folder();
+      final snapshots = DatabaseSnapshots(
+        live,
+        copyFile: (from, to) async => File(to).writeAsBytesSync(
+          from.readAsBytesSync().sublist(0, 5000),
+        ),
+      );
+
+      await expectLater(
+        snapshots.restore(copy, now: later),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      expect(folder(), before);
+    });
+
+    // The renames: the database, its journal, the copy.
+    for (var failing = 1; failing <= 3; failing++) {
+      test('at rename $failing puts back what was moved', () async {
+        final before = folder();
+        var renames = 0;
+        final snapshots = DatabaseSnapshots(
+          live,
+          rename: (from, to) async {
+            if (++renames == failing) throw full;
+            await from.rename(to);
+          },
+        );
+
+        await expectLater(snapshots.restore(copy, now: later), throwsA(full));
+
+        expect(folder(), before);
+        // And it can be asked for again.
+        await DatabaseSnapshots(live).restore(copy, now: later);
+        expect(LocalDatabaseEncryption.instance.opensCleanly(live), isTrue);
+      });
+
+      test('because the app is stopped before rename $failing is put right '
+          'by the next start', () async {
+        final before = folder();
+        var renames = 0;
+        final reached = Completer<void>();
+        final snapshots = DatabaseSnapshots(
+          live,
+          rename: (from, to) async {
+            if (++renames == failing) {
+              reached.complete();
+              // Never comes back, like a process that ended here.
+              await Completer<void>().future;
+            }
+            await from.rename(to);
+          },
+        );
+        unawaited(snapshots.restore(copy, now: later));
+        await reached.future;
+        // What the copy was written into is still there; the database's
+        // name is free from the second rename on.
+        expect(File('${live.path}.restoring').existsSync(), isTrue);
+        expect(live.existsSync(), failing == 1);
+        expect(
+          strandedDamagedDatabase(live),
+          failing == 1 ? isNull : stamp,
+        );
+
+        expect(putBackDamagedDatabase(live), isTrue);
+
+        expect(folder()..remove('preppsuite.sqlite.restoring'), before);
+        // The leftover does not stand in the way of the next attempt.
+        await DatabaseSnapshots(live).restore(copy, now: later);
+        expect(LocalDatabaseEncryption.instance.opensCleanly(live), isTrue);
+        expect(File('${live.path}.restoring').existsSync(), isFalse);
+        expect(File('${live.path}-journal').existsSync(), isFalse);
+      });
+    }
+
+    test('the newest of several set aside is the household', () {
+      live.deleteSync();
+      File('${live.path}-journal').deleteSync();
+      File('${live.path}.damaged-20260101T080000').writeAsStringSync('alt');
+      File('${live.path}.damaged-$stamp').writeAsStringSync('neu');
+      File('${live.path}.damaged-$stamp-wal').writeAsStringSync('dazu');
+      // Set aside by "start over": not a household to come back to.
+      File(
+        '${live.path}.damaged-20261111T080000.locked-2026-11-11T09-00-00.000Z',
+      ).writeAsStringSync('beiseite');
+
+      expect(putBackDamagedDatabase(live), isTrue);
+
+      expect(live.readAsStringSync(), 'neu');
+      expect(File('${live.path}-wal').readAsStringSync(), 'dazu');
+      expect(
+        File('${live.path}.damaged-20260101T080000').existsSync(),
+        isTrue,
+      );
+    });
+
+    test('a leftover copy goes with the household', () async {
+      File('${live.path}.restoring').writeAsStringSync('halb');
+
+      await DatabaseSnapshots(live).clear();
+
+      expect(File('${live.path}.restoring').existsSync(), isFalse);
+      expect(live.existsSync(), isTrue);
+    });
   });
 }

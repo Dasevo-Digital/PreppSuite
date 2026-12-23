@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_database_providers.dart';
+import '../../../core/database_snapshots.dart';
+import '../../../core/local_database_encryption.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../checklists/application/checklist_seeder.dart';
 import '../../home/presentation/home_shell.dart';
@@ -133,6 +135,14 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
       await ref.read(appDatabaseProvider).close();
     } on Object {
       // A connection that never opened has nothing to let go of.
+    }
+    try {
+      // A restore that failed and could not put the damaged database back
+      // either (#497). Until it is, nothing is opened in its place.
+      final encryption = LocalDatabaseEncryption.instance;
+      putBackDamagedDatabase(encryption.databaseFile(localDatabaseFilePrefix));
+    } on Object {
+      // Not initialised in a test.
     }
     if (mounted) ref.invalidate(appDatabaseProvider);
   }
