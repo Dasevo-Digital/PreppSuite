@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.2.0 – 2026-12-23
+
 ### Wissen
 
 - Eine Seite aus einem Wissensarchiv, deren Aufbau außergewöhnlich tief
