@@ -58,7 +58,7 @@ dependencies:
   # Under Android read with zxing-cpp rather than ML Kit, which reports
   # usage to Google: the workspace overrides this with the copy in
   # third_party/mobile_scanner (#158).
-  mobile_scanner: ^7.4.4
+  mobile_scanner: ^7.5.1
   # QR codes are generated from this pure-Dart encoder and painted by
   # the app itself (features/transfer/presentation/qr_code_view.dart).
   # qr_flutter would have saved the painter and has not been published

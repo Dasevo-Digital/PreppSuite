@@ -35,6 +35,7 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
     this.formats = const <BarcodeFormat>[],
     this.returnImage = false,
     this.torchEnabled = false,
+    this.autoTorch = false,
     this.invertImage = false,
     this.autoZoom = false,
     this.initialZoom,
@@ -122,6 +123,17 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
   /// Defaults to false.
   final bool torchEnabled;
 
+  /// Whether the flashlight should turn on automatically in low light,
+  /// and off again in bright light.
+  ///
+  /// Ignored when [torchEnabled] is true. Calling [toggleTorch] turns the
+  /// automatic mode off until the camera is started again.
+  ///
+  /// Defaults to false and is only supported on Android, iOS and MacOS.
+  /// Android requires an ambient light sensor, iOS and MacOS require a camera
+  /// that supports the automatic torch mode.
+  final bool autoTorch;
+
   /// Whether the camera should auto zoom if the detected code is to far from
   /// the camera.
   ///
@@ -153,6 +165,9 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
   // Whether a start() of this controller is waiting for,
   // or holding, the platform session lock.
   bool _hasPendingPlatformStart = false;
+  // Whether the platform is starting the camera for this controller,
+  // as opposed to this start still waiting for the lock.
+  bool _isPlatformStarting = false;
   // This completer keeps track of whether the MobileScanner widget,
   // that is attached to this controller,
   // called its `initState()` lifecycle method.
@@ -169,8 +184,8 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
   // See https://github.com/juliansteenbakker/mobile_scanner/issues/1631
   static MobileScannerController? _platformSessionOwner;
 
-  // Starting and releasing the platform camera session are serialized,
-  // so that one controller cannot release a session
+  // Starting, stopping, pausing and releasing the platform camera session
+  // are serialized, so that one controller cannot stop or release a session
   // that another controller is starting at the same time.
   static Future<void>? _platformSessionLock;
 
@@ -196,14 +211,16 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
     }
   }
 
+  bool get _isOwnedByOtherController =>
+      _platformSessionOwner != null && !identical(_platformSessionOwner, this);
+
   // Release the platform camera session,
   // unless another controller currently holds it.
   Future<void> _releasePlatformSession() async {
     // If another controller currently holds the platform camera session,
     // disposing the platform resources would break that controller.
     // In that case only this controller's own resources are cleaned up.
-    if (_platformSessionOwner != null &&
-        !identical(_platformSessionOwner, this)) {
+    if (_isOwnedByOtherController) {
       return;
     }
 
@@ -532,6 +549,7 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
       formats: formats,
       returnImage: returnImage,
       torchEnabled: torchEnabled,
+      autoTorch: autoTorch,
       invertImage: invertImage,
       autoZoom: autoZoom,
       initialZoom: initialZoom,
@@ -550,6 +568,8 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
           // receive events from the session of the previous holder.
           _setupListeners();
 
+          _isPlatformStarting = true;
+
           final attributes = await MobileScannerPlatform.instance.start(
             options,
           );
@@ -562,6 +582,7 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
           return attributes;
         } finally {
           _hasPendingPlatformStart = false;
+          _isPlatformStarting = false;
 
           // dispose() leaves releasing the session to a pending start.
           if (_isDisposed) {
@@ -620,14 +641,18 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
   /// Does nothing if the camera is already stopped.
   Future<void> stop() async {
     if (_stop()) {
-      // Stopping releases the platform camera session,
-      // so that another controller can start it.
-      // Pausing does not, as a paused session is resumed by its own owner.
-      if (identical(_platformSessionOwner, this)) {
-        _platformSessionOwner = null;
-      }
+      await _lockPlatformSession(() async {
+        if (_isOwnedByOtherController) {
+          return;
+        }
 
-      await MobileScannerPlatform.instance.stop();
+        // Stopping releases the platform camera session,
+        // so that another controller can start it.
+        // Pausing does not, as a paused session is resumed by its own owner.
+        _platformSessionOwner = null;
+
+        await MobileScannerPlatform.instance.stop();
+      });
     }
   }
 
@@ -639,7 +664,13 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
   /// Does nothing if the camera is already paused or stopped.
   Future<void> pause() async {
     if (_stop()) {
-      await MobileScannerPlatform.instance.pause();
+      await _lockPlatformSession(() async {
+        if (_isOwnedByOtherController) {
+          return;
+        }
+
+        await MobileScannerPlatform.instance.pause();
+      });
     }
   }
 
@@ -697,9 +728,9 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
 
     switch (value.cameraDirection) {
       case CameraFacing.front:
-        return start(cameraDirection: CameraFacing.back);
+        await start(cameraDirection: CameraFacing.back);
       case CameraFacing.back:
-        return start(cameraDirection: CameraFacing.front);
+        await start(cameraDirection: CameraFacing.front);
       case CameraFacing.external:
       case CameraFacing.unknown:
         return;
@@ -757,7 +788,7 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
     }
 
     await stop();
-    return start(
+    await start(
       cameraDirection: value.cameraDirection,
       cameraLensType: nextLens,
     );
@@ -784,7 +815,7 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
     }
 
     await stop();
-    return start(cameraDirection: targetDirection, cameraLensType: lensType);
+    await start(cameraDirection: targetDirection, cameraLensType: lensType);
   }
 
   /// Switches the flashlight on or off.
@@ -858,7 +889,11 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
       );
     }
 
-    return MobileScannerPlatform.instance.getSupportedLenses(facing: facing);
+    final lenses = await MobileScannerPlatform.instance.getSupportedLenses(
+      facing: facing,
+    );
+
+    return lenses;
   }
 
   /// Determine the lens type best suited for close-range scanning.
@@ -899,9 +934,10 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
       );
     }
 
-    return MobileScannerPlatform.instance.getBestCloseRangeScanningLens(
-      facing: facing,
-    );
+    final lens = await MobileScannerPlatform.instance
+        .getBestCloseRangeScanningLens(facing: facing);
+
+    return lens;
   }
 
   /// Dispose the controller.
@@ -923,7 +959,9 @@ class MobileScannerController extends ValueNotifier<MobileScannerState> {
     if (_hasPendingPlatformStart) {
       // Stopping now lets a platform that can abort a start in progress,
       // such as the web, do so before the camera is acquired.
-      if (_platformSessionOwner == null) {
+      // While this start still waits for the lock, the platform is busy with
+      // another controller's session, which must not be aborted.
+      if (_isPlatformStarting && _platformSessionOwner == null) {
         unawaited(
           MobileScannerPlatform.instance.stop().catchError((Object _) {}),
         );

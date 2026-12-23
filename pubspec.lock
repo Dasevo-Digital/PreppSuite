@@ -1041,7 +1041,7 @@ packages:
       path: "third_party/mobile_scanner"
       relative: true
     source: path
-    version: "7.4.4"
+    version: "7.5.1"
   native_toolchain_c:
     dependency: transitive
     description:

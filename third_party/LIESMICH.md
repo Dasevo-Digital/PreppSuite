@@ -53,7 +53,7 @@ Konstruktor, wenn `CoInitializeEx` oder `CoCreateInstance` scheitert.
 Stellen erneut angebracht — oder, falls upstream sie übernimmt, gehört die
 `dependency_overrides` in der Wurzel-`pubspec.yaml` ersatzlos gestrichen.
 
-## mobile_scanner 7.4.4
+## mobile_scanner 7.5.1
 
 BSD-3-Clause, Copyright (c) 2022 Julian Steenbakker. Die Lizenz liegt
 unverändert bei.
@@ -111,6 +111,14 @@ wurde, und ein beim Starten verworfener Controller gab die Kamera nicht
 frei. Übernommen ist der Unterschied zwischen beiden Fassungen, ohne die
 Testabhängigkeiten in `android/build.gradle.kts`, die die Kopie nicht hat;
 die sechs Stellen sind unverändert.
+
+**Nachgezogen** von 7.4.4 auf 7.5.1 (#482): Unter Android beendete ein
+Fehler beim Aufzählen der Kameras die ganze App; auf dem iPhone hielt das
+Beenden der Kamera die Oberfläche an; Stoppen und Pausieren warten jetzt
+auf einen laufenden Start. Neu im Plugin ist das automatische Licht
+(`AutoTorch.kt`), das die App nicht benutzt. Übernommen mit einem
+Dreiwege-Vergleich (7.4.4, diese Kopie, 7.5.1); Konflikte gab es nur an den
+Stellen 1 und 3, die Tests des Plugins sind weiter nicht dabei.
 
 **Beim Nachziehen.** Eine neuere Fassung von `mobile_scanner` hierher
 kopieren und die sechs Stellen erneut anbringen. Bietet das Plugin

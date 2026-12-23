@@ -46,7 +46,7 @@ in `preppsuite_flutter/assets/licenses/`.
 - Angepasste Kopie von `flutter_tts` — MIT, `third_party/flutter_tts/LICENSE`;
   angepasste Kopien von `zstandard_ios` und `zstandard_macos` — BSD,
   `third_party/zstandard_ios/LICENSE` und `third_party/zstandard_macos/LICENSE`;
-  angepasste Kopie von `mobile_scanner` 7.4.4 — BSD-3-Clause,
+  angepasste Kopie von `mobile_scanner` 7.5.1 — BSD-3-Clause,
   `third_party/mobile_scanner/LICENSE`. Alle vier als Pakete in Flutters
   Übersicht
 

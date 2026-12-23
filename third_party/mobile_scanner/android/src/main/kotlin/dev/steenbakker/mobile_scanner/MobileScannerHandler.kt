@@ -8,7 +8,6 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.util.Size
-import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ExperimentalLensFacing
 import dev.steenbakker.mobile_scanner.objects.DetectionSpeed
 import dev.steenbakker.mobile_scanner.objects.MobileScannerErrorCodes
@@ -114,7 +113,6 @@ class MobileScannerHandler(
         methodChannel = null
         deviceOrientationChannel?.setStreamHandler(null)
         deviceOrientationChannel = null
-        barcodeHandler.dispose()
         mobileScanner?.dispose()
         mobileScanner = null
 
@@ -126,7 +124,6 @@ class MobileScannerHandler(
     }
 
     @ExperimentalLensFacing
-    @ExperimentalGetImage
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "state" -> result.success(permissions.hasCameraPermission(activity))
@@ -162,9 +159,9 @@ class MobileScannerHandler(
     }
 
     @ExperimentalLensFacing
-    @ExperimentalGetImage
     private fun start(call: MethodCall, result: MethodChannel.Result) {
         val torch: Boolean = call.argument<Boolean>("torch") ?: false
+        val autoTorch: Boolean = call.argument<Boolean>("autoTorch") ?: false
         val facing: Int = call.argument<Int>("facing") ?: 0
         val lensType: Int = call.argument<Int>("lensType") ?: -1
         val formats: List<Int>? = call.argument<List<Int>>("formats")
@@ -201,6 +198,7 @@ class MobileScannerHandler(
             returnImage,
             position,
             torch,
+            autoTorch,
             detectionSpeed,
             torchStateCallback,
             zoomScaleStateCallback,

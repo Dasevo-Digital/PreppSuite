@@ -19,6 +19,12 @@ stehen bei den Releases auf GitHub.
   verschachtelt ist, lässt sich jetzt lesen. Bisher brach die eingebaute
   Artikelansicht dabei mit einer Fehlermeldung ab (#482).
 
+### Scanner
+
+- Unter Android beendete ein Fehler beim Abfragen der Kameras die ganze
+  App; jetzt startet der Scanner trotzdem. Auf dem iPhone hakt die
+  Oberfläche beim Schließen des Scanners nicht mehr (#482).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten
