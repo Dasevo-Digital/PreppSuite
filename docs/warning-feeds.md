@@ -97,6 +97,9 @@ ignoriert `Range`. Das `<updated>` des Feeds steht in den ersten 1 000 Byte
 vor dem ersten `<entry>` und ist die Bauzeit: Alle Länder werden alle
 30 Minuten neu gebaut (:05 und :35), auch ohne Änderung. Derselbe Stempel
 heißt also unverändert, ein neuer heißt nichts (geprüft am 2026-11-06).
+Am 2026-12-23 hatten alle 18 Länder ein `<updated>` aus den letzten zehn
+Minuten, und jeder ihrer 1 643 Einträge trug `cap:identifier` und
+`cap:sent`.
 
 ## Normalisierung & Dedupe
 
@@ -136,7 +139,9 @@ führt: Eine ersetzte Fassung verschwindet aus dem Feed, ihr altes
 `expires` hätte sie sonst neben der neuen weiterlaufen lassen. Eine
 MeteoAlarm-Meldung nennt oft viele Gebiete (im November 2026 bis zu 73);
 sie wird je Gebiet gespeichert (`<identifier>#<EMMA_ID>`) und einmal
-gemeldet.
+gemeldet. Beenden darf nur ein Feed, der einer ist, höchstens drei Stunden
+alt und bis zum letzten Eintrag lesbar (#490); sonst gilt der Abruf als
+unvollständig.
 
 ## Die Detailseite einer Warnung
 

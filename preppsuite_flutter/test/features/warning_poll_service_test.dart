@@ -118,13 +118,17 @@ void main() {
   /// that is when the thirty-day cutoff crossed the fixture's expiry.
   /// Moving the date here rather than editing the file keeps the capture
   /// genuine and takes the clock out of it for good.
-  final meteoalarm =
-      File(
-        'test/fixtures/meteoalarm_germany_sample.xml',
-      ).readAsStringSync().replaceAll(
+  ///
+  /// The time the feed was built moves with it, for the same reason: a
+  /// build from August is not a current state of the warnings (#490).
+  final builtAt = _buildTime('build-1');
+  final meteoalarm = File('test/fixtures/meteoalarm_germany_sample.xml')
+      .readAsStringSync()
+      .replaceAll(
         '2026-08-15T17:00:00+00:00',
         DateTime.now().toUtc().add(const Duration(days: 1)).toIso8601String(),
-      );
+      )
+      .replaceFirst('2026-08-14T09:35:49.797094Z', builtAt);
 
   const bbkBase = 'https://warnung.bund.de/api31';
   const meteoUrl =
@@ -327,8 +331,8 @@ void main() {
   });
 
   group('a feed that has not changed (#299)', () {
-    const stamp = '2026-08-14T09:35:49.797094Z';
-    const newer = '2026-08-14T10:05:00.000000Z';
+    final stamp = builtAt;
+    final newer = _buildTime('build-2');
     late _ChunkedClient client;
     late WarningPollService poller;
 
@@ -445,7 +449,7 @@ void main() {
     // leaves the run incomplete.
     final result = await service({
       ...allBbkSources(mowasBody: '[]'),
-      meteoUrl: '<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
+      meteoUrl: _meteoFeed('build-1', []),
     }).poll(countryCode: 'DE');
 
     expect(result.complete, isTrue);
@@ -502,7 +506,7 @@ void main() {
   test('a warning the own district did not answer for once goes back to it '
       'from a followed district (#461)', () async {
     SharedPreferences.setMockInitialValues({});
-    const quiet = '<feed xmlns="http://www.w3.org/2005/Atom"></feed>';
+    final quiet = _meteoFeed('build-1', []);
     Future<WarningPollResult> pollWith(Map<String, String> responses) =>
         service(responses).poll(
           countryCode: 'DE',
@@ -562,7 +566,7 @@ void main() {
 
     await service({
       ...allBbkSources(),
-      meteoUrl: '<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
+      meteoUrl: _meteoFeed('build-1', []),
     }).poll(
       countryCode: 'DE',
       regions: const WarningRegionFilter(
@@ -579,7 +583,7 @@ void main() {
   group('a warning that dropped out once (#250)', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    final quiet = '<feed xmlns="http://www.w3.org/2005/Atom"></feed>';
+    final quiet = _meteoFeed('build-1', []);
 
     Future<WarningPollResult> pollWith(Map<String, String> responses) =>
         service(responses).poll(countryCode: 'DE', kreisSchluessel: '05334');
@@ -1545,6 +1549,153 @@ void main() {
     });
   });
 
+  // Any answer with status 200 used to count as the feed, whatever was in
+  // it, and what it did not list was over (#490). Outside Germany there is
+  // no other source.
+  group('an answer that is not the current feed ends nothing (#490)', () {
+    final now = DateTime.now().toUtc();
+    const austria =
+        'https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-austria';
+
+    String entry({String identifier = 'AT.1', String? sent}) {
+      final at = now.subtract(const Duration(hours: 1));
+      final whole = _meteoEntry(
+        identifier: identifier,
+        area: 'Wien',
+        areaCode: 'AT001',
+        event: 'storm',
+        severity: 'Severe',
+        sent: at,
+        expires: now.add(const Duration(hours: 10)),
+      );
+      return sent == null
+          ? whole
+          : whole.replaceFirst(
+              '<cap:sent>${at.toIso8601String()}</cap:sent>',
+              sent,
+            );
+    }
+
+    Future<WarningPollResult> pollWith(String body) =>
+        service({austria: body}).poll(countryCode: 'AT');
+
+    Future<List<String>> inForce() async => [
+      for (final w in await warningsInForce(db.watchActiveWarnings()).first)
+        w.externalId,
+    ];
+
+    Future<DateTime?> current() async =>
+        (await const WarningPollStatusStore().load()).currentAt('AT');
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      final first = await pollWith(_meteoFeed('build-1', [entry()]));
+      expect(first.complete, isTrue);
+      expect(await inForce(), ['AT.1#AT001']);
+      expect(await current(), isNotNull);
+      // Without the first poll's own time, so that what a second one
+      // writes is visible.
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('warningPollLastComplete.meteoalarm');
+      await prefs.remove('warningPollLastComplete');
+    });
+
+    final threeDaysOld = now.subtract(const Duration(days: 3));
+    final unusable = {
+      'a page that is well-formed XML':
+          '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml">'
+          '<head><title>Maintenance</title></head><body><p>Back soon</p>'
+          '</body></html>',
+      'a page that is well-formed XML and has a time of its own':
+          '<page><updated>${now.toIso8601String()}</updated></page>',
+      'a feed in another version of CAP': _meteoFeed('build-2', [
+        entry(),
+      ], capVersion: '1.3'),
+      'an empty feed built three days ago': _meteoFeed(
+        threeDaysOld.toIso8601String(),
+        [],
+      ),
+      'a feed without the time it was built':
+          '<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
+      'a feed whose time cannot be read': _meteoFeed('yesterday', []),
+      'an error as JSON': '{"error":"gone"}',
+    };
+    for (final MapEntry(key: name, value: body) in unusable.entries) {
+      test(name, () async {
+        final result = await pollWith(body);
+
+        expect(await inForce(), ['AT.1#AT001']);
+        expect(result.retired, 0);
+        expect(result.complete, isFalse);
+        expect(await current(), isNull);
+      });
+    }
+
+    test('an entry without its time leaves the others and ends nothing, '
+        'for as long as it is there', () async {
+      final feed = _meteoFeed('build-2', [
+        entry(identifier: 'AT.2'),
+        entry(identifier: 'AT.3', sent: ''),
+      ]);
+
+      final result = await pollWith(feed);
+
+      expect(await inForce(), unorderedEquals(['AT.1#AT001', 'AT.2#AT001']));
+      expect(result.retired, 0);
+      expect(result.complete, isFalse);
+      expect(await current(), isNull);
+
+      // The next poll leaves the feed after its head, because it is the
+      // same build: it is not complete for that.
+      final again = await pollWith(feed);
+      expect(again.fetched, 0);
+      expect(again.complete, isFalse);
+      expect(await current(), isNull);
+
+      // And once the entry is gone or mended, what is over ends.
+      final mended = await pollWith(
+        _meteoFeed('build-3', [entry(identifier: 'AT.2')]),
+      );
+      expect(mended.complete, isTrue);
+      expect(await inForce(), ['AT.2#AT001']);
+      expect(await current(), isNotNull);
+    });
+
+    test('an old feed still brings what it holds', () async {
+      final result = await pollWith(
+        _meteoFeed(
+          now.subtract(const Duration(hours: 4)).toIso8601String(),
+          [entry(identifier: 'AT.2')],
+        ),
+      );
+
+      expect(await inForce(), unorderedEquals(['AT.1#AT001', 'AT.2#AT001']));
+      expect(result.complete, isFalse);
+      expect(await current(), isNull);
+    });
+
+    test('an empty feed built just now ends it', () async {
+      final result = await pollWith(_meteoFeed('build-2', []));
+
+      expect(await inForce(), isEmpty);
+      expect(result.retired, 1);
+      expect(result.complete, isTrue);
+      expect(await current(), isNotNull);
+    });
+
+    test('a clock that is behind makes no feed an old one', () async {
+      final result = await WarningPollService(
+        database: db,
+        meteoAlarmClient: MeteoAlarmClient(
+          httpClient: FixtureHttpClient({austria: _meteoFeed('build-2', [])}),
+        ),
+        now: () => DateTime.utc(2020),
+      ).poll(countryCode: 'AT');
+
+      expect(result.complete, isTrue);
+    });
+  });
+
   group('an update of a warning that was announced (#395)', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -1789,11 +1940,26 @@ String _meteoEntry({
   </entry>''';
 
 /// A whole MeteoAlarm feed of [entries], built at [stamp].
-String _meteoFeed(String stamp, List<String> entries) =>
+///
+/// `build-3` is a build of a few seconds ago, later than `build-2` and the
+/// same whenever it is asked for; anything else is written as it is.
+String _meteoFeed(
+  String stamp,
+  List<String> entries, {
+  String capVersion = '1.2',
+}) =>
     '''
 <?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">
-  <updated>$stamp</updated>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:$capVersion">
+  <updated>${_buildTime(stamp)}</updated>
 ${entries.join('\n')}
 </feed>
 ''';
+
+String _buildTime(String stamp) => stamp.startsWith('build-')
+    ? _firstBuild
+          .add(Duration(seconds: int.parse(stamp.substring(6))))
+          .toIso8601String()
+    : stamp;
+
+final _firstBuild = DateTime.now().toUtc().subtract(const Duration(minutes: 5));

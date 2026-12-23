@@ -241,6 +241,17 @@ class WarningPollService {
           knownStamp: await _knownStamp(slug, countryCode),
         );
         final warnings = feed.warnings;
+        // Only a feed that is current and was read to the last entry says
+        // what is over, and only that one makes the state current (#490).
+        // An entry nobody can read may be any of the warnings missed, so
+        // for as long as it is there the poll is incomplete and says so,
+        // like one from the BBK (#369). A feed left after its head is the
+        // build that was read before, and as whole as that was.
+        final whole =
+            !feed.isStaleAt(_now()) &&
+            (warnings == null
+                ? await const WarningPollStatusStore().feedWasWhole(slug)
+                : feed.unreadable == 0);
         if (warnings != null) {
           fetched += warnings.length;
           newsworthy.addAll(
@@ -257,22 +268,28 @@ class WarningPollService {
           // the banner, the lamp and the widget -- the higher level of a
           // warning that had been lowered, a warning lifted early. After
           // the ingest, so that a new version still finds the old one it
-          // replaces. A parse that did not fail is a whole feed: the XML
-          // does not close otherwise.
-          retired += await _db.expireMissingWarnings(
-            source: WarningSource.meteoalarm.name,
-            countryCode: countryCode,
-            seenExternalIds: {
-              for (final w in warnings) meteoAlarmExternalId(w),
-            },
-          );
+          // replaces.
+          if (whole) {
+            retired += await _db.expireMissingWarnings(
+              source: WarningSource.meteoalarm.name,
+              countryCode: countryCode,
+              seenExternalIds: {
+                for (final w in warnings) meteoAlarmExternalId(w),
+              },
+            );
+          }
           // After storing, so a run that fails in between reads it again.
-          await const WarningPollStatusStore().saveFeedStamp(slug, feed.stamp);
+          await const WarningPollStatusStore().saveFeedStamp(
+            slug,
+            feed.stamp,
+            whole: feed.unreadable == 0,
+          );
         }
         // A feed that said it has not changed has answered in full: it is
         // the one last read to its end, and what that one no longer had
         // was ended then.
-        sourcesOk['meteoalarm'] = true;
+        sourcesOk['meteoalarm'] = whole;
+        if (!whole) complete = false;
       } on Object {
         complete = false;
         sourcesOk['meteoalarm'] = false;

@@ -4838,6 +4838,20 @@ seines bekannten Stempels nach dem Kopf verlassen wurde, beendet nichts, ein
 abgebrochener oder kaputter ebenso wenig. Kehrt eine so beendete Zeile
 zurück, gilt ihr eigenes Ende wieder (`revives`, jetzt für beide Quellen).
 
+**Nur ein frischer, ganz lesbarer Feed sagt, was vorbei ist** (#490). Jede
+Antwort mit Status 200, die als XML durchging, galt als der Feed, und was
+darin fehlte, endete: eine Wartungsseite, ein Feed in einer anderen Fassung
+von CAP, ein leerer von vor drei Tagen. `MeteoAlarmClient` verlangt jetzt
+`feed` als Wurzel und ein lesbares `<updated>` (sonst `MeteoAlarmNotAFeed`)
+und zählt Einträge ohne Kennung oder `cap:sent`. Gibt es welche oder ist der
+Bau älter als `meteoAlarmStaleAfter` (drei Stunden, sechs ausgefallene
+Bauten), wird gespeichert, was da ist, aber nichts beendet, und der Abruf
+ist unvollständig: Außerhalb Deutschlands steht dann nach einer Stunde
+„nicht aktuell“, in Deutschland nennt der Status MeteoAlarm. Das bleibt so,
+solange der Eintrag im Feed steht, auch wenn derselbe Bau nach dem Kopf
+verlassen wird; dafür merkt sich der Stempel, ob der Bau ganz lesbar war
+(`feedWasWhole`).
+
 **Eine Aktualisierung derselben Warnung wird nicht noch einmal gemeldet**
 (#395). `_prepare` bekommt `predecessors`: Ist einer gemeldet und mindestens
 so hoch eingestuft, gilt die neue Zeile als gemeldet. Bei MeteoAlarm ist der

@@ -48,6 +48,9 @@ stehen bei den Releases auf GitHub.
 
 - Wird die App beendet, während sie Warnungen meldet, geht keine mehr
   verloren: Der nächste Abruf meldet, was noch nicht angezeigt wurde (#479).
+- Außerhalb Deutschlands beendet eine Wartungsseite, ein veralteter oder ein
+  nicht ganz lesbarer MeteoAlarm-Feed keine laufende Warnung mehr; die App
+  nennt den Stand dann nicht mehr aktuell (#490).
 
 ## 3.1.0 – 2026-12-15
 

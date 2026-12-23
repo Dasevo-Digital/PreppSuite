@@ -67,15 +67,35 @@ String meteoAlarmMessageId(String externalId) {
 
 /// One look at a country's feed.
 class MeteoAlarmFeed {
-  const MeteoAlarmFeed({this.stamp, this.warnings});
+  const MeteoAlarmFeed({this.stamp, this.warnings, this.unreadable = 0});
 
-  /// The feed's own `<updated>`, null where it has none.
+  /// The feed's own `<updated>`: when it was built.
   final String? stamp;
 
   /// What the feed holds, or null when it still carries the stamp the
   /// caller knew and was not read any further.
   final List<MeteoAlarmRawWarning>? warnings;
+
+  /// How many of its entries could not be read. They are not in
+  /// [warnings], and nobody knows what they say (#490).
+  final int unreadable;
+
+  /// Whether the feed was built so long before [now] that it no longer
+  /// says what is in force.
+  ///
+  /// A build from the future is a clock that is behind, and no old feed.
+  bool isStaleAt(DateTime now) {
+    final built = DateTime.tryParse(stamp ?? '');
+    return built != null && now.difference(built) > meteoAlarmStaleAfter;
+  }
 }
+
+/// How old a feed may be and still say what is over (#490).
+///
+/// It is built every half hour, whether anything changed or not (#299),
+/// so six builds in a row have failed by then. What it holds is stored all
+/// the same; what it does not hold proves nothing.
+const meteoAlarmStaleAfter = Duration(hours: 3);
 
 /// How far into a feed its stamp is looked for. It sits at 900 bytes in the
 /// live feed; a feed that ever moves it past this is read in full.
@@ -94,6 +114,13 @@ String? meteoAlarmFeedStamp(String head) {
   if (entry != -1 && entry < match.start) return null;
   return match.group(1);
 }
+
+/// What a feed read to its end says; see [MeteoAlarmFeed].
+typedef _ParsedFeed = ({
+  String updated,
+  List<MeteoAlarmRawWarning> warnings,
+  int unreadable,
+});
 
 class _FeedUnchanged implements Exception {
   const _FeedUnchanged();
@@ -162,16 +189,19 @@ class MeteoAlarmClient {
       throw MeteoAlarmUnavailable(response.statusCode);
     }
 
+    // UTF-8, as the feed says it is, whatever the header says (#396).
+    // `response.body` reads a response without a charset as Latin-1:
+    // "Kreis Lörrach" came out as "Kreis LÃ¶rrach", which no district
+    // in the warncell table is called, and the warning was left
+    // unplaced -- a warning for everybody.
+    final feed = await _parseElsewhere(
+      utf8.decode(response.bodyBytes, allowMalformed: true),
+    );
     return MeteoAlarmFeed(
-      stamp: stamp,
-      // UTF-8, as the feed says it is, whatever the header says (#396).
-      // `response.body` reads a response without a charset as Latin-1:
-      // "Kreis Lörrach" came out as "Kreis LÃ¶rrach", which no district
-      // in the warncell table is called, and the warning was left
-      // unplaced -- a warning for everybody.
-      warnings: await _parseElsewhere(
-        utf8.decode(response.bodyBytes, allowMalformed: true),
-      ),
+      // As it stood in the head, which is what the next poll compares.
+      stamp: stamp ?? feed.updated,
+      warnings: feed.warnings,
+      unreadable: feed.unreadable,
     );
   }
 
@@ -179,14 +209,42 @@ class MeteoAlarmClient {
   // happened during start-up. In a function of its own, because a closure
   // sent to another isolate takes everything in its scope along, and the
   // scope of [fetchCountry] holds a pending request.
-  static Future<List<MeteoAlarmRawWarning>> _parseElsewhere(String body) =>
+  static Future<_ParsedFeed> _parseElsewhere(String body) =>
       Isolate.run(() => _parse(body));
 
-  static List<MeteoAlarmRawWarning> _parse(String body) {
-    final document = XmlDocument.parse(body);
-    return [
-      for (final entry in document.findAllElements('entry')) _parseEntry(entry),
-    ];
+  /// The feed in [body]. Throws [MeteoAlarmNotAFeed] for anything else.
+  ///
+  /// Everything that parsed as XML used to count as the feed, and what it
+  /// did not list was over (#490). A maintenance page that happens to be
+  /// well-formed ended every warning of the country and called the state
+  /// current. Entries are looked for by their name whatever the prefix,
+  /// and one without its identifier or its time is counted rather than
+  /// passed over: a feed in a later version of CAP is all of those.
+  static _ParsedFeed _parse(String body) {
+    final root = XmlDocument.parse(body).rootElement;
+    final updated = root.childElements
+        .where((element) => element.localName == 'updated')
+        .firstOrNull
+        ?.innerText
+        .trim();
+    if (root.localName != 'feed' ||
+        updated == null ||
+        DateTime.tryParse(updated) == null) {
+      throw const MeteoAlarmNotAFeed();
+    }
+    final warnings = <MeteoAlarmRawWarning>[];
+    var unreadable = 0;
+    for (final entry in root.childElements) {
+      if (entry.localName != 'entry') continue;
+      final warning = _parseEntry(entry);
+      if (warning.identifier.isEmpty ||
+          DateTime.tryParse(warning.sent) == null) {
+        unreadable++;
+      } else {
+        warnings.add(warning);
+      }
+    }
+    return (updated: updated, warnings: warnings, unreadable: unreadable);
   }
 
   static MeteoAlarmRawWarning _parseEntry(XmlElement entry) {
@@ -261,7 +319,16 @@ const meteoAlarmCountrySlugs = <String, String>{
   'GB': 'united-kingdom',
 };
 
-/// MeteoAlarm answered, but not with a feed.
+/// MeteoAlarm answered, and well, but what came is no feed or does not say
+/// when it was built (#490).
+class MeteoAlarmNotAFeed implements Exception {
+  const MeteoAlarmNotAFeed();
+
+  @override
+  String toString() => 'MeteoAlarm answered with something that is no feed';
+}
+
+/// MeteoAlarm answered with an error.
 class MeteoAlarmUnavailable implements Exception {
   const MeteoAlarmUnavailable(this.statusCode);
 

@@ -82,22 +82,37 @@ class WarningPollStatusStore {
     try {
       final prefs = await _fresh();
       final saved = prefs.getStringList('$_stampPrefix$feed');
-      if (saved == null || saved.length != 2) return null;
+      if (saved == null || saved.length < 2) return null;
       final read = _parse(saved.first);
       if (read == null) return null;
       final age = (now ?? DateTime.now().toUtc()).difference(read);
       if (age.isNegative || age >= feedStampValidFor) return null;
-      return saved.last;
+      return saved[1];
     } on Object {
       // Without one the feed is simply read in full.
       return null;
     }
   }
 
-  /// Notes that [feed] was read to its end and stored, carrying [stamp].
+  /// Whether every entry could be read when [feedStamp]'s build of [feed]
+  /// was last read to its end (#490). The same build again says the same.
+  Future<bool> feedWasWhole(String feed) async {
+    try {
+      final saved = (await _fresh()).getStringList('$_stampPrefix$feed');
+      return !(saved?.skip(2).contains(_partial) ?? false);
+    } on Object {
+      return true;
+    }
+  }
+
+  static const _partial = 'partial';
+
+  /// Notes that [feed] was read to its end and stored, carrying [stamp],
+  /// and whether that was all of it ([feedWasWhole]).
   Future<void> saveFeedStamp(
     String feed,
     String? stamp, {
+    bool whole = true,
     DateTime? now,
   }) async {
     try {
@@ -109,6 +124,7 @@ class WarningPollStatusStore {
       await prefs.setStringList('$_stampPrefix$feed', [
         (now ?? DateTime.now().toUtc()).toIso8601String(),
         stamp,
+        if (!whole) _partial,
       ]);
     } on Object {
       // Same reasoning as in [record].
