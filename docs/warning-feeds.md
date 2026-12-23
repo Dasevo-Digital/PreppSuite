@@ -157,10 +157,12 @@ Warnung antwortet mit einer Weiterleitung ins Archiv
 
 `WarningPollService` holt die Detailseite für neue und geänderte Warnungen
 und für gespeicherte, die noch keine haben, höchstens
-`detailRetriesPerPoll` (12) je Durchgang (der bundesweite und jeder
-Kreis-Abruf ist einer), danach ebenso viele ohne Übersetzungen. Das Nachholen gibt es, weil eine
-fehlgeschlagene Detailabfrage sonst endgültig war: Die Warnung galt danach
-als unverändert und wurde nie wieder gefragt.
+`detailRetriesPerPoll` (12) je Abruf, danach ebenso viele ohne
+Übersetzungen. Das Nachholen gibt es, weil eine fehlgeschlagene
+Detailabfrage sonst endgültig war: Die Warnung galt danach als unverändert
+und wurde nie wieder gefragt. Gelesen wird zuerst, was den Haushalt betrifft
+oder extrem ist, und gespeichert in Stapeln (#491); die Listen und
+Kreis-Dashboards sind dann schon gespeichert (#373).
 
 **Die Detailseite bringt die Übersetzungen mit** (#357). Am 10.11.2026 trugen
 alle MoWaS- und DWD-Meldungen `info`-Blöcke in `de` (bei DWD `de-DE`),

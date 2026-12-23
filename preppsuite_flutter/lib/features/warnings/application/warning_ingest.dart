@@ -102,7 +102,7 @@ class WarningIngest {
           override: regionKeyOverride,
           areas: areas,
         ),
-        severity: _parseSeverity(warning.severity),
+        severity: capSeverity(warning.severity),
         eventType: warning.eventTitleDe,
         headline: warning.eventTitleDe,
         description: warning.description,
@@ -206,7 +206,7 @@ class WarningIngest {
         regionKey: warning.areaDesc.isEmpty
             ? null
             : areas?.regionKeyFor(warning.areaDesc),
-        severity: _parseSeverity(warning.severity),
+        severity: capSeverity(warning.severity),
         eventType: warning.event,
         headline: warning.title,
         description: warning.areaDesc.isEmpty ? null : warning.areaDesc,
@@ -275,7 +275,7 @@ class WarningIngest {
         source == WarningSource.bbk &&
         bbkAreaIsWholeCountry(areaDescription ?? existing?.areaDescription);
     final region = everywhere ? null : regionKey;
-    final unchanged = existing != null && !sent.isAfter(existing.sent);
+    final unchanged = existing != null && !isNewerVersion(sent, existing.sent);
     // A warning in the feed again after it was ended here: it dropped out
     // of one poll -- a source that flickered, a district that did not
     // answer -- and came back as it was. BBK rows carry no end of their
@@ -413,19 +413,25 @@ class WarningIngest {
     );
   }
 
-  /// CAP's level. `Unknown`, and anything else that is no level, reads as
-  /// [WarningSeverity.unknown], which counts as moderate (#308). It read as
-  /// minor, and a flood pre-warning without a level was never announced.
-  WarningSeverity _parseSeverity(String value) {
-    return WarningSeverity.values.asNameMap()[value.trim().toLowerCase()] ??
-        WarningSeverity.unknown;
-  }
-
   DateTime? _parseDateTime(String? value) {
     if (value == null || value.isEmpty) return null;
     return DateTime.tryParse(value)?.toUtc();
   }
 }
+
+/// Whether a warning sent at [sent] is a newer version of one [stored].
+///
+/// To the second, as the database keeps it: with a fraction of a second in
+/// the feed the same version read as a newer one of itself, each time.
+bool isNewerVersion(DateTime sent, DateTime stored) =>
+    sent.millisecondsSinceEpoch ~/ 1000 > stored.millisecondsSinceEpoch ~/ 1000;
+
+/// CAP's level. `Unknown`, and anything else that is no level, reads as
+/// [WarningSeverity.unknown], which counts as moderate (#308). It read as
+/// minor, and a flood pre-warning without a level was never announced.
+WarningSeverity capSeverity(String value) =>
+    WarningSeverity.values.asNameMap()[value.trim().toLowerCase()] ??
+    WarningSeverity.unknown;
 
 /// Where a BBK warning applies, best effort, in order of trust.
 ///

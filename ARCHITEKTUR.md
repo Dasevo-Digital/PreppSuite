@@ -1345,6 +1345,10 @@ tree; the test suite deliberately targets that layer rather than the UI.
   delegate: without it iOS shows no banner while the app is open, and a
   warning found by a foreground poll was marked as told unseen. The
   simulator has no background scheduler, so only a device shows a run.
+  Such a run has about thirty seconds, and `workmanager_apple` 0.9.11 only
+  logs when they are over; it neither stops the run nor completes the task,
+  and iOS ends the app for that. The run therefore ends itself after
+  `iosWarningPollLimit` (24 s) and closes its database first (#491).
 - NINA delivers the same warnings in ~30 seconds against this app's 15
   minutes. The warning screen says so rather than pretending otherwise.
 - Android and iOS both reach picked storage through the same channel
@@ -4251,9 +4255,10 @@ Lokale Übergaben begrenzen Antworten ebenso wie Anfragen vor der Entschlüsselu
 
 HTTP-Zeitüberschreitungen brechen die jeweilige Transportanfrage ab. Lange
 Archivdownloads dürfen weiterlaufen, solange Daten eintreffen; Warnungsantworten
-haben zusätzlich ein Gesamtbudget von 20 Sekunden. Optionale Warnungsdetails
-starten nach 80 Sekunden keine weiteren Anfragen, damit die unabhängige
-Wetterquelle noch abgefragt werden kann.
+haben zusätzlich ein Gesamtbudget von 20 Sekunden. Kreis-Dashboards und
+Warnungsdetails enden nach 80 Sekunden, damit die unabhängige Wetterquelle
+noch abgefragt werden kann. Der Hintergrundlauf unter iOS hat engere Grenzen
+(#491, `iosWarningPollLimit`).
 
 Argon2id bleibt bei 64 MiB und drei Durchläufen. Eingelesene Parameter sind auf
 128 MiB, sechs Durchläufe, vier parallele Bahnen und ein kombiniertes Budget von
@@ -4781,8 +4786,24 @@ Fehlerprotokoll.
 das nicht oder nicht ganz antwortete, schützte zwar seine Warnungen vor dem
 Beenden (#250), der Abruf galt aber als vollständig. Jetzt ist er
 unvollständig, und BBK gilt nicht als aktuell. Ob Warnungen enden, ist davon
-getrennt (`mayRetire`): Die bundesweiten dürfen es weiter, die des Kreises
-nicht.
+getrennt: Die bundesweiten dürfen es weiter, die des Kreises nicht.
+
+**Ein Abruf hinterlässt in jedem Augenblick das Wichtigste** (#373, #491).
+Gespeichert wurde erst, wenn die Detailtexte aller neuen Warnungen im Land
+gelesen waren, das eigene Kreis-Dashboard kam danach und gemeldet wurde nach
+MeteoAlarm. An einem Tag mit 300 neuen Warnungen war ein Hintergrundlauf
+unter iOS vorher zu Ende, mit nichts. `WarningPollService.poll` geht jetzt so
+vor: alle Listen und Dashboards zugleich; was seinen Ort kennt, sofort
+speichern; dann die Detailtexte in Stapeln zu 16, zuerst was den Haushalt
+betrifft und was extrem ist, jeweils nach Warnstufe, dann der Rest; zuletzt
+MeteoAlarm. Nach jedem Schritt ruft er `onStored`, und beide Aufrufer melden
+darüber (`announcePendingWarnings`). Zwei Dinge warten dabei mit Absicht:
+Eine neue Warnung, deren Kennung kein Land nennt (DWD-Karte, KATWARN,
+BIWAPP), wird erst mit ihrem Detail gespeichert, sonst stünde sie für
+Sekunden im Banner des ganzen Landes; reicht die Zeit dafür nicht, ist der
+Abruf unvollständig und beendet keine Warnung. Und gemeldet wird eine Warnung
+erst, wenn ihr Detail da oder gescheitert ist, denn nur dort steht, ob sie
+eine schon gemeldete ersetzt (#395).
 
 **Ein Ordnerabgleich zur Zeit** (#370). `syncNow` galt erst als laufend,
 nachdem der Ordnerpfad gelesen war. Rückkehr in die App, Takt und Knopf

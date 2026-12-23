@@ -26,8 +26,10 @@ class WarningPollResult {
   /// Warnings the feeds returned, before deduplication.
   final int fetched;
 
-  /// Warnings that are new or escalated — the ones a notification would be
-  /// about.
+  /// Warnings that are new or escalated. What a notification is about is
+  /// [WarningPollService.pendingNotifications]: a warning listed here may
+  /// have turned out to update one that was announced, once its detail was
+  /// read (#491).
   final List<NotifiableWarning> newsworthy;
 
   /// Warnings ended because they dropped out of the feed that listed them.
@@ -60,6 +62,7 @@ class WarningPollService {
     BbkClient? bbkClient,
     MeteoAlarmClient? meteoAlarmClient,
     this.detailBudget = const Duration(seconds: 80),
+    this.networkBudget,
     this.showTimeout = const Duration(seconds: 10),
     DateTime Function()? now,
   }) : _db = database,
@@ -67,7 +70,15 @@ class WarningPollService {
        _meteoAlarm = meteoAlarmClient ?? MeteoAlarmClient(),
        _now = now ?? DateTime.now;
 
+  /// How long after its start a poll still asks for what the districts
+  /// have and for the texts behind the warnings, so that MeteoAlarm gets
+  /// its turn.
   final Duration detailBudget;
+
+  /// How long after its start a poll still waits for the network at all;
+  /// null for as long as the requests themselves may take. For the run in
+  /// the background that the system ends after half a minute (#491).
+  final Duration? networkBudget;
 
   /// How long [announce] waits for one notification to be up.
   final Duration showTimeout;
@@ -85,23 +96,26 @@ class WarningPollService {
 
   /// Polls for [countryCode], optionally fetching [kreisSchluessel]
   /// precisely on top of the nationwide sweep.
+  ///
+  /// In the order that leaves the most behind if the run is ended half way
+  /// (#373, #491): the compact lists are stored first, then the texts are
+  /// read, the household's own before everybody else's, and MeteoAlarm
+  /// comes last. [onStored] is called after each of these steps that may
+  /// have brought something to announce; the caller announces once more at
+  /// the end.
   Future<WarningPollResult> poll({
     required String countryCode,
     String? kreisSchluessel,
     Iterable<String> extraKreisSchluessel = const [],
 
-    /// What the household follows. An ended warning it does not concern
-    /// is let go of after a day rather than thirty (#301); without it,
-    /// every ended warning is kept for thirty days.
+    /// What the household follows: whose texts are read first. And an
+    /// ended warning it does not concern is let go of after a day rather
+    /// than thirty (#301); without it, every ended warning is kept for
+    /// thirty days.
     WarningRegionFilter? regions,
+    Future<void> Function()? onStored,
   }) async {
-    final clock = Stopwatch()..start();
-    final newsworthy = <NotifiableWarning>[];
-    var fetched = 0;
-    var retired = 0;
-    var complete = true;
-    // Per feed, for the status: whether each one asked answered in full.
-    final sourcesOk = <String, bool>{};
+    final run = _PollRun(onStored);
 
     // Loaded once for the whole poll and shared by both feeds. Only
     // Germany has a table to place areas with; a table that will not load
@@ -114,117 +128,27 @@ class WarningPollService {
       } on Object {
         areas = null;
       }
-    }
-
-    if (countryCode == 'DE') {
       // One BBK source that cannot be read must not cost MeteoAlarm, which
       // comes after (#369). The poll used to end here with the error, and
       // the weather warnings of that poll were never asked for.
       try {
-        final nationwide = await _bbk.fetchAll();
-        final detailedNationwide = await _detailsForChanged(
-          nationwide.warnings,
-          clock: clock,
+        await _pollBbk(
+          run,
+          ownDistrict: kreisSchluessel != null && kreisSchluessel.length >= 5
+              ? kreisSchluessel.substring(0, 5)
+              : null,
+          extraDistricts: [
+            for (final extra in extraKreisSchluessel)
+              if (extra.length >= 5) extra.substring(0, 5),
+          ],
+          regions: regions,
+          areas: areas,
         );
-        complete = nationwide.complete;
-        sourcesOk['bbk'] = nationwide.complete;
-        // Whether absence from this poll may end a stored warning. Not the
-        // same as [complete]: a district dashboard that did not answer
-        // makes the poll incomplete, but its own warnings are kept by
-        // [unanswered], and the nationwide ones may still end (#371).
-        var mayRetire = nationwide.complete;
-        fetched += nationwide.warnings.length;
-        newsworthy.addAll(
-          await _ingest.ingestBbk(
-            detailedNationwide,
-            countryCode: 'DE',
-            areas: areas,
-          ),
-        );
-
-        final seen = {for (final w in nationwide.warnings) w.id};
-        // Districts whose dashboard did not answer this time, or not in
-        // full. What only their dashboard knows is not in [seen], and is
-        // not over (#250).
-        final unanswered = <String>{};
-
-        final ownDistrict =
-            kreisSchluessel != null && kreisSchluessel.length >= 5
-            ? kreisSchluessel.substring(0, 5)
-            : null;
-        // The own district first: its dashboard is the strongest statement
-        // about a warning that also concerns a followed place (#461).
-        final districts = <String>{
-          ?ownDistrict,
-          for (final extra in extraKreisSchluessel)
-            if (extra.length >= 5) extra.substring(0, 5),
-        };
-        for (final district in districts) {
-          // Reserve time for the independent weather source. Optional
-          // details must not keep a refresh occupied for an unbounded
-          // number of calls.
-          if (clock.elapsed >= detailBudget) {
-            // A district-only warning may still be active. Without this
-            // requested dashboard, absence from the national feed proves
-            // nothing.
-            complete = false;
-            sourcesOk['bbk'] = false;
-            mayRetire = false;
-            break;
-          }
-          // A precise dashboard is an enhancement over the nationwide feed.
-          // One offline "Meine Orte" entry must not cancel all current
-          // alerts.
-          try {
-            final dashboard = await _bbk.fetchDashboard(district);
-            final precise = await _detailsForChanged(
-              dashboard.warnings,
-              clock: clock,
-            );
-            fetched += precise.length;
-            newsworthy.addAll(
-              await _ingest.ingestBbk(
-                precise,
-                countryCode: 'DE',
-                regionKeyOverride: district,
-                ownDistrict: ownDistrict,
-                polledDistricts: districts,
-              ),
-            );
-            // Folded in so a warning only the per-Kreis endpoint knows
-            // about is not retired by the sweep below.
-            seen.addAll(precise.map((w) => w.id));
-            if (!dashboard.complete) {
-              unanswered.add(district);
-              complete = false;
-              sourcesOk['bbk'] = false;
-            }
-          } on Object {
-            // The nationwide feed was complete. A failed optional district
-            // lookup must not keep unrelated, retired nationwide warnings
-            // -- nor end the ones it alone reported (#250). But the poll
-            // did not get everything, and the status says so: it counted
-            // as complete, and "updated" stood over a district whose
-            // warnings had not been asked (#371).
-            unanswered.add(district);
-            complete = false;
-            sourcesOk['bbk'] = false;
-          }
-        }
-
-        // Only when every source answered. An incomplete picture would end
-        // warnings that are still running — see [BbkFetchResult.complete].
-        if (mayRetire) {
-          retired += await _db.expireMissingWarnings(
-            source: WarningSource.bbk.name,
-            seenExternalIds: seen,
-            keepRegionKeys: unanswered,
-          );
-        }
       } on Object catch (error, stack) {
-        complete = false;
-        sourcesOk['bbk'] = false;
+        run.missed('bbk');
         ErrorLog.instance.record(error, stack, context: 'BBK-Abruf');
+      } finally {
+        _awaitingDetail.clear();
       }
     }
 
@@ -236,63 +160,14 @@ class WarningPollService {
       // warning had arrived (#46). It makes the picture incomplete, no
       // more.
       try {
-        final feed = await _meteoAlarm.fetchCountry(
-          slug,
-          knownStamp: await _knownStamp(slug, countryCode),
+        await _pollMeteoAlarm(
+          run,
+          slug: slug,
+          countryCode: countryCode,
+          areas: areas,
         );
-        final warnings = feed.warnings;
-        // Only a feed that is current and was read to the last entry says
-        // what is over, and only that one makes the state current (#490).
-        // An entry nobody can read may be any of the warnings missed, so
-        // for as long as it is there the poll is incomplete and says so,
-        // like one from the BBK (#369). A feed left after its head is the
-        // build that was read before, and as whole as that was.
-        final whole =
-            !feed.isStaleAt(_now()) &&
-            (warnings == null
-                ? await const WarningPollStatusStore().feedWasWhole(slug)
-                : feed.unreadable == 0);
-        if (warnings != null) {
-          fetched += warnings.length;
-          newsworthy.addAll(
-            await _ingest.ingestMeteoAlarm(
-              warnings,
-              countryCode: countryCode,
-              areas: areas,
-            ),
-          );
-          // What the feed read to its end no longer has is over (#395).
-          // The DWD replaces a warning with a new version under a new
-          // identifier, and the old one leaves the feed; it used to stay
-          // in force until its own end, beside the new one in the list,
-          // the banner, the lamp and the widget -- the higher level of a
-          // warning that had been lowered, a warning lifted early. After
-          // the ingest, so that a new version still finds the old one it
-          // replaces.
-          if (whole) {
-            retired += await _db.expireMissingWarnings(
-              source: WarningSource.meteoalarm.name,
-              countryCode: countryCode,
-              seenExternalIds: {
-                for (final w in warnings) meteoAlarmExternalId(w),
-              },
-            );
-          }
-          // After storing, so a run that fails in between reads it again.
-          await const WarningPollStatusStore().saveFeedStamp(
-            slug,
-            feed.stamp,
-            whole: feed.unreadable == 0,
-          );
-        }
-        // A feed that said it has not changed has answered in full: it is
-        // the one last read to its end, and what that one no longer had
-        // was ended then.
-        sourcesOk['meteoalarm'] = whole;
-        if (!whole) complete = false;
       } on Object {
-        complete = false;
-        sourcesOk['meteoalarm'] = false;
+        run.missed('meteoalarm');
       }
     }
 
@@ -304,16 +179,210 @@ class WarningPollService {
           : (warning) => isWarningRelevant(warning: warning, filter: regions),
     );
     await const WarningPollStatusStore().record(
-      complete: complete,
-      sourcesOk: sourcesOk,
+      complete: run.complete,
+      sourcesOk: run.sourcesOk,
     );
 
     return WarningPollResult(
-      fetched: fetched,
-      newsworthy: newsworthy,
-      retired: retired,
-      complete: complete,
+      fetched: run.fetched,
+      newsworthy: run.newsworthy,
+      retired: run.retired,
+      complete: run.complete,
     );
+  }
+
+  Future<void> _pollBbk(
+    _PollRun run, {
+    required String? ownDistrict,
+    required List<String> extraDistricts,
+    required WarningRegionFilter? regions,
+    required DwdAreas? areas,
+  }) async {
+    // The own district first: its dashboard is the strongest statement
+    // about a warning that also concerns a followed place (#461).
+    final districts = <String>{?ownDistrict, ...extraDistricts}.toList();
+
+    // Every list at once, none of them with its texts yet. The dashboards
+    // used to wait until the texts of the whole country were read, and on
+    // a day with many new warnings the time was up before the household's
+    // own district was asked (#373).
+    final asked = _dashboards(districts, clock: run.clock);
+    final nationwide = await _bbk.fetchAll();
+    final dashboards = await asked;
+
+    run.sourcesOk['bbk'] = nationwide.complete;
+    if (!nationwide.complete) run.complete = false;
+    run.fetched += nationwide.warnings.length;
+
+    // As it was before this poll, which is what "new" is measured by.
+    final stored = await _db.warningsBySource(WarningSource.bbk.name);
+
+    // What can be placed by its id alone is stored at once. The rest --
+    // the DWD's map, KATWARN, BIWAPP -- names no Land there, and a row
+    // without a place is a warning for everybody: a storm in Passau in the
+    // banner of the whole country until its text was read. Those wait for
+    // it here, for the seconds that takes.
+    final compact = [
+      for (final warning in nationwide.warnings)
+        if (bbkRegionFromId(warning.id) != null ||
+            !_isNews(warning, stored[warning.id]))
+          warning,
+    ];
+    run.newsworthy.addAll(
+      await _ingest.ingestBbk(compact, countryCode: 'DE', areas: areas),
+    );
+
+    final seen = {for (final w in nationwide.warnings) w.id};
+    final placed = {for (final w in compact) w.id};
+    // Districts whose dashboard did not answer this time, or not in full.
+    // What only their dashboard knows is not in [seen], and is not over
+    // (#250). The nationwide feed was read all the same, and so was every
+    // other district; but the poll did not get everything, and the status
+    // says so (#371).
+    final unanswered = <String>{};
+    final latest = {for (final w in nationwide.warnings) w.id: w};
+    for (final (i, district) in districts.indexed) {
+      final dashboard = dashboards[i];
+      if (dashboard == null || !dashboard.complete) {
+        unanswered.add(district);
+        run.missed('bbk');
+      }
+      if (dashboard == null) continue;
+      run.fetched += dashboard.warnings.length;
+      run.newsworthy.addAll(
+        await _ingest.ingestBbk(
+          dashboard.warnings,
+          countryCode: 'DE',
+          regionKeyOverride: district,
+          ownDistrict: ownDistrict,
+          polledDistricts: {...districts},
+        ),
+      );
+      for (final warning in dashboard.warnings) {
+        // Folded in so a warning only the per-Kreis endpoint knows about
+        // is not retired by the sweep below. The DWD's are all of that
+        // kind: the map has them under other ids.
+        seen.add(warning.id);
+        placed.add(warning.id);
+        final known = latest[warning.id];
+        if (known == null || _isAfter(warning.startDate, known.startDate)) {
+          latest[warning.id] = warning;
+        }
+      }
+    }
+
+    // Then the texts, the household's own first, and stored batch by
+    // batch: a run that is ended has lost the one it was at.
+    final plan = await _planDetails(
+      latest.values,
+      stored: stored,
+      regions: regions,
+    );
+    _awaitingDetail.addAll([
+      for (final batch in plan) ...batch.map((warning) => warning.id),
+    ]);
+    await run.announce();
+    for (final batch in plan) {
+      if (run.clock.elapsed >= detailBudget) break;
+      final detailed = await _fetchDetails(batch, clock: run.clock);
+      await _ingest.ingestBbk(detailed, countryCode: 'DE', areas: areas);
+      for (final warning in detailed) {
+        placed.add(warning.id);
+        _awaitingDetail.remove(warning.id);
+      }
+      await run.announce();
+    }
+
+    // Listed, and nobody has read yet where it is for. The next poll asks
+    // for it first; until then this one has not got everything.
+    final unread = seen.difference(placed);
+    if (unread.isNotEmpty) run.missed('bbk');
+
+    // Whether absence from this poll may end a stored warning. Not the
+    // same as complete: a district dashboard that did not answer makes the
+    // poll incomplete, but its own warnings are kept by [unanswered], and
+    // the nationwide ones may still end (#371). An incomplete picture would
+    // end warnings that are still running — see [BbkFetchResult.complete] --
+    // and an unread one may be the new version of what is gone.
+    if (nationwide.complete && unread.isEmpty) {
+      run.retired += await _db.expireMissingWarnings(
+        source: WarningSource.bbk.name,
+        seenExternalIds: seen,
+        keepRegionKeys: unanswered,
+      );
+    }
+  }
+
+  Future<void> _pollMeteoAlarm(
+    _PollRun run, {
+    required String slug,
+    required String countryCode,
+    required DwdAreas? areas,
+  }) async {
+    final knownStamp = await _knownStamp(slug, countryCode);
+    // No time left for it is an answer that did not come.
+    final left = networkBudget == null
+        ? null
+        : networkBudget! - run.clock.elapsed;
+    if (left != null && left <= Duration.zero) {
+      run.missed('meteoalarm');
+      return;
+    }
+    final request = _meteoAlarm.fetchCountry(slug, knownStamp: knownStamp);
+    final feed = left == null ? await request : await request.timeout(left);
+    final warnings = feed.warnings;
+    // Only a feed that is current and was read to the last entry says
+    // what is over, and only that one makes the state current (#490).
+    // An entry nobody can read may be any of the warnings missed, so
+    // for as long as it is there the poll is incomplete and says so,
+    // like one from the BBK (#369). A feed left after its head is the
+    // build that was read before, and as whole as that was.
+    final whole =
+        !feed.isStaleAt(_now()) &&
+        (warnings == null
+            ? await const WarningPollStatusStore().feedWasWhole(slug)
+            : feed.unreadable == 0);
+    if (warnings != null) {
+      run.fetched += warnings.length;
+      run.newsworthy.addAll(
+        await _ingest.ingestMeteoAlarm(
+          warnings,
+          countryCode: countryCode,
+          areas: areas,
+        ),
+      );
+      // What the feed read to its end no longer has is over (#395).
+      // The DWD replaces a warning with a new version under a new
+      // identifier, and the old one leaves the feed; it used to stay
+      // in force until its own end, beside the new one in the list,
+      // the banner, the lamp and the widget -- the higher level of a
+      // warning that had been lowered, a warning lifted early. After
+      // the ingest, so that a new version still finds the old one it
+      // replaces.
+      if (whole) {
+        run.retired += await _db.expireMissingWarnings(
+          source: WarningSource.meteoalarm.name,
+          countryCode: countryCode,
+          seenExternalIds: {
+            for (final w in warnings) meteoAlarmExternalId(w),
+          },
+        );
+      }
+      // After storing, so a run that fails in between reads it again.
+      await const WarningPollStatusStore().saveFeedStamp(
+        slug,
+        feed.stamp,
+        whole: feed.unreadable == 0,
+      );
+    }
+    // A feed that said it has not changed has answered in full: it is
+    // the one last read to its end, and what that one no longer had
+    // was ended then.
+    if (whole) {
+      run.sourcesOk['meteoalarm'] = true;
+    } else {
+      run.missed('meteoalarm');
+    }
   }
 
   /// The stamp the feed may be compared with, or null to read it in full.
@@ -329,8 +398,7 @@ class WarningPollService {
     return stored ? const WarningPollStatusStore().feedStamp(slug) : null;
   }
 
-  /// How many stored warnings without a detail one pass asks again for:
-  /// the nationwide feed and each district dashboard are a pass each.
+  /// How many stored warnings without a detail one poll asks again for.
   ///
   /// Every source has a detail behind every warning (all six checked live
   /// on 2026-10-17), so a row without one is a request that failed, and
@@ -339,66 +407,183 @@ class WarningPollService {
   /// a poll, not three hundred every fifteen minutes.
   static const detailRetriesPerPoll = 12;
 
-  /// How many stored warnings without their translations one pass reads
-  /// again, after the missing details (#357); a pass as for
-  /// [detailRetriesPerPoll].
+  /// How many stored warnings without their translations one poll reads
+  /// again, after the missing details (#357).
   static const translationRetriesPerPoll = 12;
 
-  /// BBK's map feed is deliberately small. Fetch full CAP payloads only for
-  /// new or changed warnings, and for stored ones that never got theirs;
-  /// the rest already carry their cached text. Four workers keep a weather
+  /// How many texts are read before they are stored and what they brought
+  /// is announced: four rounds of [_workers].
+  static const _detailBatch = 16;
+
+  /// How many requests to the BBK are out at once. Four keep a weather
   /// event with many notices from serialising a refresh without opening an
   /// unbounded number of sockets.
-  Future<List<BbkRawWarning>> _detailsForChanged(
-    List<BbkRawWarning> warnings, {
-    required Stopwatch clock,
-  }) async {
-    // Loaded once, before the workers start. Asked inside the loop this was
-    // one query per warning, and the ingest below then asked the same
-    // question again for every one of them.
-    final stored = await _db.warningsBySource(WarningSource.bbk.name);
-    final result = List<BbkRawWarning>.from(warnings);
+  static const _workers = 4;
 
-    // In this order, because the time is limited: what is new or changed,
-    // then a detail that never arrived, and only then the translations of
-    // a warning stored before they were kept (#357). Those run for weeks
-    // and would otherwise stay German until they end, but they shared one
-    // count with the missing details, and a warning without its text
-    // waited behind them.
-    final changed = <int>[];
-    final missingDetail = <int>[];
-    final missingTranslations = <int>[];
-    for (var at = 0; at < warnings.length; at++) {
-      final warning = warnings[at];
-      final existing = stored[warning.id];
-      final sent = DateTime.tryParse(warning.startDate)?.toUtc();
-      if (existing == null || (sent != null && sent.isAfter(existing.sent))) {
-        changed.add(at);
-      } else if (lacksBbkDetail(existing)) {
-        missingDetail.add(at);
-      } else if (existing.translationsJson == null) {
-        missingTranslations.add(at);
-      }
-    }
-    final planned = [
-      ...changed,
-      ...missingDetail.take(detailRetriesPerPoll),
-      ...missingTranslations.take(translationRetriesPerPoll),
-    ];
-
+  /// Runs [task] for each of [items], [_workers] at a time.
+  static Future<void> _forEach<T>(
+    List<T> items,
+    Future<void> Function(int index, T item) task,
+  ) async {
     var next = 0;
     Future<void> worker() async {
-      while (next < planned.length && clock.elapsed < detailBudget) {
-        final at = planned[next++];
-        result[at] = await _bbk.fetchDetails(warnings[at]);
+      while (next < items.length) {
+        final at = next++;
+        await task(at, items[at]);
       }
     }
 
     await Future.wait(
-      List.generate(planned.length.clamp(0, 4), (_) => worker()),
+      List.generate(items.length.clamp(0, _workers), (_) => worker()),
     );
-    return result;
   }
+
+  /// The dashboard of each of [districts], null where it did not answer
+  /// within [detailBudget].
+  ///
+  /// A precise dashboard is an enhancement over the nationwide feed. One
+  /// offline "Meine Orte" entry must not cancel all current alerts.
+  Future<List<BbkFetchResult?>> _dashboards(
+    List<String> districts, {
+    required Stopwatch clock,
+  }) async {
+    final answers = List<BbkFetchResult?>.filled(districts.length, null);
+    await _forEach(districts, (i, district) async {
+      final left = detailBudget - clock.elapsed;
+      if (left <= Duration.zero) return;
+      try {
+        answers[i] = await _bbk.fetchDashboard(district).timeout(left);
+      } on Object {
+        answers[i] = null;
+      }
+    });
+    return answers;
+  }
+
+  /// Whether [warning] is new, or a new version of what is [stored].
+  static bool _isNews(BbkRawWarning warning, Warning? stored) {
+    if (stored == null) return true;
+    final sent = DateTime.tryParse(warning.startDate);
+    return sent != null && isNewerVersion(sent, stored.sent);
+  }
+
+  static bool _isAfter(String a, String b) {
+    final first = DateTime.tryParse(a);
+    final second = DateTime.tryParse(b);
+    return first != null && second != null && first.isAfter(second);
+  }
+
+  /// Which of [warnings] to read the text of, in batches, the most
+  /// important first.
+  ///
+  /// BBK's map feed is deliberately small. Full CAP payloads are fetched
+  /// only for new or changed warnings, and for stored ones that never got
+  /// theirs; the rest already carry their cached text.
+  ///
+  /// In this order, because the time is limited: what concerns the
+  /// household, by what its dashboards and the ids say, the most severe
+  /// first; then what is new or changed elsewhere, or still names no
+  /// place; then a detail that never arrived; and only then the
+  /// translations of a warning stored before they were kept (#357). Those
+  /// run for weeks and would otherwise stay German until they end, but
+  /// they shared one count with the missing details, and a warning without
+  /// its text waited behind them. An extreme warning goes with the
+  /// household's own: a federal one is filed under the Land it was sent
+  /// from until its area has been read (#307). Not the DWD's, which are
+  /// many on the day there are any.
+  Future<List<List<BbkRawWarning>>> _planDetails(
+    Iterable<BbkRawWarning> warnings, {
+    required Map<String, Warning> stored,
+    required WarningRegionFilter? regions,
+  }) async {
+    final now = await _db.warningsBySource(WarningSource.bbk.name);
+    bool first(BbkRawWarning warning) {
+      if (capSeverity(warning.severity) == WarningSeverity.extreme &&
+          !bbkIsDwd(warning.id)) {
+        return true;
+      }
+      final row = now[warning.id];
+      return row != null &&
+          regions != null &&
+          isWarningRelevant(warning: row, filter: regions);
+    }
+
+    List<BbkRawWarning> bySeverity(Iterable<BbkRawWarning> some) {
+      int level(BbkRawWarning w) =>
+          warningSeverityRank(capSeverity(w.severity));
+      final order = some.indexed.toList()
+        ..sort((a, b) {
+          final byLevel = level(b.$2).compareTo(level(a.$2));
+          return byLevel != 0 ? byLevel : a.$1.compareTo(b.$1);
+        });
+      return [for (final (_, warning) in order) warning];
+    }
+
+    final own = <BbkRawWarning>[];
+    final changed = <BbkRawWarning>[];
+    final missingDetail = <BbkRawWarning>[];
+    final missingTranslations = <BbkRawWarning>[];
+    for (final warning in warnings) {
+      final before = stored[warning.id];
+      if (_isNews(warning, before)) {
+        (first(warning) ? own : changed).add(warning);
+      } else if (lacksBbkDetail(before!)) {
+        missingDetail.add(warning);
+      } else if (before.translationsJson == null) {
+        missingTranslations.add(warning);
+      }
+    }
+    // Within their number, the household's own first here as well: a run
+    // that was ended left them stored without their text.
+    final retried = [
+      ...bySeverity(missingDetail.where(first)),
+      ...bySeverity(missingDetail.where((warning) => !first(warning))),
+    ].take(detailRetriesPerPoll).toList();
+    own.addAll(retried.where(first));
+
+    final groups = [
+      bySeverity(own),
+      [
+        ...bySeverity(changed),
+        ...retried.where((warning) => !first(warning)),
+        ...missingTranslations.take(translationRetriesPerPoll),
+      ],
+    ];
+    return [
+      for (final group in groups)
+        for (var at = 0; at < group.length; at += _detailBatch)
+          group.sublist(at, (at + _detailBatch).clamp(0, group.length)),
+    ];
+  }
+
+  /// [warnings] with their texts, as far as [detailBudget] allows.
+  ///
+  /// One whose request failed comes back as it was, and is stored without
+  /// its text. One the time did not reach is not in the answer at all: it
+  /// has not been asked for yet.
+  Future<List<BbkRawWarning>> _fetchDetails(
+    List<BbkRawWarning> warnings, {
+    required Stopwatch clock,
+  }) async {
+    final result = List<BbkRawWarning?>.filled(warnings.length, null);
+    await _forEach(warnings, (i, warning) async {
+      final left = detailBudget - clock.elapsed;
+      if (left <= Duration.zero) return;
+      try {
+        result[i] = await _bbk.fetchDetails(warning).timeout(left);
+      } on TimeoutException {
+        // As above.
+      }
+    });
+    return [...result.nonNulls];
+  }
+
+  /// The BBK warnings whose text this poll is about to ask for.
+  ///
+  /// Not announced until it is there or has failed. The text says whether
+  /// a warning of the DWD only updates one that was announced (#395), and
+  /// the notification is better with it.
+  final _awaitingDetail = <String>{};
 
   /// How long a BBK warning that names no place waits for the detail that
   /// says where it is (#395): two rounds of the poll.
@@ -424,6 +609,8 @@ class WarningPollService {
                 floor &&
             !(warning.expires?.isBefore(now) ?? false) &&
             !waitsForItsDetail(warning, now: now) &&
+            !(warning.source == WarningSource.bbk.name &&
+                _awaitingDetail.contains(warning.externalId)) &&
             isRelevant(warning))
           warning,
     ];
@@ -522,6 +709,42 @@ class WarningPollService {
   /// message were told with it.
   Future<void> markNotified(List<Warning> warnings) {
     return _db.markWarningsNotified(warnings);
+  }
+}
+
+/// What one poll has found so far.
+class _PollRun {
+  _PollRun(this._onStored);
+
+  final Future<void> Function()? _onStored;
+  final clock = Stopwatch()..start();
+  final newsworthy = <NotifiableWarning>[];
+  var fetched = 0;
+  var retired = 0;
+  var complete = true;
+
+  /// Per feed, for the status: whether each one asked answered in full.
+  final sourcesOk = <String, bool>{};
+
+  /// [source] did not say everything it had to say.
+  void missed(String source) {
+    complete = false;
+    sourcesOk[source] = false;
+  }
+
+  var _announcing = true;
+
+  /// Announces what is stored so far. What goes wrong with it must not
+  /// cost the rest of the poll, and is not tried again before its end,
+  /// when the caller announces what is left.
+  Future<void> announce() async {
+    if (!_announcing) return;
+    try {
+      await _onStored?.call();
+    } on Object catch (error, stack) {
+      _announcing = false;
+      ErrorLog.instance.record(error, stack, context: 'Warnung melden');
+    }
   }
 }
 

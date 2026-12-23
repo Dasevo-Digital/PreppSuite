@@ -51,6 +51,9 @@ stehen bei den Releases auf GitHub.
 - Außerhalb Deutschlands beendet eine Wartungsseite, ein veralteter oder ein
   nicht ganz lesbarer MeteoAlarm-Feed keine laufende Warnung mehr; die App
   nennt den Stand dann nicht mehr aktuell (#490).
+- An Tagen mit vielen Warnungen kommen die für den eigenen Kreis und extreme
+  zuerst an, und ein Hintergrundabruf auf dem iPhone, dem die Zeit ausgeht,
+  hat sie schon gemeldet (#491).
 
 ## 3.1.0 – 2026-12-15
 

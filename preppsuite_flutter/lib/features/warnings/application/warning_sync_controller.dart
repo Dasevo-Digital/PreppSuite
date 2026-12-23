@@ -4,15 +4,14 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_database_providers.dart';
-import '../../../core/app_language.dart';
 import '../../../core/notification_service.dart';
 import '../../../core/notifications_provider.dart';
+import 'warning_announcer.dart';
 import 'warning_background_worker.dart';
 import 'warning_poll_service.dart';
 import 'warning_poll_status_store.dart';
 import 'warning_region_filter.dart';
 import 'warning_region_store.dart';
-import 'warning_relevance.dart';
 import 'warning_freshness.dart';
 
 final warningPollServiceProvider = Provider<WarningPollService>((ref) {
@@ -137,8 +136,9 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
               region.value,
         ],
         regions: filter,
+        onStored: () => _notifyIfEnabled(service),
       );
-      await _notifyIfEnabled(service, filter);
+      await _notifyIfEnabled(service);
       if (ref.mounted) state = const AsyncData(null);
       return result;
     } catch (error, stackTrace) {
@@ -159,30 +159,13 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
   /// Announces only warnings that concern this household's region — the
   /// same relevance rule the list view sorts by, and the same one the
   /// background worker applies.
-  Future<void> _notifyIfEnabled(
-    WarningPollService service,
-    WarningRegionFilter filter,
-  ) async {
-    if (!ref.read(notificationsEnabledProvider)) return;
-
-    final pending = await service.pendingNotifications(
-      isRelevant: (warning) =>
-          isWarningRelevant(warning: warning, filter: filter),
-    );
-    if (pending.isEmpty) return;
-
-    // Stays unannounced rather than being marked as told; see the worker.
-    final notifications = NotificationService.instance;
-    if (!await notifications.systemAllowsNotifications()) return;
-
-    final language = (await appLocaleWithoutContext()).languageCode;
-    // Claimed before shown: the background worker may be announcing the
-    // same rows right now (#463).
-    await service.announce(
-      pending,
+  Future<void> _notifyIfEnabled(WarningPollService service) async {
+    // Called while the poll is under way, too, which may outlive this.
+    if (!ref.mounted || !ref.read(notificationsEnabledProvider)) return;
+    await announcePendingWarnings(
+      service: service,
       filter: filter,
-      show: (warning) =>
-          notifications.showLocalWarning(warning, language: language),
+      notifications: NotificationService.instance,
     );
   }
 

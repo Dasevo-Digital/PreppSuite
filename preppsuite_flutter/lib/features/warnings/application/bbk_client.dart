@@ -114,10 +114,16 @@ class BbkFetchResult {
 /// and `police`. All confirmed live to answer 200 with the same
 /// `mapData.json` array shape, so one parser covers them.
 class BbkClient {
-  BbkClient({http.Client? httpClient})
-    : _httpClient = httpClient ?? TimeoutClient();
+  BbkClient({
+    http.Client? httpClient,
+    this.requestTimeout = warningRequestTimeout,
+  }) : _httpClient = httpClient ?? TimeoutClient();
 
   final http.Client _httpClient;
+
+  /// How long one request may take. Shorter where the whole run has only
+  /// seconds (#491): one source that hangs must not cost the other five.
+  final Duration requestTimeout;
 
   static const _sources = [
     'mowas',
@@ -180,6 +186,7 @@ class BbkClient {
     final response = await getWarningResponse(
       _httpClient,
       Uri.parse('$_baseUrl/dashboard/$ars.json'),
+      timeout: requestTimeout,
     );
     if (response.statusCode != 200) {
       throw BbkDashboardUnavailable(response.statusCode);
@@ -232,7 +239,7 @@ class BbkClient {
   /// A failed detail request deliberately returns the compact warning: the
   /// alert itself remains useful, and the next poll asks again for any
   /// stored warning that still has no detail (see
-  /// `WarningPollService._detailsForChanged`).
+  /// `WarningPollService._planDetails`).
   ///
   /// A warning that has ended answers with a redirect to the archive; the
   /// client follows it, so a late detail still arrives.
@@ -241,6 +248,7 @@ class BbkClient {
       final response = await getWarningResponse(
         _httpClient,
         Uri.parse('$_baseUrl/warnings/${Uri.encodeComponent(warning.id)}.json'),
+        timeout: requestTimeout,
       );
       if (response.statusCode != 200) return warning;
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
@@ -375,6 +383,7 @@ class BbkClient {
       response = await getWarningResponse(
         _httpClient,
         Uri.parse('$_baseUrl/$source/mapData.json'),
+        timeout: requestTimeout,
       );
     } catch (_) {
       return null;

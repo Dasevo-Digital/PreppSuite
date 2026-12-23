@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:preppsuite_flutter/core/local_database_encryption.dart';
@@ -45,6 +46,7 @@ class _StubPollService extends WarningPollService {
     String? kreisSchluessel,
     Iterable<String> extraKreisSchluessel = const [],
     WarningRegionFilter? regions,
+    Future<void> Function()? onStored,
   }) async {
     polls++;
     askedExtra = extraKreisSchluessel.toList();
@@ -68,6 +70,24 @@ class _StubPollService extends WarningPollService {
       retired: 0,
       complete: true,
     );
+  }
+}
+
+/// Stores its warning, says so, and never comes back.
+class _HangingPollService extends _StubPollService {
+  _HangingPollService(super.db);
+
+  @override
+  Future<WarningPollResult> poll({
+    required String countryCode,
+    String? kreisSchluessel,
+    Iterable<String> extraKreisSchluessel = const [],
+    WarningRegionFilter? regions,
+    Future<void> Function()? onStored,
+  }) async {
+    await super.poll(countryCode: countryCode);
+    await onStored!();
+    return Completer<WarningPollResult>().future;
   }
 }
 
@@ -218,6 +238,33 @@ void main() {
       pollService: _StubPollService(db),
     );
     expect(allowedAgain.shown.map((w) => w.externalId), ['severe-1']);
+  });
+
+  test('a run that is not through in time answers all the same, and what it '
+      'had is announced (#491)', () async {
+    SharedPreferences.setMockInitialValues({'notificationsEnabled': true});
+    await const WarningRegionStore().save(
+      const WarningRegionFilter(
+        countryCode: 'DE',
+        ownRegionKey: '053340000000',
+      ),
+    );
+    final notifications = _RecordingNotifications();
+    final clock = Stopwatch()..start();
+
+    // MeteoAlarm, say, never answers.
+    final ok = await runWarningBackgroundPoll(
+      database: db,
+      notifications: notifications,
+      pollService: _HangingPollService(db),
+      limit: const Duration(milliseconds: 500),
+    );
+
+    expect(ok, isTrue);
+    expect(clock.elapsed, lessThan(const Duration(seconds: 5)));
+    expect(notifications.shown.map((w) => w.externalId), ['severe-1']);
+    final row = (await db.warningsBySource('bbk'))['severe-1']!;
+    expect(row.notified, isTrue);
   });
 
   test('a second run does not announce the same warning again', () async {
@@ -443,6 +490,7 @@ class _MessagePollService extends WarningPollService {
     String? kreisSchluessel,
     Iterable<String> extraKreisSchluessel = const [],
     WarningRegionFilter? regions,
+    Future<void> Function()? onStored,
   }) async {
     final now = DateTime.now().toUtc();
     for (final MapEntry(key: code, value: district) in areas.entries) {

@@ -1,20 +1,20 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/widgets.dart';
 import 'package:workmanager/workmanager.dart';
 
-import '../../../core/app_language.dart';
 import '../../../core/notification_service.dart';
 import '../../../core/notifications_provider.dart';
 import '../../../core/local_database_encryption.dart';
 import '../../../local_db/database.dart';
 import '../../home/application/home_screen_widget.dart';
+import 'bbk_client.dart';
+import 'warning_announcer.dart';
 import 'warning_poll_service.dart';
 import 'warning_poll_status_store.dart';
 import 'warning_region_filter.dart';
 import 'warning_region_store.dart';
-import 'warning_relevance.dart';
 
 /// Whether this platform has a background scheduler worth registering
 /// with.
@@ -48,6 +48,41 @@ const warningPollTaskUniqueName = 'preppsuite.warningPoll.periodic';
 /// own.
 const warningPollInterval = Duration(minutes: 15);
 
+/// How long a run in the background has on iOS, from its first line to its
+/// answer (#491).
+///
+/// A `BGAppRefreshTask` gets about thirty seconds, and the plugin does not
+/// end the run when they are over: `workmanager_apple` 0.9.11 writes a line
+/// into the log in its `expirationHandler` and never calls
+/// `setTaskCompleted`, which iOS answers by ending the app, wherever the
+/// run was. So the run has to be through before that, and what it did not
+/// get to is the next one's. Android gives a worker ten minutes.
+const iosWarningPollLimit = Duration(seconds: 24);
+
+/// Until when such a run reads the texts of warnings, until when it waits
+/// for the network at all, and how long for one answer. What is left
+/// after that is for storing, announcing and the home screen.
+const iosWarningDetailBudget = Duration(seconds: 12);
+const iosWarningNetworkBudget = Duration(seconds: 19);
+const iosWarningRequestTimeout = Duration(seconds: 8);
+
+/// The poll a run in the background makes: on iOS one that keeps to the
+/// time above, of which [spent] has gone already.
+@visibleForTesting
+WarningPollService backgroundWarningPollService(
+  AppDatabase database, {
+  required bool limited,
+  Duration spent = Duration.zero,
+}) => limited
+    ? WarningPollService(
+        database: database,
+        bbkClient: BbkClient(requestTimeout: iosWarningRequestTimeout),
+        detailBudget: iosWarningDetailBudget - spent,
+        networkBudget: iosWarningNetworkBudget - spent,
+        showTimeout: const Duration(seconds: 3),
+      )
+    : WarningPollService(database: database);
+
 /// Entry point for the background isolate.
 ///
 /// Must be a top-level function annotated for AOT retention, or the
@@ -73,27 +108,69 @@ Future<bool> runWarningBackgroundPoll({
   NotificationService? notifications,
   WarningPollService? pollService,
   Future<bool> Function()? initializeLocalData,
-}) async {
-  try {
-    return await _pollInBackground(
-      database: database,
-      regionStore: regionStore,
-      notifications: notifications,
-      pollService: pollService,
-      initializeLocalData: initializeLocalData,
-    );
-  } finally {
-    LocalDatabaseEncryption.instance.finishBackgroundRun();
+
+  /// When the run answers although it is not through; the platform's own
+  /// limit when not given.
+  Duration? limit,
+}) {
+  final run = _BackgroundRun();
+  final polled = _pollInBackground(
+    run,
+    database: database,
+    regionStore: regionStore,
+    notifications: notifications,
+    pollService: pollService,
+    initializeLocalData: initializeLocalData,
+  ).whenComplete(run.letGo);
+  final within =
+      limit ?? (!kIsWeb && Platform.isIOS ? iosWarningPollLimit : null);
+  if (within == null) return polled;
+  return polled.timeout(
+    within,
+    onTimeout: () async {
+      // What is stored and announced by now stays. The answer ends the
+      // engine the run is in, but not the app's process: a connection or a
+      // lock left behind would be there when the app is opened next.
+      await run.letGo().timeout(
+        const Duration(seconds: 1),
+        onTimeout: () {},
+      );
+      return true;
+    },
+  );
+}
+
+/// What a run in the background holds, so that it can be taken from it.
+class _BackgroundRun {
+  AppDatabase? _database;
+
+  /// Whether the run has been told to stop; it opens nothing after that.
+  bool get isOver => _over;
+  var _over = false;
+
+  AppDatabase open() => _database = AppDatabase();
+
+  Future<void> letGo() async {
+    _over = true;
+    final database = _database;
+    _database = null;
+    try {
+      await database?.close();
+    } finally {
+      LocalDatabaseEncryption.instance.finishBackgroundRun();
+    }
   }
 }
 
-Future<bool> _pollInBackground({
+Future<bool> _pollInBackground(
+  _BackgroundRun run, {
   required AppDatabase? database,
   required WarningRegionStore regionStore,
   required NotificationService? notifications,
   required WarningPollService? pollService,
   required Future<bool> Function()? initializeLocalData,
 }) async {
+  final clock = Stopwatch()..start();
   // The isolate starts bare; plugins are unusable until this runs.
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -118,9 +195,20 @@ Future<bool> _pollInBackground({
   // closed there is nothing to share with, and when it is open SQLite's
   // own locking keeps the two consistent. The open app does not see these
   // writes by itself; `refreshWarningWatchers` is how it comes to (#332).
-  final db = database ?? AppDatabase();
-  final service = pollService ?? WarningPollService(database: db);
-  final notifier = notifications ?? NotificationService.instance;
+  if (run.isOver) return true;
+  final db = database ?? run.open();
+  final service =
+      pollService ??
+      backgroundWarningPollService(
+        db,
+        limited: !kIsWeb && Platform.isIOS,
+        spent: clock.elapsed,
+      );
+  Future<void> announce() => announcePendingWarnings(
+    service: service,
+    filter: filter,
+    notifications: notifications ?? NotificationService.instance,
+  );
 
   try {
     await service.poll(
@@ -134,37 +222,21 @@ Future<bool> _pollInBackground({
             region.value,
       ],
       regions: filter,
+      onStored: announce,
     );
-
-    final pending = await service.pendingNotifications(
-      isRelevant: (warning) =>
-          isWarningRelevant(warning: warning, filter: filter),
-    );
-    // Without the system's permission `show` does nothing and says
-    // nothing, and the warning would be booked as told (#333). Left
-    // unmarked, it is announced by the first run after permission comes
-    // back, as long as it is still in force.
-    if (pending.isNotEmpty && await notifier.systemAllowsNotifications()) {
-      final language = (await appLocaleWithoutContext()).languageCode;
-      // One per message: a MeteoAlarm message is a row per area (#395).
-      // Claimed before shown, because the open app may be polling at the
-      // same moment (#463).
-      await service.announce(
-        pending,
-        filter: filter,
-        show: (warning) =>
-            notifier.showLocalWarning(warning, language: language),
-      );
+    try {
+      await announce();
+    } finally {
+      // The widget is right about what is stored, whatever became of the
+      // notifications.
+      await publishHomeWidgetSituation(database: db, filter: filter);
     }
-    await publishHomeWidgetSituation(database: db, filter: filter);
     return true;
   } catch (_) {
     // A failed poll is not worth a retry storm: the next scheduled run is
     // at most fifteen minutes away, and the feeds are frequently briefly
     // unreachable.
     return true;
-  } finally {
-    if (database == null) await db.close();
   }
 }
 
