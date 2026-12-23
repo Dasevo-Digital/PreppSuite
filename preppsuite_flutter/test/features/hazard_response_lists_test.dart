@@ -91,6 +91,8 @@ void main() {
         message('Abkochgebot Ortsteil Nord'),
         message('Trinkwasserverunreinigung', 'Bitte Wasser abkochen.'),
         message('Trinkwasser nach Hochwasser verunreinigt', 'Wasser abkochen!'),
+        message('Rohrbruch: Abkochgebot', 'Bitte Wasser abkochen.'),
+        message('Rohrbruch', 'Bitte Leitungswasser abkochen.'),
       ]) {
         expect(
           responseListForWarning(notice),
@@ -104,6 +106,7 @@ void main() {
       for (final notice in [
         message('Vogelsbergkreis meldet: Warnung Trinkwasserunfall'),
         message('Rohrbruch in der Hauptstraße'),
+        message('Rohrbruch: Abkochgebot', 'Leitungswasser nicht verwenden.'),
         message('Trinkwasser verunreinigt', 'Leitungswasser nicht verwenden.'),
         message('Abkochgebot', 'Chemikalie im Netz: Wasser nicht verwenden.'),
       ]) {

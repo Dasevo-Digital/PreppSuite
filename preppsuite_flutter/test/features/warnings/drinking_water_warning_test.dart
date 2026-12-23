@@ -146,7 +146,6 @@ void main() {
         ),
         message('Ausfall der Wasserversorgung im Ortsteil Nord'),
         message('Rohrbruch', 'In der Hauptstraße gibt es kein Wasser.'),
-        message('Rohrbruch: Wasser abkochen'),
         message('Explosion eines Boilers', 'Water damage in the cellar.'),
         message('Orkanböen'),
       ]) {
@@ -173,13 +172,81 @@ void main() {
         'Do not use the tap water. Boiling the water does not help.',
         'Do not drink the tap water. Boil water advisory withdrawn.',
       ]) {
-        for (final title in ['Trinkwasser verunreinigt', 'Abkochgebot']) {
+        for (final title in [
+          'Trinkwasser verunreinigt',
+          'Abkochgebot',
+          'Rohrbruch: Abkochgebot',
+        ]) {
           expect(
             isBoilWaterNotice(message(title, sentence)),
             isFalse,
             reason: '$title: $sentence',
           );
         }
+      }
+    });
+
+    test('is one after a pipe burst too, where boiling is asked for', () {
+      // A common reason for a notice: dirt gets in where the pipe is open.
+      for (final notice in [
+        message('Rohrbruch: Wasser abkochen'),
+        message('Rohrbruch in Musterdorf - Abkochgebot für das Trinkwasser'),
+        message(
+          'Abkochgebot nach Rohrbruch',
+          'Wegen einer möglichen Verkeimung gilt ein Abkochgebot.',
+        ),
+        message(
+          'Rohrbruch und Abkochgebot',
+          'Eine Verunreinigung ist möglich.',
+          'Kochen Sie das Leitungswasser ab, bis das Gebot aufgehoben wird.',
+        ),
+        message('Rohrbruch', null, 'Trinken Sie Leitungswasser nur abgekocht.'),
+        message(
+          'Rohrbruch: Abkochgebot',
+          'Trinken Sie das Wasser nicht mehr unabgekocht.',
+        ),
+        message('Water main break: boil water notice', 'Boil your water.'),
+      ]) {
+        expect(
+          isBoilWaterNotice(notice),
+          isTrue,
+          reason: '${notice.headline}: ${notice.description}',
+        );
+      }
+    });
+
+    test('but not after a pipe burst that does not ask for it', () {
+      for (final notice in [
+        message('Rohrbruch in der Hauptstraße'),
+        message('Rohrbruch', 'Das Wasser kann trüb sein. Ablaufen lassen.'),
+        message('Rohrbruch: kein Abkochgebot'),
+        message('Rohrbruch', 'Ein Abkochen des Wassers ist nicht nötig.'),
+        message('Rohrbruch', 'Ein Abkochen des Wassers ist unnötig.'),
+        // Talked about, not ordered.
+        message('Rohrbruch: Abkochgebot möglich'),
+        message('Rohrbruch: Mögliches Abkochgebot'),
+        message('Rohrbruch', 'Ein Abkochgebot wird derzeit geprüft.'),
+        message('Rohrbruch', 'Das Gesundheitsamt prüft ein Abkochgebot.'),
+        message('Rohrbruch', 'Offen ist, ob Wasser abgekocht werden muss.'),
+        message('Water main break', 'A boil water notice is possible.'),
+        // Over, also where only the message says so.
+        message('Entwarnung: Rohrbruch und Abkochgebot'),
+        message('Rohrbruch: Abkochgebot aufgehoben'),
+        message(
+          'Rohrbruch und Abkochgebot - Aktualisierung',
+          'Der Schaden ist behoben. Das Abkochgebot ist aufgehoben.',
+        ),
+        message(
+          'Rohrbruch und Abkochgebot - Aktualisierung',
+          'Das Wasser muss nicht mehr abgekocht werden.',
+        ),
+        warning(headline: 'Rohrbruch: Abkochgebot', messageType: 'Cancel'),
+      ]) {
+        expect(
+          isBoilWaterNotice(notice),
+          isFalse,
+          reason: '${notice.headline}: ${notice.description}',
+        );
       }
     });
 

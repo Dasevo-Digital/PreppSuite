@@ -3763,9 +3763,10 @@ Wort mit „Sturm" anfängt: was hereinkommt, ist Wasser.
 **Zum Abkochgebot führt nur ein Satz, der das Abkochen verlangt** (#485).
 Die Liste sagt, wofür abgekochtes Wasser gut ist, und wäre unter einer
 Warnung vor Chemie gefährlich. `isBoilWaterNotice` liest deshalb Titel,
-Beschreibung und Anweisung und irrt zum Nein: Entwarnung, Rohrbruch im
-Titel, „nicht verwenden“, Chemie oder „Abkochen hilft nicht“ schließen sie
-aus. Wer die Muster erweitert, ergänzt zuerst einen Satz in
+Beschreibung und Anweisung und irrt zum Nein: Entwarnung, „nicht
+verwenden“, Chemie oder „Abkochen hilft nicht“ schließen sie aus. Steht ein
+Rohrbruch im Titel, muss das Abkochen angeordnet sein; geprüft, möglich
+oder aufgehoben reicht nicht. Wer die Muster erweitert, ergänzt zuerst einen Satz in
 `drinking_water_warning_test`. Eine Kochzeit nennt die App in der Liste
 nicht, die steht in der Warnung.
 

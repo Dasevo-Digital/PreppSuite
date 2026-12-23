@@ -65,15 +65,18 @@ List<Warning> drinkingWaterWarnings(Iterable<Warning> warnings) => [
 /// message that asks for boiling.
 ///
 /// So:
-/// - Never for an all-clear, a title that lifts the order, or a pipe burst.
+/// - Never for an all-clear or a title that lifts the order.
 /// - Never when any sentence says not to use the water, names chemicals,
 ///   or says that boiling does not help.
 /// - Otherwise a title that says "Abkochgebot", or one sentence that asks
 ///   for boiling without a "nicht" or "kein" in it.
+/// - Under a title that names a pipe burst only where the boiling is
+///   ordered, not where it is considered or already over. A burst is a
+///   common reason for a notice, and as often one for no water at all.
 bool isBoilWaterNotice(Warning warning) {
   if (warning.isAllClear) return false;
   final title = foldForSearch('${warning.eventType}. ${warning.headline}');
-  if (_ended.hasMatch(title) || _pipeBurst.hasMatch(title)) return false;
+  if (_ended.hasMatch(title)) return false;
 
   final sentences = foldForSearch(
     [
@@ -84,6 +87,9 @@ bool isBoilWaterNotice(Warning warning) {
   ).split(RegExp('[.!?;]'));
   if (!sentences.any(_water.hasMatch)) return false;
   if (sentences.any(_boilingIsNoAnswer)) return false;
+  if (_pipeBurst.hasMatch(title)) {
+    return sentences.any(_ordersBoiling) && !sentences.any(_liftsBoiling);
+  }
   return sentences.any(_asksForBoiling);
 }
 
@@ -116,6 +122,29 @@ bool _asksForBoiling(String sentence) =>
     _boil.hasMatch(sentence) &&
     !_ended.hasMatch(sentence) &&
     (!_negation.hasMatch(sentence) || _doubleNegative.hasMatch(sentence));
+
+/// A notice that is talked about and not given, in the few words around
+/// it: "Abkochgebot möglich", "prüft ein Abkochgebot". Only there, because
+/// "wegen einer möglichen Verkeimung gilt ein Abkochgebot" is one.
+final _undecided = RegExp(
+  r'\b(?:ob|whether|unnotig|uberflussig|unnecessary)\b'
+  r'|\b(?:abkoch(?:gebot|anordnung|anweisung)\w*'
+  r'|boil(?:ing)? water (?:notice|advisory|order)) (?:\w+ ){0,3}'
+  r'(?:moglich|denkbar|gepruft|konnte|possible|considered|might)\b'
+  r'|\b(?:moglich\w*|possible) (?:abkoch|boil)'
+  r'|\b(?:pruft|prufen|considering) (?:\w+ ){0,2}(?:abkoch|boil)',
+);
+
+bool _ordersBoiling(String sentence) =>
+    _asksForBoiling(sentence) && !_undecided.hasMatch(sentence);
+
+/// "Das Abkochgebot ist aufgehoben", but not "bis es aufgehoben wird" and
+/// not "nicht mehr unabgekocht trinken".
+bool _liftsBoiling(String sentence) =>
+    _boil.hasMatch(sentence) &&
+    _ended.hasMatch(sentence) &&
+    !_doubleNegative.hasMatch(sentence) &&
+    !RegExp(r'\b(?:bis|until)\b').hasMatch(sentence);
 
 /// Water that boiling does not make usable, in the wording of the
 /// recommendation of the Umweltbundesamt ("Nicht zum Trinken und Kochen

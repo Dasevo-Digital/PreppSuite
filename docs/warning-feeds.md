@@ -332,8 +332,10 @@ allein entscheidet nicht: Am 23.12.2026 standen zwei Trinkwassermeldungen im
 Live-Feed, beide ohne „abkoch“ im Titel und beide ohne Abkochgebot;
 „Trinkwasserverunreinigung“ heißt die eine Meldung wie die andere. Gesucht
 wird ein Satz, der das Abkochen verlangt. Ein „nicht verwenden“, eine
-Chemikalie oder „Abkochen hilft nicht“ irgendwo in der Meldung, ein
-Rohrbruch im Titel und jede Entwarnung schließen die Liste aus.
+Chemikalie oder „Abkochen hilft nicht“ irgendwo in der Meldung und jede
+Entwarnung schließen die Liste aus. Ein Rohrbruch im Titel ist oft der Grund
+für ein Abkochgebot und ebenso oft nur einer für kein Wasser: Dann erscheint
+die Liste nur, wenn die Meldung das Abkochen ausdrücklich verlangt.
 
 Wie weit der eigene Vorrat reicht, steht auch in den Einzelheiten der
 Warnung, aus derselben Rechnung wie auf der Karte und im Krisen-Hub
