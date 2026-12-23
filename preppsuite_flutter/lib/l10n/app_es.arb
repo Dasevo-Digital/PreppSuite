@@ -830,6 +830,7 @@
   "walletCardsBirthDate": "Fecha de nacimiento",
   "walletCardsChild": "Niño",
   "walletCardsAdult": "Adulto",
+  "walletCardsEmpty": "Estas tarjetas se crean a partir de las tarjetas de emergencia. Añade primero una persona allí.",
   "walletCardsNoNumber": "Aquí falta un número de teléfono. Anota en la tarjeta de emergencia a quién llamar.",
   "walletCardsHealth": "Imprimir también datos de salud",
   "walletCardsHealthNote": "Lo que hay en la tarjeta de emergencia, como alergias y medicación. Quien encuentre la tarjeta puede leerlo.",

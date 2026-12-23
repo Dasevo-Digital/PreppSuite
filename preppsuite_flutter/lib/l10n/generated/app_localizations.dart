@@ -4564,6 +4564,12 @@ abstract class AppLocalizations {
   /// **'Adult'**
   String get walletCardsAdult;
 
+  /// No description provided for @walletCardsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'These cards are made from the emergency cards. Add a person there first.'**
+  String get walletCardsEmpty;
+
   /// No description provided for @walletCardsNoNumber.
   ///
   /// In en, this message translates to:

@@ -1529,6 +1529,7 @@
   "walletCardsBirthDate": "Date of birth",
   "walletCardsChild": "Child",
   "walletCardsAdult": "Adult",
+  "walletCardsEmpty": "These cards are made from the emergency cards. Add a person there first.",
   "walletCardsNoNumber": "There is no phone number here. Enter on the emergency card who to ring.",
   "walletCardsHealth": "Print health data too",
   "walletCardsHealthNote": "What is on the emergency card, such as allergies and medication. Whoever finds the card can read it.",

@@ -910,6 +910,7 @@
   "walletCardsBirthDate": "Geburtsdatum",
   "walletCardsChild": "Kind",
   "walletCardsAdult": "Erwachsen",
+  "walletCardsEmpty": "Diese Karten entstehen aus den Notfallkarten. Lege dort zuerst eine Person an.",
   "walletCardsNoNumber": "Hier fehlt eine Rufnummer. Trage auf der Notfallkarte ein, wen man anruft.",
   "walletCardsHealth": "Gesundheitsangaben mitdrucken",
   "walletCardsHealthNote": "Was auf der Notfallkarte steht, etwa Allergien und Medikamente. Wer die Karte findet, kann es lesen.",

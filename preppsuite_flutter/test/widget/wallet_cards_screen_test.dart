@@ -8,6 +8,7 @@ import 'package:preppsuite_flutter/core/calendar_day.dart';
 import 'package:preppsuite_flutter/features/household/application/household_member_controller.dart';
 import 'package:preppsuite_flutter/features/household/application/household_plan_controller.dart';
 import 'package:preppsuite_flutter/features/household/application/review_providers.dart';
+import 'package:preppsuite_flutter/features/household/presentation/emergency_card_form_screen.dart';
 import 'package:preppsuite_flutter/features/household/presentation/emergency_cards_screen.dart';
 import 'package:preppsuite_flutter/features/household/presentation/wallet_cards_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
@@ -153,6 +154,16 @@ void main() {
     await tester.tap(find.text(l10n.walletCardsTitle));
     await tester.pumpAndSettle();
     expect(find.byType(WalletCardsScreen), findsOneWidget);
+  });
+
+  testWidgets('without a person it says where to begin, and leads there', (
+    tester,
+  ) async {
+    final l10n = await show(tester, const []);
+    expect(find.text(l10n.walletCardsEmpty), findsOneWidget);
+    await tester.tap(find.text(l10n.emergencyCardAdd));
+    await tester.pumpAndSettle();
+    expect(find.byType(EmergencyCardFormScreen), findsOneWidget);
   });
 
   testWidgets('what was typed is gone with the screen', (tester) async {

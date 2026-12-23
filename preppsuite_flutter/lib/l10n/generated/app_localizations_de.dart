@@ -2751,6 +2751,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get walletCardsAdult => 'Erwachsen';
 
   @override
+  String get walletCardsEmpty =>
+      'Diese Karten entstehen aus den Notfallkarten. Lege dort zuerst eine Person an.';
+
+  @override
   String get walletCardsNoNumber =>
       'Hier fehlt eine Rufnummer. Trage auf der Notfallkarte ein, wen man anruft.';
 

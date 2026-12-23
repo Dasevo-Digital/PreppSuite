@@ -2750,6 +2750,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get walletCardsAdult => 'Adulto';
 
   @override
+  String get walletCardsEmpty =>
+      'Estas tarjetas se crean a partir de las tarjetas de emergencia. Añade primero una persona allí.';
+
+  @override
   String get walletCardsNoNumber =>
       'Aquí falta un número de teléfono. Anota en la tarjeta de emergencia a quién llamar.';
 

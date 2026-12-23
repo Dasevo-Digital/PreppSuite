@@ -201,9 +201,30 @@ class _WalletCardsScreenState extends ConsumerState<WalletCardsScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            l10n.emergencyCardsEmpty,
-            style: theme.textTheme.bodyLarge,
+          // Also opened from the search, where nobody has been told yet
+          // what these cards are made from.
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.walletCardsEmpty,
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EmergencyCardFormScreen(
+                      householdId: widget.householdId,
+                      sortOrder: 0,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.person_add_outlined),
+                label: Text(l10n.emergencyCardAdd),
+              ),
+            ],
           ),
         ),
       );
