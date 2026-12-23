@@ -83,6 +83,19 @@ void main() {
     );
   });
 
+  // Seen on an iPhone 17: the panel took 55 % of the screen with the
+  // keyboard over the lower half, and its end and the button were cut off.
+  testWidgets('fits above the keyboard while a place is typed', (tester) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 62);
+    addTearDown(tester.view.reset);
+    await show(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the download button is there and enabled for a small area', (
     tester,
   ) async {

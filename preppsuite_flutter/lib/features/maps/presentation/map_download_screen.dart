@@ -366,70 +366,80 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.mapDownloadTitle)),
-      body: Column(
-        children: [
-          Expanded(
-            child: SwipeZoom(
-              // A Magic Mouse has no wheel; see swipe_zoom.dart.
-              controller: _controller,
-              child: FlutterMap(
-                mapController: _controller,
-                options: MapOptions(
-                  initialCenter: const LatLng(51.16, 10.45),
-                  initialZoom: 6,
-                  onMapReady: _updateArea,
-                  onPositionChanged: (_, hasGesture) {
-                    // Moving the map by hand means the area is whatever is
-                    // on screen again; moving it to fit a searched place
-                    // does not, which is what `hasGesture` separates.
-                    if (hasGesture) _place = null;
-                    _updateArea();
-                  },
+      body: LayoutBuilder(
+        builder: (context, room) => Column(
+          children: [
+            Expanded(
+              child: SwipeZoom(
+                // A Magic Mouse has no wheel; see swipe_zoom.dart.
+                controller: _controller,
+                child: FlutterMap(
+                  mapController: _controller,
+                  options: MapOptions(
+                    initialCenter: const LatLng(51.16, 10.45),
+                    initialZoom: 6,
+                    onMapReady: _updateArea,
+                    onPositionChanged: (_, hasGesture) {
+                      // Moving the map by hand means the area is whatever is
+                      // on screen again; moving it to fit a searched place
+                      // does not, which is what `hasGesture` separates.
+                      if (hasGesture) _place = null;
+                      _updateArea();
+                    },
+                  ),
+                  children: [
+                    const BaseMapLayer(),
+                    MapZoomButtons(controller: _controller),
+                    BaseMapAttribution(l10n: l10n),
+                  ],
                 ),
-                children: [
-                  const BaseMapLayer(),
-                  MapZoomButtons(controller: _controller),
-                  BaseMapAttribution(l10n: l10n),
-                ],
               ),
             ),
-          ),
-          Material(
-            elevation: 8,
-            child: SafeArea(
-              top: false,
-              // The panel is tall — search, scope, source, the plan ring
-              // by ring — and on a phone it would take the whole screen
-              // and leave the map a strip. Capped and scrollable instead,
-              // so the map always keeps most of the height.
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.55,
-                ),
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (download.running)
-                          _Running(l10n: l10n, state: download)
-                        else if (download.isIdle) ...[
-                          const _Unfinished(),
-                          ..._chooser(l10n, theme),
-                        ] else if (download.finishedPath != null)
-                          _Finished(l10n: l10n, state: download)
-                        else if (download.error != null)
-                          _Failed(l10n: l10n, error: download.error!),
-                      ],
+            Material(
+              elevation: 8,
+              child: SafeArea(
+                top: false,
+                // The panel is tall — search, scope, source, the plan ring
+                // by ring — and on a phone it would take the whole screen
+                // and leave the map a strip. Capped and scrollable instead,
+                // so the map always keeps most of the height. With the
+                // keyboard up less than that is left, and the panel takes
+                // what there is.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: math.min(
+                      MediaQuery.sizeOf(context).height * 0.55,
+                      math.max(
+                        0,
+                        room.maxHeight - MediaQuery.paddingOf(context).bottom,
+                      ),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (download.running)
+                            _Running(l10n: l10n, state: download)
+                          else if (download.isIdle) ...[
+                            const _Unfinished(),
+                            ..._chooser(l10n, theme),
+                          ] else if (download.finishedPath != null)
+                            _Finished(l10n: l10n, state: download)
+                          else if (download.error != null)
+                            _Failed(l10n: l10n, error: download.error!),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

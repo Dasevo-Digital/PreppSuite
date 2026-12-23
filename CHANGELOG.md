@@ -94,6 +94,8 @@ stehen bei den Releases auf GitHub.
   die 50 MB von OpenFreeMap trotzdem, bleiben die fertigen Zoomstufen als
   Karte; außerhalb des geladenen Gebiets steht eine gröbere Karte statt
   einer grauen Fläche (#503).
+- Beim Eintippen eines Orts im Kartendownload bleibt das Feld darunter bis zum
+  Knopf erreichbar, statt hinter der Tastatur abgeschnitten zu sein (#510).
 
 ### Erste Hilfe
 
