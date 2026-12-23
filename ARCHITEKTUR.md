@@ -714,7 +714,14 @@ overview's two lamps from the same `supplyStatus`/`situationStatus` and
 the same relevance rule, already translated, with the time of the last
 complete poll as its "as of" (#394), and a situation state `stale` while
 that is out of date, which both native widgets draw grey. A widget that
-worked anything out on its own could disagree with the app.
+worked anything out on its own could disagree with the app. The one thing
+it does itself is look at the clock (#492): `stale` used to be written by a
+poll alone, and without a network, with notifications off or when iOS
+starts none there is no poll, so "no official warning" stood for days. The
+snapshot now carries `staleFrom` and the finished `staleText`; the iOS
+timeline has a second entry for that moment, and Android redraws once an
+hour (`updatePeriodMillis`) and compares. Only for "no warning": a warning
+in force is named however old it is.
 On iOS the data travels through the App Group `group.de.dasevo.preppsuite`,
 named in both entitlements files and registered on the signing account
 once, in Xcode. Xcode writes the team ID into `project.pbxproj` when the

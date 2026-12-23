@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No updatePeriodMillis: the widget changes when the app publishes, and
-     waking the device on a timer would only redraw the same data. -->
+<!-- The widget changes when the app publishes. Once an hour it is drawn
+     again all the same, to compare the clock with the moment its state goes
+     out of date: without a network no poll runs that could say so (#492). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/preppsuite_widget"
@@ -9,5 +10,5 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="3600000"
     android:widgetCategory="home_screen" />

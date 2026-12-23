@@ -54,6 +54,9 @@ stehen bei den Releases auf GitHub.
 - An Tagen mit vielen Warnungen kommen die für den eigenen Kreis und extreme
   zuerst an, und ein Hintergrundabruf auf dem iPhone, dem die Zeit ausgeht,
   hat sie schon gemeldet (#491).
+- Das Startbildschirm-Widget zeigt „Stand veraltet“ jetzt von selbst, wenn
+  seit über einer Stunde kein Abruf mehr gelungen ist, auch ohne Netz und
+  mit abgeschalteten Mitteilungen (#492).
 
 ## 3.1.0 – 2026-12-15
 

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -130,6 +132,86 @@ void main() {
     });
   });
 
+  // No poll runs without a network, with notifications off or when iOS
+  // does not start one, and then nobody writes "out of date" (#492).
+  group('goes out of date by itself (#492)', () {
+    final polled = DateTime.utc(2026, 12, 20, 10);
+
+    Map<String, String> at(DateTime now, {List<Warning> relevant = const []}) =>
+        homeWidgetSnapshotAt(
+          supply: const SupplyStatus(light: SupplyLight.unknown),
+          relevant: relevant,
+          status: WarningPollStatus(sourceComplete: {'bbk': polled}),
+          countryCode: 'DE',
+          l10n: l10n,
+          now: now,
+        ).toData();
+
+    setUp(() => initializeDateFormatting('de'));
+
+    test('"no warning" carries when it ends, and what to say then', () {
+      final data = at(polled.add(const Duration(minutes: 5)));
+
+      expect(data['situationText'], 'Lage: Keine amtliche Warnung');
+      expect(data['staleText'], 'Lage: Stand veraltet');
+      final from = DateTime.fromMillisecondsSinceEpoch(
+        int.parse(data['staleFrom']!) * 1000,
+        isUtc: true,
+      );
+      expect(from, polled.add(warningStaleAfter));
+
+      // From just after that moment on the app itself says the same.
+      final later = at(from.add(const Duration(seconds: 1)));
+      expect(later['situationText'], data['staleText']);
+      expect(later['situationState'], 'stale');
+    });
+
+    test('a warning in force stays named, and what is out of date already '
+        'has nothing to turn into', () {
+      final warning = Warning(
+        source: 'bbk',
+        externalId: 'one',
+        countryCode: 'DE',
+        severity: 'severe',
+        eventType: 'Hochwasser',
+        headline: 'Hochwasser',
+        effective: polled,
+        sent: polled,
+        updatedAt: polled,
+        notified: true,
+      );
+      final active = at(polled, relevant: [warning]);
+      expect(active['situationState'], 'severe');
+      expect(active['staleFrom'], isEmpty);
+      expect(active['staleText'], isEmpty);
+      expect(at(polled.add(const Duration(days: 1)))['staleFrom'], isEmpty);
+    });
+
+    test('the native widgets read every field, and look at the clock', () {
+      final swift = File(
+        'ios/PreppSuiteWidget/PreppSuiteWidget.swift',
+      ).readAsStringSync();
+      final kotlin = File(
+        'android/app/src/main/kotlin/de/dasevo/preppsuite/'
+        'PreppSuiteWidgetProvider.kt',
+      ).readAsStringSync();
+      for (final key in snapshot().toData().keys) {
+        expect(swift, contains('"$key"'), reason: 'Swift');
+        expect(kotlin, contains('"$key"'), reason: 'Kotlin');
+      }
+
+      // Android redraws only when asked to, and not more often than every
+      // thirty minutes.
+      final info = File(
+        'android/app/src/main/res/xml/preppsuite_widget_info.xml',
+      ).readAsStringSync();
+      final period = RegExp(
+        r'android:updatePeriodMillis="(\d+)"',
+      ).firstMatch(info)!.group(1)!;
+      expect(Duration(milliseconds: int.parse(period)), warningStaleAfter);
+    });
+  });
+
   group('the publisher', () {
     final calls = <MethodCall>[];
 
@@ -219,6 +301,9 @@ void main() {
       expect(saved['situationState'], 'extreme');
       expect(saved['updatedText'], contains('9.11.'));
       expect(saved['updatedText'], contains('14:05'));
+      // Written as well, or the ones of the last calm hour would stay.
+      expect(saved['staleFrom'], isEmpty);
+      expect(saved['staleText'], isEmpty);
       expect(
         saved.containsKey('supplyText'),
         isFalse,
@@ -276,7 +361,10 @@ void main() {
           if (call.method == 'saveWidgetData')
             (call.arguments as Map)['id'] as String,
       ];
-      expect(cleared, containsAll(['supplyText', 'situationText']));
+      expect(
+        cleared,
+        containsAll(['supplyText', 'situationText', 'staleText']),
+      );
       expect(
         calls
             .where((call) => call.method == 'saveWidgetData')

@@ -14,7 +14,10 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * Draws what the app last published through home_widget -- texts that are
  * already translated, and two states that only pick a colour. Nothing is
  * worked out here: the lamps are computed by the same Dart code as the
- * overview, so the home screen cannot disagree with the app.
+ * overview, so the home screen cannot disagree with the app. The one
+ * exception is the clock: "no warning" comes with the moment it goes out
+ * of date and the text for it, because without a network no poll runs to
+ * say so (#492). The system calls [onUpdate] every hour for that.
  *
  * Before the app has run once there is nothing published, and the widget
  * says so instead of showing a lamp it has no data for.
@@ -39,14 +42,19 @@ class PreppSuiteWidgetProvider : HomeWidgetProvider() {
         views.setTextColor(R.id.widget_situation_dot, Color.TRANSPARENT)
       } else {
         views.setTextViewText(R.id.widget_supply_text, supplyText)
+        // Seconds since 1970; empty where nothing goes out of date.
+        val staleFrom = widgetData.getString("staleFrom", null)?.toLongOrNull()
+        val isStale = staleFrom != null && System.currentTimeMillis() / 1000 >= staleFrom
         views.setTextViewText(
-            R.id.widget_situation_text, widgetData.getString("situationText", ""))
+            R.id.widget_situation_text,
+            widgetData.getString(if (isStale) "staleText" else "situationText", ""))
         views.setTextViewText(R.id.widget_updated, widgetData.getString("updatedText", ""))
         views.setTextColor(
             R.id.widget_supply_dot, supplyColour(widgetData.getString("supplyState", null)))
         views.setTextColor(
             R.id.widget_situation_dot,
-            situationColour(widgetData.getString("situationState", null)))
+            if (isStale) GREY
+            else situationColour(widgetData.getString("situationState", null)))
       }
 
       // A tap opens the app, on whatever screen it last showed.

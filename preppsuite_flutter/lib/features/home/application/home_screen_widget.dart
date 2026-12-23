@@ -14,6 +14,12 @@
 /// situation lamp says so instead of "no official warning", as the lamp
 /// in the app has since #138.
 ///
+/// "No official warning" also says from when on it is out of date, and
+/// what the widget shows then (#492): only a poll could write that, and
+/// without a network, with notifications off or when iOS starts none there
+/// is no poll. Comparing the clock with that moment is the one thing the
+/// native widgets do themselves.
+///
 /// The texts are built here, already translated, and the platform side
 /// only draws them. That keeps the wording in the ARB files with every
 /// other string and spares the native widget a translation of its own.
@@ -45,6 +51,8 @@ class HomeWidgetSnapshot {
     required this.situationState,
     required this.situationText,
     required this.updatedText,
+    this.staleFrom = '',
+    this.staleText = '',
   });
 
   /// `covered`, `short` or `unknown` -- the supply lamp's colour.
@@ -61,31 +69,33 @@ class HomeWidgetSnapshot {
   /// passes for live. Empty before the first one.
   final String updatedText;
 
+  /// From when on the widget draws [staleText] instead of [situationText]
+  /// by itself, in seconds since 1970. Both empty where the situation does
+  /// not go out of date: a warning in force is named however old it is.
+  final String staleFrom;
+  final String staleText;
+
   Map<String, String> toData() => {
     'supplyState': supplyState,
     'supplyText': supplyText,
+    ...situationData(),
+  };
+
+  /// The part the background worker knows about.
+  Map<String, String> situationData() => {
     'situationState': situationState,
     'situationText': situationText,
     'updatedText': updatedText,
+    'staleFrom': staleFrom,
+    'staleText': staleText,
   };
 
   @override
   bool operator ==(Object other) =>
-      other is HomeWidgetSnapshot &&
-      other.supplyState == supplyState &&
-      other.supplyText == supplyText &&
-      other.situationState == situationState &&
-      other.situationText == situationText &&
-      other.updatedText == updatedText;
+      other is HomeWidgetSnapshot && mapEquals(other.toData(), toData());
 
   @override
-  int get hashCode => Object.hash(
-    supplyState,
-    supplyText,
-    situationState,
-    situationText,
-    updatedText,
-  );
+  int get hashCode => Object.hashAll(toData().values);
 }
 
 /// Builds the snapshot from the two lamps, in [l10n]'s language.
@@ -93,12 +103,14 @@ class HomeWidgetSnapshot {
 /// [freshness] is that of the household's feed, and [warningsAsOf] the
 /// formatted time of its last complete poll, null when there has been
 /// none -- so tests need no clock and the widget no formatting.
+/// [currentUntil] is when a current [freshness] ends.
 HomeWidgetSnapshot buildHomeWidgetSnapshot({
   required SupplyStatus supply,
   required SituationStatus situation,
   required AppLocalizations l10n,
   required WarningFreshness freshness,
   required String? warningsAsOf,
+  DateTime? currentUntil,
 }) {
   final days = supply.daysCovered;
   final supplyText = switch (supply.light) {
@@ -117,6 +129,9 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
           WarningFreshness.stale => l10n.statusSituationStale,
           WarningFreshness.never => l10n.homeWidgetSituationNever,
         };
+  final staleFrom = highest == null && freshness == WarningFreshness.current
+      ? currentUntil
+      : null;
   return HomeWidgetSnapshot(
     supplyState: supply.light.name,
     supplyText: '${l10n.statusSupplyTitle}: $supplyText',
@@ -131,6 +146,12 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
     updatedText: warningsAsOf == null
         ? ''
         : l10n.homeWidgetUpdated(warningsAsOf),
+    staleFrom: staleFrom == null
+        ? ''
+        : '${staleFrom.millisecondsSinceEpoch ~/ 1000}',
+    staleText: staleFrom == null
+        ? ''
+        : '${l10n.statusSituationTitle}: ${l10n.statusSituationStale}',
   );
 }
 
@@ -158,6 +179,7 @@ HomeWidgetSnapshot homeWidgetSnapshotAt({
     l10n: l10n,
     freshness: fresh.freshness,
     warningsAsOf: at == null ? null : homeWidgetStamp(at, l10n.localeName),
+    currentUntil: at?.add(warningStaleAfter),
   );
 }
 
@@ -253,18 +275,9 @@ class HomeWidgetPublisher {
     if (!_enabled) return;
     try {
       await HomeWidget.setAppGroupId(appGroup);
-      await HomeWidget.saveWidgetData<String>(
-        'situationState',
-        snapshot.situationState,
-      );
-      await HomeWidget.saveWidgetData<String>(
-        'situationText',
-        snapshot.situationText,
-      );
-      await HomeWidget.saveWidgetData<String>(
-        'updatedText',
-        snapshot.updatedText,
-      );
+      for (final MapEntry(:key, :value) in snapshot.situationData().entries) {
+        await HomeWidget.saveWidgetData<String>(key, value);
+      }
       await HomeWidget.updateWidget(
         androidName: androidProvider,
         iOSName: iosWidget,
