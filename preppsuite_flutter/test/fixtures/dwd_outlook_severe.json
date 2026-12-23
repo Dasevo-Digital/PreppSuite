@@ -1,0 +1,184 @@
+{
+ "schemaVersion": "1.0",
+ "productId": "VHDL01",
+ "productName": "Warnentwicklung und Wettervorhersage",
+ "region": "DWBS",
+ "web": "https://www.dwd.de",
+ "issuer": "Deutscher Wetterdienst",
+ "language": "de",
+ "category": "Met",
+ "office": "DWD München",
+ "issued": "2026-12-23T11:41:34Z",
+ "validFrom": "2026-12-23T11:00:00Z",
+ "validTo": "2026-12-24T11:00:00Z",
+ "sections": [
+  {
+   "id": "HEADER",
+   "title": "Beschreibung der Schlagzeile",
+   "timeRange": {
+    "from": "2026-12-23T11:41:34Z",
+    "to": "2026-12-24T11:41:34Z"
+   },
+   "area": [
+    {
+     "name": "Südbayern",
+     "ags": "09000000",
+     "elements": [
+      {
+       "id": "HEAD",
+       "element": "Schlagzeile",
+       "text": "Ab der Nacht zum Donnerstag und an Heiligabend windig und nass, im Bergland stürmisch. Am Alpenrand ergiebiger Dauerregen, oberhalb 1000 - 1500 m starker Schneefall."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SYNOPTIC",
+   "title": "Beschreibung der synoptischen Wetterlage",
+   "timeRange": {
+    "from": "2026-12-23T11:41:34Z",
+    "to": "2026-12-24T11:41:34Z"
+   },
+   "area": [
+    {
+     "name": "Südbayern",
+     "ags": "09000000",
+     "elements": [
+      {
+       "id": "SYN",
+       "element": "Wetterlage",
+       "text": "In Verbindung mit Tiefdruck über dem Nordmeer fließt von Nordwesten feuchtmilde Meeresluft nach Süddeutschland ein. Bis Weihnachten ziehen in rascher Abfolge Frontensysteme über die Region hinweg, an den Alpen kommt es zu Stau. "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "WARND1",
+   "title": "Warnlage Kurzfrist bis 48 Stunden",
+   "timeRange": {
+    "from": "2026-12-23T11:41:34Z",
+    "to": "2026-12-25T11:41:34Z"
+   },
+   "area": [
+    {
+     "name": "Südbayern",
+     "ags": "09000000",
+     "elements": [
+      {
+       "id": "WX",
+       "element": "Warnungen",
+       "text": "WIND/STURM: Im Laufe der Nacht zum Donnerstag in exponierten Lagen des Berglandes zunehmend stürmische Böen oder Sturmböen bis 85, vereinzelt auch schwere Sturmböen bis 100 km/h um West. Ab der zweiten Nachthälfte von Westen her bis ins Flachland herab starke bis stürmische Böen um 60 km/h, am Donnerstag tagsüber andauernd. In der Nacht zum Freitag verbreitet Windabnahme. Nur in Gipfellagen der Alpen noch bis Freitagnachmittag stürmische Böen bis 70 km/h um Nord.  ERGIEBIGER DAUERREGEN: Ab der Nacht zum Donnerstag bis in die Nacht zum Samstag hinein von den Alpen bis ins Vorland sowie im Bayerwald 40 bis 60 l/qm innerhalb etwa 48 Stunden. Am oberbayerischen Alpenrand 60 bis 100 l/qm (UNWETTER), in Staulagen der Chiemgauer und Berchtesgadener Alpen auch etwas mehr.  SCHNEE/SCHNEEVERWEHUNGEN: In den Alpen und im Bayerwald oberhalb 800 bis 1000 m bis zum Abend 1 bis 5 cm Neuschnee. In der zweiten Nachthälfte zum Donnerstag sowie in der Nacht zum Freitag in den Alpen oberhalb 1000 m nochmals ähnliche Mengen. Im Bayerwald in der Nacht zum Donnerstag oberhalb 800 m 5 bis 10, in höheren Staulagen bis 20 cm. Dort zeitweise auch bis in tiefere Lagen Schneeglätte. In mittleren und höheren Lagen der Alpen ab der Nacht zum Donnerstag bis in die Nacht zum Freitag hinein 20 bis 50, in höheren Staulagen 50 bis 80, in den Berchtesgadener Alpen auch über 100 cm Neuschnee. Zudem im Bergland zeitweise Schneeverwehungen. "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "WARND3",
+   "title": "Warnlage Mittelfrist",
+   "timeRange": {
+    "from": "2026-12-25T11:41:34Z",
+    "to": "2026-12-27T11:41:34Z"
+   },
+   "area": [
+    {
+     "name": "Südbayern",
+     "ags": "09000000",
+     "elements": [
+      {
+       "id": "WX",
+       "element": "Warnungen",
+       "text": "Von den Alpen bis ins Vorland sowie im Bayerwald bis in die Nacht zum Samstag hinein weiterhin DAUERREGEN, teilweise UNWETTER. In der Nacht zum Sonntag anfangs lokal dichterer NEBEL, in den Alpen leichter FROST. Am Sonntag tagsüber in den Alpen und im Bayerwald oberhalb 800 bis 1000 m leichter, im Allgäu eventuell auch mäßiger SCHNEEFALL. In der Nacht zum Montag vor allem in Alpennähe und im Bayerwald leichter FROST und örtlich GLÄTTE. In den Hochlagen des Bayerwaldes dann zunehmend STÜRMISCHE BÖEN. "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FORECASTD0",
+   "title": "Vorhersage heute",
+   "timeRange": {
+    "from": "2026-12-23T11:41:34Z",
+    "to": "2026-12-24T05:59:59Z"
+   },
+   "area": [
+    {
+     "name": "Südbayern",
+     "ags": "09000000",
+     "elements": [
+      {
+       "id": "WW",
+       "element": "Wetter",
+       "text": "Heute viele Wolken und zeitweise leichter Regen. Schneefallgrenze im Bayerwald bei 600-800, in den Alpen bei 800-1000 m. Maximal 2 bis 6 Grad. In 2000 m um -4, in 3000 m bis -10 Grad. Schwacher bis mäßiger, im Tagesverlauf auffrischender Südwestwind. In der Nacht zum Donnerstag anfangs vorübergehend trocken, später von Nordwesten aber erneuter Regen. Dabei in den Alpen bis etwa 1000 m, im Bayerwald auch bis in tiefere Lagen Schnee. Minima 4 bis 0 Grad. Mit dem Niederschlag in Böen zunehmend starker bis stürmischer Südwestwind. "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FORECASTD1",
+   "title": "Vorhersage morgen",
+   "timeRange": {
+    "from": "2026-12-24T06:00:00Z",
+    "to": "2026-12-25T05:59:59Z"
+   },
+   "area": [
+    {
+     "name": "Südbayern",
+     "ags": "09000000",
+     "elements": [
+      {
+       "id": "WW",
+       "element": "Wetter",
+       "text": "Am Donnerstag (Heiligabend) aus dichten Wolken wiederholte Regenfälle. Schneefallgrenze im Bayerwald um 1000 m, in den Alpen teilweise auf 1500 m ansteigend. Milde 5 bis 9 Grad. In 2000 m nahe 0, auf der Zugspitze -6 Grad. In Böen zeitweise starker bis stürmischer Wind um West. Im Bergland exponiert schwere Sturmböen. In der Nacht zum Freitag weiter anhaltende, an den Alpen teils kräftige Niederschläge. Oberhalb etwa 1000 m Schnee, in den Alpen teils ergiebiger Neuschnee. Abkühlung auf 6 bis 2 Grad. Nachlassender Wind. "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FORECASTD2",
+   "title": "Vorhersage übermorgen",
+   "timeRange": {
+    "from": "2026-12-25T06:00:00Z",
+    "to": "2026-12-26T05:59:59Z"
+   },
+   "area": [
+    {
+     "name": "Südbayern",
+     "ags": "09000000",
+     "elements": [
+      {
+       "id": "WW",
+       "element": "Wetter",
+       "text": "Am Freitag (1. Weihnachtsfeiertag) weiterhin regnerisch. Nur im nördlichen Schwaben und Oberbayern später allmählich trockener. In Alpennähe teils ergiebiger Regen. Schneefallgrenze über 1500 m ansteigend. Mit 5 bis 10 Grad erneut mild. In 2000 m um 0, in 3000 m bis -4 Grad. Mäßiger, im Alpenvorland eventuell stark böiger Wind um West. In den Hochlagen der Alpen noch stürmische Böen. In der Nacht zum Samstag sich allmählich an den östlichen Alpenrand und Richtung Inn zurückziehender Regen. Von Südwesten einige Auflockerungen. Frühwerte 7 bis 2 Grad. "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FORECASTD3",
+   "title": "Vorhersage Folgetag 3",
+   "timeRange": {
+    "from": "2026-12-26T06:00:00Z",
+    "to": "2026-12-27T05:59:59Z"
+   },
+   "area": [
+    {
+     "name": "Südbayern",
+     "ags": "09000000",
+     "elements": [
+      {
+       "id": "WW",
+       "element": "Wetter",
+       "text": "Am Samstag (2. Weihnachtsfeiertag) vom östlichen Alpenrand bis nach Niederbayern anfangs noch letzte Tropfen. Nach Norden hin meist stark bewölkt oder trüb, sonst vom westlichen Alpenrand ausgehend öfter Sonne. Erwärmung auf 7 bis 11 Grad. In 2000 m um 6, auf der Zugspitze 0 Grad. Schwachwindig. In der Nacht zum Sonntag meist stark oder hochnebelartig bewölkt, anfangs lokal Nebel. Ausgangs der Nacht von Nordwesten aufziehender Regen. Tiefstwerte +5 bis 0, in den Alpen bei zunächst noch klarem Himmel um -1 Grad. "
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

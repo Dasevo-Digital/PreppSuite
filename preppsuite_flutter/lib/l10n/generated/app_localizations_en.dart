@@ -10587,6 +10587,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'River levels, radiation, air quality, forest fire, heavy rain and motorway closures';
 
   @override
+  String get weatherOutlookTitle => 'Outlook from the weather service';
+
+  @override
+  String weatherOutlookNotAWarning(String area) {
+    return 'Forecast for $area, not a warning. Text: Deutscher Wetterdienst, in German.';
+  }
+
+  @override
+  String weatherOutlookIssued(String when) {
+    return 'Issued: $when';
+  }
+
+  @override
+  String weatherOutlookUntil(String when) {
+    return 'Until $when';
+  }
+
+  @override
+  String weatherOutlookThenUntil(String when) {
+    return 'After that until $when';
+  }
+
+  @override
+  String get weatherOutlookNoText =>
+      'The weather service sent no text for this period. Whether severe weather is expected is open.';
+
+  @override
+  String get weatherOutlookOver => 'This period is over.';
+
+  @override
+  String get weatherOutlookStale =>
+      'Out of date: what has come up since it was issued is not in it.';
+
+  @override
+  String get weatherOutlookOffline =>
+      'Cannot be fetched right now. This is the last outlook stored.';
+
+  @override
+  String get weatherOutlookFailed =>
+      'The outlook could not be fetched. Whether severe weather is expected is open.';
+
+  @override
+  String get weatherOutlookLoading => 'Fetching …';
+
+  @override
+  String get weatherOutlookRefresh => 'Reload the outlook';
+
+  @override
+  String get weatherOutlookPrepare => 'Prepare: action cards';
+
+  @override
+  String get weatherOutlookTranslate => 'Translate';
+
+  @override
+  String get weatherOutlookSource => 'Report at the DWD';
+
+  @override
   String get signalToneSwitch => 'Sound as well';
 
   @override

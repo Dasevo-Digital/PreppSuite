@@ -63,6 +63,10 @@ stehen bei den Releases auf GitHub.
 - Antwortet bei den Autobahnsperrungen eine der beobachteten Autobahnen
   nicht, steht das jetzt da, statt dass „keine Sperrung“ auch für sie gilt
   (#489).
+- Unter den Warnungen steht der Ausblick des Deutschen Wetterdienstes für
+  das eigene Bundesland, im Wortlaut und mit Ausgabezeit: was er in den
+  nächsten vier Tagen erwartet, mit dem Weg zu den Handlungskarten, auch
+  ohne Netz mit Altersangabe (#484).
 
 ### Karte
 

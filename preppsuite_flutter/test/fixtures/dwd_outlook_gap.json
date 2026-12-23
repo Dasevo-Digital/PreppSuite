@@ -1,0 +1,184 @@
+{
+ "schemaVersion": "1.0",
+ "productId": "VHDL01",
+ "productName": "Warnentwicklung und Wettervorhersage",
+ "region": "DWBE",
+ "web": "https://www.dwd.de",
+ "issuer": "Deutscher Wetterdienst",
+ "language": "de",
+ "category": "Met",
+ "office": "DWD Potsdam",
+ "issued": "2026-12-22T23:01:14Z",
+ "validFrom": "2026-12-22T23:00:00Z",
+ "validTo": "2026-12-23T23:00:00Z",
+ "sections": [
+  {
+   "id": "HEADER",
+   "title": "Beschreibung der Schlagzeile",
+   "timeRange": {
+    "from": "2026-12-22T23:01:14Z",
+    "to": "2026-12-23T23:01:14Z"
+   },
+   "area": [
+    {
+     "name": "Berlin",
+     "ags": "11000000",
+     "elements": [
+      {
+       "id": "HEAD",
+       "element": "Schlagzeile",
+       "text": "Nebel, einzelne Windböen"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SYNOPTIC",
+   "title": "Beschreibung der synoptischen Wetterlage",
+   "timeRange": {
+    "from": "2026-12-22T23:01:14Z",
+    "to": "2026-12-23T23:01:14Z"
+   },
+   "area": [
+    {
+     "name": "Berlin",
+     "ags": "11000000",
+     "elements": [
+      {
+       "id": "SYN",
+       "element": "Wetterlage",
+       "text": "Unter Tiefdruckeinfluss ist eine milde und feuchte Luftmasse wetterbestimmend. Am Mittwoch zieht eine schwache Wetterfront über Deutschland hinweg."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "WARND1",
+   "title": "Warnlage Kurzfrist bis 48 Stunden",
+   "timeRange": {
+    "from": "2026-12-22T23:01:14Z",
+    "to": "2026-12-24T23:01:14Z"
+   },
+   "area": [
+    {
+     "name": "Berlin",
+     "ags": "11000000",
+     "elements": [
+      {
+       "id": "WX",
+       "element": "Warnungen",
+       "text": "NEBEL: In der Nacht zum Mittwoch regional Nebel mit Sichtweiten unter 150 m.  WIND: Am Donnerstag einzelne Windböen um 55 km/h (Bft 7) um West. "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "WARND3",
+   "title": "Warnlage Mittelfrist",
+   "timeRange": {
+    "from": "2026-12-24T23:01:14Z",
+    "to": "2026-12-26T23:01:14Z"
+   },
+   "area": [
+    {
+     "name": "Berlin",
+     "ags": "11000000",
+     "elements": [
+      {
+       "id": "WX",
+       "element": "Warnungen",
+       "text": "/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FORECASTD0",
+   "title": "Vorhersage heute",
+   "timeRange": {
+    "from": "2026-12-22T23:01:14Z",
+    "to": "2026-12-23T05:59:59Z"
+   },
+   "area": [
+    {
+     "name": "Berlin",
+     "ags": "11000000",
+     "elements": [
+      {
+       "id": "WW",
+       "element": "Wetter",
+       "text": "Am Mittwoch stark bewölkt bis bedeckt. Im Vormittagsverlauf Auflösung von Dunst und Nebel. Von Westen her leichter Regen. Tageshöchstwerte 4 bis 6 Grad. Schwacher bis mäßiger Wind aus Südwest.  In der Nacht zum Donnerstag dichte Bewölkung mit wiederholtem Regen. Tiefstwerte zwischen 5 und 3 Grad. Zunehmend mäßiger Südwest- bis Westwind. "
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FORECASTD1",
+   "title": "Vorhersage morgen",
+   "timeRange": {
+    "from": "2026-12-23T06:00:00Z",
+    "to": "2026-12-24T05:59:59Z"
+   },
+   "area": [
+    {
+     "name": "Berlin",
+     "ags": "11000000",
+     "elements": [
+      {
+       "id": "WW",
+       "element": "Wetter",
+       "text": "Am Donnerstag (Heiligabend) wechselnd bis stark bewölkt, zeitweise Regen. Höchsttemperatur 7 bis 10 Grad. Mäßiger bis frischer Wind aus Südwest bis West, später aus Nordwest, vereinzelt Windböen. In der Nacht zum Freitag (1. Weihnachtsfeiertag) viele Wolken, gebietsweise leichter Regen. Dabei nachlassender Wind, von Nordwest auf Südwest drehend. Dann gebietsweise Dunst- und Nebelbildung. Temperaturrückgang auf 6 bis 4 Grad."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FORECASTD2",
+   "title": "Vorhersage übermorgen",
+   "timeRange": {
+    "from": "2026-12-24T06:00:00Z",
+    "to": "2026-12-25T05:59:59Z"
+   },
+   "area": [
+    {
+     "name": "Berlin",
+     "ags": "11000000",
+     "elements": [
+      {
+       "id": "WW",
+       "element": "Wetter",
+       "text": "Am Freitag (1. Weihnachtsfeiertag) dicht bewölkt, am Morgen teils neblig-trüb. Zeitweise etwas Regen bei Höchstwerten zwischen 8 und 11 Grad. Schwacher bis mäßiger Wind aus Süd bis Südwest. In der Nacht zum Samstag (2. Weihnachtsfeiertag) bedeckt mit leichtem Sprühregen. Tiefstwerte zwischen 10 und 7 Grad. Schwacher bis mäßiger Südwestwind."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "FORECASTD3",
+   "title": "Vorhersage Folgetag 3",
+   "timeRange": {
+    "from": "2026-12-25T06:00:00Z",
+    "to": "2026-12-26T05:59:59Z"
+   },
+   "area": [
+    {
+     "name": "Berlin",
+     "ags": "11000000",
+     "elements": [
+      {
+       "id": "WW",
+       "element": "Wetter",
+       "text": "Am Samstag (2. Weihnachtsfeiertag) bedeckt, etwas Regen. Maximum 7 bis 10 Grad. Schwacher bis mäßiger Südwestwind.  In der Nacht zum Sonntag kaum Wetteränderung, Tiefstwerte 8 bis 6 Grad. Schwachwindig."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

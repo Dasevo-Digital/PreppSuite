@@ -6,7 +6,7 @@ Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK): warnings.
 
 MeteoAlarm (EUMETNET): severe weather warnings.
 
-Deutscher Wetterdienst (DWD): forest fire danger index. The list of warning areas the app carries (dwd_warncells.csv) is derived from the DWD's list of warn cell ids.
+Deutscher Wetterdienst (DWD): forest fire danger index; written outlook per state, shown unchanged. The list of warning areas the app carries (dwd_warncells.csv) is derived from the DWD's list of warn cell ids.
 
 Bundesamt für Strahlenschutz (BfS): ambient dose rate measuring network, Data licence Germany – attribution – version 2.0 (dl-de/by-2-0).
 

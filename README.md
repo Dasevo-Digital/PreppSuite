@@ -281,6 +281,13 @@ vorzuschlagen.
 der WWBOTA-Datenbank, nach Entfernung und nach Belastbarkeit der Angabe
 filterbar.
 
+**Ausblick des Wetterdienstes** (im Tab „Warnungen“ unter der Liste): was
+der Deutsche Wetterdienst für das eigene Bundesland in den nächsten vier
+Tagen erwartet, im Wortlaut und mit Ausgabezeit. Eine Vorhersage und keine
+Warnung: ohne Farbe, Stufe und Mitteilung, mit dem Weg zu den
+Handlungskarten. Der letzte Text bleibt für die Zeit ohne Netz und wird als
+veraltet gekennzeichnet.
+
 **Messwerte und Gefahrenkarten** (im Tab „Warnungen“, oben rechts und am
 Ende der Liste). Messwerte, die alt nichts mehr wert sind, und
 jeder mit der Deutung der Stelle, die ihn veröffentlicht — nie mit einer

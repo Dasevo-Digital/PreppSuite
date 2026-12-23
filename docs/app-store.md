@@ -254,6 +254,7 @@ Sinne Apples. Die Ausnahme ist Open Food Facts mit dem Dart-Paket
 |---|---|---|---|
 | Warnungen BBK (`warnung.bund.de`), regelmäßig, auch im Hintergrund | Kreisschlüssel der gespeicherten Regionen | ungefährer Standort | nein, öffentlicher Dienst, kein Partner |
 | MeteoAlarm | das gewählte Land | – | nein |
+| DWD (Warnausblick) | Name des Bundeslands der gespeicherten Region | ungefährer Standort | nein |
 | DWD (Waldbrand), PEGELONLINE, BfS-Messnetz, Umweltbundesamt, Autobahn GmbH | gewählte Station oder Strecke; Stationslisten werden ganz geladen | ungefährer Standort | nein |
 | Bundesland bestimmen (Nominatim) | Position auf zwei Nachkommastellen | ungefährer Standort | nein |
 | Ortssuche (Nominatim) | Suchtext | Suchverlauf | nein |

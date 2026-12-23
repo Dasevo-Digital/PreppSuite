@@ -50,6 +50,8 @@ All requests go over HTTPS directly from the device to the service concerned. Ea
 
 **Online map.** Without an offline map, or when the online map is chosen, the map loads the sections shown as tiles from OpenFreeMap (`tiles.openfreemap.org`). The provider sees which areas are viewed at which zoom.
 
+**Outlook from the weather service.** If a German region is set, the Warnings tab fetches the written outlook for that state from the German Meteorological Service (`opendata.dwd.de`) when it is opened, at most once an hour. What is sent is the name of the state, in Bavaria its northern or southern half. The last text stays encrypted on the device, for the day without a network.
+
 **Readings.** The pages for water levels, forest fire danger, air quality, radioactivity and motorways fetch the value for the chosen station or road when opened, and the list of stations while choosing one: the Federal Waterways and Shipping Administration (`www.pegelonline.wsv.de`), the German Meteorological Service (`opendata.dwd.de`), the German Environment Agency (`luftdaten.umweltbundesamt.de`), the Federal Office for Radiation Protection (`www.imis.bfs.de`) and Autobahn GmbH (`verkehr.autobahn.de`). What is sent is the identifier of the station or the number of the motorway, not the position. You choose the station yourself from the list.
 
 **Knowledge library.** The list of Kiwix archives and their cover pictures come from `opds.library.kiwix.org`; language and search term are sent.

@@ -35,6 +35,7 @@ import '../../maps/presentation/base_map_layer.dart';
 import '../application/warning_freshness.dart';
 import '../application/warning_sync_controller.dart';
 import 'warning_freshness_notice.dart';
+import 'weather_outlook_card.dart';
 import 'warning_speech.dart';
 import '../../../core/app_ui.dart';
 import '../../../core/app_theme.dart';
@@ -196,6 +197,9 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
         ? WarningDayNotice.forList(l10n, now: widget.now)
         : null;
 
+    // What may become a warning in the next days, after what is one (#484).
+    final outlook = WeatherOutlookCard.forHousehold(profile, now: widget.now);
+
     /// A message with the advisory under it, scrollable as a pair.
     ///
     /// Not vertically centred any more: centring means filling the
@@ -241,6 +245,7 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
         ?warningDay,
         message,
         ?hint,
+        ?outlook,
         const MeasurementsCard(),
       ],
     );
@@ -347,6 +352,7 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
                   regions: profile.warningFilter,
                 ),
               ?hint,
+              ?outlook,
               const MeasurementsCard(),
             ],
           );

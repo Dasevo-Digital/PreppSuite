@@ -6313,6 +6313,49 @@
   "emergencyOrientationHeading": "Finding your way without a network",
   "measurementsTitle": "Readings and hazard maps",
   "measurementsHint": "River levels, radiation, air quality, forest fire, heavy rain and motorway closures",
+  "weatherOutlookTitle": "Outlook from the weather service",
+  "weatherOutlookNotAWarning": "Forecast for {area}, not a warning. Text: Deutscher Wetterdienst, in German.",
+  "@weatherOutlookNotAWarning": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherOutlookIssued": "Issued: {when}",
+  "@weatherOutlookIssued": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherOutlookUntil": "Until {when}",
+  "@weatherOutlookUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherOutlookThenUntil": "After that until {when}",
+  "@weatherOutlookThenUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherOutlookNoText": "The weather service sent no text for this period. Whether severe weather is expected is open.",
+  "weatherOutlookOver": "This period is over.",
+  "weatherOutlookStale": "Out of date: what has come up since it was issued is not in it.",
+  "weatherOutlookOffline": "Cannot be fetched right now. This is the last outlook stored.",
+  "weatherOutlookFailed": "The outlook could not be fetched. Whether severe weather is expected is open.",
+  "weatherOutlookLoading": "Fetching …",
+  "weatherOutlookRefresh": "Reload the outlook",
+  "weatherOutlookPrepare": "Prepare: action cards",
+  "weatherOutlookTranslate": "Translate",
+  "weatherOutlookSource": "Report at the DWD",
   "signalToneSwitch": "Sound as well",
   "signalToneHint": "Sound carries where light does not: through rubble, round corners, in fog.",
   "signalToneUnavailable": "Sound is not available on this device. The light still works.",

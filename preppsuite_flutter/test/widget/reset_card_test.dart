@@ -19,6 +19,7 @@ import 'package:preppsuite_flutter/features/preparedness/application/preparednes
 import 'package:preppsuite_flutter/features/settings/presentation/reset_card.dart';
 import 'package:preppsuite_flutter/features/sharing/application/carried_settings.dart';
 import 'package:preppsuite_flutter/features/sharing/application/settings_sync_store.dart';
+import 'package:preppsuite_flutter/features/warnings/application/weather_outlook_store.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
@@ -96,6 +97,7 @@ void main() {
       'shelterCache.v1.52.20000:10.50000:52.30000:10.60000',
       '{"savedAt":0,"shelters":[]}',
     );
+    await const WeatherOutlookStore().choose('Suedbayern');
     await const SettingsSyncStore().save({
       'chargeReminderDays': (value: 30, at: DateTime.utc(2026, 10, 1)),
     });
@@ -126,6 +128,8 @@ void main() {
       ),
       isEmpty,
     );
+    // Which state the weather outlook was for (#484).
+    expect((await const WeatherOutlookStore().load()).chosen, isNull);
 
     final left = await readCarriedSettings(forBackup: true);
     expect(

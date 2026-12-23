@@ -10669,6 +10669,63 @@ class AppLocalizationsEs extends AppLocalizations {
       'Niveles de ríos, radiación, calidad del aire, incendios forestales, lluvias intensas y cortes de autopista';
 
   @override
+  String get weatherOutlookTitle => 'Previsión del servicio meteorológico';
+
+  @override
+  String weatherOutlookNotAWarning(String area) {
+    return 'Pronóstico para $area, no es un aviso. Texto: Deutscher Wetterdienst, en alemán.';
+  }
+
+  @override
+  String weatherOutlookIssued(String when) {
+    return 'Emitido: $when';
+  }
+
+  @override
+  String weatherOutlookUntil(String when) {
+    return 'Hasta el $when';
+  }
+
+  @override
+  String weatherOutlookThenUntil(String when) {
+    return 'Después, hasta el $when';
+  }
+
+  @override
+  String get weatherOutlookNoText =>
+      'El servicio meteorológico no ha enviado texto para este período. No se sabe si se espera mal tiempo.';
+
+  @override
+  String get weatherOutlookOver => 'Este período ha pasado.';
+
+  @override
+  String get weatherOutlookStale =>
+      'Desactualizado: no incluye lo que haya surgido desde su emisión.';
+
+  @override
+  String get weatherOutlookOffline =>
+      'No se puede consultar ahora. Esta es la última previsión guardada.';
+
+  @override
+  String get weatherOutlookFailed =>
+      'No se pudo consultar la previsión. No se sabe si se espera mal tiempo.';
+
+  @override
+  String get weatherOutlookLoading => 'Consultando …';
+
+  @override
+  String get weatherOutlookRefresh => 'Volver a cargar la previsión';
+
+  @override
+  String get weatherOutlookPrepare => 'Prepararse: tarjetas de acción';
+
+  @override
+  String get weatherOutlookTranslate => 'Traducir';
+
+  @override
+  String get weatherOutlookSource => 'Informe en el DWD';
+
+  @override
   String get signalToneSwitch => 'También con sonido';
 
   @override

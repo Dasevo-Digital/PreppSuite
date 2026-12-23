@@ -37,9 +37,18 @@ import '../../warnings/presentation/warning_translation_sections.dart';
 /// Private, offline planning tools. The screen intentionally has no map or
 /// cloud action: routes and sensitive document locations stay on this device.
 class PreparednessHubScreen extends ConsumerStatefulWidget {
-  const PreparednessHubScreen({super.key, required this.householdId});
+  const PreparednessHubScreen({
+    super.key,
+    required this.householdId,
+    this.actionsFirst = false,
+  });
 
   final String householdId;
+
+  /// Puts the action cards at the top, for somebody who comes from the
+  /// weather outlook to ask what takes a day or more (#484). Otherwise
+  /// they stand near the end of a long page.
+  final bool actionsFirst;
 
   @override
   ConsumerState<PreparednessHubScreen> createState() =>
@@ -206,6 +215,7 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 16),
+                if (widget.actionsFirst) _actionsSection(),
                 _section(
                   _l10n.hubAutonomyTitle,
                   Icons.monitor_heart_outlined,
@@ -357,12 +367,7 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
                   _l10n.hubEventsHint,
                   _events(),
                 ),
-                _section(
-                  _l10n.hubActionsTitle,
-                  Icons.timer_outlined,
-                  _l10n.hubActionsHint,
-                  _actionCards(),
-                ),
+                if (!widget.actionsFirst) _actionsSection(),
                 _section(
                   _l10n.hubCrisisTitle,
                   Icons.visibility_outlined,
@@ -889,6 +894,13 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
     );
     if (saved == true) onSave(current.update(controller.text.trim()));
   }
+
+  Widget _actionsSection() => _section(
+    _l10n.hubActionsTitle,
+    Icons.timer_outlined,
+    _l10n.hubActionsHint,
+    _actionCards(),
+  );
 
   Widget _actionCards() => Column(
     children: [

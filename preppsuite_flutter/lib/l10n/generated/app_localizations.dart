@@ -17257,6 +17257,96 @@ abstract class AppLocalizations {
   /// **'River levels, radiation, air quality, forest fire, heavy rain and motorway closures'**
   String get measurementsHint;
 
+  /// No description provided for @weatherOutlookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlook from the weather service'**
+  String get weatherOutlookTitle;
+
+  /// No description provided for @weatherOutlookNotAWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast for {area}, not a warning. Text: Deutscher Wetterdienst, in German.'**
+  String weatherOutlookNotAWarning(String area);
+
+  /// No description provided for @weatherOutlookIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued: {when}'**
+  String weatherOutlookIssued(String when);
+
+  /// No description provided for @weatherOutlookUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {when}'**
+  String weatherOutlookUntil(String when);
+
+  /// No description provided for @weatherOutlookThenUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'After that until {when}'**
+  String weatherOutlookThenUntil(String when);
+
+  /// No description provided for @weatherOutlookNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'The weather service sent no text for this period. Whether severe weather is expected is open.'**
+  String get weatherOutlookNoText;
+
+  /// No description provided for @weatherOutlookOver.
+  ///
+  /// In en, this message translates to:
+  /// **'This period is over.'**
+  String get weatherOutlookOver;
+
+  /// No description provided for @weatherOutlookStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of date: what has come up since it was issued is not in it.'**
+  String get weatherOutlookStale;
+
+  /// No description provided for @weatherOutlookOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be fetched right now. This is the last outlook stored.'**
+  String get weatherOutlookOffline;
+
+  /// No description provided for @weatherOutlookFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The outlook could not be fetched. Whether severe weather is expected is open.'**
+  String get weatherOutlookFailed;
+
+  /// No description provided for @weatherOutlookLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching …'**
+  String get weatherOutlookLoading;
+
+  /// No description provided for @weatherOutlookRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload the outlook'**
+  String get weatherOutlookRefresh;
+
+  /// No description provided for @weatherOutlookPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare: action cards'**
+  String get weatherOutlookPrepare;
+
+  /// No description provided for @weatherOutlookTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get weatherOutlookTranslate;
+
+  /// No description provided for @weatherOutlookSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Report at the DWD'**
+  String get weatherOutlookSource;
+
   /// No description provided for @signalToneSwitch.
   ///
   /// In en, this message translates to:

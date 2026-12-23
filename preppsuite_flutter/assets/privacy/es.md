@@ -50,6 +50,8 @@ Todas las consultas van por HTTPS directamente desde el dispositivo al servicio 
 
 **Mapa en línea.** Sin mapa sin conexión, o si se ha elegido el mapa en línea, el mapa carga las partes que muestra como teselas de OpenFreeMap (`tiles.openfreemap.org`). El proveedor ve qué zonas se miran y con qué ampliación.
 
+**Previsión del servicio meteorológico.** Si hay una región alemana configurada, la pestaña de avisos descarga al abrirse, como mucho una vez por hora, la previsión escrita para ese estado federado del Servicio Meteorológico Alemán (`opendata.dwd.de`). Se envía el nombre del estado federado, en Baviera su mitad norte o sur. El último texto queda cifrado en el dispositivo, para el día sin red.
+
 **Mediciones.** Las páginas de niveles de agua, peligro de incendio forestal, calidad del aire, radiactividad y autopistas consultan al abrirse el valor de la estación o el tramo elegido, y al elegirlo también la lista de estaciones: la Administración Federal de Vías Navegables (`www.pegelonline.wsv.de`), el Servicio Meteorológico Alemán (`opendata.dwd.de`), la Agencia Federal de Medio Ambiente (`luftdaten.umweltbundesamt.de`), la Oficina Federal de Protección Radiológica (`www.imis.bfs.de`) y Autobahn GmbH (`verkehr.autobahn.de`). Se envía el identificador de la estación o el número de la autopista, no la posición. La estación la eliges tú de la lista.
 
 **Biblioteca de conocimiento.** La lista de archivos de Kiwix y sus imágenes de portada vienen de `opds.library.kiwix.org`; se envían el idioma y el término de búsqueda.

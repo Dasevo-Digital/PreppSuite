@@ -28,6 +28,7 @@ import '../../sharing/application/settings_sync_store.dart';
 import '../../sharing/application/shared_folder_store.dart';
 import '../../sharing/application/sharing_providers.dart';
 import '../../shelters/application/shelter_cache.dart';
+import '../../warnings/application/weather_outlook_store.dart';
 import '../application/backup_reminder.dart';
 import '../../../core/database_snapshots.dart';
 import '../../../core/local_database_encryption.dart';
@@ -156,6 +157,8 @@ class ResetCard extends ConsumerWidget {
     // The same goes for the last searches for help nearby (#336).
     await const EmergencyPointStore().clear();
     await const DefibrillatorStore().clear();
+    // And for the weather outlook, which names the state (#484).
+    await const WeatherOutlookStore().clear();
     await ref.read(backupStatusProvider.notifier).forget();
     // A lock-screen card a share sheet was still holding (#293).
     await deleteLockScreenCardFiles();

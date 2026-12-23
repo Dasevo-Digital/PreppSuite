@@ -50,6 +50,8 @@ Alle Abfragen gehen über HTTPS direkt vom Gerät an den jeweiligen Dienst. Jede
 
 **Online-Karte.** Ohne Offline-Karte, oder wenn die Online-Karte gewählt ist, lädt die Karte die angezeigten Ausschnitte als Kacheln von OpenFreeMap (`tiles.openfreemap.org`). Der Anbieter sieht, welche Gebiete in welcher Vergrößerung angesehen werden.
 
+**Ausblick des Wetterdienstes.** Ist eine deutsche Region eingetragen, lädt der Tab „Warnungen“ beim Öffnen, höchstens einmal je Stunde, den Textausblick für das Bundesland beim Deutschen Wetterdienst (`opendata.dwd.de`). Übertragen wird der Name des Bundeslands, in Bayern Nord- oder Südbayern. Der letzte Text bleibt verschlüsselt auf dem Gerät, für den Tag ohne Netz.
+
 **Messwerte.** Die Seiten für Pegel, Waldbrandgefahr, Luftqualität, Radioaktivität und Autobahn fragen beim Öffnen den Wert der gewählten Station oder Strecke ab, beim Auswählen auch die Liste der Stationen: die Wasserstraßen- und Schifffahrtsverwaltung des Bundes (`www.pegelonline.wsv.de`), den Deutschen Wetterdienst (`opendata.dwd.de`), das Umweltbundesamt (`luftdaten.umweltbundesamt.de`), das Bundesamt für Strahlenschutz (`www.imis.bfs.de`) und die Autobahn GmbH (`verkehr.autobahn.de`). Übertragen wird die Kennung der Station oder die Nummer der Autobahn, nicht der Standort. Die Station wählt man selbst aus der Liste.
 
 **Wissensbibliothek.** Die Liste der Kiwix-Archive und ihre Titelbilder kommen von `opds.library.kiwix.org`; übertragen werden Sprache und Suchbegriff.

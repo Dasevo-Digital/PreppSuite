@@ -780,6 +780,36 @@ in the small hours the newest row is yesterday's. "Heute" is the column
 `todayIndex` names, counted in calendar days, and a row that has run out
 of days names no today at all (#238).
 
+**The DWD's outlook is shown as the text it is, and never as a warning**
+(#484). `WeatherOutlookCard` sits under the warning list and fetches
+`VHDL01_<area>_latest.json` from the DWD's open data: what a forecaster
+expects up to 48 hours ahead (`WARND1`) and for the two days after
+(`WARND3`), in prose, rewritten several times a day. It is the one thing
+on that tab that comes days before a warning, so it may not look like one:
+no colour, no level read out of the words, no notification, and the word
+forecast under the title. What it leads to is the action cards for 24 to 48
+hours and several days (`PreparednessHubScreen.actionsFirst`).
+
+*Areas.* The state comes from the followed regions
+(`outlookAreasFor`), the own one first. Bayern is two files and nothing in
+them says where the line runs, so both are offered and the choice is kept;
+the app does not assign a district to one of them.
+
+*Silence is not calm.* When nothing is expected, the DWD writes that. A
+section that is missing, or holds the "/" a forecaster leaves in it
+(Berlin, 22 December 2026), says that no text came. A file with neither
+section is an error, the last text stays, and with nothing kept the card
+says that it is open whether severe weather is expected.
+
+*Age.* The time of issue is always on the card. Past fourteen hours
+(`WeatherOutlook.staleAfter`; the longest pause between two issues was ten
+and a half, in the north) it is marked out of date, whether it came from
+the store or from the DWD, and a section whose time is over is not shown.
+Times in the file are UTC, also one without a `Z`. It is asked for when
+the tab is opened or returned to, at most once an hour, with the `ETag` of
+the kept one, and refused past 64 KB. It is kept sealed and on this device
+only, and goes with the household.
+
 **Where no German authority publishes the interpretation, a foreign
 one is quoted by name.** The blackout clock in
 `energy/application/outage_food_safety.dart` is the only place this

@@ -23,6 +23,9 @@ const notAsked = {
       'only the address in the user agents Open Food Facts and the tile '
       'servers of a map download get (#427)',
   'ko-fi.com': 'opened in the browser on a tap, and not in store builds (#197)',
+  'www.dwd.de':
+      'the DWD\'s own report page, opened in the browser on a tap (#484); '
+      'the text the app fetches comes from opendata.dwd.de',
   'commons.wikimedia.org':
       'only written on the licence page as where a first aid picture comes '
       'from; the app never opens it (#172)',

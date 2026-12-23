@@ -10639,6 +10639,63 @@ class AppLocalizationsDe extends AppLocalizations {
       'Pegel, Strahlung, Luftqualität, Waldbrand, Starkregen und Autobahn-Sperrungen';
 
   @override
+  String get weatherOutlookTitle => 'Ausblick des Wetterdienstes';
+
+  @override
+  String weatherOutlookNotAWarning(String area) {
+    return 'Vorhersage für $area, keine Warnung. Text: Deutscher Wetterdienst.';
+  }
+
+  @override
+  String weatherOutlookIssued(String when) {
+    return 'Ausgegeben: $when';
+  }
+
+  @override
+  String weatherOutlookUntil(String when) {
+    return 'Bis $when';
+  }
+
+  @override
+  String weatherOutlookThenUntil(String when) {
+    return 'Danach bis $when';
+  }
+
+  @override
+  String get weatherOutlookNoText =>
+      'Der Wetterdienst hat zu diesem Zeitraum keinen Text geschickt. Ob Unwetter erwartet werden, ist damit offen.';
+
+  @override
+  String get weatherOutlookOver => 'Dieser Zeitraum ist vorbei.';
+
+  @override
+  String get weatherOutlookStale =>
+      'Veraltet: Was seit der Ausgabe dazugekommen ist, steht hier nicht.';
+
+  @override
+  String get weatherOutlookOffline =>
+      'Gerade nicht abrufbar. Das ist der zuletzt gespeicherte Ausblick.';
+
+  @override
+  String get weatherOutlookFailed =>
+      'Der Ausblick war nicht abrufbar. Ob Unwetter erwartet werden, ist damit offen.';
+
+  @override
+  String get weatherOutlookLoading => 'Wird abgerufen …';
+
+  @override
+  String get weatherOutlookRefresh => 'Ausblick neu laden';
+
+  @override
+  String get weatherOutlookPrepare => 'Vorbereiten: Handlungskarten';
+
+  @override
+  String get weatherOutlookTranslate => 'Übersetzen';
+
+  @override
+  String get weatherOutlookSource => 'Warnlagebericht beim DWD';
+
+  @override
   String get signalToneSwitch => 'Auch als Ton';
 
   @override
