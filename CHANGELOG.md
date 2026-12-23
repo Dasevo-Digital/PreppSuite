@@ -25,6 +25,12 @@ stehen bei den Releases auf GitHub.
   App; jetzt startet der Scanner trotzdem. Auf dem iPhone hakt die
   Oberfläche beim Schließen des Scanners nicht mehr (#482).
 
+### Mitteilungen
+
+- Unter Android konnte eine Erinnerung, die vor einem Update der App
+  geplant war, beim Auslösen abstürzen, statt zu erscheinen. Unter Windows
+  hält eine Mitteilung die Oberfläche nicht mehr an (#482).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten

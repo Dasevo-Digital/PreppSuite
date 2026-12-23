@@ -5366,6 +5366,12 @@ Begründung) oder Bonjour (`NSBonjourServices`, ohne Entitlement).
 
 #### Android und Windows nativ
 
+**compileSdk steht auf 37, nicht auf dem Wert von Flutter** (#482).
+`flutter_local_notifications` 23 und sein `androidx.core` verlangen es,
+dazu AGP 9.1.1 und Gradle 9.3.1. `maxOf(37, flutter.compileSdkVersion)`
+in `android/app/build.gradle.kts` fällt weg, sobald Flutter selbst so weit
+ist; `minSdk` und `targetSdk` bleiben bei Flutters Werten.
+
 **Windows liest fremde Schrift nur mit ihrem Sprachpaket** (#409).
 `EngineFor` (`windows/runner/text_recognition.cpp`) nahm ohne installierte
 Sprache die Profilsprachen des Kontos und las ein russisches Schild mit der

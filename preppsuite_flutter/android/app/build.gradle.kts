@@ -23,7 +23,10 @@ plugins {
 
 android {
     namespace = "de.dasevo.preppsuite"
-    compileSdk = flutter.compileSdkVersion
+    // Not flutter.compileSdkVersion (36 with Flutter 3.47): the notification
+    // plugin and the androidx.core it brings demand 37 (#482). What the app
+    // runs on and what it is tested against stay with minSdk and targetSdk.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
