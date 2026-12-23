@@ -599,15 +599,15 @@ nächsten Start nachträglich versiegelt. Nicht verschlüsselt sind die
 Dateien, die du selbst hineingelegt hast — PDFs, Karten, ZIM-Archive — und
 alles, was du exportierst; das steht auch so auf der Karte.
 
-> **Auf macOS ist derzeit nichts davon verschlüsselt.** Die Mac-Pakete sind
-> noch nicht mit einem Entwicklerzertifikat signiert, und ohne Signatur
-> nimmt der Schlüsselbund keinen Schlüssel an. Datenbank, persönliche
-> Einstellungen und Fotos liegen dort deshalb im Klartext im Container der
-> App; die Karte „Lokale Verschlüsselung" sagt das. Wer das Gerät nicht
-> allein benutzt, sollte die Festplattenverschlüsselung von macOS
-> (FileVault) eingeschaltet haben. Das ändert sich mit der Signierung. Findet ein Gerät seinen Schlüssel nicht mehr, sagt die
-App das, statt in einem Fehler zu enden, und benennt beim Neuanfang die
-unlesbaren Dateien um, statt sie zu löschen.
+> **Auf macOS greift die Verschlüsselung seit 3.0.3.** Erst seither sind
+> die Mac-Pakete mit einer Developer-ID signiert, und ohne Signatur nimmt
+> der Schlüsselbund keinen Schlüssel an. Eine Installation aus der Zeit
+> davor liegt noch im Klartext im Container der App, bis man sie in der
+> Karte „Lokale Verschlüsselung" umstellt.
+
+Findet ein Gerät seinen Schlüssel nicht mehr, sagt die App das, statt in
+einem Fehler zu enden, und benennt beim Neuanfang die unlesbaren Dateien
+um, statt sie zu löschen.
 
 Mitverschlüsselt sind seit 2.0.1 auch die persönlichen Werte, die neben der
 Datenbank liegen: Profil, beobachtete Regionen, eigene Kartenpunkte, der
@@ -649,13 +649,16 @@ ziehen; auf dem Telefon bleibt alles wie es war.
 
 ## Installieren
 
-Fertige Fassungen für **macOS, Windows, Linux und Android** liegen unter
-*Releases*. Weiterzugebende macOS- und Windows-Pakete entstehen ausschließlich
-über die Signatur-Skripte in [`docs/desktop-bauen.md`](docs/desktop-bauen.md):
-macOS wird mit einer Developer-ID signiert und notariert, Windows mit einem
-Authenticode-Zertifikat inklusive Zeitstempel. Fehlen diese lokalen
-Zugangsdaten, bricht der Release-Schritt ab, statt ein Paket als produktiv
-auszugeben. Die Android-Pakete *sind* signiert.
+Für **iPhone und iPad** (ab iOS 15) gibt es die App im
+[App Store](https://apps.apple.com/de/app/id6841422021), für den **Mac**
+(ab macOS 12) dort ebenfalls.
+
+Fertige Pakete für **macOS, Windows, Linux und Android** liegen unter
+*Releases*. Die Mac-Pakete sind mit einer Developer-ID signiert und von
+Apple notarisiert, die Android-Pakete tragen den eigenen Schlüssel der App.
+Die Pakete für Windows und Linux sind nicht signiert; Windows fragt deshalb
+beim ersten Start nach. Wie die Pakete entstehen, steht in
+[`docs/desktop-bauen.md`](docs/desktop-bauen.md).
 
 ### Von einem Datenträger betreiben
 
@@ -903,14 +906,13 @@ Die App ist im Alltag benutzbar, einige Kanten sind aber bekannt:
   Klartextdateien neu veröffentlichen; alte Cloud-Versionen verschwinden
   dadurch nicht.
 - Die **lokale** Datenbank lässt sich seit 2.1.2 verschlüsseln, unter
-  Einstellungen → Daten und Sicherheit. Sie ist nicht von allein
-  verschlüsselt: die Umstellung wird ausdrücklich gestartet und verlangt
-  vorher einen Sicherungstest. **Auf macOS greift sie derzeit nicht** —
-  ohne Signaturzertifikat nimmt der Schlüsselbund nichts an (gemessen:
-  Fehler `-34018`, fehlende Berechtigung), und die App sagt das an Ort und
-  Stelle, statt eine Umstellung anzubieten, die scheitern würde. Dasselbe
-  gilt für die persönlichen Einstellungen und die Fotos: auch sie bleiben
-  auf dem Mac unverschlüsselt.
+  Einstellungen → Daten und Sicherheit. Eine neue Installation ist von
+  Anfang an verschlüsselt, eine ältere nicht von allein: die Umstellung
+  wird ausdrücklich gestartet und verlangt vorher einen Sicherungstest.
+  Auf macOS geht das seit 3.0.3, dem ersten signierten Mac-Paket. Ein
+  selbst gebautes Paket ohne Signatur bekommt vom Schlüsselbund nichts
+  (Fehler `-34018`, fehlende Berechtigung), und die App sagt das an Ort
+  und Stelle, statt eine Umstellung anzubieten, die scheitern würde.
 - Deutsche MeteoAlarm-Gebiete werden über die DWD-Gebietsliste auf Kreise
   abgebildet. Nicht zuordenbare Gebiete und Meldungen anderer Länder gelten
   für das ganze Land. BBK-Warnungen werden bis auf Kreisebene gefiltert.
@@ -975,12 +977,11 @@ Die App ist im Alltag benutzbar, einige Kanten sind aber bekannt:
   Fotos mit, und seit 1.9.2 gehen sie auch über die Direktübergabe im
   örtlichen Netz auf ein zweites Gerät. Über die QR-Bilderfolge gehen sie
   nicht.
-- Veröffentlicht werden **macOS, Windows, Linux und Android**, jeweils aus
-  einem Bau auf der echten Maschine. Die Android-Pakete tragen seit 0.11.0
-  den eigenen Schlüssel mit der Signaturkette; die Desktop-Bauten sind
-  nicht signiert. Für **iOS** ist geprüft, dass die App durchbaut, und sie
-  läuft auf dem Simulator; ausgeliefert wird sie nicht. iOS verlangt
-  mindestens iOS 14 – `workmanager` bringt die Grenze mit. Was Linux und
-  Windows zum Bauen brauchen, steht in
-  [`docs/desktop-bauen.md`](docs/desktop-bauen.md). Web bräuchte Umbau:
-  der Foto-Teil verwendet `dart:io`.
+- Veröffentlicht werden **macOS, Windows, Linux und Android** als Pakete,
+  jeweils aus einem Bau auf der echten Maschine, und **iPhone, iPad und
+  Mac** über den App Store. Die Android-Pakete tragen seit 0.11.0 den
+  eigenen Schlüssel mit der Signaturkette, die Mac-Pakete seit 3.0.3 eine
+  Developer-ID samt Notarisierung; Windows und Linux sind nicht signiert.
+  iOS verlangt mindestens iOS 15. Was Linux und Windows zum Bauen
+  brauchen, steht in [`docs/desktop-bauen.md`](docs/desktop-bauen.md). Web
+  bräuchte Umbau: der Foto-Teil verwendet `dart:io`.
