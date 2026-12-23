@@ -136,10 +136,58 @@ const poiZoom = 14;
 /// data is OpenStreetMap's, so it is as complete as volunteers made it;
 /// and a point being on the map is no promise that it is open, stocked or
 /// staffed.
+///
+/// One object serves one archive and keeps the points of the tiles it has
+/// read (#502), so it is held for as long as somebody searches around one
+/// place, not made anew for each search.
 class OfflinePoiSearch {
-  const OfflinePoiSearch(this.archive);
+  OfflinePoiSearch(this.archive, {this.pointBudget = defaultPointBudget});
 
   final PmTilesArchive archive;
+
+  /// How many points are kept in all. Past it a tile is read again when
+  /// it is needed again.
+  ///
+  /// Points and not tiles, because that is what takes the room: a tile of
+  /// a village holds none, one of a city centre around seventy-five
+  /// (Cologne, December 2026), so the widest radius fits. At about 200
+  /// bytes each this is some 4 MB.
+  static const defaultPointBudget = 20000;
+  final int pointBudget;
+
+  /// The points of every kind in each tile read around [_centre], with
+  /// what measuring them against another radius or filter needs.
+  ///
+  /// Every tap on a filter chip used to read and decode up to 225 tiles
+  /// again, at about eight milliseconds each on a fast computer: seconds
+  /// on a phone, out of its battery on the day there is no socket.
+  final _points = <PoiTile, List<DecodedPoi>>{};
+  var _kept = 0;
+  LatLng? _centre;
+
+  /// Lets go of what was read: the memory is needed elsewhere.
+  void forget() {
+    _points.clear();
+    _kept = 0;
+  }
+
+  /// The points of [tile], kept or read.
+  Future<List<DecodedPoi>> _read(PoiTile tile) async {
+    final bytes = await archive.tileOrNull(poiZoom, tile.x, tile.y);
+    // Decoded off the main isolate. A city tile carries three and a half
+    // thousand features, and decoding a screenful of them where the
+    // interface lives drops frames for as long as it takes.
+    final points = bytes == null
+        ? const <DecodedPoi>[]
+        : await Isolate.run(() => decodePoiTile(bytes, tile.x, tile.y));
+    // The nearest tiles come first and are the ones kept: a smaller
+    // radius needs them and not the far ones.
+    if (_kept + points.length <= pointBudget && !_points.containsKey(tile)) {
+      _points[tile] = points;
+      _kept += points.length;
+    }
+    return points;
+  }
 
   /// The most tiles one search will read.
   ///
@@ -171,55 +219,53 @@ class OfflinePoiSearch {
       throw const PoiSearchException(PoiSearchProblem.outsideArchive);
     }
 
-    final tiles = tilesAround(centre, radiusMeters);
-    final wanted = {
-      for (final kind in kinds) ...poiSubclasses[kind] ?? const <String>{},
-    };
+    if (centre != _centre) {
+      forget();
+      _centre = centre;
+    }
 
+    final tiles = tilesAround(centre, radiusMeters);
     final found = <NearbyPlace>[];
     final seen = <String>{};
     var read = 0;
 
     for (final tile in tiles) {
-      final bytes = await archive.tileOrNull(poiZoom, tile.x, tile.y);
+      final kept = _points[tile];
+      final points = kept ?? await _read(tile);
       read++;
 
-      if (bytes != null) {
-        // Decoded off the main isolate. A city tile carries three and a
-        // half thousand features, and decoding a screenful of them where
-        // the interface lives drops frames for as long as it takes.
-        final points = await Isolate.run(
-          () => decodePoiTile(bytes, tile.x, tile.y, wanted),
+      for (final point in points) {
+        final kind = _kindBySubclass[point.subclass]!;
+        if (!kinds.contains(kind)) continue;
+        final position = LatLng(point.latitude, point.longitude);
+        final distance = distanceMeters(centre, position);
+        if (distance > radiusMeters) continue;
+
+        // The same shop can sit in two tiles: the schema writes a
+        // small buffer around each one, so a point near an edge is
+        // carried by its neighbours too.
+        final key =
+            '${point.subclass}|${point.name ?? ''}|'
+            '${position.latitude.toStringAsFixed(5)}|'
+            '${position.longitude.toStringAsFixed(5)}';
+        if (!seen.add(key)) continue;
+
+        found.add(
+          NearbyPlace(
+            kind: kind,
+            subclass: point.subclass,
+            position: position,
+            distanceMeters: distance,
+            bearing: bearingFrom(centre, position),
+            name: point.name,
+          ),
         );
-
-        for (final point in points) {
-          final position = LatLng(point.latitude, point.longitude);
-          final distance = distanceMeters(centre, position);
-          if (distance > radiusMeters) continue;
-
-          // The same shop can sit in two tiles: the schema writes a
-          // small buffer around each one, so a point near an edge is
-          // carried by its neighbours too.
-          final key =
-              '${point.subclass}|${point.name ?? ''}|'
-              '${position.latitude.toStringAsFixed(5)}|'
-              '${position.longitude.toStringAsFixed(5)}';
-          if (!seen.add(key)) continue;
-
-          found.add(
-            NearbyPlace(
-              kind: _kindBySubclass[point.subclass]!,
-              subclass: point.subclass,
-              position: position,
-              distanceMeters: distance,
-              bearing: bearingFrom(centre, position),
-              name: point.name,
-            ),
-          );
-        }
-        found.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
       }
 
+      // Told after each tile that took a read, and once for the kept ones
+      // before it: they are there at once and need no progress.
+      if (kept != null && read < tiles.length) continue;
+      found.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
       yield PoiSearchProgress(
         places: List.unmodifiable(found),
         tilesRead: read,
@@ -313,19 +359,14 @@ class DecodedPoi {
   final String? name;
 }
 
-/// Pulls the wanted points out of one vector tile.
+/// Pulls the points of every [PoiKind] out of one vector tile.
 ///
 /// Top-level and free of everything but its arguments, because it runs in
 /// its own isolate.
-List<DecodedPoi> decodePoiTile(
-  Uint8List bytes,
-  int x,
-  int y,
-  Set<String> wanted,
-) {
-  final VectorTile tile;
+List<DecodedPoi> decodePoiTile(Uint8List bytes, int x, int y) {
   try {
-    tile = VectorTile.fromBytes(bytes: bytes);
+    final layer = _poiLayerOf(bytes);
+    return layer == null ? const [] : _decodePoints(layer, x, y);
   } on Object {
     // One unreadable tile is not a failed search. The map itself treats a
     // tile it cannot parse as a blank square rather than an error, and a
@@ -333,13 +374,75 @@ List<DecodedPoi> decodePoiTile(
     // strictly worse than one that is short by a street.
     return const [];
   }
+}
 
-  VectorTileLayer? layer;
-  for (final candidate in tile.layers) {
-    if (candidate.name == 'poi') layer = candidate;
+/// The `poi` layer of a tile, as a tile of its own; null without one.
+///
+/// Read off the wire format, because the decoder unpacks every layer, the
+/// buildings, roads and labels too: 8 ms for a tile of Cologne against 4.6
+/// for the one layer (#502). A tile is a run of layers (field 3), each
+/// saying how long it is, and a layer's name is its field 1.
+Uint8List? _poiLayerOf(Uint8List tile) {
+  var at = 0;
+  int varint() {
+    var value = 0;
+    for (var shift = 0; shift < 64; shift += 7) {
+      final byte = tile[at++];
+      value |= (byte & 0x7f) << shift;
+      if (byte < 0x80) return value;
+    }
+    throw const FormatException('a number that does not end');
   }
-  if (layer == null) return const [];
 
+  /// Past one field's content, whose tag was [tag]; its start for a field
+  /// that states a length.
+  int skip(int tag) {
+    switch (tag & 7) {
+      case 0:
+        varint();
+      case 1:
+        at += 8;
+      case 2:
+        final length = varint();
+        final start = at;
+        if (length < 0 || length > tile.length - at) {
+          throw const FormatException('a field longer than the tile');
+        }
+        at += length;
+        return start;
+      case 5:
+        at += 4;
+      default:
+        throw FormatException('a field of type ${tag & 7}');
+    }
+    return at;
+  }
+
+  Uint8List? found;
+  while (at < tile.length) {
+    final start = at;
+    final tag = varint();
+    final body = skip(tag);
+    final end = at;
+    if (tag != (3 << 3 | 2)) continue;
+
+    at = body;
+    while (at < end) {
+      final field = varint();
+      final content = skip(field);
+      if (field != (1 << 3 | 2)) continue;
+      if (String.fromCharCodes(tile, content, at) == 'poi') {
+        found = Uint8List.sublistView(tile, start, end);
+      }
+      break;
+    }
+    at = end;
+  }
+  return found;
+}
+
+List<DecodedPoi> _decodePoints(Uint8List poiLayer, int x, int y) {
+  final layer = VectorTile.fromBytes(bytes: poiLayer).layers.single;
   final extent = layer.extent;
   final scale = 1 << poiZoom;
   final found = <DecodedPoi>[];
@@ -349,7 +452,7 @@ List<DecodedPoi> decodePoiTile(
 
     final properties = feature.decodeProperties();
     final subclass = properties['subclass']?.stringValue;
-    if (subclass == null || !wanted.contains(subclass)) continue;
+    if (!_kindBySubclass.containsKey(subclass)) continue;
 
     final points = feature.decodePoint();
     if (points.isEmpty || points.first.length < 2) continue;
@@ -374,7 +477,7 @@ List<DecodedPoi> decodePoiTile(
 
     found.add(
       DecodedPoi(
-        subclass: subclass,
+        subclass: subclass!,
         longitude: worldX * 360 - 180,
         latitude: _latitudeFromWorldY(worldY),
         name: name != null && name.isNotEmpty ? name : null,

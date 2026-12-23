@@ -2197,7 +2197,12 @@ tree; the test suite deliberately targets that layer rather than the UI.
   Reading is capped at 225 tiles — at German latitudes a zoom-14 tile is
   about 1.5 km across, so ten kilometres is already 196 of them. Each
   tile is decoded in `Isolate.run`: a city tile carries three and a half
-  thousand features. `shelter` is deliberately **not** offered: 695 of
+  thousand features. Only its `poi` layer is unpacked, cut out of the tile
+  first, and its points of every kind are kept while the centre and the
+  archive stay the same (#502): a tap on a filter or a smaller radius
+  measures what is there and reads nothing. That is why `NearbyScreen`
+  holds one `OfflinePoiSearch` instead of making one per search.
+  `shelter` is deliberately **not** offered: 695 of
   them in the sample, 10 with a name — in OpenStreetMap it is a bus
   shelter, not a Schutzraum.
 - **The almanac is arithmetic, not a feed.** `features/daylight/`
@@ -4242,6 +4247,10 @@ parallel one.
   not a bound on total process memory. They hold for the online map too
   (#424); its disk cache is the library's default (50 MB) in a folder of its
   own, kept seven days rather than thirty.
+- The points kept by the nearby search (#502) are at most 20,000, some 4 MB
+  (`OfflinePoiSearch.defaultPointBudget`), nearest tiles first; what does not
+  fit is read again. They go with a new centre, with the screen and under
+  memory pressure.
 - ZIM clusters are limited to 64 MiB stored and decompressed. The LRU cluster
   cache holds at most four clusters and 32 MiB in total. Larger permitted
   clusters are returned uncached. Memory pressure clears the open archive's

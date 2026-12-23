@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -9,6 +10,23 @@ import 'package:preppsuite_flutter/features/shelters/application/shelter_bearing
 
 import 'offline_poi_tile.dart';
 import 'pmtiles_fixture.dart';
+
+/// Counts what is read out of the archive.
+class _CountingSource implements ByteRangeSource {
+  _CountingSource(this._inner);
+
+  final ByteRangeSource _inner;
+  var reads = 0;
+
+  @override
+  Future<Uint8List> read(int offset, int length) {
+    reads++;
+    return _inner.read(offset, length);
+  }
+
+  @override
+  Future<void> close() => _inner.close();
+}
 
 void main() {
   // Braunschweig's town centre sits in 14/8671/5391.
@@ -326,6 +344,142 @@ void main() {
       archive,
     ).search(centre: centre, radiusMeters: 1000).last;
     expect(near.places.single.name, 'Apotheke');
+  });
+
+  group('tiles already read are not read again (#502)', () {
+    late _CountingSource source;
+    late PmTilesArchive archive;
+
+    setUp(() async {
+      final bytes = buildBinaryArchive(
+        tiles: {
+          for (var dx = -3; dx <= 3; dx++)
+            for (var dy = -3; dy <= 3; dy++)
+              (14, 8671 + dx, 5391 + dy): poiTile([
+                (subclass: 'pharmacy', name: 'A $dx/$dy', x: 900, y: 2048),
+                (subclass: 'bakery', name: 'B $dx/$dy', x: 2048, y: 2048),
+                (subclass: 'hairdresser', name: 'C $dx/$dy', x: 9, y: 9),
+              ]),
+        },
+        bounds: (9.0, 51.0, 12.0, 53.0),
+      );
+      final file = File('${workspace.path}/${serial++}.pmtiles')
+        ..writeAsBytesSync(bytes);
+      source = _CountingSource(await FileByteRangeSource.open(file));
+      archive = await PmTilesArchive.open(source);
+    });
+    tearDown(() => archive.close());
+
+    Future<List<String?>> names(
+      OfflinePoiSearch search, {
+      double radius = 5000,
+      Set<PoiKind> kinds = const {...PoiKind.values},
+      LatLng at = centre,
+    }) async {
+      final last = await search
+          .search(centre: at, radiusMeters: radius, kinds: kinds)
+          .last;
+      expect(last.isComplete, isTrue);
+      return [for (final place in last.places) place.name];
+    }
+
+    test('another filter and a smaller radius read nothing', () async {
+      final search = OfflinePoiSearch(archive);
+      final all = await names(search, kinds: {PoiKind.health});
+      expect(all, isNotEmpty);
+      final after = source.reads;
+
+      // The same lists a search that starts afresh gives.
+      for (final (radius, kinds) in [
+        (5000.0, {PoiKind.food}),
+        (5000.0, {PoiKind.food, PoiKind.health}),
+        (2000.0, {PoiKind.food, PoiKind.health}),
+        (5000.0, {...PoiKind.values}),
+      ]) {
+        source.reads = after;
+        final again = await names(search, radius: radius, kinds: kinds);
+        expect(source.reads, after, reason: '$radius $kinds');
+        expect(again, isNotEmpty);
+        expect(
+          again,
+          await names(OfflinePoiSearch(archive), radius: radius, kinds: kinds),
+        );
+      }
+    });
+
+    test('a larger radius reads only what is new', () async {
+      final search = OfflinePoiSearch(archive);
+      var before = source.reads;
+      await names(search, radius: 2000);
+      final small = source.reads - before;
+      before = source.reads;
+      final large = await names(search);
+      expect(source.reads - before, 49 - small);
+      expect(large, await names(OfflinePoiSearch(archive)));
+    });
+
+    test('what is known is told in one step', () async {
+      final search = OfflinePoiSearch(archive);
+      await names(search);
+      final steps = await search
+          .search(centre: centre, radiusMeters: 5000)
+          .toList();
+      expect(steps, hasLength(1));
+    });
+
+    test('another centre starts over', () async {
+      final search = OfflinePoiSearch(archive);
+      await names(search, radius: 2000);
+      final before = source.reads;
+      await names(search, radius: 2000, at: const LatLng(52.27, 10.53));
+      expect(source.reads, greaterThan(before));
+    });
+
+    test('past the budget the far tiles are read again, and the list is the '
+        'same', () async {
+      final search = OfflinePoiSearch(archive, pointBudget: 20);
+      final first = await names(search);
+      final before = source.reads;
+      expect(await names(search), first);
+      // Two points to a tile: ten of the forty-nine are kept.
+      expect(source.reads - before, 39);
+    });
+
+    test('memory that is short takes them back', () async {
+      final search = OfflinePoiSearch(archive);
+      final first = await names(search);
+      search.forget();
+      final before = source.reads;
+      expect(await names(search), first);
+      expect(source.reads, greaterThan(before));
+    });
+  });
+
+  test('only the layer with the points is read out of a tile (#502)', () {
+    final points = poiTile(const [
+      (subclass: 'pharmacy', name: 'Apotheke', x: 2048, y: 2048),
+    ]);
+    // A layer beside it that cannot be decoded: cut off inside its first
+    // feature, with a length that is right.
+    final broken = Uint8List.fromList([
+      0x0a, 5, ...'water'.codeUnits, // name
+      0x12, 0x03, 0x12, 0x7f, 0x01, // a feature whose tags run past it
+    ]);
+    for (final tile in [
+      [...points, 0x1a, broken.length, ...broken],
+      [0x1a, broken.length, ...broken, ...points],
+    ]) {
+      expect(
+        decodePoiTile(Uint8List.fromList(tile), 8671, 5391).single.name,
+        'Apotheke',
+      );
+    }
+    // A length past the end is a tile that cannot be read.
+    expect(
+      decodePoiTile(Uint8List.fromList([0x1a, 0x7f, 0x0a]), 8671, 5391),
+      isEmpty,
+    );
+    expect(decodePoiTile(Uint8List(0), 8671, 5391), isEmpty);
   });
 
   test('a wide radius is capped rather than left to read the country', () {

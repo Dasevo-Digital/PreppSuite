@@ -76,6 +76,9 @@ stehen bei den Releases auf GitHub.
 - Antwortet bei der Schutzraumsuche nur eine der beiden Quellen, bleiben die
   Schutzräume der anderen mit ihrem Datum stehen, auch in der gespeicherten
   Fassung ohne Netz (#493).
+- „In der Nähe“ zeigt einen anderen Filter oder einen kleineren Umkreis
+  sofort, ohne die Karte neu zu lesen, und die erste Suche ist schneller
+  (#502).
 
 ## 3.1.0 – 2026-12-15
 

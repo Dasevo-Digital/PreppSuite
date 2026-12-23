@@ -151,6 +151,37 @@ void main() {
     expect(find.text('Gesundheit · 1'), findsOneWidget);
   });
 
+  testWidgets('chips tapped faster than a tile is read end on the last '
+      'choice (#502)', (tester) async {
+    await show(
+      tester,
+      points: [
+        (subclass: 'pharmacy', name: 'Apotheke am Markt', x: 2048, y: 2048),
+        (subclass: 'bakery', name: 'Bäckerei am Markt', x: 2060, y: 2048),
+      ],
+    );
+    // 5 km, so there is something to read, and two filters on top of it.
+    await tester.tap(find.text('5 km'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Gesundheit'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Wasser'));
+    for (var turn = 0; turn < 25; turn++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+
+    expect(find.text('Bäckerei am Markt'), findsOneWidget);
+    expect(find.text('Apotheke am Markt'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+
+    // And back: the points of the other kind were kept.
+    await tester.tap(find.widgetWithText(FilterChip, 'Gesundheit'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(find.text('Apotheke am Markt'), findsOneWidget);
+  });
+
   testWidgets('a nameless point is shown by what it is', (tester) async {
     await show(
       tester,

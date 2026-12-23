@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../core/geolocation_service.dart';
 import '../../../core/error_text.dart';
+import '../../../core/memory_pressure_listener.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../shelters/application/shelter_l10n.dart';
 import '../application/offline_map_providers.dart';
@@ -97,6 +98,15 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   /// yet. Without this the search would run once against nothing and
   /// report "no map downloaded" for a map that was about to open.
   PmTilesArchive? _searchedWith;
+
+  /// Holds the points read around [_centre], for the next filter or
+  /// radius (#502). Until the screen closes or memory runs short.
+  OfflinePoiSearch? _search;
+  late final MemoryPressureListener _memory;
+
+  /// Which call of [_run] is the newest. Cancelling waits for the tile
+  /// being read, and two taps meanwhile both went on to start a search.
+  var _runs = 0;
   var _places = <NearbyPlace>[];
   PoiSearchProgress? _progress;
   PoiSearchProblem? _problem;
@@ -111,6 +121,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   @override
   void initState() {
     super.initState();
+    _memory = MemoryPressureListener(() => _search?.forget());
     unawaited(_loadOwnPlaces());
   }
 
@@ -132,6 +143,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   @override
   void dispose() {
     unawaited(_subscription?.cancel());
+    _memory.dispose();
     _geolocation.close();
     super.dispose();
   }
@@ -169,18 +181,24 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     final archive = ref.read(offlineMapProvider).value?.archive;
     if (centre == null) return;
     _searchedWith = archive;
+    if (!identical(_search?.archive, archive)) {
+      _search = archive == null ? null : OfflinePoiSearch(archive);
+    }
 
+    final run = ++_runs;
     await _subscription?.cancel();
+    if (!mounted || run != _runs) return;
     setState(() {
       _places = const [];
       _progress = null;
       _problem = archive == null ? PoiSearchProblem.noArchive : null;
     });
-    if (archive == null) return;
+    final search = _search;
+    if (search == null) return;
 
     final Stream<PoiSearchProgress> stream;
     try {
-      stream = OfflinePoiSearch(archive).search(
+      stream = search.search(
         centre: centre,
         radiusMeters: _radius,
         kinds: _kinds,
