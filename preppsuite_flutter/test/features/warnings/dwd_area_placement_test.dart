@@ -105,6 +105,93 @@ Stadt Neustadt;09573;BY
 ''');
       expect(ambiguous.stateForAreaNames('Stadt Neustadt'), isNull);
     });
+
+    group('with names that several states have (#509)', () {
+      final table = DwdAreas.parse('''
+# name;district;state
+Gemeinde Rimbach;09372;BY
+Gemeinde Rimbach;06431;HE
+Gemeinde Lam;09372;BY
+Gemeinde Grainet;09272;BY
+Stadt Grafenau;09272;BY
+Gemeinde Grafenau;08115;BW
+Stadt Auerbach/Vogtl.;14523;SN
+Gemeinde Auerbach;09271;BY
+Gemeinde Auerbach;14521;SN
+Kreis Bergstraße;06431;HE
+''');
+
+      test('one of them goes along with the names around it', () {
+        expect(
+          table.stateForAreaNames(
+            'Gemeinde Grainet, Gemeinde Rimbach, Gemeinde Lam '
+            'und 14 weitere.',
+          ),
+          'BY',
+        );
+      });
+
+      test('it is no majority, and does not decide between two states', () {
+        expect(
+          table.stateForAreaNames('Gemeinde Rimbach, Gemeinde Lam'),
+          isNull,
+        );
+        expect(
+          table.stateForAreaNames(
+            'Gemeinde Rimbach, Gemeinde Lam, Kreis Bergstraße',
+          ),
+          isNull,
+        );
+      });
+
+      test('one that is not in the state of the others keeps it open', () {
+        expect(
+          table.stateForAreaNames(
+            'Stadt Auerbach/Vogtl., Gemeinde Rimbach, '
+            'Stadt Auerbach/Vogtl.',
+          ),
+          isNull,
+        );
+      });
+
+      test('the full name says more than the bare place', () {
+        expect(table.stateForAreaNames('Stadt Grafenau'), 'BY');
+        expect(table.stateForAreaNames('Gemeinde Grafenau'), 'BW');
+        expect(table.stateForAreaNames('LKr. Grafenau'), isNull);
+        expect(table.stateForAreaNames('Stadt Auerbach/Vogtl.'), 'SN');
+      });
+    });
+
+    test("the DWD's own lists of 2026-12-23 are each placed in their "
+        'state (#509)', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final real = DwdAreas.parse(
+        await rootBundle.loadString(DwdAreas.assetPath),
+      );
+      // Verbatim, shortened to the first names. All four went out as
+      // concerning the whole country.
+      const lists = {
+        'Mitgliedsgemeinde in Verwaltungsgemeinschaft Hinterschmiding, '
+                'Gemeinde Hohenau, Stadt Grafenau, Gemeinde Grainet, '
+                'Gemeinde Haidmühle und 127 weitere.':
+            'BY',
+        'Gemeinde Grainet, Gemeinde Haidmühle, Stadt Zwiesel, '
+                'Gemeinde Rimbach, Gemeinde Neukirchen b. Hl. Blut, '
+                'Gemeinde Sankt Englmar und 14 weitere.':
+            'BY',
+        'Gemeinde Marisfeld, Stadt Wasungen, Stadt Hildburghausen, '
+                'Gemeinde Geratal, Gemeinde Allendorf, Stadt Schleusingen '
+                'und 68 weitere.':
+            'TH',
+        'Stadt Auerbach/Vogtl., Gemeinde Gornsdorf, '
+                'Gemeinde Neustadt/Vogtl., Stadt Lichtenstein/Sa., '
+                'Stadt Thalheim/Erzgeb. und 55 weitere.':
+            'SN',
+      };
+      for (final MapEntry(key: names, value: state) in lists.entries) {
+        expect(real.stateForAreaNames(names), state, reason: names);
+      }
+    });
   });
 
   group('naming a district key', () {

@@ -5150,6 +5150,17 @@ zurück (`WarningPollService.waitsForItsDetail`), bis das Detail da ist,
 längstens `unplacedDetailWait` (30 Minuten ab `updatedAt`). Banner und Liste
 zeigen sie in der Zeit schon.
 
+**Ein mehrdeutiger Ortsname macht keine bundesweite Warnung** (#509). Der DWD
+nennt bis zu zwanzig Gemeinden und „N weitere“. `stateForAreaNames` verlangte
+Einstimmigkeit über gekürzte Namen: Ein „Rimbach“ (Bayern und Hessen) unter
+neunzehn bayerischen Gemeinden, und die Warnung blieb ohne Ort. Jetzt zählt
+zuerst der volle Name der Tabelle („Stadt Grafenau“ gibt es nur in Bayern),
+und ein Name in mehreren Ländern geht mit den übrigen, wenn es ihn auch in
+deren Land gibt und die eindeutigen Namen überwiegen. Nennen eindeutige Namen
+zwei Länder, bleibt die Warnung wie bisher ohne Ort. Dass die Zuordnung nichts
+versteckt, sichern die Dashboards des eigenen und der gefolgten Kreise, die
+jeder Abruf einzeln fragt.
+
 **Eine MeteoAlarm-Meldung ist eine Zeile je Gebiet** (#395). Eine
 DWD-Meldung nennt im Feed oft Dutzende Gebiete unter einer Kennung, und nach
 der Kennung allein gespeichert gewann der letzte Eintrag. Die Zeile heißt

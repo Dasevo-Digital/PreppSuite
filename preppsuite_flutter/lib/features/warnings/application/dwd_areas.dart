@@ -31,12 +31,18 @@ class DwdArea {
 class DwdAreas {
   DwdAreas._(
     this._byName,
+    this._statesByName,
     this._statesByCore,
     this._districtNames,
     this.rows,
   );
 
   final Map<String, DwdArea> _byName;
+
+  /// Every full name mapped to the states it occurs in. The DWD writes its
+  /// warnings with exactly these names, and they say more than the bare
+  /// place: "Stadt Grafenau" is only in Bavaria, "Grafenau" is not.
+  final Map<String, Set<String>> _statesByName;
 
   /// Every line of the table, in its order. [resolve] reads a map by name,
   /// where the last of a repeated name wins; the place search (#433)
@@ -68,6 +74,7 @@ class DwdAreas {
   /// without a bundle underneath it.
   static DwdAreas parse(String text) {
     final byName = <String, DwdArea>{};
+    final statesByName = <String, Set<String>>{};
     final statesByCore = <String, Set<String>>{};
     final namesByDistrict = <String, List<String>>{};
     final rows = <DwdAreaRow>[];
@@ -87,6 +94,7 @@ class DwdAreas {
       rows.add(DwdAreaRow(name: name, district: district, state: state));
 
       if (state != null) {
+        (statesByName[name] ??= <String>{}).add(state);
         final core = areaNameCore(name);
         if (core.isNotEmpty) {
           (statesByCore[core] ??= <String>{}).add(state);
@@ -97,7 +105,7 @@ class DwdAreas {
       }
     }
 
-    return DwdAreas._(byName, statesByCore, {
+    return DwdAreas._(byName, statesByName, statesByCore, {
       for (final entry in namesByDistrict.entries)
         entry.key: _districtNameFrom(entry.value),
     }, List.unmodifiable(rows));
@@ -242,22 +250,48 @@ class DwdAreas {
   /// one. Nothing here ever produces a district key: these names come
   /// from prose, and a single misread word would hide a warning from the
   /// district it is actually about.
+  ///
+  /// A name that exists in several states is no vote for another one
+  /// (#509). The DWD lists up to twenty municipalities, and one
+  /// "Gemeinde Rimbach" among nineteen Bavarian ones used to leave the
+  /// warning unplaced: snow in the Bavarian Forest rang in every household
+  /// in Germany. Such a name now goes along with the others when it exists
+  /// in their state too, as long as the names that leave no doubt are the
+  /// majority. On its own, or in a list of its like, it still places
+  /// nothing.
   String? stateForAreaNames(String areaDesc) {
-    final states = <String>{};
-    var matched = 0;
+    final certain = <String>{};
+    final open = <Set<String>>[];
+    var votes = 0;
 
-    for (final fragment in areaDesc.split(RegExp(r',|\bund\b|&|/|\n'))) {
-      final core = areaNameCore(fragment);
-      if (core.isEmpty || _filler.contains(core)) continue;
-
-      final found = _statesByCore[core];
-      if (found == null) continue;
-      matched++;
-      states.addAll(found);
+    void count(Set<String>? found) {
+      if (found == null) return;
+      if (found.length == 1) {
+        votes++;
+        certain.add(found.first);
+      } else {
+        open.add(found);
+      }
     }
 
-    if (matched == 0 || states.length != 1) return null;
-    return states.first;
+    for (final piece in areaDesc.split(RegExp(r',|\n'))) {
+      // As the table writes it, before anything is cut off: "Stadt
+      // Auerbach/Vogtl." is one town, not "Auerbach" and "Vogtl.".
+      final named = _statesByName[piece.trim()];
+      if (named != null) {
+        count(named);
+        continue;
+      }
+      for (final fragment in piece.split(RegExp(r'\bund\b|&|/'))) {
+        final core = areaNameCore(fragment);
+        if (core.isEmpty || _filler.contains(core)) continue;
+        count(_statesByName[fragment.trim()] ?? _statesByCore[core]);
+      }
+    }
+
+    if (certain.length != 1 || votes <= open.length) return null;
+    final state = certain.first;
+    return open.every((states) => states.contains(state)) ? state : null;
   }
 
   /// What a five-digit district key is the key *of*, for showing back to
