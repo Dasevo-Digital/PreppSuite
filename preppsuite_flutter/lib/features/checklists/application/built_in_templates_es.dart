@@ -542,4 +542,45 @@ const builtInChecklistsEs = <String, String>{
       'identidad, dinero en efectivo, tarjeta sanitaria, cartilla de '
       'vacunación, llaves, teléfono cargado, artículos de higiene y de '
       'cuidados para unos días, ropa',
+  // Heizung aus im Winter
+  '00000000-0000-4000-8000-000000000026': 'Sin calefacción en invierno',
+  '00000000-0000-4000-8000-000000002601':
+      'No calentarse nunca con barbacoa, cocina de gas, hornillo de camping '
+      'ni estufa de terraza: el monóxido de carbono no huele y mata',
+  '00000000-0000-4000-8000-000000002602':
+      'Usar solo aparatos de calefacción autorizados para interiores y poner '
+      'un detector de monóxido de carbono en la habitación',
+  '00000000-0000-4000-8000-000000002603':
+      'Dolor de cabeza, mareo o náuseas: salir enseguida al aire libre y '
+      'llamar desde allí al 112 – los pasos están en Primeros auxilios, '
+      '«Kohlenmonoxid»',
+  '00000000-0000-4000-8000-000000002604':
+      'Todos en una habitación, con las puertas de las demás cerradas; una '
+      'toalla en la rendija de la puerta frena la corriente de aire',
+  '00000000-0000-4000-8000-000000002605':
+      'Ventilar con regularidad: abrir la ventana del todo unos minutos y '
+      'volver a cerrarla',
+  '00000000-0000-4000-8000-000000002606':
+      'Cerrar cortinas y persianas al anochecer',
+  '00000000-0000-4000-8000-000000002607':
+      'Ponerse varias capas finas, además de mantas y sacos de dormir; '
+      'levantarse y moverse cada hora',
+  '00000000-0000-4000-8000-000000002608':
+      'Comer con regularidad y tomar bebidas calientes, nada de alcohol',
+  '00000000-0000-4000-8000-000000002609':
+      'Cerrar y vaciar las tuberías de agua de las habitaciones que se '
+      'enfrían antes de que se hielen; antes, llenar recipientes con agua '
+      'potable. De alquiler: preguntar a la administración',
+  '00000000-0000-4000-8000-000000002610':
+      'Tubería helada: cerrar la llave de paso general y no descongelarla '
+      'nunca con una llama',
+  '00000000-0000-4000-8000-000000002611':
+      'Pasar a ver a los vecinos mayores, enfermos o que viven solos',
+  '00000000-0000-4000-8000-000000002612':
+      'Demasiado frío para quedarse, sobre todo con un bebé, mayores o '
+      'enfermos: ir con familiares, vecinos o al punto de atención del '
+      'municipio',
+  '00000000-0000-4000-8000-000000002613':
+      'Alguien está somnoliento o confuso, o deja de tiritar: llamar al 112, '
+      'es una hipotermia – los pasos están en Primeros auxilios',
 };

@@ -389,4 +389,19 @@ const knowledgeQuestionsEn = <KnowledgeQuestion>[
         'No hot steam — no bowl of hot water, no hot shower. There is no '
         'evidence it helps, and it can scald.',
   ),
+  KnowledgeQuestion(
+    id: 'carbon-monoxide-first',
+    guideId: 'carbon-monoxide',
+    question: 'The carbon monoxide alarm goes off. What comes first?',
+    answers: [
+      'Out into the open, with everybody',
+      'Open all the windows and wait inside',
+      'Find out which appliance is to blame',
+    ],
+    correct: 0,
+    because:
+        'Get out into the open at once, with everybody who is there. Open '
+        'windows and doors and switch the appliance off only if it is on '
+        'your way and costs no time.',
+  ),
 ];

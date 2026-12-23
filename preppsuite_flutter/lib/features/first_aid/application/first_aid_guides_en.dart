@@ -304,6 +304,46 @@ const firstAidGuidesEn = <FirstAidGuide>[
     source: 'European Resuscitation Council (ERC) Guidelines 2025; International first aid, resuscitation and education guidelines 2025 (IFRC), "Drowning"',
   ),
   FirstAidGuide(
+    id: 'carbon-monoxide',
+    group: FirstAidGroup.lifeThreatening,
+    title: 'Carbon monoxide (CO)',
+    when: 'The CO alarm goes off, or after heating or cooking with a barbecue grill, camping stove, fire or gas boiler there is headache, dizziness or nausea — often in several people at once.',
+    steps: [
+      FirstAidStep(
+        'Get out into the open at once, with everybody who is there.',
+        detail: 'Open windows and doors and switch the appliance off only if it is on your way and costs no time. Take the phone with you.',
+      ),
+      FirstAidStep(
+        'Call 112 from outside and say "suspected carbon monoxide".',
+        detail: 'Say what symptoms you have as well, and whether anybody is still inside.',
+      ),
+      FirstAidStep(
+        'Do not go back in until the fire service says it is safe.',
+        detail: 'Not even to fetch somebody. Whoever goes in can pass out too.',
+      ),
+      FirstAidStep(
+        'Warn the neighbours from outside, by intercom or phone.',
+        detail: 'Carbon monoxide gets through walls as well.',
+      ),
+      FirstAidStep(
+        'Unconscious and breathing normally: recovery position, and keep watching the breathing.',
+        detail: 'It can still stop later. Not breathing normally: resuscitate.',
+      ),
+      FirstAidStep(
+        'Have everybody checked by a doctor, even with mild symptoms.',
+        detail: 'Lasting damage is possible even then.',
+      ),
+    ],
+    cautions: [
+      'You cannot see, smell or taste carbon monoxide, and a smoke alarm does not report it.',
+      'Do not look for the cause, and do not wait to see whether the headache goes. With a lot of the gas a few breaths are enough to pass out.',
+      'Never barbecue indoors and never heat with a barbecue or a gas cooker, not with the window open and not with the last embers either.',
+      'Rosy skin is not a good sign. Somebody badly poisoned can look healthy.',
+      'Use the appliance again only once a heating engineer or chimney sweep has checked it.',
+    ],
+    source: 'Fire services of North Rhine-Westphalia, recommendation for the public 2012; German Fire Services Association (DFV) 2017; German Federal Institute for Risk Assessment (BfR); US Consumer Product Safety Commission (CPSC)',
+  ),
+  FirstAidGuide(
     id: 'severe-bleeding',
     group: FirstAidGroup.injury,
     title: 'Severe bleeding',

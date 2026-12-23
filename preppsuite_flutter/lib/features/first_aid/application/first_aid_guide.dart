@@ -7,7 +7,7 @@
 /// running an older version would be worse than no guide at all.
 ///
 /// Not the ARB files, because medical text has to be reviewable as prose.
-/// Forty-six guides are some six hundred strings; scattered through
+/// Forty-seven guides are some six hundred strings; scattered through
 /// eleven hundred lines of interface wording, nobody could ever read them
 /// end to end and check them against the guideline they came from.
 ///

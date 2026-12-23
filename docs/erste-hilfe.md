@@ -22,16 +22,25 @@ beim allergischen Schock liest, muss zum Anrufen nicht zurückfinden.
 
 ## Woher die Inhalte kommen
 
-Siebzehn der sechsundvierzig Anleitungen folgen den
+Siebzehn der siebenundvierzig Anleitungen folgen den
 **Reanimationsleitlinien 2025 des European Resuscitation Council** in der
 deutschen Fassung des German Resuscitation Council und deren
 Erste-Hilfe-Kapitel. Die Vergiftungsseite nennt die
 Giftinformationszentren der Länder, die Hitzeseite zusätzlich die BZgA.
 
-Die übrigen neunundzwanzig folgen den *International first aid,
+Neunundzwanzig weitere folgen den *International first aid,
 resuscitation and education guidelines 2025* der IFRC. Jede nennt ihr
 Kapitel auf dem Bildschirm; warum diese Quelle und was ihre Lizenz
 erlaubt, steht weiter unten.
+
+Eine folgt keiner der beiden Leitlinien, weil sie das Thema nicht
+behandeln: **Kohlenmonoxid** (#483). Sie folgt den Empfehlungen der
+Feuerwehren (Fachempfehlung in Nordrhein-Westfalen von 2012, Deutscher
+Feuerwehrverband 2017), dem Bundesinstitut für Risikobewertung und der
+US-Behörde CPSC. Die Quellen nennen Lüften, Hinausgehen und Notruf in
+verschiedener Reihenfolge. Die Anleitung stellt das Hinausgehen voran und
+nennt das Öffnen eines Fensters nur für den Fall, dass es auf dem Weg
+liegt und keine Zeit kostet; der Vergleich steht als Kommentar in `de.md`.
 
 ### Was aus den Leitlinien bewusst nicht übernommen ist
 
@@ -109,7 +118,7 @@ Abgleich von einem Gerät mit einer älteren Fassung ankommt, wäre
 schlimmer als keine.
 
 Nicht in den ARB-Dateien, weil medizinischer Text als Fließtext prüfbar
-sein muss. Sechsundvierzig Anleitungen sind rund sechshundert
+sein muss. Siebenundvierzig Anleitungen sind rund sechshundert
 Zeichenketten; verteilt über tausendvierhundert Zeilen Oberflächentext
 könnte sie niemand am Stück gegen die Leitlinie lesen.
 

@@ -140,6 +140,50 @@ void main() {
     });
   });
 
+  group('carbon monoxide (#483)', () {
+    // The sources put airing, leaving and calling in different orders.
+    // The guide takes the fire services' one, and this holds it there:
+    // out first, the call from outside, and nobody goes back in.
+    for (final (language, out, outside, window) in [
+      ('de', 'raus', 'Von draußen 112', 'Fenster'),
+      ('en', 'Get out', 'Call 112 from outside', 'windows'),
+    ]) {
+      test('gets people out before anything else ($language)', () {
+        final guide = firstAidGuide(language, 'carbon-monoxide')!;
+        expect(guide.group, FirstAidGroup.lifeThreatening);
+        expect(guide.steps.first.text, contains(out));
+        expect(guide.steps[1].text, startsWith(outside));
+
+        // Opening a window is a condition of the way out, never a step:
+        // whoever reads on outside would go back in for it.
+        for (final step in guide.steps) {
+          expect(step.text, isNot(contains(window)), reason: step.text);
+        }
+        expect(guide.steps.first.detail, contains(window));
+
+        // "Here you call first" would keep somebody inside, dialling.
+        expect(guide.callFirst, isFalse);
+      });
+    }
+
+    test('is found by the symptom, the cause and the formula', () {
+      for (final (language, queries) in [
+        ('de', ['Kopfschmerz', 'Grill', 'CO', 'Übelkeit', 'Melder']),
+        ('en', ['headache', 'grill', 'CO', 'nausea', 'alarm']),
+        // The Spanish interface shows the German guides (#160).
+        ('es', ['Kopfschmerz', 'Grill', 'CO']),
+      ]) {
+        for (final query in queries) {
+          expect(
+            searchFirstAidGuides(language, query).map((g) => g.id),
+            contains('carbon-monoxide'),
+            reason: '$language: $query',
+          );
+        }
+      }
+    });
+  });
+
   group('searching', () {
     test('an empty query is the whole list', () {
       expect(searchFirstAidGuides('de', '   ').length, firstAidGuidesDe.length);

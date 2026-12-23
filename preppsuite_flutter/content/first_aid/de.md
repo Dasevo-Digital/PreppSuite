@@ -280,6 +280,66 @@ sich hier nichts aus.
 - Erst: 5 Beatmungen
 - Dann: 30 Drücken, 2 Beatmen
 
+<!--
+Kohlenmonoxid (#483), geprüft am 23.12.2026.
+
+Die Quellen sind sich in einem Punkt nicht einig: wann gelüftet wird.
+
+- Zuerst hinaus, dann 112, vom Lüften kein Wort: Feuerwehren in
+  Nordrhein-Westfalen (VdF, AGBF, AGHF), Fachempfehlung für die
+  Bevölkerung, 02.04.2012; ebenso die US-Behörde CPSC.
+- Zuerst hinaus, „wenn möglich“ lüften und das Gerät nur ohne eigene
+  Gefahr ausschalten, dann 112: Deutscher Feuerwehrverband, 31.01.2017;
+  Feuerwehr Bonn, 16.10.2026.
+- Geräte aus, sofort hinaus, nicht zurück: britische
+  Gesundheitsbehörden (UKHSA 24.05.2022, NHS 16.12.2025).
+- Beide Reihenfolgen, das Lüften immer nur „sofern möglich“: die
+  Initiative „CO macht K.O.“ (Internetseite und Merkblatt 09/2026).
+- Zuerst Fenster auf: Gesundheitsportal Österreichs, 23.02.2026;
+  Aktion Das Sichere Haus, 2018 (nach dem Notruf).
+
+Die Anleitung folgt den Feuerwehren und der Mehrheit: Das Hinauskommen
+geht vor, und gelüftet wird nur, was ohne Verzögerung auf dem Weg liegt.
+Das Lüften ist deshalb kein eigener Schritt. Stünde es als Schritt 2 da,
+ginge jemand, der draußen weiterliest, dafür wieder hinein. Aus demselben
+Grund fehlt `callFirst`: Der Anruf kommt von draußen.
+
+Dass offene Fenster nicht schützen, dass auch die Restwärme eines Grills
+tötet und dass die Haut täuschen kann, steht beim BfR (17.07.2009), die
+Beschwerden dort und am 13.10.2022. Dass die Atmung später noch aussetzen
+kann, steht in der Patienteninformation der Ärzteschaft zur S2k-Leitlinie
+(12/2022), und dass auch leichte Fälle in Behandlung gehören, im
+Gesundheitsportal Österreichs. Grenzwerte in ppm stehen bewusst nicht
+hier: Der Melder rechnet sie selbst, und ohne ihn helfen sie niemandem.
+-->
+
+## carbon-monoxide
+- group: lifeThreatening
+- title: Kohlenmonoxid (CO)
+- when: Der CO-Melder schlägt an, oder nach Heizen oder Kochen mit Grill, Kocher, Ofen oder Gastherme kommen Kopfschmerzen, Schwindel oder Übelkeit – oft bei mehreren zugleich.
+- source: Fachempfehlung der Feuerwehren in Nordrhein-Westfalen 2012; Deutscher Feuerwehrverband 2017; Bundesinstitut für Risikobewertung; US-Verbraucherschutzbehörde CPSC
+
+### steps
+1. Sofort raus ins Freie, mit allen, die da sind.
+   Fenster und Türen öffnen und das Gerät ausschalten nur, wenn es auf dem Weg liegt und keine Zeit kostet. Telefon mitnehmen.
+2. Von draußen 112 anrufen und „Verdacht auf Kohlenmonoxid“ sagen.
+   Auch sagen, welche Beschwerden ihr habt und ob noch jemand drinnen ist.
+3. Nicht zurück ins Haus, bis die Feuerwehr es freigibt.
+   Auch nicht, um jemanden zu holen. Wer hineingeht, kann selbst bewusstlos werden.
+4. Nachbarn von draußen warnen, über Sprechanlage oder Telefon.
+   Kohlenmonoxid dringt auch durch Wände.
+5. Bewusstlos und normale Atmung: stabile Seitenlage und die Atmung weiter beobachten.
+   Sie kann auch später noch aussetzen. Atmet die Person nicht normal: wiederbeleben.
+6. Alle ärztlich untersuchen lassen, auch bei leichten Beschwerden.
+   Spätfolgen sind auch dann möglich.
+
+### cautions
+- Kohlenmonoxid sieht, riecht und schmeckt man nicht, und ein Rauchmelder meldet es nicht.
+- Nicht nach der Ursache suchen und nicht abwarten, ob die Kopfschmerzen vergehen. Bei viel Gas reichen wenige Atemzüge bis zur Bewusstlosigkeit.
+- Nie in der Wohnung grillen und nie mit Grill oder Gaskocher heizen, auch nicht bei offenem Fenster und nicht mit der Restglut.
+- Eine rosige Haut ist kein gutes Zeichen. Auch schwer Vergiftete können gesund aussehen.
+- Das Gerät erst wieder benutzen, wenn ein Fachbetrieb oder der Schornsteinfeger es geprüft hat.
+
 ## severe-bleeding
 - group: injury
 - title: Starke Blutung

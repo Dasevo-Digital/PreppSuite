@@ -8,6 +8,8 @@ import '../../../model/household_profile.dart';
 import '../../checklists/application/built_in_template_l10n.dart';
 import '../../checklists/application/checklist_providers.dart';
 import '../../checklists/presentation/checklist_detail_screen.dart';
+import '../../first_aid/application/first_aid_guides.dart';
+import '../../first_aid/presentation/first_aid_guide_screen.dart';
 import '../../home/application/shell_layout.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/presentation/inventory_item_form_screen.dart';
@@ -17,10 +19,13 @@ import '../application/app_search.dart';
 
 /// One place to ask where something is.
 ///
-/// It searches four things: the screens themselves, the stock, what is
-/// written on the checklists, and the household inventory. Those are the
-/// lists somebody keeps adding to, and the ones that therefore stop
-/// being findable by scrolling.
+/// It searches five things: the screens themselves, the stock, what is
+/// written on the checklists, the household inventory, and the first aid
+/// guides. The first ones are the lists somebody keeps adding to, and the
+/// ones that therefore stop being findable by scrolling; the guides are
+/// here because nobody with a headache beside a camping stove knows that
+/// the page to open is called "Kohlenmonoxid" (#483). They match on their
+/// opening line as well, which is where the symptoms are.
 ///
 /// **The emergency cards are deliberately not in it.** They are health
 /// data, and a general-purpose result list that puts a diagnosis two
@@ -90,6 +95,21 @@ class _AppSearchScreenState extends ConsumerState<AppSearchScreen> {
           aliases: destination.aliases,
         ),
         _Target(icon: destination.icon, open: () => _go(destination)),
+      );
+    }
+
+    for (final guide in firstAidGuides(l10n.localeName)) {
+      offer(
+        SearchCandidate(
+          key: 'guide:${guide.id}',
+          label: guide.title,
+          context: l10n.firstAidTitle,
+          aliases: [guide.when],
+        ),
+        _Target(
+          icon: Icons.medical_services_outlined,
+          open: () => _push(FirstAidGuideScreen(guideId: guide.id)),
+        ),
       );
     }
 
@@ -295,8 +315,8 @@ class _Target {
   final IconData icon;
   final VoidCallback open;
 
-  /// Which of the four lists it came from. Null for a screen, whose
-  /// tab name says it better.
+  /// Which of the lists it came from. Null for a screen, whose tab name
+  /// says it better, and for a guide, which is in "Erste Hilfe" anyway.
   final String? group;
 }
 

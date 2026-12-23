@@ -15,6 +15,7 @@ import '../../inventory/application/stock_today.dart';
 import '../application/cold_store_contents.dart';
 import '../application/outage_food_safety.dart';
 import '../application/outage_store.dart';
+import 'outage_warmth_links.dart';
 
 /// The blackout clock: how long the cold lasts.
 ///
@@ -438,6 +439,7 @@ class _OutageScreenState extends State<OutageScreen>
                     ),
                   ],
                 ),
+                OutageWarmthLinks(householdId: widget.householdId),
               ],
             ),
     );

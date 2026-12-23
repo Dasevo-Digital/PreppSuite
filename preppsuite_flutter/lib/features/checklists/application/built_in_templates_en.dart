@@ -502,4 +502,43 @@ const builtInChecklistsEn = <String, String>{
       'Emergency bag: phone list, medicines, ID, cash, health insurance '
       'card, vaccination record, keys, charged phone, toiletries and care '
       'supplies for a few days, clothes',
+  // Heizung aus im Winter
+  '00000000-0000-4000-8000-000000000026': 'Heating off in winter',
+  '00000000-0000-4000-8000-000000002601':
+      'Never heat with a barbecue, gas cooker, camping stove or patio heater '
+      '– carbon monoxide has no smell, and it kills',
+  '00000000-0000-4000-8000-000000002602':
+      'Use only heaters approved for indoor use, and put a carbon monoxide '
+      'alarm in the room',
+  '00000000-0000-4000-8000-000000002603':
+      'Headache, dizziness or nausea: out into the open at once and call 112 '
+      'from there – the steps are under First aid, "Carbon monoxide"',
+  '00000000-0000-4000-8000-000000002604':
+      'Everybody into one room, with the doors to the others closed; a towel '
+      'along the gap under the door keeps the draught out',
+  '00000000-0000-4000-8000-000000002605':
+      'Air the room regularly: open the window wide for a few minutes, then '
+      'close it again',
+  '00000000-0000-4000-8000-000000002606':
+      'Close curtains and shutters in the evening',
+  '00000000-0000-4000-8000-000000002607':
+      'Wear several thin layers, with blankets and sleeping bags; get up and '
+      'move about every hour',
+  '00000000-0000-4000-8000-000000002608':
+      'Eat regularly and have warm drinks, no alcohol',
+  '00000000-0000-4000-8000-000000002609':
+      'Shut off and drain water pipes in rooms that are going cold before '
+      'they freeze; fill containers with drinking water first. Renting: ask '
+      'the property management',
+  '00000000-0000-4000-8000-000000002610':
+      'Pipe frozen: close the main stopcock, and never thaw it with a naked '
+      'flame',
+  '00000000-0000-4000-8000-000000002611':
+      'Look in on older, ill and single neighbours',
+  '00000000-0000-4000-8000-000000002612':
+      'Too cold to stay, above all with a baby, older or ill people: go to '
+      'relatives, neighbours or the municipality’s help point',
+  '00000000-0000-4000-8000-000000002613':
+      'Somebody turns drowsy or confused, or the shivering stops: call 112, '
+      'that is hypothermia – the steps are under First aid',
 };

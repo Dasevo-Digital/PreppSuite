@@ -84,6 +84,13 @@ stehen bei den Releases auf GitHub.
   sofort, ohne die Karte neu zu lesen, und die erste Suche ist schneller
   (#502).
 
+### Erste Hilfe
+
+- Neue Anleitung „Kohlenmonoxid“ und neue Ereignisliste „Heizung aus im
+  Winter“, beide auch aus der Stromausfall-Uhr erreichbar; die Suche findet
+  jetzt auch Erste-Hilfe-Anleitungen, etwa über „Kopfschmerz“ oder „Grill“
+  (#483).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten

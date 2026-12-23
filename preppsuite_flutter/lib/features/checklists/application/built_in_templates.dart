@@ -69,6 +69,9 @@ class BuiltInItem {
   final String title;
 }
 
+/// "Heizung aus im Winter", which the blackout clock leads to (#483).
+const heatingOutTemplateId = '00000000-0000-4000-8000-000000000026';
+
 const builtInTemplates = [
   BuiltInTemplate(
     '00000000-0000-4000-8000-000000000001',
@@ -1200,5 +1203,89 @@ const builtInTemplates = [
             'Hygieneartikel und Pflegemittel für ein paar Tage, Kleidung',
       ),
     ],
+  ),
+  // Heizung aus im Winter (#483). "Sturm, Kälte und Schnee" sagt, was
+  // vorher da sein muss; was zu tun ist, während die Wohnung auskühlt,
+  // stand nirgends. Geprüft am 23.12.2026: ein Raum, stoßlüften, nur
+  // zugelassene Geräte und der Melder nach dem Ratgeber des BBK (11/2025);
+  // Grill und Kocher nach BfR und Feuerwehr; Schichten, Bewegung,
+  // Zugluft und die Nachbarn nach den britischen Amtsärzten (Rundfunktexte
+  // für einen landesweiten Stromausfall, 16.12.2025); die Leitungen nach
+  // den Versicherern (IFS, R+V 26.11.2025). Die ersten drei Punkte stehen
+  // vorn, weil es bei ihnen um Minuten geht.
+  BuiltInTemplate(
+    heatingOutTemplateId,
+    'Heizung aus im Winter',
+    ChecklistCategory.energy,
+    [
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002601',
+        'Nie mit Grill, Gaskocher, Campingkocher oder Heizpilz heizen – '
+            'Kohlenmonoxid riecht man nicht, und es tötet',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002602',
+        'Nur Heizgeräte benutzen, die für Innenräume zugelassen sind, '
+            'und einen Kohlenmonoxidmelder in den Raum stellen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002603',
+        'Kopfschmerzen, Schwindel oder Übelkeit: sofort raus ins Freie '
+            'und dort 112 anrufen – die Schritte stehen unter Erste Hilfe, '
+            '„Kohlenmonoxid“',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002604',
+        'Alle in einen Raum, die Türen zu den anderen Zimmern zu; ein '
+            'Handtuch vor dem Türspalt hält die Zugluft ab',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002605',
+        'Regelmäßig stoßlüften: das Fenster für wenige Minuten ganz '
+            'öffnen, danach wieder schließen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002606',
+        'Abends Vorhänge und Rollläden schließen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002607',
+        'Mehrere dünne Schichten anziehen, dazu Decken und Schlafsäcke; '
+            'jede Stunde aufstehen und sich bewegen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002608',
+        'Regelmäßig essen und Warmes trinken, keinen Alkohol',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002609',
+        'Wasserleitungen in Räumen, die auskühlen, absperren und '
+            'entleeren, bevor sie einfrieren; vorher Trinkwasser abfüllen. '
+            'Zur Miete: die Hausverwaltung fragen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002610',
+        'Leitung eingefroren: Haupthahn zu, und nie mit offener Flamme '
+            'auftauen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002611',
+        'Nach älteren, kranken und allein lebenden Menschen in der '
+            'Nachbarschaft sehen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002612',
+        'Zu kalt zum Bleiben, vor allem mit Säugling, Älteren oder '
+            'Kranken: zu Verwandten, Nachbarn oder zur Anlaufstelle der '
+            'Gemeinde gehen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002613',
+        'Jemand wird schläfrig oder verwirrt, oder das Zittern hört auf: '
+            '112 anrufen, das ist eine Unterkühlung – die Schritte stehen '
+            'unter Erste Hilfe',
+      ),
+    ],
+    kind: ChecklistKind.response,
   ),
 ];

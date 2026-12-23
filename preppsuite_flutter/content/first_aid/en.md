@@ -233,6 +233,43 @@ Format: README.md in this folder.
 - First: 5 rescue breaths
 - Then: 30 compressions, 2 breaths
 
+<!--
+Carbon monoxide (#483), checked on 23 December 2026. The sources differ
+on when to open the windows; the comment in `de.md` lists them. This
+guide follows the fire services and the majority: getting out comes
+first, and a window is opened only where it costs no time on the way.
+Opening is therefore not a step of its own — somebody reading on outside
+would go back in for it — and `callFirst` is missing because the call is
+made from outside.
+-->
+
+## carbon-monoxide
+- group: lifeThreatening
+- title: Carbon monoxide (CO)
+- when: The CO alarm goes off, or after heating or cooking with a barbecue grill, camping stove, fire or gas boiler there is headache, dizziness or nausea — often in several people at once.
+- source: Fire services of North Rhine-Westphalia, recommendation for the public 2012; German Fire Services Association (DFV) 2017; German Federal Institute for Risk Assessment (BfR); US Consumer Product Safety Commission (CPSC)
+
+### steps
+1. Get out into the open at once, with everybody who is there.
+   Open windows and doors and switch the appliance off only if it is on your way and costs no time. Take the phone with you.
+2. Call 112 from outside and say "suspected carbon monoxide".
+   Say what symptoms you have as well, and whether anybody is still inside.
+3. Do not go back in until the fire service says it is safe.
+   Not even to fetch somebody. Whoever goes in can pass out too.
+4. Warn the neighbours from outside, by intercom or phone.
+   Carbon monoxide gets through walls as well.
+5. Unconscious and breathing normally: recovery position, and keep watching the breathing.
+   It can still stop later. Not breathing normally: resuscitate.
+6. Have everybody checked by a doctor, even with mild symptoms.
+   Lasting damage is possible even then.
+
+### cautions
+- You cannot see, smell or taste carbon monoxide, and a smoke alarm does not report it.
+- Do not look for the cause, and do not wait to see whether the headache goes. With a lot of the gas a few breaths are enough to pass out.
+- Never barbecue indoors and never heat with a barbecue or a gas cooker, not with the window open and not with the last embers either.
+- Rosy skin is not a good sign. Somebody badly poisoned can look healthy.
+- Use the appliance again only once a heating engineer or chimney sweep has checked it.
+
 ## severe-bleeding
 - group: injury
 - title: Severe bleeding

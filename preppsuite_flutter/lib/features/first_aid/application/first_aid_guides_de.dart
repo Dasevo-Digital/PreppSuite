@@ -311,6 +311,46 @@ const firstAidGuidesDe = <FirstAidGuide>[
     source: 'Reanimationsleitlinien 2025 des European Resuscitation Council (ERC); International first aid, resuscitation and education guidelines 2025 der IFRC, Kapitel „Drowning"',
   ),
   FirstAidGuide(
+    id: 'carbon-monoxide',
+    group: FirstAidGroup.lifeThreatening,
+    title: 'Kohlenmonoxid (CO)',
+    when: 'Der CO-Melder schlägt an, oder nach Heizen oder Kochen mit Grill, Kocher, Ofen oder Gastherme kommen Kopfschmerzen, Schwindel oder Übelkeit – oft bei mehreren zugleich.',
+    steps: [
+      FirstAidStep(
+        'Sofort raus ins Freie, mit allen, die da sind.',
+        detail: 'Fenster und Türen öffnen und das Gerät ausschalten nur, wenn es auf dem Weg liegt und keine Zeit kostet. Telefon mitnehmen.',
+      ),
+      FirstAidStep(
+        'Von draußen 112 anrufen und „Verdacht auf Kohlenmonoxid“ sagen.',
+        detail: 'Auch sagen, welche Beschwerden ihr habt und ob noch jemand drinnen ist.',
+      ),
+      FirstAidStep(
+        'Nicht zurück ins Haus, bis die Feuerwehr es freigibt.',
+        detail: 'Auch nicht, um jemanden zu holen. Wer hineingeht, kann selbst bewusstlos werden.',
+      ),
+      FirstAidStep(
+        'Nachbarn von draußen warnen, über Sprechanlage oder Telefon.',
+        detail: 'Kohlenmonoxid dringt auch durch Wände.',
+      ),
+      FirstAidStep(
+        'Bewusstlos und normale Atmung: stabile Seitenlage und die Atmung weiter beobachten.',
+        detail: 'Sie kann auch später noch aussetzen. Atmet die Person nicht normal: wiederbeleben.',
+      ),
+      FirstAidStep(
+        'Alle ärztlich untersuchen lassen, auch bei leichten Beschwerden.',
+        detail: 'Spätfolgen sind auch dann möglich.',
+      ),
+    ],
+    cautions: [
+      'Kohlenmonoxid sieht, riecht und schmeckt man nicht, und ein Rauchmelder meldet es nicht.',
+      'Nicht nach der Ursache suchen und nicht abwarten, ob die Kopfschmerzen vergehen. Bei viel Gas reichen wenige Atemzüge bis zur Bewusstlosigkeit.',
+      'Nie in der Wohnung grillen und nie mit Grill oder Gaskocher heizen, auch nicht bei offenem Fenster und nicht mit der Restglut.',
+      'Eine rosige Haut ist kein gutes Zeichen. Auch schwer Vergiftete können gesund aussehen.',
+      'Das Gerät erst wieder benutzen, wenn ein Fachbetrieb oder der Schornsteinfeger es geprüft hat.',
+    ],
+    source: 'Fachempfehlung der Feuerwehren in Nordrhein-Westfalen 2012; Deutscher Feuerwehrverband 2017; Bundesinstitut für Risikobewertung; US-Verbraucherschutzbehörde CPSC',
+  ),
+  FirstAidGuide(
     id: 'severe-bleeding',
     group: FirstAidGroup.injury,
     title: 'Starke Blutung',

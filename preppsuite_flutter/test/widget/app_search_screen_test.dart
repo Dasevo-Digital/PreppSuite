@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/checklists/application/checklist_providers.dart';
+import 'package:preppsuite_flutter/features/first_aid/presentation/first_aid_guide_screen.dart';
+import 'package:preppsuite_flutter/features/first_aid/presentation/first_aid_screen.dart';
 import 'package:preppsuite_flutter/features/home/application/shell_layout.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
 import 'package:preppsuite_flutter/features/possessions/application/possession_controller.dart';
@@ -159,6 +161,24 @@ void main() {
     await type(tester, 'notgepack');
 
     expect(find.text('Notgepäck'), findsOneWidget);
+  });
+
+  testWidgets('a first aid guide is found by the symptom, and opens (#483)', (
+    tester,
+  ) async {
+    // Nobody with a headache beside a camping stove knows that the page
+    // to open is called "Kohlenmonoxid".
+    await open(tester);
+    for (final query in ['Kopfschmerz', 'Grill', 'CO', 'kohlenmonoxid']) {
+      await type(tester, query);
+      expect(find.text('Kohlenmonoxid (CO)'), findsOneWidget, reason: query);
+    }
+
+    await tester.tap(find.text('Kohlenmonoxid (CO)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FirstAidGuideScreen), findsOneWidget);
+    // The button for 112 stands above every guide.
+    expect(find.byType(EmergencyCallBar), findsOneWidget);
   });
 
   testWidgets('nothing matching says so, with what was asked', (tester) async {

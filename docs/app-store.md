@@ -328,7 +328,7 @@ Die Antworten und ihr Grund:
 | Vulgäre Sprache, Dating, Glücksspiel, Lootboxen | nein | |
 | Horror- und Angstthemen | selten | Sirenen, Brand, Hochwasser, Strahlung und Krieg kommen sachlich vor, auch im Comic („Wenn die Großen von Krieg reden“). |
 | Alkohol, Tabak, Drogen | selten | Erwähnungen in der Ersten Hilfe („kein Alkohol“). |
-| **Medizinische Informationen und Behandlung** | **häufig** | 46 Anleitungen zur Ersten Hilfe als eigener Hauptbereich, ein Taktgeber für die Herzdruckmassage, dazu Medikamente im Vorrat. |
+| **Medizinische Informationen und Behandlung** | **häufig** | 47 Anleitungen zur Ersten Hilfe als eigener Hauptbereich, ein Taktgeber für die Herzdruckmassage, dazu Medikamente im Vorrat. |
 | Gesundheit und Wohlbefinden | ja | Kalorien- und Trinkmengenbedarf, Nährwerte. |
 | Reife oder anzügliche Themen | selten | Apple zählt Krieg und reale Krisen dazu, siehe oben. |
 | Sexuelle Inhalte, Nacktheit | nein | Die Zeichnungen der Ersten Hilfe sind schematisch. |
@@ -432,8 +432,9 @@ Bausteine für die deutsche Fassung:
 > Sirene, keine Warnung per Cell Broadcast und keine amtliche Warn-App
 > und ist kein Angebot einer Behörde.
 >
-> Die 46 Anleitungen zur Ersten Hilfe folgen den Leitlinien 2025 des
-> European Resuscitation Council und der IFRC; jede nennt ihre Quelle.
+> Die 47 Anleitungen zur Ersten Hilfe folgen den Leitlinien 2025 des
+> European Resuscitation Council und der IFRC, die zu Kohlenmonoxid den
+> Feuerwehren; jede nennt ihre Quelle.
 > Sie ersetzen keinen Erste-Hilfe-Kurs, keinen Notruf und keinen
 > ärztlichen Rat.
 >
@@ -537,7 +538,7 @@ decides when it runs, so the app does not promise timely delivery and says
 so on screen. Severe and extreme warnings are sent as time-sensitive
 notifications if the user allows notifications. No critical alerts.
 
-First aid: "Emergency" > "First aid". 46 guides, built in and readable
+First aid: "Emergency" > "First aid". 47 guides, built in and readable
 offline. 17 follow the European Resuscitation Council Guidelines 2025
 (German Resuscitation Council edition), 29 the IFRC International first
 aid, resuscitation and education guidelines 2025. Each guide names its

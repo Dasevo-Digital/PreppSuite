@@ -2699,7 +2699,7 @@
   },
   "searchTitle": "Search",
   "searchHint": "Screen, supply, checklist entry …",
-  "searchStartHint": "Type to search the whole app: screens, supplies, checklist entries and the household inventory.",
+  "searchStartHint": "Type to search the whole app: screens, supplies, checklist entries, the household inventory and the first aid guides.",
   "searchNothingFound": "Nothing found for “{query}”.",
   "@searchNothingFound": {
     "placeholders": {
@@ -3594,6 +3594,8 @@
   "outageRuleRefreeze": "Refreezing is allowed while ice crystals remain. Quality suffers, safety does not.",
   "outageRuleGenerator": "Run a generator outdoors only, at least 6 metres from windows, doors and an attached garage.",
   "outageRuleUnplug": "Unplug appliances: the power comes back as a surge.",
+  "outageWarmthTitle": "When the home gets cold",
+  "outageWarmthBody": "Never heat with a barbecue or a gas cooker. It gives off carbon monoxide, and you cannot smell it.",
   "outageSource": "The hour figures come from FEMA (ready.gov) and the USDA (FSIS). No German authority publishes figures for this, which is why the source is named here.",
   "outageContents": "In it, says the inventory: {names}",
   "@outageContents": {
@@ -3742,7 +3744,7 @@
   },
   "firstAidTitle": "First aid",
   "firstAidContentVersionTitle": "Where these guides come from",
-  "firstAidContentVersionBody": "Content follows the 2025 Guidelines of the European Resuscitation Council and was checked guide by guide against the German Red Cross's first aid pages in October 2026. Some guides follow the IFRC, the paediatricians, the German Life Saving Association or a German clinical guideline; each one names its source. What a first aid course teaches is agreed jointly by the aid organisations; in a course, what is said there applies.",
+  "firstAidContentVersionBody": "Content follows the 2025 Guidelines of the European Resuscitation Council and was checked guide by guide against the German Red Cross's first aid pages in October 2026. Some guides follow the IFRC, the paediatricians, the German Life Saving Association, the fire services or a German clinical guideline; each one names its source. What a first aid course teaches is agreed jointly by the aid organisations; in a course, what is said there applies.",
   "firstAidEntryHint": "Instructions, drawings and a pacer for chest compressions, no network needed.",
   "firstAidSearchHint": "What are you looking for?",
   "firstAidSearchEmpty": "There is no guide here for that.",

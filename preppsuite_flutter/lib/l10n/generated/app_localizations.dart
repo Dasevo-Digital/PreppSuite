@@ -7705,7 +7705,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchStartHint.
   ///
   /// In en, this message translates to:
-  /// **'Type to search the whole app: screens, supplies, checklist entries and the household inventory.'**
+  /// **'Type to search the whole app: screens, supplies, checklist entries, the household inventory and the first aid guides.'**
   String get searchStartHint;
 
   /// No description provided for @searchNothingFound.
@@ -10180,6 +10180,18 @@ abstract class AppLocalizations {
   /// **'Unplug appliances: the power comes back as a surge.'**
   String get outageRuleUnplug;
 
+  /// No description provided for @outageWarmthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When the home gets cold'**
+  String get outageWarmthTitle;
+
+  /// No description provided for @outageWarmthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Never heat with a barbecue or a gas cooker. It gives off carbon monoxide, and you cannot smell it.'**
+  String get outageWarmthBody;
+
   /// No description provided for @outageSource.
   ///
   /// In en, this message translates to:
@@ -10555,7 +10567,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstAidContentVersionBody.
   ///
   /// In en, this message translates to:
-  /// **'Content follows the 2025 Guidelines of the European Resuscitation Council and was checked guide by guide against the German Red Cross\'s first aid pages in October 2026. Some guides follow the IFRC, the paediatricians, the German Life Saving Association or a German clinical guideline; each one names its source. What a first aid course teaches is agreed jointly by the aid organisations; in a course, what is said there applies.'**
+  /// **'Content follows the 2025 Guidelines of the European Resuscitation Council and was checked guide by guide against the German Red Cross\'s first aid pages in October 2026. Some guides follow the IFRC, the paediatricians, the German Life Saving Association, the fire services or a German clinical guideline; each one names its source. What a first aid course teaches is agreed jointly by the aid organisations; in a course, what is said there applies.'**
   String get firstAidContentVersionBody;
 
   /// No description provided for @firstAidEntryHint.

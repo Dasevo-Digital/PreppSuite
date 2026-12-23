@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/checklists/application/built_in_templates.dart';
+import 'package:preppsuite_flutter/features/checklists/application/checklist_controller.dart';
 import 'package:preppsuite_flutter/features/checklists/application/checklist_seeder.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:preppsuite_flutter/model/categories.dart';
@@ -104,6 +105,44 @@ void main() {
       isTrue,
       reason: 'seeding again must not un-tick what was already done',
     );
+  });
+
+  test('the list for a home without heating reaches an old household exactly '
+      'once, and stays away once deleted (#483)', () async {
+    await ChecklistSeeder(db).seed(householdId);
+    await db.customStatement(
+      "DELETE FROM checklist_templates "
+      "WHERE client_id = '$heatingOutTemplateId'",
+    );
+    await db.customStatement(
+      "DELETE FROM checklist_items "
+      "WHERE template_client_id = '$heatingOutTemplateId'",
+    );
+
+    Future<List<ChecklistTemplate>> lists() async => [
+      for (final list in await db.watchChecklistTemplates(householdId).first)
+        if (list.clientId == heatingOutTemplateId) list,
+    ];
+    expect(await lists(), isEmpty);
+
+    await ChecklistSeeder(db).seed(householdId);
+    await ChecklistSeeder(db).seed(householdId);
+    final arrived = (await lists()).single;
+    expect(arrived.title, 'Heizung aus im Winter');
+    expect(arrived.kind, ChecklistKind.response.name);
+    expect(
+      await db.watchChecklistItems(heatingOutTemplateId).first,
+      hasLength(
+        builtInTemplates
+            .firstWhere((t) => t.clientId == heatingOutTemplateId)
+            .items
+            .length,
+      ),
+    );
+
+    await ChecklistController(db, householdId).deleteTemplate(arrived);
+    await ChecklistSeeder(db).seed(householdId);
+    expect(await lists(), isEmpty);
   });
 
   test('a user-edited template is not overwritten by a later seed', () async {

@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/features/checklists/application/checklist_providers.dart';
 import 'package:preppsuite_flutter/features/energy/presentation/outage_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_controller.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
@@ -89,6 +90,9 @@ void main() {
           inventoryItemsProvider(
             householdId,
           ).overrideWith((ref) => Stream.value(items ?? stock)),
+          checklistTemplatesProvider(
+            householdId,
+          ).overrideWith((ref) => Stream.value(const [])),
           inventoryControllerProvider(
             householdId,
           ).overrideWithValue(controller),

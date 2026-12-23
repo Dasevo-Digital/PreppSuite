@@ -4686,7 +4686,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchStartHint =>
-      'Type to search the whole app: screens, supplies, checklist entries and the household inventory.';
+      'Type to search the whole app: screens, supplies, checklist entries, the household inventory and the first aid guides.';
 
   @override
   String searchNothingFound(String query) {
@@ -6181,6 +6181,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unplug appliances: the power comes back as a surge.';
 
   @override
+  String get outageWarmthTitle => 'When the home gets cold';
+
+  @override
+  String get outageWarmthBody =>
+      'Never heat with a barbecue or a gas cooker. It gives off carbon monoxide, and you cannot smell it.';
+
+  @override
   String get outageSource =>
       'The hour figures come from FEMA (ready.gov) and the USDA (FSIS). No German authority publishes figures for this, which is why the source is named here.';
 
@@ -6421,7 +6428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstAidContentVersionBody =>
-      'Content follows the 2025 Guidelines of the European Resuscitation Council and was checked guide by guide against the German Red Cross\'s first aid pages in October 2026. Some guides follow the IFRC, the paediatricians, the German Life Saving Association or a German clinical guideline; each one names its source. What a first aid course teaches is agreed jointly by the aid organisations; in a course, what is said there applies.';
+      'Content follows the 2025 Guidelines of the European Resuscitation Council and was checked guide by guide against the German Red Cross\'s first aid pages in October 2026. Some guides follow the IFRC, the paediatricians, the German Life Saving Association, the fire services or a German clinical guideline; each one names its source. What a first aid course teaches is agreed jointly by the aid organisations; in a course, what is said there applies.';
 
   @override
   String get firstAidEntryHint =>

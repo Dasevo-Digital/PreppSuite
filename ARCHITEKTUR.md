@@ -3007,6 +3007,12 @@ falten, wie Deutsch tatsächlich getippt wird -- "Notgepack" findet
 "Notgepäck" und umgekehrt, samt der kombinierenden Akzente, die eine
 Mac-Tastatur erzeugt.
 
+**Die Erste-Hilfe-Anleitungen findet die Suche auch über ihre erste Zeile**
+(#483). Dort stehen die Beschwerden, und wer Kopfschmerzen neben einem
+Campingkocher hat, weiß nicht, dass die Seite „Kohlenmonoxid“ heißt. Das
+`when` einer Anleitung nennt deshalb Beschwerden und Auslöser in den
+Wörtern, die jemand tippt.
+
 
 ### Haptik ist eine Aussage, keine Vibration
 
@@ -5760,6 +5766,14 @@ nicht kompiliert. Kein Bild zeigt ein rotes Kreuz oder einen roten Halbmond.
 aber von einem anderen Konto als dem der Zeichnerin und ohne VRT-Ticket. Vor
 dem App Store muss die Freigabe bestätigt sein; sonst gehen die drei
 heraus, und `cpr-adult` zeigt wieder die Zeichnung der App.
+
+**Bei Kohlenmonoxid kommt das Hinausgehen zuerst, und Lüften ist kein
+Schritt** (#483). Die Quellen nennen Lüften, Hinausgehen und Notruf in
+verschiedener Reihenfolge; der Vergleich steht als Kommentar in
+`content/first_aid/de.md`. Das Fenster steht nur im Zusatz zu Schritt 1,
+„wenn es auf dem Weg liegt“: Als eigener Schritt schickte es jemanden, der
+draußen weiterliest, wieder hinein. `callFirst` fehlt, weil der Anruf von
+draußen kommt. `first_aid_guides_test` hält beides fest.
 
 #### Datenschutz und Gesundheitsdaten (#425, #428, #342)
 

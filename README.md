@@ -161,7 +161,7 @@ sind, und beantwortet auf einen Tipp die Frage, die man dabei wirklich
 hat: Nein, dein Vorrat wird nicht umgeschrieben. Die vier Einheiten im
 Hinweis sind zum Antippen, nicht zum Abschreiben.
 
-**Checklisten.** 21 mitgelieferte Listen nach dem BBK-Ratgeber – von
+**Checklisten.** 24 mitgelieferte Listen nach dem BBK-Ratgeber – von
 Wasser, Lebensmitteln und Erster Hilfe über Strom- und Heizungsausfall,
 Hochwasser, Hitze und Sturm bis zu Haustieren, Säuglingen und
 Falschmeldungen; eine davon, das Verhalten während eines Stromausfalls,
@@ -178,7 +178,8 @@ einmal, was zu kaufen ist, einmal, was zu tun ist. Dasselbe gilt seit
 Rückstauklappe, Dach und Versicherung und lagen unter „Im Ereignis" –
 wer mit steigendem Wasser nachsah, las als Erstes, er möge seine Police
 prüfen. Die akuten Schritte stehen jetzt in „Hochwasser: wenn es soweit
-ist" und „Sturm und Unwetter: wenn es soweit ist". Eigene Listen wählen
+ist" und „Sturm und Unwetter: wenn es soweit ist", und „Heizung aus im
+Winter" sagt, was zu tun ist, während die Wohnung auskühlt. Eigene Listen wählen
 selbst, wohin sie gehören.
 
 **Fehlende Ausrüstung.** Aus den Checklisten heraus ein PDF-Bericht der
@@ -202,7 +203,7 @@ BBK abgeglichen; Figuren und Bilder sind eigene. Der Comic ist in der App
 enthalten, auf Deutsch, Englisch und Spanisch, und braucht kein Internet; zu
 finden im Reiter „Notfall“ direkt unter „Erste Hilfe“ und über die Suche.
 
-**Erste Hilfe.** Sechsundvierzig Anleitungen in Dringlichkeitsreihenfolge.
+**Erste Hilfe.** Siebenundvierzig Anleitungen in Dringlichkeitsreihenfolge.
 Siebzehn davon nach den Reanimations- und Erste-Hilfe-Leitlinien 2025 des
 European Resuscitation Council, deutsche Fassung des German Resuscitation
 Council: Notruf, bewusstlose Person, Wiederbelebung für Erwachsene, Kinder
@@ -211,7 +212,7 @@ Blutung, Schock, Verbrennung, Schlaganfall, Herzinfarkt, Krampfanfall,
 allergischer Schock, Unterkühlung, Hitzschlag und Vergiftung – letztere
 mit den Nummern der Giftinformationszentren.
 
-Die übrigen neunundzwanzig folgen den *International first aid,
+Neunundzwanzig weitere folgen den *International first aid,
 resuscitation and education guidelines 2025* der IFRC. Fünf davon sind
 **seelische Not** — psychische Erste Hilfe nach Look – Listen – Link,
 Suizidgedanken, Angst und Panikattacke, nach einem schweren Erlebnis,
@@ -224,7 +225,9 @@ ausgeschlagener Zahn, verblitzte Augen, Asthmaanfall, Pseudokrupp,
 Unterzuckerung, drohende Ohnmacht, Fieber, Geburt ohne Hilfe,
 Erfrierungen und Austrocknung. Neun Themen der Leitlinien sind bewusst
 nicht dabei; welche und warum, steht in
-[`docs/erste-hilfe.md`](docs/erste-hilfe.md). Dazu
+[`docs/erste-hilfe.md`](docs/erste-hilfe.md). Die Anleitung zu
+**Kohlenmonoxid** folgt den Feuerwehren und dem Bundesinstitut für
+Risikobewertung. Dazu
 Strichzeichnungen, die die App selbst zeichnet, und ein **Taktgeber für
 die Herzdruckmassage** mit Ton, Blinken und Vibration, der den Bildschirm
 anlässt. Alles davon ist beim ersten Start da, ohne Netz und ohne
@@ -232,7 +235,7 @@ Download. Videos sind ein eigenes, nachladbares Paket – siehe
 [`docs/erste-hilfe.md`](docs/erste-hilfe.md). Die Anleitungen ersetzen
 keinen Kurs und keinen Notruf, und jede nennt ihre Quelle.
 
-Dazu **siebenundzwanzig Fragen**, jede auf einen Irrtum gezielt, den
+Dazu **neunundzwanzig Fragen**, jede auf einen Irrtum gezielt, den
 Menschen wirklich haben: etwas zwischen die Zähne schieben, kalte
 Gliedmaßen warm reiben, Eis auf eine Verbrennung, Erbrechen auslösen, eine
 Tüte vor den Mund bei einer Panikattacke, erfrorene Finger an den

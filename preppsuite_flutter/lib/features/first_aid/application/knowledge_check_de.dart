@@ -395,4 +395,19 @@ const knowledgeQuestionsDe = <KnowledgeQuestion>[
         'Kein heißer Dampf – keine Schüssel mit heißem Wasser, keine heiße '
         'Dusche. Dass es hilft, ist nicht belegt, und es kann verbrühen.',
   ),
+  KnowledgeQuestion(
+    id: 'carbon-monoxide-first',
+    guideId: 'carbon-monoxide',
+    question: 'Der Kohlenmonoxidmelder schlägt an. Was kommt zuerst?',
+    answers: [
+      'Raus ins Freie, mit allen',
+      'Alle Fenster öffnen und drinnen warten',
+      'Nachsehen, welches Gerät schuld ist',
+    ],
+    correct: 0,
+    because:
+        'Sofort raus ins Freie, mit allen, die da sind. Fenster und Türen '
+        'öffnen und das Gerät ausschalten nur, wenn es auf dem Weg liegt '
+        'und keine Zeit kostet.',
+  ),
 ];

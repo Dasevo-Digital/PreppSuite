@@ -4718,7 +4718,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchStartHint =>
-      'Escribe para buscar en toda la app: pantallas, provisiones, puntos de listas y el inventario del hogar.';
+      'Escribe para buscar en toda la app: pantallas, provisiones, puntos de listas, el inventario del hogar y las guías de primeros auxilios.';
 
   @override
   String searchNothingFound(String query) {
@@ -6222,6 +6222,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Desenchufa los aparatos: la luz vuelve con un pico de tensión.';
 
   @override
+  String get outageWarmthTitle => 'Cuando la vivienda se enfría';
+
+  @override
+  String get outageWarmthBody =>
+      'No te calientes nunca con barbacoa ni cocina de gas. Producen monóxido de carbono, y no se huele.';
+
+  @override
   String get outageSource =>
       'Las cifras en horas son de FEMA (ready.gov) y del USDA (FSIS). Ninguna autoridad alemana publica cifras para esto, por eso se nombra aquí la fuente.';
 
@@ -6462,7 +6469,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get firstAidContentVersionBody =>
-      'El contenido sigue las Guías 2025 del Consejo Europeo de Resucitación (ERC) y se comparó guía por guía con las páginas de primeros auxilios de la Cruz Roja Alemana en octubre de 2026. Algunas guías siguen a la IFRC, a los pediatras, a la DLRG o a una guía clínica alemana; cada una indica su fuente. Lo que enseña un curso de primeros auxilios lo acuerdan conjuntamente las organizaciones de ayuda; en un curso, vale lo que se diga allí.';
+      'El contenido sigue las Guías 2025 del Consejo Europeo de Resucitación (ERC) y se comparó guía por guía con las páginas de primeros auxilios de la Cruz Roja Alemana en octubre de 2026. Algunas guías siguen a la IFRC, a los pediatras, a la DLRG, a los bomberos o a una guía clínica alemana; cada una indica su fuente. Lo que enseña un curso de primeros auxilios lo acuerdan conjuntamente las organizaciones de ayuda; en un curso, vale lo que se diga allí.';
 
   @override
   String get firstAidEntryHint =>

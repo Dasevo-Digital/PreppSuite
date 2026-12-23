@@ -4713,7 +4713,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchStartHint =>
-      'Tippe, um die ganze App zu durchsuchen: Bildschirme, Vorräte, Checklistenpunkte und den Hausrat.';
+      'Tippe, um die ganze App zu durchsuchen: Bildschirme, Vorräte, Checklistenpunkte, den Hausrat und die Erste-Hilfe-Anleitungen.';
 
   @override
   String searchNothingFound(String query) {
@@ -6214,6 +6214,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Geräte vom Netz nehmen: der Strom kommt als Spannungsspitze zurück.';
 
   @override
+  String get outageWarmthTitle => 'Wenn die Wohnung kalt wird';
+
+  @override
+  String get outageWarmthBody =>
+      'Nie mit Grill oder Gaskocher heizen. Dabei entsteht Kohlenmonoxid, und man riecht es nicht.';
+
+  @override
   String get outageSource =>
       'Die Stundenangaben stammen von FEMA (ready.gov) und dem US-Landwirtschaftsministerium (FSIS). Eine deutsche Behörde veröffentlicht dazu keine Zahlen – deshalb steht hier, woher sie kommen.';
 
@@ -6454,7 +6461,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get firstAidContentVersionBody =>
-      'Inhalt nach den Leitlinien 2025 des European Resuscitation Council, deutsche Fassung des German Resuscitation Council, im Oktober 2026 Anleitung für Anleitung mit den Erste-Hilfe-Seiten des DRK abgeglichen. Einzelne Anleitungen folgen der IFRC, den Kinderärzten, der DLRG oder einer AWMF-Leitlinie; jede nennt ihre Quelle. Was in einem Erste-Hilfe-Kurs gelehrt wird, stimmen die Hilfsorganisationen gemeinsam ab; im Kurs gilt, was dort gesagt wird.';
+      'Inhalt nach den Leitlinien 2025 des European Resuscitation Council, deutsche Fassung des German Resuscitation Council, im Oktober 2026 Anleitung für Anleitung mit den Erste-Hilfe-Seiten des DRK abgeglichen. Einzelne Anleitungen folgen der IFRC, den Kinderärzten, der DLRG, den Feuerwehren oder einer AWMF-Leitlinie; jede nennt ihre Quelle. Was in einem Erste-Hilfe-Kurs gelehrt wird, stimmen die Hilfsorganisationen gemeinsam ab; im Kurs gilt, was dort gesagt wird.';
 
   @override
   String get firstAidEntryHint =>
