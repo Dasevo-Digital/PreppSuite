@@ -6605,12 +6605,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String outageDeviceNoticeOver(String time) {
-    return 'Batería agotada: $time';
+    return 'Duración agotada desde $time';
   }
 
   @override
   String get outageDeviceNoticeBody =>
-      'Aparatos propios: cuál es y lo acordado para entonces está en la app.';
+      'La batería de un aparato propio. Cuál es y lo acordado para entonces está en la app.';
 
   @override
   String get outageChangeStart => 'Otra hora';

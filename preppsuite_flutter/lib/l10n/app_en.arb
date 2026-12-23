@@ -3857,7 +3857,7 @@
       }
     }
   },
-  "outageDeviceNoticeOver": "Battery runtime over: {time}",
+  "outageDeviceNoticeOver": "Runtime over since {time}",
   "@outageDeviceNoticeOver": {
     "placeholders": {
       "time": {
@@ -3865,7 +3865,7 @@
       }
     }
   },
-  "outageDeviceNoticeBody": "Your own devices: which one, and what has been agreed for then, is in the app.",
+  "outageDeviceNoticeBody": "The battery of a device of your own. Which one, and what has been agreed for then, is in the app.",
   "outageChangeStart": "Different time",
   "outageStartQuestion": "Since when has the power been off?",
   "outageStartInFuture": "That time has not come yet. Nothing was changed.",

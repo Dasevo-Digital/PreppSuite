@@ -1994,7 +1994,7 @@
       }
     }
   },
-  "outageDeviceNoticeOver": "Batería agotada: {time}",
+  "outageDeviceNoticeOver": "Duración agotada desde {time}",
   "@outageDeviceNoticeOver": {
     "placeholders": {
       "time": {
@@ -2002,7 +2002,7 @@
       }
     }
   },
-  "outageDeviceNoticeBody": "Aparatos propios: cuál es y lo acordado para entonces está en la app.",
+  "outageDeviceNoticeBody": "La batería de un aparato propio. Cuál es y lo acordado para entonces está en la app.",
   "outageChangeStart": "Otra hora",
   "outageStartQuestion": "¿Desde cuándo no hay luz?",
   "outageStartInFuture": "Ese momento aún no ha llegado. No se ha cambiado nada.",

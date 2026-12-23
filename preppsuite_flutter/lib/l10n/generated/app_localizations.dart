@@ -10759,13 +10759,13 @@ abstract class AppLocalizations {
   /// No description provided for @outageDeviceNoticeOver.
   ///
   /// In en, this message translates to:
-  /// **'Battery runtime over: {time}'**
+  /// **'Runtime over since {time}'**
   String outageDeviceNoticeOver(String time);
 
   /// No description provided for @outageDeviceNoticeBody.
   ///
   /// In en, this message translates to:
-  /// **'Your own devices: which one, and what has been agreed for then, is in the app.'**
+  /// **'The battery of a device of your own. Which one, and what has been agreed for then, is in the app.'**
   String get outageDeviceNoticeBody;
 
   /// No description provided for @outageChangeStart.

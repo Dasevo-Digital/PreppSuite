@@ -501,11 +501,12 @@ void main() {
   test('the title of a device notification is short enough for its time', () {
     for (final locale in AppLocalizations.supportedLocales) {
       final l10n = lookupAppLocalizations(locale);
+      final time = locale.languageCode == 'en' ? '12:59 PM' : '23:59';
       for (final title in [
-        l10n.outageDeviceNotice('12:59 PM'),
-        l10n.outageDeviceNoticeOver('12:59 PM'),
+        l10n.outageDeviceNotice(time),
+        l10n.outageDeviceNoticeOver(time),
       ]) {
-        expect(title.length, lessThanOrEqualTo(32), reason: title);
+        expect(title.length, lessThanOrEqualTo(28), reason: title);
       }
     }
   });

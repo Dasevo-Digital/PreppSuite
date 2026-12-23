@@ -6562,12 +6562,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String outageDeviceNoticeOver(String time) {
-    return 'Battery runtime over: $time';
+    return 'Runtime over since $time';
   }
 
   @override
   String get outageDeviceNoticeBody =>
-      'Your own devices: which one, and what has been agreed for then, is in the app.';
+      'The battery of a device of your own. Which one, and what has been agreed for then, is in the app.';
 
   @override
   String get outageChangeStart => 'Different time';

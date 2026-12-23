@@ -2594,7 +2594,7 @@
       }
     }
   },
-  "outageDeviceNoticeOver": "Akkulaufzeit zu Ende: {time}",
+  "outageDeviceNoticeOver": "Laufzeit um seit {time}",
   "@outageDeviceNoticeOver": {
     "placeholders": {
       "time": {
@@ -2602,7 +2602,7 @@
       }
     }
   },
-  "outageDeviceNoticeBody": "Eigene Geräte: Welches gemeint ist und was dann vereinbart ist, steht in der App.",
+  "outageDeviceNoticeBody": "Der Akku eines eigenen Geräts. Welches gemeint ist und was dann vereinbart ist, steht in der App.",
   "outageChangeStart": "Anderer Zeitpunkt",
   "outageStartQuestion": "Seit wann ist der Strom weg?",
   "outageStartInFuture": "Dieser Zeitpunkt liegt noch in der Zukunft. Nichts wurde geändert.",
