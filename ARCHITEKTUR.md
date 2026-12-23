@@ -3590,6 +3590,21 @@ nicht lesen.
   Ein Teilen-Dialog, der ohne Auswahl geschlossen wird (`dismissed`), ist
   keine Sicherung und rückt „Letzte Datensicherung“ nicht weiter (#495);
   `unavailable` (Windows sagt nie, was geschah) zählt als übergeben.
+- **Vier Einheiten zugleich, geschrieben der Reihe nach** (#501). Ein
+  Foto wird zweimal gerechnet, im Tresor des Geräts und in der Sicherung,
+  und lief bis 3.1.0 auf einem Kern. Jetzt sind bis zu `backupUnitsAhead`
+  Stücke zugleich beim Versiegeln oder Öffnen, auch über Dateien hinweg, und
+  bis zu drei Dateien vorab geöffnet. `_InOrder` lässt sie in der
+  Reihenfolge der Datei wirken; am Format, an der AAD und an der eigenen
+  Zufalls-Nonce je Stück ändert das nichts. Im Speicher liegen höchstens
+  `backupMaxBytesAhead` (4 MiB) gelesen und noch nicht weitergegeben, dazu
+  höchstens drei Fotos. Mehr voraus wäre auf einem Telefon Speicher ohne
+  Gewinn. Nach Fehler oder Abbruch erst `settled()` abwarten, dann die Datei
+  schließen: `dart:io` verträgt keinen zweiten Zugriff neben einem laufenden.
+  Dass 3.1.0 die neuen Sicherungen liest und die neue Fassung die alten,
+  halten eine feste Datei (`test/fixtures/backup_3_1_0.preppsuite`) und der
+  eingefrorene Leser von 3.1.0 fest; beide nicht mit dem Code ändern.
+  `runWithBackupProgress` hält so lange den Bildschirm an.
 - **Auswahl.** Vor dem Schreiben sind alle Teile angehakt. Fotos und Dokumente
   sind je eine Gruppe, Karte und jedes Archiv einzeln abwählbar. Beim
   Wiederherstellen ist nicht angehakt, was das Gerät schon lesbar hat
@@ -3617,7 +3632,8 @@ nicht lesen.
   fertig, und beide Seiten sagen, was fehlt.
 
 Tests: `test/features/settings/backup_container_test.dart` (Format,
-Manipulation, beschädigte Blöcke (#405), Überspringen, Format 2) und
+Manipulation, beschädigte Blöcke (#405), Überspringen, Format 2),
+`backup_ahead_test.dart` (Reihenfolge, Speicher, Abbruch, 3.1.0) und
 `integration_test/native_backup_test.dart` (echter Fotospeicher und
 Download-Ordner auf dem Gerät).
 

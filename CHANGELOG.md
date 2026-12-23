@@ -112,6 +112,8 @@ stehen bei den Releases auf GitHub.
 - Ein Stromausfall beim Speichern kostet unter Windows und Linux nicht mehr
   den Haushalt; fehlt das Profil und liegen die Einträge noch auf dem Gerät,
   bietet die Einrichtung sie auf allen Geräten zur Übernahme an (#480).
+- Eine Sicherung mit vielen Fotos ist etwa dreimal so schnell geschrieben
+  und wiederhergestellt, und der Bildschirm bleibt so lange an (#501).
 
 ### Windows und Linux
 

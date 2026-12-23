@@ -82,35 +82,61 @@ class BackupService {
     final writer = BackupWriter(out, key);
     await writer.writeHeader(envelope);
     final unreadable = <String>[];
-    for (var i = 0; i < files.length; i++) {
-      cancellation?.check();
-      final entry = manifest[i];
-      onFile?.call(entry);
-      final ByteRangeSource source;
-      try {
-        source = await files[i].open();
-      } on Object {
-        // A document on a disk that is not plugged in, an archive whose
-        // permission did not survive. The household is worth saving
-        // without it.
-        unreadable.add(entry.label);
-        continue;
+    // Files opened before their turn (#501). Opening a photo takes it out of
+    // the vault, which costs as much as sealing it for the backup.
+    final opened = <int, Future<ByteRangeSource?>>{};
+    try {
+      for (var i = 0; i < files.length; i++) {
+        cancellation?.check();
+        final entry = manifest[i];
+        onFile?.call(entry);
+        opened[i] ??= _openFile(files[i]);
+        for (
+          var next = i + 1;
+          next < files.length &&
+              writer.unitsUnderWay + opened.length < backupUnitsAhead;
+          next++
+        ) {
+          opened[next] ??= _openFile(files[next]);
+        }
+        final source = await opened.remove(i)!;
+        if (source == null) {
+          unreadable.add(entry.label);
+          continue;
+        }
+        try {
+          await writer.writeEntry(
+            i,
+            source,
+            encrypted: entry.encrypted,
+            cancellation: cancellation,
+            onBytes: onBytes,
+          );
+        } finally {
+          await source.close();
+        }
       }
-      try {
-        await writer.writeEntry(
-          i,
-          source,
-          encrypted: entry.encrypted,
-          cancellation: cancellation,
-          onBytes: onBytes,
-        );
-      } finally {
-        await source.close();
+      cancellation?.check();
+      await writer.finish();
+    } finally {
+      // Cancelled or failed: the caller closes and deletes [out] next, and
+      // nothing may still be writing into it.
+      await writer.settled();
+      for (final source in opened.values) {
+        await (await source)?.close();
       }
     }
-    cancellation?.check();
-    await writer.finish();
     return unreadable;
+  }
+
+  /// Null for a document on a disk that is not plugged in, an archive whose
+  /// permission did not survive. The household is worth saving without it.
+  static Future<ByteRangeSource?> _openFile(BackupCandidate file) async {
+    try {
+      return await file.open();
+    } on Object {
+      return null;
+    }
   }
 
   Future<(FolderKey, VaultParameters)> _newKey(

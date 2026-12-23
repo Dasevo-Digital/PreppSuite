@@ -33,6 +33,8 @@
 /// sealed the list says (`BackupFileEntry.encrypted`).
 library;
 
+import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'dart:io';
@@ -54,6 +56,21 @@ const backupContainerVersion = 3;
 
 /// How much of a file goes into one chunk.
 const backupChunkSize = 1024 * 1024;
+
+/// How many units a backup or a restore has under way at once (#501): a
+/// chunk being sealed or opened, a file opened before its turn.
+///
+/// AES-GCM in pure Dart takes some 50 ms a megabyte on a fast computer and
+/// several times that on a telephone, on one core, and a household's photos
+/// are sealed twice: on the device and in the backup. Four at a time use the
+/// cores a telephone has to spare, and keep what is in memory small. What is
+/// written and in which order does not change.
+const backupUnitsAhead = 4;
+
+/// The most file contents a backup or a restore holds at once: chunks read
+/// and not yet passed on. Beside them come at most [backupUnitsAhead] - 1
+/// photos opened before their turn, or read back and waiting for it.
+const backupMaxBytesAhead = backupUnitsAhead * backupChunkSize;
 
 const _magic = 'PSBACKUP';
 const _entryTag = 0x46; // F
@@ -126,8 +143,75 @@ class BackupCancellation extends CancellationToken {
   }
 }
 
-/// Writes a container. One entry at a time, in the order the header
-/// lists them.
+/// Steps that begin as soon as there is room and take effect one after the
+/// other, in the order they were added (#501).
+///
+/// The first step to fail ends the row: nothing after it takes effect, and
+/// its error comes out of the next [room] and of [done].
+class _InOrder {
+  Future<void> _last = Future.value();
+  final _open = ListQueue<Future<void>>();
+  (Object, StackTrace)? _failure;
+
+  /// Units added and not yet through.
+  int get length => _open.length;
+
+  /// Comes back once another unit may be added.
+  Future<void> room() async {
+    while (_failure == null && _open.length >= backupUnitsAhead) {
+      await _open.first;
+    }
+    _throwFailure();
+  }
+
+  /// Adds [work], which has begun, and what [then] does with its outcome.
+  /// [isUnit] false is for what weighs nothing and needs no [room].
+  void add<T>(
+    Future<T> work,
+    Future<void> Function(T value) then, {
+    bool isUnit = true,
+  }) {
+    // Looked at in its turn; until then an error is nobody's.
+    work.ignore();
+    final before = _last;
+    Future<void> step() async {
+      await before;
+      if (_failure != null) return;
+      try {
+        await then(await work);
+      } on Object catch (error, stack) {
+        _failure = (error, stack);
+      }
+    }
+
+    late final Future<void> mine;
+    mine = step().whenComplete(() {
+      if (isUnit) _open.remove(mine);
+    });
+    _last = mine;
+    if (isUnit) _open.add(mine);
+  }
+
+  /// Once nothing is under way any more, failed or not.
+  Future<void> settled() => _last;
+
+  Future<void> done() async {
+    await _last;
+    _throwFailure();
+  }
+
+  void _throwFailure() {
+    if (_failure case (final error, final stack)?) {
+      Error.throwWithStackTrace(error, stack);
+    }
+  }
+}
+
+/// Writes a container, the entries in the order the header lists them.
+///
+/// [writeEntry] comes back once the file is read; the last chunks may still
+/// be on their way then. [finish] waits for them. After an error or a
+/// cancel, [settled] has to be awaited before the file is closed.
 class BackupWriter {
   BackupWriter(
     this._out,
@@ -156,6 +240,14 @@ class BackupWriter {
     await _out.writeFrom(header);
   }
 
+  final _writing = _InOrder();
+
+  /// Chunks read and not yet written.
+  int get unitsUnderWay => _writing.length;
+
+  /// Once nothing is written any more, whatever became of it.
+  Future<void> settled() => _writing.settled();
+
   /// Copies everything [source] holds into entry [index].
   ///
   /// Read until a read comes back empty rather than until one comes back
@@ -169,46 +261,64 @@ class BackupWriter {
     BackupCancellation? cancellation,
     void Function(int bytes)? onBytes,
   }) async {
-    await _out.writeFrom([_entryTag, ..._u32(index)]);
+    _write(Future.value([_entryTag, ..._u32(index)]));
     final hash = const DartSha256().newHashSink();
     var offset = 0;
     var chunk = 0;
     while (true) {
       cancellation?.check();
-      final clear = await source.read(offset, backupChunkSize);
+      await _writing.room();
+      final clear = _own(await source.read(offset, backupChunkSize));
       if (clear.isEmpty) break;
+      final size = clear.length;
+      _writing.add(
+        encrypted
+            ? _sealChunk(clear, _key.bytes, index, chunk)
+            : Future.value(clear),
+        (stored) async {
+          await _out.writeFrom(_u32(stored.length));
+          await _out.writeFrom(stored);
+          onBytes?.call(size);
+        },
+      );
       hash.add(clear);
-      offset += clear.length;
-      final stored = encrypted
-          ? await _sealChunk(clear, _key.bytes, index, chunk)
-          : clear;
-      await _out.writeFrom(_u32(stored.length));
-      await _out.writeFrom(stored);
+      offset += size;
       chunk++;
-      onBytes?.call(clear.length);
     }
     hash.close();
-    await _out.writeFrom(_u32(0));
-
-    final trailer = utf8.encode(
-      await encryptForFolder(
+    _write(Future.value(_u32(0)));
+    _write(
+      encryptForFolder(
         jsonEncode({
           'index': index,
           'size': offset,
           'sha256': base64Encode(hash.hashBytes),
         }),
         _key,
-      ),
+      ).then((sealed) {
+        final trailer = utf8.encode(sealed);
+        return [..._u32(trailer.length), ...trailer];
+      }),
     );
-    await _out.writeFrom(_u32(trailer.length));
-    await _out.writeFrom(trailer);
   }
 
+  /// The few bytes around the chunks.
+  void _write(Future<List<int>> bytes) =>
+      _writing.add(bytes, _out.writeFrom, isUnit: false);
+
   Future<void> finish() async {
+    await _writing.done();
     await _out.writeFrom([_endTag]);
     await _out.flush();
   }
 }
+
+/// [bytes] in a buffer of their own. A view into a whole photo would keep
+/// that photo in memory, and send all of it to the isolate that seals this
+/// part.
+Uint8List _own(Uint8List bytes) => bytes.length == bytes.buffer.lengthInBytes
+    ? bytes
+    : Uint8List.fromList(bytes);
 
 /// Reads a container front to back.
 ///
@@ -226,6 +336,10 @@ class BackupReader {
 
   int _offset;
   bool _done = false;
+
+  /// The chunks of every entry being read, one row: they go to their
+  /// entries in the order they lie in the file.
+  var _reading = _InOrder();
 
   /// Null when [source] is not a format 3 container.
   static Future<BackupReader?> open(ByteRangeSource source) async {
@@ -316,9 +430,41 @@ class BackupReader {
     // existing file is identical. A mismatch then needs a second pass.
     final start = _offset;
     try {
-      final hash = const DartSha256().newHashSink();
-      var size = 0;
-      var chunk = 0;
+      final entry = await readEntry(
+        index,
+        encrypted: encrypted,
+        key: key,
+        write: write,
+        cancellation: cancellation,
+        onBytes: onBytes,
+      );
+      return await entry.matches;
+    } finally {
+      if (preservePosition) _offset = start;
+    }
+  }
+
+  /// [copyEntry] for somebody who does not wait: comes back as soon as the
+  /// entry is read from the file and the next one can be asked for, while
+  /// its last chunks are still being opened (#501). `matches` is what
+  /// [copyEntry] answers, once they are through.
+  ///
+  /// When this throws, nothing is written any more.
+  Future<({Future<bool> matches})> readEntry(
+    int index, {
+    required bool encrypted,
+    required FolderKey key,
+    required Future<void> Function(Uint8List bytes) write,
+    BackupCancellation? cancellation,
+    void Function(int bytes)? onBytes,
+  }) async {
+    final reading = _reading;
+    final hash = const DartSha256().newHashSink();
+    final matches = Completer<bool>();
+    var size = 0;
+    var chunk = 0;
+    var damaged = false;
+    try {
       while (true) {
         cancellation?.check();
         final length = await _u32At(_offset);
@@ -327,28 +473,30 @@ class BackupReader {
         if (length > _maxChunkLength) {
           throw const BackupFormatException('chunk too large');
         }
+        await reading.room();
+        if (damaged) {
+          // One flipped bit in a photo or a document (#405). The rest of
+          // the entry is stepped over, so that the next one is found.
+          _offset += length;
+          continue;
+        }
         final stored = await _readExactly(_source, _offset, length);
         _offset += length;
-        final clear = encrypted
-            ? await _openChunk(stored, key.bytes, index, chunk)
-            : stored;
-        if (clear == null) {
-          // One flipped bit in a photo or a document (#405). Stopping
-          // here left the reader in the middle of the entry, and the next
-          // entry was looked for in its chunks: every file after it was
-          // lost, and the restore ended in "backup failed". The rest of
-          // this entry is stepped over from where it began.
-          _offset = start;
-          await skipEntry();
-          return false;
-        }
-        hash.add(clear);
-        size += clear.length;
+        reading.add(
+          encrypted
+              ? _openChunk(stored, key.bytes, index, chunk)
+              : Future<Uint8List?>.value(stored),
+          (clear) async {
+            if (clear == null) damaged = true;
+            if (damaged || clear == null) return;
+            hash.add(clear);
+            size += clear.length;
+            await write(clear);
+            onBytes?.call(clear.length);
+          },
+        );
         chunk++;
-        await write(clear);
-        onBytes?.call(clear.length);
       }
-      hash.close();
 
       final trailerLength = await _u32At(_offset);
       _offset += 4;
@@ -358,26 +506,44 @@ class BackupReader {
       final trailer = await _readExactly(_source, _offset, trailerLength);
       _offset += trailerLength;
 
-      final String sealed;
-      try {
-        sealed = utf8.decode(trailer);
-      } on FormatException {
-        return false;
-      }
-      final clear = await decryptFromFolder(sealed, key);
-      if (clear == null) return false;
-      final Object? facts;
-      try {
-        facts = jsonDecode(clear);
-      } on FormatException {
-        return false;
-      }
-      if (facts is! Map<String, Object?>) return false;
-      return facts['index'] == index &&
-          facts['size'] == size &&
-          facts['sha256'] == base64Encode(hash.hashBytes);
-    } finally {
-      if (preservePosition) _offset = start;
+      reading.add(_openTrailer(trailer, key), (facts) async {
+        hash.close();
+        matches.complete(
+          !damaged &&
+              facts != null &&
+              facts['index'] == index &&
+              facts['size'] == size &&
+              facts['sha256'] == base64Encode(hash.hashBytes),
+        );
+      }, isUnit: false);
+    } on Object {
+      // What is under way may still be writing into a file the caller is
+      // about to close. The row begins anew: the entries before this one
+      // have what they need.
+      await reading.settled();
+      _reading = _InOrder();
+      rethrow;
+    }
+    Future<bool> outcome() async {
+      await reading.settled();
+      // Something failed before the end of the entry: that is the answer.
+      if (!matches.isCompleted) await reading.done();
+      return matches.future;
+    }
+
+    return (matches: outcome()..ignore());
+  }
+
+  static Future<Map<String, Object?>?> _openTrailer(
+    Uint8List trailer,
+    FolderKey key,
+  ) async {
+    try {
+      final clear = await decryptFromFolder(utf8.decode(trailer), key);
+      final facts = clear == null ? null : jsonDecode(clear);
+      return facts is Map<String, Object?> ? facts : null;
+    } on FormatException {
+      return null;
     }
   }
 

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../../../core/temporary_files.dart';
 import '../../../core/bounded_input.dart';
+import '../../../core/keep_screen_on.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -118,9 +119,13 @@ Future<T> runWithBackupProgress<T>(
       builder: (_) => _BackupProgressDialog(title: title, progress: progress),
     ),
   );
+  // A telephone that locks half way suspends the app, and the backup with
+  // it (#501).
+  keepScreenOn(true);
   try {
     return await job(progress);
   } finally {
+    keepScreenOn(false);
     navigator.pop();
     // After the dialog's last frame, which still listens to these.
     WidgetsBinding.instance.addPostFrameCallback((_) => progress.dispose());

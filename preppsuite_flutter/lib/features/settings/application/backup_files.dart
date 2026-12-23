@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -417,6 +418,89 @@ Future<void> _restoreEntries({
   BackupCancellation? cancellation,
   void Function(BackupFileEntry entry, int bytes)? onBytes,
 }) async {
+  // Photos are read back several at a time (#501), and put away in the order
+  // they lie in the file.
+  final photos = ListQueue<Future<void> Function()>();
+  Future<void> putAway({int leaving = 0}) async {
+    while (photos.length > leaving) {
+      await photos.removeFirst()();
+    }
+  }
+
+  try {
+    await _readEntries(
+      reader: reader,
+      key: key,
+      byIndex: byIndex,
+      selected: selected,
+      seen: seen,
+      failed: failed,
+      targets: targets,
+      onRestored: onRestored,
+      cancellation: cancellation,
+      onBytes: onBytes,
+      onPhoto: (entry, bytes, matches) async {
+        photos.add(() async {
+          final photo = await matches ? _photo(entry, bytes()) : null;
+          if (photo == null) {
+            failed.add(entry.label);
+          } else {
+            await addPhoto(photo);
+          }
+        });
+        await putAway(leaving: backupUnitsAhead - 1);
+      },
+      beforeFile: putAway,
+    );
+  } on Object {
+    // The photos read whole before the file ended early (#405).
+    try {
+      await putAway();
+    } on Object {
+      // The error that stopped the restore is the one to report.
+    }
+    rethrow;
+  }
+  await putAway();
+}
+
+/// What [bytes] are a photo of, or null where the list does not say.
+HandoverPhoto? _photo(BackupFileEntry entry, Uint8List bytes) {
+  final owner = PhotoOwner.fromMarker(entry.meta['owner']);
+  final clientId = entry.meta['clientId'];
+  final name = HandoverPhoto.safeName(entry.label);
+  final slot = HandoverPhoto.safeSlot(owner, entry.meta['slot']);
+  if (owner == null || clientId is! String || name == null || slot == null) {
+    return null;
+  }
+  return HandoverPhoto(
+    owner: owner,
+    clientId: clientId,
+    name: name,
+    bytes: bytes,
+    slot: slot,
+  );
+}
+
+Future<void> _readEntries({
+  required BackupReader reader,
+  required FolderKey key,
+  required Map<int, BackupFileEntry> byIndex,
+  required Set<int> selected,
+  required Set<int> seen,
+  required List<String> failed,
+  required BackupFileTargets targets,
+  required void Function() onRestored,
+  required Future<void> Function(
+    BackupFileEntry entry,
+    Uint8List Function() bytes,
+    Future<bool> matches,
+  )
+  onPhoto,
+  required Future<void> Function() beforeFile,
+  BackupCancellation? cancellation,
+  void Function(BackupFileEntry entry, int bytes)? onBytes,
+}) async {
   while (true) {
     final index = await reader.nextEntry();
     if (index == null) break;
@@ -430,7 +514,7 @@ Future<void> _restoreEntries({
 
     if (entry.kind == BackupFileKind.photo) {
       final buffer = BytesBuilder(copy: false);
-      final ok = await reader.copyEntry(
+      final photo = await reader.readEntry(
         index,
         encrypted: true,
         key: key,
@@ -438,30 +522,11 @@ Future<void> _restoreEntries({
         cancellation: cancellation,
         onBytes: progress,
       );
-      final owner = PhotoOwner.fromMarker(entry.meta['owner']);
-      final clientId = entry.meta['clientId'];
-      final name = HandoverPhoto.safeName(entry.label);
-      final slot = HandoverPhoto.safeSlot(owner, entry.meta['slot']);
-      if (!ok ||
-          owner == null ||
-          clientId is! String ||
-          name == null ||
-          slot == null) {
-        failed.add(entry.label);
-        continue;
-      }
-      await addPhoto(
-        HandoverPhoto(
-          owner: owner,
-          clientId: clientId,
-          name: name,
-          bytes: buffer.takeBytes(),
-          slot: slot,
-        ),
-      );
+      await onPhoto(entry, buffer.takeBytes, photo.matches);
       continue;
     }
 
+    await beforeFile();
     final written = await _restoreToFile(
       reader,
       entry,

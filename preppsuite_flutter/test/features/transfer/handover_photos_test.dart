@@ -753,4 +753,59 @@ void main() {
       expect(await localPhotoNames(db, householdId: household), {'b.jpg'});
     });
   });
+
+  test('many pictures at once each end up in their own place (#501)', () async {
+    final db = await database();
+    for (var item = 0; item < 8; item++) {
+      await addItem(db, clientId: 'item-$item');
+    }
+    // A folder of that name: this one cannot be written.
+    Directory(p.join(there.path, '3-0.jpg')).createSync();
+
+    final taken = await applyHouseholdPhotos(
+      db,
+      householdId: household,
+      photos: [
+        for (var slot = 0; slot < 2; slot++)
+          for (var item = 0; item < 8; item++)
+            HandoverPhoto(
+              owner: PhotoOwner.inventory,
+              clientId: 'item-$item',
+              name: '$item-$slot.jpg',
+              bytes: Uint8List.fromList(List.filled(64, 10 * slot + item)),
+              slot: slot,
+            ),
+        // The same picture for the same row again, right behind it.
+        HandoverPhoto(
+          owner: PhotoOwner.inventory,
+          clientId: 'item-7',
+          name: '7-1.jpg',
+          bytes: Uint8List.fromList(List.filled(64, 99)),
+          slot: 2,
+        ),
+      ],
+      into: there,
+    );
+
+    expect(taken, 15);
+    for (var item = 0; item < 8; item++) {
+      final row = await rowOf(db, 'item-$item');
+      final places = [row.photoPath, row.secondPhotoPath];
+      for (var slot = 0; slot < 2; slot++) {
+        if (item == 3 && slot == 0) {
+          expect(places[slot], isNull);
+          continue;
+        }
+        final file = File(places[slot]!);
+        expect(p.basename(file.path), '$item-$slot.jpg');
+        expect(file.readAsBytesSync(), everyElement(10 * slot + item));
+      }
+      expect(row.thirdPhotoPath, isNull);
+    }
+    expect(
+      there.listSync().map((entry) => p.extension(entry.path)),
+      everyElement('.jpg'),
+      reason: 'nothing half written',
+    );
+  });
 }

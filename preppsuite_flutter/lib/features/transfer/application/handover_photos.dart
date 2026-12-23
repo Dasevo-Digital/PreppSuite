@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -280,58 +281,108 @@ Future<int> _applyHouseholdPhotos(
   }
 
   var taken = 0;
-  for (final photo in photos) {
-    if (deleted.contains((photo.owner, photo.clientId))) continue;
-    final place = existing[(photo.owner, photo.clientId, photo.slot)];
-    if (place != null &&
-        await const PhotoVault().opens(
-          File(InventoryPhotoService.resolvePhotoPath(place)),
-        )) {
-      continue;
+  // Sealing a picture for this device takes a core as long as reading it
+  // took (#501), so a few are written at a time. The rows follow in order.
+  final underWay =
+      ListQueue<
+        ({
+          (PhotoOwner, String) row,
+          String name,
+          Future<bool> written,
+          Future<void> Function() note,
+        })
+      >();
+  Future<void> settle({int leaving = 0}) async {
+    while (underWay.length > leaving) {
+      final photo = underWay.first;
+      if (await photo.written) await photo.note();
+      underWay.removeFirst();
     }
-    if (shown[(photo.owner, photo.clientId)]?.contains(photo.name) ?? false) {
-      continue;
-    }
+  }
 
-    // A file of the same name that does not open is written over (#315).
-    // After a lost key and "Neu einrichten" the pictures stay behind
-    // under the old one, and a restore brings each back under its own
-    // name: it was skipped as already there, counted as restored, and
-    // the row pointed at a file that never opened again.
-    final target = File(p.join(directory.path, photo.name));
-    try {
-      if (!await const PhotoVault().opens(target)) {
-        await const PhotoVault().write(target, photo.bytes);
+  try {
+    for (final photo in photos) {
+      final row = (photo.owner, photo.clientId);
+      if (deleted.contains(row)) continue;
+      // What the row shows by then decides about the next picture of it.
+      if (underWay.any(
+        (other) => other.row == row || other.name == photo.name,
+      )) {
+        await settle();
       }
-    } on Object {
-      continue;
-    }
+      final place = existing[(photo.owner, photo.clientId, photo.slot)];
+      if (place != null &&
+          await const PhotoVault().opens(
+            File(InventoryPhotoService.resolvePhotoPath(place)),
+          )) {
+        continue;
+      }
+      if (shown[row]?.contains(photo.name) ?? false) continue;
 
-    final stored = storeLocation(target.path);
-    final written = switch (photo.owner) {
-      PhotoOwner.inventory => await db.setInventoryPhotoPath(
-        householdId: householdId,
-        clientId: photo.clientId,
-        photoPath: stored,
-        slot: photo.slot,
-      ),
-      PhotoOwner.possession => await db.setPossessionPhotoPath(
-        householdId: householdId,
-        clientId: photo.clientId,
-        photoPath: stored,
-      ),
-    };
-    // Zero means the row is not here — an older snapshot, or a row that
-    // was deleted between the two halves of the handover. The file stays
-    // where it is; a stray picture costs a few kilobytes, and the next
-    // handover will find the row.
-    if (written > 0) {
-      taken++;
-      existing[(photo.owner, photo.clientId, photo.slot)] = stored;
-      (shown[(photo.owner, photo.clientId)] ??= {}).add(photo.name);
+      final target = File(p.join(directory.path, photo.name));
+      underWay.add((
+        row: row,
+        name: photo.name,
+        written: _putPhoto(target, photo.bytes),
+        note: () async {
+          final stored = storeLocation(target.path);
+          final written = switch (photo.owner) {
+            PhotoOwner.inventory => await db.setInventoryPhotoPath(
+              householdId: householdId,
+              clientId: photo.clientId,
+              photoPath: stored,
+              slot: photo.slot,
+            ),
+            PhotoOwner.possession => await db.setPossessionPhotoPath(
+              householdId: householdId,
+              clientId: photo.clientId,
+              photoPath: stored,
+            ),
+          };
+          // Zero means the row is not here — an older snapshot, or a row
+          // that was deleted between the two halves of the handover. The
+          // file stays where it is; a stray picture costs a few kilobytes,
+          // and the next handover will find the row.
+          if (written > 0) {
+            taken++;
+            existing[(photo.owner, photo.clientId, photo.slot)] = stored;
+            (shown[row] ??= {}).add(photo.name);
+          }
+        },
+      ));
+      await settle(leaving: _photosAtOnce - 1);
+    }
+    await settle();
+  } finally {
+    // Nothing is still being written once this is over, failed or not:
+    // whoever waits for the photo files waits for this.
+    for (final photo in underWay) {
+      await photo.written;
     }
   }
   return taken;
+}
+
+/// How many pictures are sealed and written at once.
+const _photosAtOnce = 4;
+
+/// Puts [bytes] into [target], unless a picture that opens is there. False
+/// when that failed; never throws.
+///
+/// A file of the same name that does not open is written over (#315).
+/// After a lost key and "Neu einrichten" the pictures stay behind under
+/// the old one, and a restore brings each back under its own name: it was
+/// skipped as already there, counted as restored, and the row pointed at a
+/// file that never opened again.
+Future<bool> _putPhoto(File target, Uint8List bytes) async {
+  try {
+    if (!await const PhotoVault().opens(target)) {
+      await const PhotoVault().write(target, bytes);
+    }
+    return true;
+  } on Object {
+    return false;
+  }
 }
 
 /// Every picture file this device holds for [householdId], with the row
