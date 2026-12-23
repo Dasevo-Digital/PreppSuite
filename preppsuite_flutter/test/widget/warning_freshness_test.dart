@@ -43,6 +43,44 @@ void main() {
         WarningFreshness.never,
       );
     });
+
+    // A computer whose clock lost its battery starts in the past after a
+    // power cut, and its last poll then lies ahead of it (#494).
+    test('a poll that lies ahead of the clock is not current', () {
+      WarningFreshness at(DateTime polled, DateTime clock) => warningFreshness(
+        WarningPollStatus(sourceComplete: {'bbk': polled}),
+        countryCode: 'DE',
+        now: clock,
+      ).freshness;
+      final polled = DateTime.utc(2026, 12, 20, 10);
+
+      expect(at(polled, DateTime.utc(2020)), WarningFreshness.stale);
+      expect(
+        at(polled, polled.subtract(const Duration(hours: 1))),
+        WarningFreshness.stale,
+      );
+      // A clock put right by a few minutes is no such case.
+      expect(
+        at(polled, polled.subtract(const Duration(minutes: 4))),
+        WarningFreshness.current,
+      );
+      // Nor is the night the clocks go back: polled at 02:50, and it is
+      // 02:10 again twenty minutes later.
+      expect(
+        at(
+          DateTime.utc(2026, 10, 25, 0, 50),
+          DateTime.utc(2026, 10, 25, 1, 10),
+        ),
+        WarningFreshness.current,
+      );
+      expect(
+        at(
+          DateTime.parse('2026-10-25T02:50:00+02:00').toLocal(),
+          DateTime.parse('2026-10-25T02:10:00+01:00').toLocal(),
+        ),
+        WarningFreshness.current,
+      );
+    });
   });
 
   Future<void> pump(
@@ -92,6 +130,28 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Warnungen nicht aktuell'), findsNothing);
+  });
+
+  testWidgets('a clock in the past is named as what to look at (#494)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      WarningPollStatus(
+        sourceComplete: {'bbk': now.add(const Duration(days: 200))},
+      ),
+    );
+    expect(find.text('Warnungen nicht aktuell'), findsOneWidget);
+    expect(
+      find.textContaining('Die Uhr dieses Geräts zeigt 20. Mai 2026 15:00'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('6. Dez. 2026'), findsOneWidget);
+    expect(find.textContaining('Datum und Uhrzeit prüfen'), findsOneWidget);
+    expect(
+      find.text('Aktuell keine Warnungen für deine Region.'),
+      findsNothing,
+    );
   });
 
   testWidgets('stale: said loudly, and the empty list does not reassure', (

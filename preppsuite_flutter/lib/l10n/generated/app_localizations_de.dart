@@ -9447,6 +9447,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String warningsClockBody(String clock, String time) {
+    return 'Die Uhr dieses Geräts zeigt $clock, der letzte vollständige Abruf war aber $time. Datum und Uhrzeit prüfen. Bis zum nächsten Abruf kann hier eine Warnung fehlen; auf Radio, Sirenen und Durchsagen achten.';
+  }
+
+  @override
   String get warningsNeverBody =>
       'Auf diesem Gerät wurden noch keine Warnungen abgerufen; dafür braucht die App einmal eine Internetverbindung. Bis dahin auf Radio, Sirenen und Durchsagen achten.';
 
@@ -9460,6 +9465,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String statusSituationStaleHint(String time) {
     return 'Letzter Abruf: $time. Es können Warnungen fehlen.';
+  }
+
+  @override
+  String statusSituationClockHint(String time) {
+    return 'Letzter Abruf: $time, also später, als die Uhr des Geräts zeigt. Datum und Uhrzeit prüfen.';
   }
 
   @override

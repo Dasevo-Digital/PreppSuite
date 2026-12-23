@@ -9403,6 +9403,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String warningsClockBody(String clock, String time) {
+    return 'This device\'s clock shows $clock, but the last complete update was $time. Check the date and time. Until the next update a warning may be missing here; listen to the radio, sirens and announcements.';
+  }
+
+  @override
   String get warningsNeverBody =>
       'No warnings have been fetched on this device yet; the app needs an internet connection once for that. Until then, listen to the radio, sirens and announcements.';
 
@@ -9416,6 +9421,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String statusSituationStaleHint(String time) {
     return 'Last update: $time. Warnings may be missing.';
+  }
+
+  @override
+  String statusSituationClockHint(String time) {
+    return 'Last update: $time, later than this device\'s clock shows. Check the date and time.';
   }
 
   @override

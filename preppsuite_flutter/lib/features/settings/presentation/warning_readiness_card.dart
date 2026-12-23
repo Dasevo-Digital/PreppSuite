@@ -5,6 +5,7 @@ import '../../../core/notification_service.dart';
 import '../../../core/notifications_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../model/household_profile.dart';
+import '../../warnings/application/warning_freshness.dart';
 import '../../warnings/application/warning_poll_status_store.dart';
 
 final warningReadinessProvider = FutureProvider.autoDispose<WarningPollStatus>(
@@ -43,12 +44,20 @@ class WarningReadinessCard extends ConsumerWidget {
     final refreshedAt = status?.currentAt(profile.countryCode);
     final meteoAlarmLagging =
         status?.lagging(profile.countryCode).contains('meteoalarm') ?? false;
+    final now = DateTime.now();
+    final fresh = status == null
+        ? null
+        : warningFreshness(
+            status,
+            countryCode: profile.countryCode,
+            now: now,
+          );
     final refreshText = refreshedAt == null
         ? l10n.settingsWarningReadinessNeverUpdated
-        : _refreshText(
-            DateTime.now().toUtc().difference(refreshedAt),
-            l10n,
-          );
+        // A poll ahead of the clock was "just now" (#494).
+        : fresh!.clockBehind
+        ? staleWarningsHint(l10n, fresh, now)
+        : _refreshText(now.toUtc().difference(refreshedAt), l10n);
 
     return Card(
       child: Padding(

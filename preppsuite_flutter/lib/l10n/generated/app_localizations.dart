@@ -15397,6 +15397,12 @@ abstract class AppLocalizations {
   /// **'The last complete update was {time}. A warning may have been issued since that is missing here. Listen to the radio, sirens and announcements.'**
   String warningsStaleBody(String time);
 
+  /// No description provided for @warningsClockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device\'s clock shows {clock}, but the last complete update was {time}. Check the date and time. Until the next update a warning may be missing here; listen to the radio, sirens and announcements.'**
+  String warningsClockBody(String clock, String time);
+
   /// No description provided for @warningsNeverBody.
   ///
   /// In en, this message translates to:
@@ -15420,6 +15426,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last update: {time}. Warnings may be missing.'**
   String statusSituationStaleHint(String time);
+
+  /// No description provided for @statusSituationClockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update: {time}, later than this device\'s clock shows. Check the date and time.'**
+  String statusSituationClockHint(String time);
 
   /// No description provided for @statusSituationNever.
   ///

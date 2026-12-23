@@ -77,6 +77,20 @@ void main() {
     expect(find.text('Hintergrundabruf ausgesetzt'), findsOneWidget);
   });
 
+  testWidgets('a refresh that lies ahead of the clock is not "just now" '
+      '(#494)', (tester) async {
+    final ahead = DateTime.now().toUtc().add(const Duration(days: 2000));
+    SharedPreferences.setMockInitialValues({
+      'warningPollLastComplete.bbk': ahead.toIso8601String(),
+    });
+
+    await tester.pumpWidget(_card());
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Gerade eben'), findsNothing);
+    expect(find.textContaining('Datum und Uhrzeit prüfen'), findsOneWidget);
+  });
+
   testWidgets('says nothing once a later refresh has succeeded', (
     tester,
   ) async {

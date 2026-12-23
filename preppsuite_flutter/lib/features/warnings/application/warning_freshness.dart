@@ -17,7 +17,7 @@ enum WarningFreshness {
   /// The household's feed answered within [warningStaleAfter].
   current,
 
-  /// It did, but longer ago than that.
+  /// It did, but longer ago than that, or the clock cannot say how long.
   stale,
 
   /// It never has on this device.
@@ -28,22 +28,57 @@ enum WarningFreshness {
 /// tunnel or a lift; an hour is no longer a hiccup.
 const warningStaleAfter = Duration(hours: 1);
 
-/// The freshness of [status] for [countryCode] at [now], and the time it
-/// is measured from.
-({WarningFreshness freshness, DateTime? at}) warningFreshness(
+/// How far the last poll may lie ahead of the clock. Clocks are put right
+/// by minutes now and then; a poll further ahead than this means that the
+/// clock is wrong, as on a computer that starts in 2020 after a power cut
+/// because its battery is empty (#494). In UTC, so the night the clocks go
+/// back is no such case.
+const warningClockTolerance = Duration(minutes: 5);
+
+/// How old the warnings are: [freshness], the time it is measured from,
+/// and whether that time lies ahead of the clock.
+typedef WarningAge = ({
+  WarningFreshness freshness,
+  DateTime? at,
+  bool clockBehind,
+});
+
+/// The freshness of [status] for [countryCode] at [now].
+///
+/// A poll that lies ahead of the clock is out of date: how long ago it was
+/// is anybody's guess. It counted as current, for years if need be.
+WarningAge warningFreshness(
   WarningPollStatus status, {
   required String countryCode,
   required DateTime now,
 }) {
   final at = status.currentAt(countryCode);
-  if (at == null) return (freshness: WarningFreshness.never, at: null);
+  if (at == null) {
+    return (freshness: WarningFreshness.never, at: null, clockBehind: false);
+  }
   final age = now.toUtc().difference(at.toUtc());
+  final clockBehind = age < -warningClockTolerance;
   return (
-    freshness: age > warningStaleAfter
+    freshness: clockBehind || age > warningStaleAfter
         ? WarningFreshness.stale
         : WarningFreshness.current,
     at: at,
+    clockBehind: clockBehind,
   );
+}
+
+/// The moment to measure by whether a warning has begun: [now], or the
+/// last poll where that lies ahead of the clock (#494). To a clock in the
+/// past every warning is still to come, and the one in force was missing
+/// from the banner.
+DateTime warningClock(
+  WarningPollStatus? status, {
+  required String countryCode,
+  required DateTime now,
+}) {
+  if (status == null) return now;
+  final fresh = warningFreshness(status, countryCode: countryCode, now: now);
+  return fresh.clockBehind ? fresh.at! : now;
 }
 
 /// The poll bookkeeping, read again after every poll this app runs.
@@ -63,4 +98,15 @@ String formatWarningTime(AppLocalizations l10n, DateTime at, DateTime now) {
   return sameDay
       ? l10n.warningsTimeToday(time)
       : '${DateFormat.yMMMd(l10n.localeName).format(local)} $time';
+}
+
+/// The line under "out of date": when the last poll was, and to look at
+/// the clock where that is what is wrong.
+String staleWarningsHint(AppLocalizations l10n, WarningAge age, DateTime now) {
+  final at = age.at;
+  if (at == null) return l10n.statusSituationNever;
+  final time = formatWarningTime(l10n, at, now);
+  return age.clockBehind
+      ? l10n.statusSituationClockHint(time)
+      : l10n.statusSituationStaleHint(time);
 }

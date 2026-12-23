@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_freshness.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_poll_status_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_providers.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_sync_controller.dart';
 import 'package:preppsuite_flutter/features/warnings/presentation/warning_banner.dart';
@@ -60,10 +62,12 @@ void main() {
     WidgetTester tester,
     List<db.Warning> warnings, {
     HouseholdProfile? profile,
+    WarningPollStatus status = const WarningPollStatus(),
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          warningPollStatusProvider.overrideWith((ref) async => status),
           activeWarningsProvider.overrideWith(
             (ref) => Stream.value(warnings),
           ),
@@ -83,6 +87,36 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a warning in force stays when the clock is in the past '
+      '(#494)', (tester) async {
+    // To a clock in 2020 a warning of today has not begun.
+    final polled = DateTime.now().toUtc().add(const Duration(days: 2000));
+    final status = WarningPollStatus(sourceComplete: {'bbk': polled});
+    await pump(tester, status: status, [
+      warning(
+        id: 'running',
+        headline: 'Hochwasser',
+        regionKey: '03101',
+        severity: 'extreme',
+        effective: polled.subtract(const Duration(hours: 3)),
+      ),
+    ]);
+    expect(find.textContaining('Hochwasser'), findsOneWidget);
+
+    // What had not begun at the last poll either is still left out.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, status: status, [
+      warning(
+        id: 'tomorrow',
+        headline: 'Sturm',
+        regionKey: '03101',
+        severity: 'extreme',
+        effective: polled.add(const Duration(hours: 20)),
+      ),
+    ]);
+    expect(find.textContaining('Sturm'), findsNothing);
+  });
 
   testWidgets('a warning for another state is not put on the banner', (
     tester,

@@ -720,8 +720,9 @@ poll alone, and without a network, with notifications off or when iOS
 starts none there is no poll, so "no official warning" stood for days. The
 snapshot now carries `staleFrom` and the finished `staleText`; the iOS
 timeline has a second entry for that moment, and Android redraws once an
-hour (`updatePeriodMillis`) and compares. Only for "no warning": a warning
-in force is named however old it is.
+hour (`updatePeriodMillis`) and compares. `staleBefore` is the other end,
+for a clock that starts in the past (#494). Only for "no warning": a
+warning in force is named however old it is.
 On iOS the data travels through the App Group `group.de.dasevo.preppsuite`,
 named in both entitlements files and registered on the signing account
 once, in Xcode. Xcode writes the team ID into `project.pbxproj` when the
@@ -4921,6 +4922,17 @@ Zeit des letzten Abrufs; eine geltende Warnung nennt sie trotzdem. Ohne
 Warnung ist die Lagekarte neutral (`surfaceContainerHigh`; entschieden in
 `home/application/operational_briefing.dart`), und der Notfall-Reiter hat
 keinen Haken.
+
+**Liegt der letzte Abruf in der Zukunft, ist die Uhr falsch** (#494). Ein
+Rechner mit leerer Pufferbatterie startet nach einem Stromausfall in der
+Vergangenheit. Das negative Alter galt als aktuell, und eine laufende Warnung
+fehlte im Banner, weil sie „noch nicht begonnen“ hatte. `warningFreshness`
+nennt den Stand jetzt veraltet, sobald der Abruf mehr als
+`warningClockTolerance` (5 Minuten) in der Zukunft liegt, und jeder Hinweis
+nennt die Uhr (`staleWarningsHint`). Für den Beginn einer Warnung nimmt das
+Banner dann die Zeit des Abrufs (`warningClock`). Für das Ende gilt weiter
+die Uhr: Eine beendete Warnung zu viel ist der kleinere Fehler. Gerechnet
+wird in UTC, die Sommerzeit ändert nichts.
 
 **Das Widget stempelt den letzten vollständigen Abruf** (#394). Der
 Hintergrundlauf stempelte jeden Versuch, auch ohne Antwort, und ein Tag ohne

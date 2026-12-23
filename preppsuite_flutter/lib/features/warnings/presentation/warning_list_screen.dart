@@ -218,6 +218,7 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
             freshness: fresh.freshness,
             at: fresh.at,
             now: clock,
+            clockBehind: fresh.clockBehind,
             onRetry:
                 ref
                     .watch(warningSyncControllerProvider(profile.warningFilter))

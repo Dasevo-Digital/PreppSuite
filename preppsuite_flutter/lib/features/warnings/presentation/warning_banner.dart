@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../model/household_profile.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../application/warning_freshness.dart';
 import '../application/warning_providers.dart';
 import '../application/warning_relevance.dart';
 import '../application/warning_severity_l10n.dart';
@@ -29,6 +30,7 @@ class WarningBanner extends ConsumerWidget {
     ref.watch(warningSyncControllerProvider(profile.warningFilter));
     final l10n = AppLocalizations.of(context)!;
     final warningsAsync = ref.watch(activeWarningsProvider);
+    final status = ref.watch(warningPollStatusProvider).value;
 
     return warningsAsync.maybeWhen(
       data: (all) {
@@ -50,7 +52,11 @@ class WarningBanner extends ConsumerWidget {
         final sorted = bannerWarnings(
           warnings: all,
           filter: profile.warningFilter,
-          now: DateTime.now(),
+          now: warningClock(
+            status,
+            countryCode: profile.countryCode,
+            now: DateTime.now(),
+          ),
         );
         if (sorted.isEmpty) return const SizedBox.shrink();
         final mostSevere = sorted.first;

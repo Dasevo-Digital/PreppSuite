@@ -51,6 +51,7 @@ class HomeWidgetSnapshot {
     required this.situationState,
     required this.situationText,
     required this.updatedText,
+    this.staleBefore = '',
     this.staleFrom = '',
     this.staleText = '',
   });
@@ -70,8 +71,11 @@ class HomeWidgetSnapshot {
   final String updatedText;
 
   /// From when on the widget draws [staleText] instead of [situationText]
-  /// by itself, in seconds since 1970. Both empty where the situation does
-  /// not go out of date: a warning in force is named however old it is.
+  /// by itself, in seconds since 1970, and before when: a clock that shows
+  /// less than the last poll is wrong (#494). All empty where the
+  /// situation does not go out of date: a warning in force is named
+  /// however old it is.
+  final String staleBefore;
   final String staleFrom;
   final String staleText;
 
@@ -86,6 +90,7 @@ class HomeWidgetSnapshot {
     'situationState': situationState,
     'situationText': situationText,
     'updatedText': updatedText,
+    'staleBefore': staleBefore,
     'staleFrom': staleFrom,
     'staleText': staleText,
   };
@@ -103,14 +108,15 @@ class HomeWidgetSnapshot {
 /// [freshness] is that of the household's feed, and [warningsAsOf] the
 /// formatted time of its last complete poll, null when there has been
 /// none -- so tests need no clock and the widget no formatting.
-/// [currentUntil] is when a current [freshness] ends.
+/// [polledAt] is that same time as a moment, from which the widget itself
+/// can tell when "no warning" is out of date.
 HomeWidgetSnapshot buildHomeWidgetSnapshot({
   required SupplyStatus supply,
   required SituationStatus situation,
   required AppLocalizations l10n,
   required WarningFreshness freshness,
   required String? warningsAsOf,
-  DateTime? currentUntil,
+  DateTime? polledAt,
 }) {
   final days = supply.daysCovered;
   final supplyText = switch (supply.light) {
@@ -129,9 +135,10 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
           WarningFreshness.stale => l10n.statusSituationStale,
           WarningFreshness.never => l10n.homeWidgetSituationNever,
         };
-  final staleFrom = highest == null && freshness == WarningFreshness.current
-      ? currentUntil
+  final quietSince = highest == null && freshness == WarningFreshness.current
+      ? polledAt
       : null;
+  String seconds(DateTime moment) => '${moment.millisecondsSinceEpoch ~/ 1000}';
   return HomeWidgetSnapshot(
     supplyState: supply.light.name,
     supplyText: '${l10n.statusSupplyTitle}: $supplyText',
@@ -146,10 +153,13 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
     updatedText: warningsAsOf == null
         ? ''
         : l10n.homeWidgetUpdated(warningsAsOf),
-    staleFrom: staleFrom == null
+    staleBefore: quietSince == null
         ? ''
-        : '${staleFrom.millisecondsSinceEpoch ~/ 1000}',
-    staleText: staleFrom == null
+        : seconds(quietSince.subtract(warningClockTolerance)),
+    staleFrom: quietSince == null
+        ? ''
+        : seconds(quietSince.add(warningStaleAfter)),
+    staleText: quietSince == null
         ? ''
         : '${l10n.statusSituationTitle}: ${l10n.statusSituationStale}',
   );
@@ -179,7 +189,7 @@ HomeWidgetSnapshot homeWidgetSnapshotAt({
     l10n: l10n,
     freshness: fresh.freshness,
     warningsAsOf: at == null ? null : homeWidgetStamp(at, l10n.localeName),
-    currentUntil: at?.add(warningStaleAfter),
+    polledAt: at,
   );
 }
 

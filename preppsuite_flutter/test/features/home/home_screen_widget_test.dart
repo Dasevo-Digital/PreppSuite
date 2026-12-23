@@ -166,6 +166,23 @@ void main() {
       expect(later['situationState'], 'stale');
     });
 
+    // The rule of `warningFreshness`, for a telephone that starts in the
+    // past after its battery was empty (#494).
+    test('nor does it hold before the poll it came from', () {
+      final data = at(polled);
+      final before = DateTime.fromMillisecondsSinceEpoch(
+        int.parse(data['staleBefore']!) * 1000,
+        isUtc: true,
+      );
+      expect(before, polled.subtract(warningClockTolerance));
+      expect(at(before)['situationState'], 'none');
+
+      final wrong = at(before.subtract(const Duration(seconds: 1)));
+      expect(wrong['situationText'], data['staleText']);
+      expect(wrong['situationState'], 'stale');
+      expect(wrong['staleBefore'], isEmpty);
+    });
+
     test('a warning in force stays named, and what is out of date already '
         'has nothing to turn into', () {
       final warning = Warning(

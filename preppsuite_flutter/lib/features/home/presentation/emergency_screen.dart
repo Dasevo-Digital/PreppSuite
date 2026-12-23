@@ -314,12 +314,7 @@ class EmergencyScreen extends ConsumerWidget {
                       color: Theme.of(context).colorScheme.error,
                     ),
                     title: Text(l10n.warningsStaleTitle),
-                    subtitle: Text(switch (fresh.at) {
-                      final at? => l10n.statusSituationStaleHint(
-                        formatWarningTime(l10n, at, now),
-                      ),
-                      null => l10n.statusSituationNever,
-                    }),
+                    subtitle: Text(staleWarningsHint(l10n, fresh, now)),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => onNavigate(ShellDestination.warnings),
                   )

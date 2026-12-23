@@ -57,6 +57,9 @@ stehen bei den Releases auf GitHub.
 - Das Startbildschirm-Widget zeigt „Stand veraltet“ jetzt von selbst, wenn
   seit über einer Stunde kein Abruf mehr gelungen ist, auch ohne Netz und
   mit abgeschalteten Mitteilungen (#492).
+- Geht die Uhr des Geräts nach, etwa nach einem Stromausfall, bleibt eine
+  laufende Warnung im Banner, und die App nennt den Stand veraltet und weist
+  auf Datum und Uhrzeit hin (#494).
 
 ## 3.1.0 – 2026-12-15
 

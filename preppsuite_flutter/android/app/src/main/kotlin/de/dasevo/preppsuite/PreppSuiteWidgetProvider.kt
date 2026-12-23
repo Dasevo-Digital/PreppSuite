@@ -15,9 +15,10 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * already translated, and two states that only pick a colour. Nothing is
  * worked out here: the lamps are computed by the same Dart code as the
  * overview, so the home screen cannot disagree with the app. The one
- * exception is the clock: "no warning" comes with the moment it goes out
- * of date and the text for it, because without a network no poll runs to
- * say so (#492). The system calls [onUpdate] every hour for that.
+ * exception is the clock: "no warning" comes with the moments between
+ * which it holds and the text for outside them, because without a network
+ * no poll runs to say so (#492), and the clock itself may be wrong (#494).
+ * The system calls [onUpdate] every hour for that.
  *
  * Before the app has run once there is nothing published, and the widget
  * says so instead of showing a lamp it has no data for.
@@ -43,8 +44,11 @@ class PreppSuiteWidgetProvider : HomeWidgetProvider() {
       } else {
         views.setTextViewText(R.id.widget_supply_text, supplyText)
         // Seconds since 1970; empty where nothing goes out of date.
+        val now = System.currentTimeMillis() / 1000
+        val staleBefore = widgetData.getString("staleBefore", null)?.toLongOrNull()
         val staleFrom = widgetData.getString("staleFrom", null)?.toLongOrNull()
-        val isStale = staleFrom != null && System.currentTimeMillis() / 1000 >= staleFrom
+        val isStale =
+            (staleBefore != null && now < staleBefore) || (staleFrom != null && now >= staleFrom)
         views.setTextViewText(
             R.id.widget_situation_text,
             widgetData.getString(if (isStale) "staleText" else "situationText", ""))

@@ -11,12 +11,16 @@ class WarningFreshnessNotice extends StatelessWidget {
     required this.freshness,
     required this.at,
     required this.now,
+    this.clockBehind = false,
     this.onRetry,
   });
 
   final WarningFreshness freshness;
   final DateTime? at;
   final DateTime now;
+
+  /// Whether [at] lies ahead of the clock (#494).
+  final bool clockBehind;
 
   /// Asks the feeds again, from the card that says they are out of date
   /// (#178). Null while a fetch is already under way.
@@ -62,6 +66,12 @@ class WarningFreshnessNotice extends StatelessWidget {
                   Text(
                     at == null
                         ? l10n.warningsNeverBody
+                        : clockBehind
+                        ? l10n.warningsClockBody(
+                            // With its day, unless that is the poll's.
+                            formatWarningTime(l10n, now, at),
+                            formatWarningTime(l10n, at, now),
+                          )
                         : l10n.warningsStaleBody(
                             formatWarningTime(l10n, at, now),
                           ),

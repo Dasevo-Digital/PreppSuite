@@ -764,7 +764,11 @@ class _WarningCard extends ConsumerWidget {
                 overviewWarning(
                       active: active,
                       filter: profile.warningFilter,
-                      now: now,
+                      now: warningClock(
+                        status,
+                        countryCode: profile.countryCode,
+                        now: now,
+                      ),
                     ) ??
                     mine.first,
                 l10n,
@@ -773,12 +777,7 @@ class _WarningCard extends ConsumerWidget {
             )
           : unheard
           ? Text(
-              switch (fresh.at) {
-                final at? => l10n.statusSituationStaleHint(
-                  formatWarningTime(l10n, at, now),
-                ),
-                null => l10n.statusSituationNever,
-              },
+              staleWarningsHint(l10n, fresh, now),
               style: theme.textTheme.bodyMedium,
             )
           : Column(

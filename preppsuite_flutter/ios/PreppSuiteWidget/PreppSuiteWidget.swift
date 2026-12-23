@@ -7,9 +7,10 @@ import WidgetKit
 /// App Group: texts that are already translated, and two states that only
 /// pick a colour. Nothing is computed here -- the lamps come from the same
 /// Dart code as the overview, so the home screen cannot disagree with the
-/// app. The one exception is the clock: "no warning" comes with the moment
-/// it goes out of date and the text for it, because no poll may be running
-/// to say so (#492). The Android twin is PreppSuiteWidgetProvider.kt.
+/// app. The one exception is the clock: "no warning" comes with the moments
+/// between which it holds and the text for outside them, because no poll
+/// may be running to say so (#492), and the clock itself may be wrong
+/// (#494). The Android twin is PreppSuiteWidgetProvider.kt.
 private let appGroup = "group.de.dasevo.preppsuite"
 
 struct LampsEntry: TimelineEntry {
@@ -33,16 +34,14 @@ struct LampsProvider: TimelineProvider {
   /// and waking on a timer would only redraw the same data.
   func getTimeline(in context: Context, completion: @escaping (Timeline<LampsEntry>) -> Void) {
     let now = Date()
-    var entries = [read(at: now)]
-    if let later = staleFrom(), later > now {
-      entries.append(read(at: later))
-    }
-    completion(Timeline(entries: entries, policy: .never))
+    let changes = [moment("staleBefore"), moment("staleFrom")].compactMap { $0 }
+    let dates = [now] + changes.filter { $0 > now }
+    completion(Timeline(entries: dates.map { read(at: $0) }, policy: .never))
   }
 
   /// Seconds since 1970; empty or absent where nothing goes out of date.
-  private func staleFrom() -> Date? {
-    guard let text = UserDefaults(suiteName: appGroup)?.string(forKey: "staleFrom"),
+  private func moment(_ key: String) -> Date? {
+    guard let text = UserDefaults(suiteName: appGroup)?.string(forKey: key),
       let seconds = TimeInterval(text)
     else { return nil }
     return Date(timeIntervalSince1970: seconds)
@@ -50,7 +49,9 @@ struct LampsProvider: TimelineProvider {
 
   private func read(at date: Date) -> LampsEntry {
     let data = UserDefaults(suiteName: appGroup)
-    let isStale = staleFrom().map { date >= $0 } ?? false
+    let isStale =
+      (moment("staleBefore").map { date < $0 } ?? false)
+      || (moment("staleFrom").map { date >= $0 } ?? false)
     return LampsEntry(
       date: date,
       supplyState: data?.string(forKey: "supplyState"),

@@ -142,12 +142,9 @@ class OperationalBriefingCard extends ConsumerWidget {
       OperationalBriefing.unheard => _Briefing(
         icon: Icons.cloud_off_outlined,
         title: l10n.warningsStaleTitle,
-        detail: switch (fresh?.at) {
-          final at? => l10n.statusSituationStaleHint(
-            formatWarningTime(l10n, at, now),
-          ),
-          null => l10n.statusSituationNever,
-        },
+        detail: fresh == null
+            ? l10n.statusSituationNever
+            : staleWarningsHint(l10n, fresh, now),
         action: l10n.operationsOpenWarnings,
         open: openWarnings,
         foreground: theme.colorScheme.onErrorContainer,

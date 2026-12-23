@@ -132,12 +132,7 @@ class StatusLightsRow extends ConsumerWidget {
               // up as "all well" would be the app saying something nobody
               // said to it.
               detail: unheard
-                  ? switch (fresh.at) {
-                      final at? => l10n.statusSituationStaleHint(
-                        formatWarningTime(l10n, at, DateTime.now()),
-                      ),
-                      null => l10n.statusSituationNever,
-                    }
+                  ? staleWarningsHint(l10n, fresh, DateTime.now())
                   : severity == null
                   ? l10n.statusSituationQuietHint
                   : l10n.statusSituationActive(situation.count),
