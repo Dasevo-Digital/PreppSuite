@@ -525,7 +525,9 @@ wie lange Kühlschrank und Gefriergerät noch halten. Vier Stunden, 48 bei
 vollem und 24 bei halbvollem Gefriergerät, dazu die Zwei-Stunden-Regel ab
 4 °C. Die Zahlen stammen von FEMA und der USDA und stehen mit ihrer
 Quelle auf dem Bildschirm – eine deutsche Behörde veröffentlicht dazu
-keine. Die Uhr läuft über einen Neustart hinweg weiter.
+keine. Die Uhr läuft über einen Neustart hinweg weiter, und wenn eine
+Zeit um ist, kommt eine Mitteilung, auch ohne Netz und bei geschlossener
+App (nicht unter Linux, das keine Mitteilungen vorausplanen kann).
 
 **Medikamente.** Dieselbe Reichweitenrechnung wie bei Vorräten und
 Brennstoff: Bestand geteilt durch Tagesverbrauch, mit dem, was zuerst

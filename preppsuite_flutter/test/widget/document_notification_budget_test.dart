@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:preppsuite_flutter/core/notification_service.dart';
 import 'package:preppsuite_flutter/core/notifications_provider.dart';
+import 'package:preppsuite_flutter/features/inventory/application/expiry_reminder_planner.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
 import 'package:preppsuite_flutter/features/inventory/presentation/expiry_reminder_scheduler.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/personal_document_store.dart';
@@ -13,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
-    'document reminders share the 60-slot budget, protect private labels and cancel on opt-out',
+    'document reminders share one budget beside a blackout, protect private labels and cancel on opt-out',
     (tester) async {
       AndroidFlutterLocalNotificationsPlugin.registerWith();
       SharedPreferences.setMockInitialValues({'notificationsEnabled': true});
@@ -77,14 +79,22 @@ void main() {
           ),
       ];
       final pending = <int, Map<String, dynamic>>{
-        for (var i = 0; i < 60; i++)
+        for (var i = 0; i < maxScheduledExpiryReminders; i++)
           -i - 1: {
             'id': -i - 1,
             'title': 'Previous',
             'body': 'Previous',
             'payload': 'expiry:previous-$i',
           },
-        for (final id in [90407, 90408, 90409])
+        // The reminders that come one at a time, and a running blackout
+        // with all of its notifications (#444).
+        for (final id in [
+          90407,
+          90408,
+          90409,
+          90410,
+          ...NotificationService.outageReminderIds,
+        ])
           id: {
             'id': id,
             'title': 'Other',
@@ -144,8 +154,8 @@ void main() {
       expect(count('refill:'), 5);
       expect(count('charge-item:'), 5);
       expect(count('document-deadline:'), 15);
-      expect(count('expiry:'), 35);
-      expect(pending, hasLength(63));
+      expect(count('expiry:'), 23);
+      expect(pending, hasLength(64));
       for (final value in pending.values.where(
         (v) => (v['payload'] as String).startsWith('document-deadline:'),
       )) {
@@ -158,7 +168,7 @@ void main() {
           .setEnabled(false);
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      // Switched off, nothing at all stays pending, the three single
+      // Switched off, nothing at all stays pending, the single
       // reminders included: their own schedulers cancel them only at the
       // moment of switching off, which on Windows took one copy of many
       // (#343). Planning above, switched on, left them alone.

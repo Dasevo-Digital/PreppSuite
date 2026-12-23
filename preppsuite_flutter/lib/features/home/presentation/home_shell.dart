@@ -10,6 +10,7 @@ import '../../../core/feature_activity.dart';
 import '../../../model/household_profile.dart';
 import '../../checklists/presentation/checklist_list_screen.dart';
 import '../../household/presentation/household_overview_screen.dart';
+import '../../energy/presentation/outage_reminder_scheduler.dart';
 import '../../household/presentation/review_reminder_scheduler.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/presentation/expiry_reminder_scheduler.dart';
@@ -145,6 +146,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             ChargeReminderScheduler(),
             const BackupReminderScheduler(),
             ReviewReminderScheduler(householdId: householdId),
+            // Draws nothing; what the blackout clock counts down to (#444).
+            const OutageReminderScheduler(),
             // Draws nothing; the notification channels in the app's
             // language on Android (#344).
             const AndroidChannelNames(),

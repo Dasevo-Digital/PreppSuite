@@ -115,6 +115,9 @@ void main() {
         const PendingNotificationRequest(_backupReminderId, null, null, null),
         const PendingNotificationRequest(_chargeReminderId, null, null, null),
         const PendingNotificationRequest(_reviewReminderId, null, null, null),
+        // A running blackout's (#444).
+        for (final id in NotificationService.outageReminderIds)
+          PendingNotificationRequest(id, null, null, null),
       ];
       expect(
         NotificationService.plannedReminderIds(pending, payloadsKept: false),
@@ -230,6 +233,20 @@ void main() {
         );
       },
     );
+
+    test('a blackout planned at every start is pending once, and gone when '
+        'the power is back (#444)', () async {
+      final at = DateTime.now().add(const Duration(hours: 4));
+      for (var start = 0; start < 3; start++) {
+        await service.scheduleOutageNotices([
+          for (final id in NotificationService.outageReminderIds)
+            OutageNotice(id: id, at: at, title: 'Kühlschrank', body: 'Um'),
+        ]);
+      }
+      expect(toasts.scheduled..sort(), NotificationService.outageReminderIds);
+      await service.cancelOutageNotices();
+      expect(toasts.scheduled, isEmpty);
+    });
 
     test('cancelling a fixed-id reminder takes off every copy an earlier '
         'version piled up', () async {

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_database_providers.dart';
 import '../../../core/notification_service.dart';
 import '../../../model/household_profile.dart';
+import '../../energy/presentation/outage_screen.dart';
 import '../../household/presentation/review_screen.dart';
 import '../../inventory/presentation/inventory_item_form_screen.dart';
 import '../../knowledge/presentation/personal_documents_screen.dart';
@@ -98,6 +99,8 @@ class _NotificationTapsState extends ConsumerState<NotificationTaps> {
         push(const PersonalDocumentsScreen());
       case NotificationReview():
         push(ReviewScreen(householdId: widget.profile.id));
+      case NotificationOutage():
+        push(OutageScreen(householdId: widget.profile.id));
       case NotificationItem(:final clientId):
         final householdId = widget.profile.id;
         final rows = await ref

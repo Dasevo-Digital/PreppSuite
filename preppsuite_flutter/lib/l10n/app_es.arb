@@ -483,6 +483,8 @@
   "notificationChannelEquipmentChecks": "Revisar baterías y aparatos",
   "notificationChannelBackup": "Copia de seguridad",
   "notificationChannelReview": "Revisión de los propios datos",
+  "notificationChannelOutage": "Reloj del apagón",
+  "notificationChannelOutageRunning": "Apagón en curso",
   "notificationChannelWarningDay": "Día nacional de alerta",
   "settingsExtremeWarningsHint": "Android lo decide por canal y solo tú puedes permitirlo. Abre el canal «Extreme Warnungen»; activa allí «Ignorar No molestar». Los demás avisos siguen en silencio.",
   "settingsExtremeWarningsFailed": "No se pudo abrir el ajuste. Está en Ajustes → Aplicaciones → PreppSuite → Notificaciones → Extreme Warnungen.",
@@ -1808,6 +1810,79 @@
   "outageStart": "Se acaba de ir la luz",
   "outageEnded": "Ha vuelto la luz",
   "outageRunningSince": "En curso desde las {time}",
+  "outageNoticeRefrigerator": "Frigorífico: han pasado {hours} horas",
+  "@outageNoticeRefrigerator": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeRefrigeratorBody": "Desde las {time}. Desecha lo perecedero. La app muestra lo que hay dentro según las provisiones.",
+  "@outageNoticeRefrigeratorBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageNoticeFreezer": "Congelador: han pasado {hours} horas",
+  "@outageNoticeFreezer": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeFreezerBody": "Desde las {time}. Lo que aún tenga cristales de hielo se puede volver a congelar. A lo descongelado le quedan {hours} horas.",
+  "@outageNoticeFreezerBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeThawed": "Congelador: desecha lo descongelado",
+  "outageNoticeThawedBody": "A las {time} terminó también el plazo de lo descongelado. En la app se puede dar de baja.",
+  "@outageNoticeThawedBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownRefrigerator": "Apagón: frigorífico hasta {time}",
+  "@outageCountdownRefrigerator": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownFreezer": "Apagón: congelador hasta {time}",
+  "@outageCountdownFreezer": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownThawed": "Apagón: desecha lo descongelado antes de {time}",
+  "@outageCountdownThawed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageReminderOn": "La app avisa cuando se acaba el tiempo del frigorífico y del congelador, también sin red y cerrada.",
+  "outageReminderLate": "Android a veces entrega estos avisos más tarde. El reloj de aquí siempre es correcto.",
+  "outageReminderOff": "Los avisos están desactivados. La app no avisa cuando se acaba el tiempo.",
+  "outageReminderTurnOn": "Activar avisos",
+  "outageReminderUnsupported": "En este sistema la app no puede programar avisos. Mira tú el reloj.",
   "outageChangeStart": "Otra hora",
   "outageStartQuestion": "¿Desde cuándo no hay luz?",
   "outageStartInFuture": "Ese momento aún no ha llegado. No se ha cambiado nada.",

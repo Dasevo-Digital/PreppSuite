@@ -105,6 +105,12 @@ List<AndroidNotificationChannel> androidNotificationChannels(
   ),
   AndroidNotificationChannel('backup-reminder', l10n.notificationChannelBackup),
   AndroidNotificationChannel('review-reminder', l10n.notificationChannelReview),
+  AndroidNotificationChannel('outage', l10n.notificationChannelOutage),
+  AndroidNotificationChannel(
+    'outage-running',
+    l10n.notificationChannelOutageRunning,
+    importance: Importance.low,
+  ),
   AndroidNotificationChannel('warning-day', l10n.notificationChannelWarningDay),
 ];
 
@@ -164,6 +170,41 @@ String? warningNotificationBody(Warning warning, String language) {
   final area = warning.areaDescription?.trim();
   if (area == null || area.isEmpty) return null;
   return area.split('\n').map((line) => line.trim()).join(', ');
+}
+
+/// One notification of a running blackout (#444).
+class OutageNotice {
+  const OutageNotice({
+    required this.id,
+    required this.at,
+    required this.title,
+    required this.body,
+  });
+
+  /// One of [NotificationService.outageReminderIds].
+  final int id;
+  final DateTime at;
+
+  /// Read on a locked screen: never what is in the stock.
+  final String title;
+  final String body;
+}
+
+/// A stretch of a running blackout that Android counts down (#444).
+class OutageCountdown {
+  const OutageCountdown({
+    required this.id,
+    required this.from,
+    required this.until,
+    required this.title,
+    required this.body,
+  });
+
+  final int id;
+  final DateTime from;
+  final DateTime until;
+  final String title;
+  final String body;
 }
 
 /// On-device notifications.
@@ -448,11 +489,27 @@ class NotificationService {
   static const backupReminderPayload = 'backup-reminder';
   static const reviewReminderPayload = 'review-reminder';
   static const warningDayPayload = 'warning-day';
+  static const outagePayload = 'outage';
   static const warningPayloadPrefix = 'warning:';
   static const _chargeReminderId = 90407;
   static const _warningDayId = 90408;
   static const _backupReminderId = 90409;
   static const _reviewReminderId = 90410;
+
+  /// A blackout's notifications have fixed ids, a dozen of them, so that
+  /// "the power is back" finds every one without asking what is pending
+  /// (#444). Twelve and the single ones above are what
+  /// `maxScheduledExpiryReminders` leaves free of the 64 iOS keeps.
+  static const firstOutageReminderId = 90420;
+  static const outageReminderCount = 12;
+  static final outageReminderIds = {
+    for (var i = 0; i < outageReminderCount; i++) firstOutageReminderId + i,
+  };
+
+  /// Android's running notification, one per stretch of the blackout: a
+  /// second one planned under the same id would replace the first.
+  static const firstOutageCountdownId = 90440;
+  static const _outageCountdownIds = {90440, 90441, 90442};
 
   /// Adds the expiry reminders [reminders]; [cancelReminders] clears the
   /// old ones first.
@@ -550,7 +607,8 @@ class NotificationService {
   /// scheduled by an earlier one. Where [payloadsKept] is false -- Windows
   /// -- a pending entry is a bare id. There every scheduled notification
   /// is a reminder (warnings are shown, never scheduled), so every one
-  /// that is not a [_singleReminderIds] is a planned one. An id listed
+  /// that is neither a [_singleReminderIds] nor a blackout's
+  /// ([outageReminderIds]) is a planned one. An id listed
   /// twice is cancelled twice: Windows keeps a second toast under the same
   /// id, and its cancel removes one per call. Until #343 nothing matched
   /// there, and each start scheduled the whole set once more.
@@ -564,7 +622,8 @@ class NotificationService {
           ? _plannedPayloadPrefixes.any(
               (request.payload ?? '').startsWith,
             )
-          : !_singleReminderIds.contains(request.id))
+          : !_singleReminderIds.contains(request.id) &&
+                !outageReminderIds.contains(request.id))
         request.id,
   ];
 
@@ -805,6 +864,108 @@ class NotificationService {
     await _cancelEvery(_reviewReminderId);
   }
 
+  /// Plans [notices] for a running blackout (#444) in place of the ones
+  /// pending. One already shown stays: it is still true.
+  Future<void> scheduleOutageNotices(List<OutageNotice> notices) async {
+    if (!supportsScheduledNotifications) return;
+    await _ensureInitialized();
+    final pending = await _plugin.pendingNotificationRequests();
+    for (final request in pending) {
+      if (outageReminderIds.contains(request.id)) {
+        await _plugin.cancel(id: request.id);
+      }
+    }
+    for (final notice in notices) {
+      await _plugin.zonedSchedule(
+        id: notice.id,
+        title: notice.title,
+        body: notice.body,
+        payload: outagePayload,
+        scheduledDate: tz.TZDateTime.from(notice.at.toUtc(), tz.UTC),
+        // An exact alarm would be a permission of its own.
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        notificationDetails: const NotificationDetails(
+          macOS: DarwinNotificationDetails(),
+          iOS: DarwinNotificationDetails(),
+          android: AndroidNotificationDetails(
+            'outage',
+            'Stromausfall-Uhr',
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Keeps a silent countdown up on Android for as long as the blackout
+  /// runs (#444): the first of [countdowns] at once, the later ones when
+  /// their turn comes, each taking itself down at its end. Android draws
+  /// the countdown itself, so nothing of the app has to be running, and no
+  /// permission beyond the notification's is asked for.
+  Future<void> showOutageCountdowns(
+    List<OutageCountdown> countdowns, {
+    required DateTime now,
+  }) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    await _ensureInitialized();
+    for (final id in _outageCountdownIds) {
+      await _plugin.cancel(id: id);
+    }
+    for (final countdown in countdowns) {
+      final ahead = countdown.from.isAfter(now);
+      final shownFrom = ahead ? countdown.from : now;
+      final details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'outage-running',
+          'Laufender Stromausfall',
+          importance: Importance.low,
+          priority: Priority.low,
+          ongoing: true,
+          autoCancel: false,
+          onlyAlertOnce: true,
+          when: countdown.until.millisecondsSinceEpoch,
+          usesChronometer: true,
+          chronometerCountDown: true,
+          timeoutAfter: countdown.until.difference(shownFrom).inMilliseconds,
+        ),
+      );
+      if (ahead) {
+        await _plugin.zonedSchedule(
+          id: countdown.id,
+          title: countdown.title,
+          body: countdown.body,
+          payload: outagePayload,
+          scheduledDate: tz.TZDateTime.from(countdown.from.toUtc(), tz.UTC),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          notificationDetails: details,
+        );
+      } else {
+        await _plugin.show(
+          id: countdown.id,
+          title: countdown.title,
+          body: countdown.body,
+          payload: outagePayload,
+          notificationDetails: details,
+        );
+      }
+    }
+  }
+
+  /// The power is back: takes every notification of the blackout off,
+  /// pending or on the screen (#444).
+  Future<void> cancelOutageNotices() async {
+    if (!supportsScheduledNotifications) return;
+    await _ensureInitialized();
+    for (final id in [
+      ...outageReminderIds,
+      if (defaultTargetPlatform == TargetPlatform.android)
+        ..._outageCountdownIds,
+    ]) {
+      await _plugin.cancel(id: id);
+    }
+  }
+
   /// Schedules the reminder for the nationwide warning day.
   ///
   /// One fixed id, like the charge check: rescheduling replaces rather
@@ -845,12 +1006,13 @@ class NotificationService {
     await _cancelEvery(_warningDayId);
   }
 
-  /// Every reminder this app has planned, of all eight kinds (#336).
+  /// Every reminder this app has planned, of all nine kinds (#336).
   Future<void> cancelAllReminders() async {
     await cancelReminders();
     await cancelChargeReminder();
     await cancelBackupReminder();
     await cancelReviewReminder();
+    await cancelOutageNotices();
     await cancelWarningDayReminder();
   }
 }

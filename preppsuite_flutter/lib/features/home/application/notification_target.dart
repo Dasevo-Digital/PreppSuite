@@ -76,6 +76,17 @@ final class NotificationReview extends NotificationTarget {
   int get hashCode => 2;
 }
 
+/// The blackout clock (#444).
+final class NotificationOutage extends NotificationTarget {
+  const NotificationOutage();
+
+  @override
+  bool operator ==(Object other) => other is NotificationOutage;
+
+  @override
+  int get hashCode => 3;
+}
+
 /// The page [payload] belongs to, or null for one this version does not
 /// know -- a reminder scheduled by a later version, say -- which then only
 /// opens the app, as before.
@@ -91,6 +102,9 @@ NotificationTarget? notificationTargetFor(String payload) {
   }
   if (payload == NotificationService.reviewReminderPayload) {
     return const NotificationReview();
+  }
+  if (payload == NotificationService.outagePayload) {
+    return const NotificationOutage();
   }
   // The household's check of everything rechargeable: the overview is where
   // it is confirmed.

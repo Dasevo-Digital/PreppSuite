@@ -529,6 +529,8 @@
   "notificationChannelEquipmentChecks": "Akkus und Geräte prüfen",
   "notificationChannelBackup": "Datensicherung",
   "notificationChannelReview": "Durchsicht der eigenen Angaben",
+  "notificationChannelOutage": "Stromausfall-Uhr",
+  "notificationChannelOutageRunning": "Laufender Stromausfall",
   "notificationChannelWarningDay": "Bundesweiter Warntag",
   "settingsExtremeWarningsHint": "Android legt das je Kanal fest, und nur du kannst es erlauben. Öffnet den Kanal „Extreme Warnungen“; dort „Bitte nicht stören“ ignorieren einschalten. Andere Warnungen bleiben still.",
   "settingsExtremeWarningsFailed": "Die Einstellung ließ sich nicht öffnen. Sie steht unter Einstellungen → Apps → PreppSuite → Benachrichtigungen → Extreme Warnungen.",
@@ -2408,6 +2410,79 @@
       }
     }
   },
+  "outageNoticeRefrigerator": "Kühlschrank: {hours} Stunden sind um",
+  "@outageNoticeRefrigerator": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeRefrigeratorBody": "Seit {time}. Verderbliches darin entsorgen. Was laut Vorrat darin liegt, zeigt die App.",
+  "@outageNoticeRefrigeratorBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageNoticeFreezer": "Gefriergerät: {hours} Stunden sind um",
+  "@outageNoticeFreezer": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeFreezerBody": "Seit {time}. Was noch Eiskristalle hat, darf wieder eingefroren werden. Aufgetautes hat noch {hours} Stunden.",
+  "@outageNoticeFreezerBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeThawed": "Gefriergerät: Aufgetautes entsorgen",
+  "outageNoticeThawedBody": "Seit {time} ist auch die Frist für Aufgetautes um. In der App lässt es sich ausbuchen.",
+  "@outageNoticeThawedBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownRefrigerator": "Stromausfall: Kühlschrank bis {time}",
+  "@outageCountdownRefrigerator": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownFreezer": "Stromausfall: Gefriergerät bis {time}",
+  "@outageCountdownFreezer": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownThawed": "Stromausfall: Aufgetautes entsorgen bis {time}",
+  "@outageCountdownThawed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageReminderOn": "Die App meldet sich, wenn die Zeit von Kühlschrank und Gefriergerät um ist, auch ohne Netz und wenn sie geschlossen ist.",
+  "outageReminderLate": "Android stellt solche Mitteilungen manchmal später zu. Die Uhr hier stimmt immer.",
+  "outageReminderOff": "Mitteilungen sind ausgeschaltet. Die App meldet sich nicht, wenn die Zeit um ist.",
+  "outageReminderTurnOn": "Mitteilungen einschalten",
+  "outageReminderUnsupported": "Auf diesem System kann die App keine Mitteilung vorausplanen. Schau selbst auf die Uhr.",
   "outageChangeStart": "Anderer Zeitpunkt",
   "outageStartQuestion": "Seit wann ist der Strom weg?",
   "outageStartInFuture": "Dieser Zeitpunkt liegt noch in der Zukunft. Nichts wurde geändert.",

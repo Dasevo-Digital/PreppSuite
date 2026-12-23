@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'outage_food_safety.dart';
@@ -23,6 +25,12 @@ class OutageClock {
 /// would be confidently wrong about food somebody then eats.
 class OutageClockStore {
   const OutageClockStore();
+
+  /// Tells that this device started, ended or corrected a blackout, or
+  /// answered for the freezer (#444). What another device did arrives as
+  /// settings do (`settings_arrival.dart`).
+  static Stream<void> get changes => _changes.stream;
+  static final _changes = StreamController<void>.broadcast();
 
   static const _startedAtKey = 'outageStartedAt';
   static const _freezerFullKey = 'outageFreezerFull';
@@ -51,6 +59,7 @@ class OutageClockStore {
       _startedAtKey,
       clock.startedAt.toUtc().toIso8601String(),
     );
+    _changes.add(null);
   }
 
   /// How full the freezer is, whether or not a blackout is running.
@@ -83,6 +92,7 @@ class OutageClockStore {
   Future<void> saveFill(FreezerFill fill) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_freezerFullKey, fill == FreezerFill.full);
+    _changes.add(null);
   }
 
   /// The power is back. Keeps the freezer answer — it is a property of
@@ -90,5 +100,6 @@ class OutageClockStore {
   Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_startedAtKey);
+    _changes.add(null);
   }
 }

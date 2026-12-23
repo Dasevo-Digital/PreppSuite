@@ -104,6 +104,10 @@ stehen bei den Releases auf GitHub.
   Karte für Karte durch Personen, Kontakt, Treffpunkte, Warnregion,
   Notgepäck und Ausdruck; Notfallkarten und Notfallplan zeigen, wann sie
   zuletzt geändert und bestätigt wurden (#486).
+- Die Stromausfall-Uhr meldet sich, wenn die Zeit von Kühlschrank und
+  Gefriergerät um ist, auch ohne Netz und bei geschlossener App; unter
+  Android läuft dazu ein stiller Countdown mit, unter Linux ist das nicht
+  möglich (#444).
 
 ### Datensicherung
 

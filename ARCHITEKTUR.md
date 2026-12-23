@@ -4082,7 +4082,7 @@ Schema 23 haben keine Zählung und rechnen ab `updatedAt`.
 Die Erinnerungen plant `refill_reminder_planner.dart`, rein und ohne Uhr
 wie die Ablauf-Erinnerungen, und sie gehen vom selben Kontingent ab: iOS
 hält höchstens 64 ausstehende Benachrichtigungen, und ein Rezept zählt mehr
-als das sechzigste Glas Marmelade. Die Vorlaufzeiten 7, 14, 21 und 28 Tage
+als das letzte Glas Marmelade. Die Vorlaufzeiten 7, 14, 21 und 28 Tage
 sind die Wahl des Haushalts, wie lange ein neues Rezept bei ihm dauert,
 keine Aussage über das Medikament.
 
@@ -4144,6 +4144,31 @@ der Übersicht die Erinnerung.
 Wer den Plan oder die Karten druckt, ruft danach
 `ReviewController.recordPrintout` auf, sonst weiß die Durchsicht nichts
 vom Ausdruck.
+
+### Die Stromausfall-Uhr meldet sich, ohne dass die App läuft
+
+Angekündigt wird genau das, was die Uhr zeigt (#444): vier Stunden
+Kühlschrank, 24 oder 48 Stunden Gefriergerät und die zwei Stunden danach.
+`outageSteps` rechnet die drei Zeitpunkte aus denselben Regeln wie der
+Bildschirm, als Zeitpunkte in UTC, damit eine Zeitumstellung nichts
+verschiebt. `OutageReminderScheduler` hängt in der Shell und nicht am
+Bildschirm der Uhr, weil ein Ausfall auch auf einem anderen Gerät beginnt
+und endet; er folgt `OutageClockStore.changes` und
+`settingsArrivalProvider`. Ist die App auf einem Gerät geschlossen, erfährt
+es davon erst beim nächsten Öffnen.
+
+Die Kennungen sind fest (90420 bis 90431, der Countdown 90440 bis 90442),
+damit „Der Strom ist wieder da“ alle findet, auch die schon gezeigten.
+Beim Start der App bleibt eine gezeigte stehen, nach einer Korrektur von
+Beginn oder Füllung nicht: Dann war sie falsch. Unter Windows zählen die
+Kennungen nicht zu den geplanten Erinnerungen (`plannedReminderIds`), sonst
+räumte der Vorrat sie bei jeder Buchung ab.
+
+Android stellt ohne die Berechtigung für genaue Wecker verspätet zu.
+Deshalb nennt jeder Text die Uhrzeit („Seit 22:30“) und nicht nur, dass
+etwas um ist. Die laufende Mitteilung dort ist ein Countdown, den das
+System zeichnet; sie nimmt sich mit `timeoutAfter` selbst weg. Die Texte
+nennen nie, was im Vorrat steht.
 
 ### Texterkennung: die Systeme lesen, die App zeichnet
 
@@ -4380,10 +4405,11 @@ midnight and when the app resumes. A review dismisses an earlier reminder;
 it never extends the document's validity. Expiry today remains valid through
 the day. Reminders are optional, future dates at 09:00 local time, and use
 generic lock-screen text without document titles or original locations.
-They share the existing 60-slot budget: prescription refills, device charging,
-documents, then inventory expiry. The other four are the single reminders
-with a fixed id (equipment, warning day, backup, review), which leaves none of
-iOS' 64 to spare. The global notification switch cancels all of them. Linux keeps the in-app due list without scheduled delivery.
+They share one budget of 48 (`maxScheduledExpiryReminders`): prescription
+refills, device charging, documents, then inventory expiry. The other
+sixteen of iOS' 64 are the four single reminders with a fixed id
+(equipment, warning day, backup, review) and the twelve of a running
+blackout (#444). None is left to spare. The global notification switch cancels all of them. Linux keeps the in-app due list without scheduled delivery.
 A plan that is already pending schedules nothing: the scheduler compares
 what it would schedule (id, time, title, text) with what it last left
 pending, and only a difference cancels and schedules again, with one look

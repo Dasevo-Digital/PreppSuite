@@ -1,0 +1,181 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/notification_service.dart';
+import '../../../core/notifications_provider.dart';
+import '../../../core/settings_arrival.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../application/outage_food_safety.dart';
+import '../application/outage_steps.dart';
+import '../application/outage_store.dart';
+import 'outage_screen.dart';
+
+/// Announces what the blackout clock counts down to (#444). Draws
+/// nothing.
+///
+/// In the shell and not on the clock's own screen: a blackout is started
+/// and ended on any of the household's devices, and one that arrives here
+/// with the shared folder has to plan and to cancel as well.
+class OutageReminderScheduler extends ConsumerStatefulWidget {
+  const OutageReminderScheduler({super.key, this.now = DateTime.now});
+
+  final DateTime Function() now;
+
+  @override
+  ConsumerState<OutageReminderScheduler> createState() =>
+      _OutageReminderSchedulerState();
+}
+
+class _OutageReminderSchedulerState
+    extends ConsumerState<OutageReminderScheduler> {
+  static const _store = OutageClockStore();
+
+  StreamSubscription<void>? _changes;
+
+  /// What this run planned for; null until it has. An arrival that says
+  /// nothing new about the blackout plans nothing again.
+  (DateTime?, FreezerFill?, bool, String)? _planned;
+  var _running = false;
+  var _again = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _changes = OutageClockStore.changes.listen((_) => unawaited(_follow()));
+    // After the first frame, which the texts of the language need.
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_follow()));
+  }
+
+  @override
+  void dispose() {
+    unawaited(_changes?.cancel());
+    super.dispose();
+  }
+
+  /// One at a time: "off" and "on again" in quick succession would
+  /// otherwise cancel each other's notifications.
+  Future<void> _follow() async {
+    if (_running) {
+      _again = true;
+      return;
+    }
+    _running = true;
+    try {
+      do {
+        _again = false;
+        await _followOnce();
+      } while (_again && mounted);
+    } finally {
+      _running = false;
+    }
+  }
+
+  Future<void> _followOnce() async {
+    if (!mounted) return;
+    await ref.read(notificationsEnabledProvider.notifier).ensureLoaded();
+    final clock = await _store.load();
+    if (!mounted) return;
+    final enabled = ref.read(notificationsEnabledProvider);
+    final l10n = AppLocalizations.of(context)!;
+    final plan = (
+      clock?.startedAt,
+      clock?.freezerFill,
+      enabled,
+      l10n.localeName,
+    );
+    if (plan == _planned) return;
+    final first = _planned == null;
+    _planned = plan;
+
+    final service = NotificationService.instance;
+    if (clock == null || !enabled) {
+      // Switched off since before this start, `ExpiryReminderScheduler`
+      // has taken every kind off already.
+      if (enabled || !first) await service.cancelOutageNotices();
+      return;
+    }
+    // Another start or another freezer makes what was already shown wrong;
+    // a start of the app does not, and leaves it where it is.
+    if (!first) await service.cancelOutageNotices();
+
+    final now = widget.now().toUtc();
+    final steps = outageStepsAhead(clock, now);
+    await service.scheduleOutageNotices([
+      for (final step in steps)
+        OutageNotice(
+          id: NotificationService.firstOutageReminderId + step.stage.index,
+          at: step.endsAt,
+          title: outageNoticeTitle(l10n, step),
+          body: outageNoticeBody(l10n, step),
+        ),
+    ]);
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    await service.showOutageCountdowns([
+      for (final step in steps)
+        OutageCountdown(
+          id: NotificationService.firstOutageCountdownId + step.stage.index,
+          from: step.from,
+          until: step.endsAt,
+          title: _countdownTitle(l10n, step, now),
+          body: l10n.outageRunningSince(
+            outageClockTime(clock.startedAt, l10n.localeName, withDay: true),
+          ),
+        ),
+    ], now: now);
+  }
+
+  /// The time as well as the countdown: a countdown that Android starts
+  /// late runs past zero, and the time beside it stays right.
+  String _countdownTitle(AppLocalizations l10n, OutageStep step, DateTime now) {
+    final time = outageClockTime(
+      step.endsAt,
+      l10n.localeName,
+      now: step.from.isAfter(now) ? step.from : now,
+    );
+    return switch (step.stage) {
+      OutageStage.refrigerator => l10n.outageCountdownRefrigerator(time),
+      OutageStage.freezer => l10n.outageCountdownFreezer(time),
+      OutageStage.thawed => l10n.outageCountdownThawed(time),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref
+      ..listen(settingsArrivalProvider, (_, _) => unawaited(_follow()))
+      ..listen(notificationsEnabledProvider, (_, _) => unawaited(_follow()));
+    return const SizedBox.shrink();
+  }
+}
+
+/// What a notification for [step] is headed. The hours it was counted
+/// with are in it, since the freezer's depend on an answer.
+String outageNoticeTitle(AppLocalizations l10n, OutageStep step) =>
+    switch (step.stage) {
+      OutageStage.refrigerator => l10n.outageNoticeRefrigerator(
+        step.window.inHours,
+      ),
+      OutageStage.freezer => l10n.outageNoticeFreezer(step.window.inHours),
+      OutageStage.thawed => l10n.outageNoticeThawed,
+    };
+
+/// And what it says. Since when, because it can come late, and never what
+/// is in the stock: this is read on a locked screen.
+String outageNoticeBody(AppLocalizations l10n, OutageStep step) {
+  final time = outageClockTime(
+    step.endsAt,
+    l10n.localeName,
+    now: step.endsAt,
+  );
+  return switch (step.stage) {
+    OutageStage.refrigerator => l10n.outageNoticeRefrigeratorBody(time),
+    OutageStage.freezer => l10n.outageNoticeFreezerBody(
+      time,
+      perishableGrace.inHours,
+    ),
+    OutageStage.thawed => l10n.outageNoticeThawedBody(time),
+  };
+}

@@ -1651,6 +1651,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificationChannelReview => 'Revisión de los propios datos';
 
   @override
+  String get notificationChannelOutage => 'Reloj del apagón';
+
+  @override
+  String get notificationChannelOutageRunning => 'Apagón en curso';
+
+  @override
   String get notificationChannelWarningDay => 'Día nacional de alerta';
 
   @override
@@ -6381,6 +6387,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String outageRunningSince(String time) {
     return 'En curso desde las $time';
   }
+
+  @override
+  String outageNoticeRefrigerator(int hours) {
+    return 'Frigorífico: han pasado $hours horas';
+  }
+
+  @override
+  String outageNoticeRefrigeratorBody(String time) {
+    return 'Desde las $time. Desecha lo perecedero. La app muestra lo que hay dentro según las provisiones.';
+  }
+
+  @override
+  String outageNoticeFreezer(int hours) {
+    return 'Congelador: han pasado $hours horas';
+  }
+
+  @override
+  String outageNoticeFreezerBody(String time, int hours) {
+    return 'Desde las $time. Lo que aún tenga cristales de hielo se puede volver a congelar. A lo descongelado le quedan $hours horas.';
+  }
+
+  @override
+  String get outageNoticeThawed => 'Congelador: desecha lo descongelado';
+
+  @override
+  String outageNoticeThawedBody(String time) {
+    return 'A las $time terminó también el plazo de lo descongelado. En la app se puede dar de baja.';
+  }
+
+  @override
+  String outageCountdownRefrigerator(String time) {
+    return 'Apagón: frigorífico hasta $time';
+  }
+
+  @override
+  String outageCountdownFreezer(String time) {
+    return 'Apagón: congelador hasta $time';
+  }
+
+  @override
+  String outageCountdownThawed(String time) {
+    return 'Apagón: desecha lo descongelado antes de $time';
+  }
+
+  @override
+  String get outageReminderOn =>
+      'La app avisa cuando se acaba el tiempo del frigorífico y del congelador, también sin red y cerrada.';
+
+  @override
+  String get outageReminderLate =>
+      'Android a veces entrega estos avisos más tarde. El reloj de aquí siempre es correcto.';
+
+  @override
+  String get outageReminderOff =>
+      'Los avisos están desactivados. La app no avisa cuando se acaba el tiempo.';
+
+  @override
+  String get outageReminderTurnOn => 'Activar avisos';
+
+  @override
+  String get outageReminderUnsupported =>
+      'En este sistema la app no puede programar avisos. Mira tú el reloj.';
 
   @override
   String get outageChangeStart => 'Otra hora';

@@ -2836,6 +2836,18 @@ abstract class AppLocalizations {
   /// **'Review of your own details'**
   String get notificationChannelReview;
 
+  /// No description provided for @notificationChannelOutage.
+  ///
+  /// In en, this message translates to:
+  /// **'Power cut clock'**
+  String get notificationChannelOutage;
+
+  /// No description provided for @notificationChannelOutageRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Power cut in progress'**
+  String get notificationChannelOutageRunning;
+
   /// No description provided for @notificationChannelWarningDay.
   ///
   /// In en, this message translates to:
@@ -10437,6 +10449,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Running since {time}'**
   String outageRunningSince(String time);
+
+  /// No description provided for @outageNoticeRefrigerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Refrigerator: {hours} hours are up'**
+  String outageNoticeRefrigerator(int hours);
+
+  /// No description provided for @outageNoticeRefrigeratorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}. Discard the perishables in it. The app shows what your supplies say is in there.'**
+  String outageNoticeRefrigeratorBody(String time);
+
+  /// No description provided for @outageNoticeFreezer.
+  ///
+  /// In en, this message translates to:
+  /// **'Freezer: {hours} hours are up'**
+  String outageNoticeFreezer(int hours);
+
+  /// No description provided for @outageNoticeFreezerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}. What still has ice crystals may be refrozen. What has thawed has {hours} hours left.'**
+  String outageNoticeFreezerBody(String time, int hours);
+
+  /// No description provided for @outageNoticeThawed.
+  ///
+  /// In en, this message translates to:
+  /// **'Freezer: discard what has thawed'**
+  String get outageNoticeThawed;
+
+  /// No description provided for @outageNoticeThawedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The time for thawed food ran out at {time} as well. The app can take it out of the supplies.'**
+  String outageNoticeThawedBody(String time);
+
+  /// No description provided for @outageCountdownRefrigerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Power cut: refrigerator until {time}'**
+  String outageCountdownRefrigerator(String time);
+
+  /// No description provided for @outageCountdownFreezer.
+  ///
+  /// In en, this message translates to:
+  /// **'Power cut: freezer until {time}'**
+  String outageCountdownFreezer(String time);
+
+  /// No description provided for @outageCountdownThawed.
+  ///
+  /// In en, this message translates to:
+  /// **'Power cut: discard thawed food by {time}'**
+  String outageCountdownThawed(String time);
+
+  /// No description provided for @outageReminderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The app tells you when the time of refrigerator and freezer is up, also without a network and when it is closed.'**
+  String get outageReminderOn;
+
+  /// No description provided for @outageReminderLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Android sometimes delivers these notifications later. The clock here is always right.'**
+  String get outageReminderLate;
+
+  /// No description provided for @outageReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are switched off. The app does not tell you when the time is up.'**
+  String get outageReminderOff;
+
+  /// No description provided for @outageReminderTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch on notifications'**
+  String get outageReminderTurnOn;
+
+  /// No description provided for @outageReminderUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'On this system the app cannot plan a notification ahead. Keep an eye on the clock yourself.'**
+  String get outageReminderUnsupported;
 
   /// No description provided for @outageChangeStart.
   ///

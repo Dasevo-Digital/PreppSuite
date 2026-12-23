@@ -1641,6 +1641,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationChannelReview => 'Review of your own details';
 
   @override
+  String get notificationChannelOutage => 'Power cut clock';
+
+  @override
+  String get notificationChannelOutageRunning => 'Power cut in progress';
+
+  @override
   String get notificationChannelWarningDay => 'National warning day';
 
   @override
@@ -6338,6 +6344,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String outageRunningSince(String time) {
     return 'Running since $time';
   }
+
+  @override
+  String outageNoticeRefrigerator(int hours) {
+    return 'Refrigerator: $hours hours are up';
+  }
+
+  @override
+  String outageNoticeRefrigeratorBody(String time) {
+    return 'Since $time. Discard the perishables in it. The app shows what your supplies say is in there.';
+  }
+
+  @override
+  String outageNoticeFreezer(int hours) {
+    return 'Freezer: $hours hours are up';
+  }
+
+  @override
+  String outageNoticeFreezerBody(String time, int hours) {
+    return 'Since $time. What still has ice crystals may be refrozen. What has thawed has $hours hours left.';
+  }
+
+  @override
+  String get outageNoticeThawed => 'Freezer: discard what has thawed';
+
+  @override
+  String outageNoticeThawedBody(String time) {
+    return 'The time for thawed food ran out at $time as well. The app can take it out of the supplies.';
+  }
+
+  @override
+  String outageCountdownRefrigerator(String time) {
+    return 'Power cut: refrigerator until $time';
+  }
+
+  @override
+  String outageCountdownFreezer(String time) {
+    return 'Power cut: freezer until $time';
+  }
+
+  @override
+  String outageCountdownThawed(String time) {
+    return 'Power cut: discard thawed food by $time';
+  }
+
+  @override
+  String get outageReminderOn =>
+      'The app tells you when the time of refrigerator and freezer is up, also without a network and when it is closed.';
+
+  @override
+  String get outageReminderLate =>
+      'Android sometimes delivers these notifications later. The clock here is always right.';
+
+  @override
+  String get outageReminderOff =>
+      'Notifications are switched off. The app does not tell you when the time is up.';
+
+  @override
+  String get outageReminderTurnOn => 'Switch on notifications';
+
+  @override
+  String get outageReminderUnsupported =>
+      'On this system the app cannot plan a notification ahead. Keep an eye on the clock yourself.';
 
   @override
   String get outageChangeStart => 'Different time';

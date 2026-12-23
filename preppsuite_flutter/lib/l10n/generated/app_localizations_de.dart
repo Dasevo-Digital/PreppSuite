@@ -1651,6 +1651,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationChannelReview => 'Durchsicht der eigenen Angaben';
 
   @override
+  String get notificationChannelOutage => 'Stromausfall-Uhr';
+
+  @override
+  String get notificationChannelOutageRunning => 'Laufender Stromausfall';
+
+  @override
   String get notificationChannelWarningDay => 'Bundesweiter Warntag';
 
   @override
@@ -6372,6 +6378,68 @@ class AppLocalizationsDe extends AppLocalizations {
   String outageRunningSince(String time) {
     return 'Läuft seit $time';
   }
+
+  @override
+  String outageNoticeRefrigerator(int hours) {
+    return 'Kühlschrank: $hours Stunden sind um';
+  }
+
+  @override
+  String outageNoticeRefrigeratorBody(String time) {
+    return 'Seit $time. Verderbliches darin entsorgen. Was laut Vorrat darin liegt, zeigt die App.';
+  }
+
+  @override
+  String outageNoticeFreezer(int hours) {
+    return 'Gefriergerät: $hours Stunden sind um';
+  }
+
+  @override
+  String outageNoticeFreezerBody(String time, int hours) {
+    return 'Seit $time. Was noch Eiskristalle hat, darf wieder eingefroren werden. Aufgetautes hat noch $hours Stunden.';
+  }
+
+  @override
+  String get outageNoticeThawed => 'Gefriergerät: Aufgetautes entsorgen';
+
+  @override
+  String outageNoticeThawedBody(String time) {
+    return 'Seit $time ist auch die Frist für Aufgetautes um. In der App lässt es sich ausbuchen.';
+  }
+
+  @override
+  String outageCountdownRefrigerator(String time) {
+    return 'Stromausfall: Kühlschrank bis $time';
+  }
+
+  @override
+  String outageCountdownFreezer(String time) {
+    return 'Stromausfall: Gefriergerät bis $time';
+  }
+
+  @override
+  String outageCountdownThawed(String time) {
+    return 'Stromausfall: Aufgetautes entsorgen bis $time';
+  }
+
+  @override
+  String get outageReminderOn =>
+      'Die App meldet sich, wenn die Zeit von Kühlschrank und Gefriergerät um ist, auch ohne Netz und wenn sie geschlossen ist.';
+
+  @override
+  String get outageReminderLate =>
+      'Android stellt solche Mitteilungen manchmal später zu. Die Uhr hier stimmt immer.';
+
+  @override
+  String get outageReminderOff =>
+      'Mitteilungen sind ausgeschaltet. Die App meldet sich nicht, wenn die Zeit um ist.';
+
+  @override
+  String get outageReminderTurnOn => 'Mitteilungen einschalten';
+
+  @override
+  String get outageReminderUnsupported =>
+      'Auf diesem System kann die App keine Mitteilung vorausplanen. Schau selbst auf die Uhr.';
 
   @override
   String get outageChangeStart => 'Anderer Zeitpunkt';

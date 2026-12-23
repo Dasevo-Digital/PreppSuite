@@ -16,6 +16,10 @@ void main() {
       const NotificationReview(),
     );
     expect(
+      notificationTargetFor(NotificationService.outagePayload),
+      const NotificationOutage(),
+    );
+    expect(
       notificationTargetFor(NotificationService.chargeReminderPayload),
       const NotificationTab(ShellDestination.overview),
     );

@@ -12,11 +12,14 @@ const defaultExpiryLeadDays = [30, 7];
 const expiryReminderHour = 9;
 
 /// iOS silently drops anything past 64 pending local notifications, and
-/// there is no error to observe when it does. Staying under that with a
-/// margin means a household with hundreds of items still gets the
-/// reminders that matter — the nearest ones — instead of an arbitrary
-/// subset chosen by the OS.
-const maxScheduledExpiryReminders = 60;
+/// there is no error to observe when it does. Staying under that means a
+/// household with hundreds of items still gets the reminders that matter
+/// — the nearest ones — instead of an arbitrary subset chosen by the OS.
+///
+/// The other sixteen are spoken for: four reminders that come one at a
+/// time and twelve of a running blackout (#444), which nobody can put off
+/// until the next jar of jam has been dropped from the list.
+const maxScheduledExpiryReminders = 48;
 
 /// This item's own lead times, or null where it follows the household.
 ///

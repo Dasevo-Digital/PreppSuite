@@ -754,6 +754,8 @@
   "notificationChannelEquipmentChecks": "Check batteries and devices",
   "notificationChannelBackup": "Backup",
   "notificationChannelReview": "Review of your own details",
+  "notificationChannelOutage": "Power cut clock",
+  "notificationChannelOutageRunning": "Power cut in progress",
   "notificationChannelWarningDay": "National warning day",
   "settingsExtremeWarningsHint": "Android sets this per channel, and only you can allow it. Opens the channel “Extreme Warnungen”; switch on “Override Do Not Disturb” there. Other warnings stay quiet.",
   "settingsExtremeWarningsFailed": "The setting could not be opened. It is under Settings → Apps → PreppSuite → Notifications → Extreme Warnungen.",
@@ -3661,6 +3663,79 @@
       }
     }
   },
+  "outageNoticeRefrigerator": "Refrigerator: {hours} hours are up",
+  "@outageNoticeRefrigerator": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeRefrigeratorBody": "Since {time}. Discard the perishables in it. The app shows what your supplies say is in there.",
+  "@outageNoticeRefrigeratorBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageNoticeFreezer": "Freezer: {hours} hours are up",
+  "@outageNoticeFreezer": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeFreezerBody": "Since {time}. What still has ice crystals may be refrozen. What has thawed has {hours} hours left.",
+  "@outageNoticeFreezerBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "outageNoticeThawed": "Freezer: discard what has thawed",
+  "outageNoticeThawedBody": "The time for thawed food ran out at {time} as well. The app can take it out of the supplies.",
+  "@outageNoticeThawedBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownRefrigerator": "Power cut: refrigerator until {time}",
+  "@outageCountdownRefrigerator": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownFreezer": "Power cut: freezer until {time}",
+  "@outageCountdownFreezer": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageCountdownThawed": "Power cut: discard thawed food by {time}",
+  "@outageCountdownThawed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageReminderOn": "The app tells you when the time of refrigerator and freezer is up, also without a network and when it is closed.",
+  "outageReminderLate": "Android sometimes delivers these notifications later. The clock here is always right.",
+  "outageReminderOff": "Notifications are switched off. The app does not tell you when the time is up.",
+  "outageReminderTurnOn": "Switch on notifications",
+  "outageReminderUnsupported": "On this system the app cannot plan a notification ahead. Keep an eye on the clock yourself.",
   "outageChangeStart": "Different time",
   "outageStartQuestion": "Since when has the power been off?",
   "outageStartInFuture": "That time has not come yet. Nothing was changed.",
