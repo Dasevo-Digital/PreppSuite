@@ -12,13 +12,17 @@
 library;
 
 import 'dart:convert';
+import 'dart:io' show gzip;
 import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../../../core/bounded_gzip.dart';
 import '../../../core/bounded_input.dart';
+import '../../../core/resource_limits.dart';
 import '../../../core/worker_job.dart';
 
 /// Work factors for [Argon2id].
@@ -162,6 +166,16 @@ Future<FolderKey> _deriveFolderKey((String, VaultParameters) input) async {
   return FolderKey(Uint8List.fromList(await key.extractBytes()));
 }
 
+/// How a device file may be packed before it is sealed (#500): the value of
+/// the envelope's `zip`, and what a device file says its app can read.
+const folderGzip = 'gzip';
+
+/// What a packed envelope is authenticated with besides its contents, so
+/// that nobody without the key can take the `zip` off one, or put it on
+/// another. An envelope without `zip` has none, as before.
+@visibleForTesting
+final folderGzipAad = utf8.encode('preppsuite-enc zip=$folderGzip');
+
 /// Encrypts [plaintext] under [key].
 ///
 /// The envelope is JSON so an unreadable file stays diagnosable: someone
@@ -169,18 +183,35 @@ Future<FolderKey> _deriveFolderKey((String, VaultParameters) input) async {
 /// download without a tool. It carries nothing but the nonce and the
 /// ciphertext — no household id, no device name, no length hint beyond
 /// what a file size already gives away.
-Future<String> encryptForFolder(String plaintext, FolderKey key) async {
+///
+/// [packed] compresses first (#500), which leaves about a tenth of a device
+/// file. Only for a file that nobody has to read with a version up to
+/// 3.1.0: that one takes it for a sealed file, as it should, and cannot
+/// open it. `v` and `alg` stay as they are for that reason -- an envelope
+/// it did not recognise it would take for plain text, and offer to delete.
+/// Throws [InputTooLarge] for more than a reader would unpack.
+Future<String> encryptForFolder(
+  String plaintext,
+  FolderKey key, {
+  bool packed = false,
+}) async {
   final algorithm = AesGcm.with256bits();
+  final clear = utf8.encode(plaintext);
+  if (packed && clear.length > maxSnapshotBytes) {
+    throw const InputTooLarge(maxSnapshotBytes);
+  }
   final box = await algorithm.encrypt(
-    utf8.encode(plaintext),
+    packed ? gzip.encode(clear) : clear,
     secretKey: SecretKey(key.bytes),
     nonce: algorithm.newNonce(),
+    aad: packed ? folderGzipAad : const [],
   );
 
   return jsonEncode({
     'preppsuite': 'enc',
     'v': 1,
     'alg': 'aes-gcm-256',
+    if (packed) 'zip': folderGzip,
     'nonce': base64Encode(box.nonce),
     'data': base64Encode(box.cipherText),
     'mac': base64Encode(box.mac.bytes),
@@ -245,6 +276,9 @@ Future<Uint8List?> decryptBytesFromFolder(String raw, FolderKey key) {
 Future<String?> decryptFromFolder(String raw, FolderKey key) async {
   final envelope = readEnvelope(raw);
   if (envelope == null) return null;
+  final packed = envelope.zip == folderGzip;
+  // Packed in a way only a later version knows.
+  if (!packed && envelope.zip != null) return null;
 
   try {
     final clear = await AesGcm.with256bits().decrypt(
@@ -254,11 +288,15 @@ Future<String?> decryptFromFolder(String raw, FolderKey key) async {
         mac: Mac(envelope.mac),
       ),
       secretKey: SecretKey(key.bytes),
+      aad: packed ? folderGzipAad : const [],
     );
-    return utf8.decode(clear);
+    return utf8.decode(
+      packed ? gunzipBounded(clear, limit: maxSnapshotBytes) : clear,
+    );
   } on Object {
     // SecretBoxAuthenticationError for a wrong key or altered bytes,
-    // FormatException for ciphertext that decrypts to invalid UTF-8.
+    // FormatException for ciphertext that decrypts to invalid UTF-8,
+    // DecompressionLimitException for one that unpacks past every limit.
     return null;
   }
 }
@@ -268,9 +306,12 @@ Future<String?> decryptFromFolder(String raw, FolderKey key) async {
 /// Split out so a caller can ask "is this encrypted at all?" without
 /// holding a key — which is what lets a folder hold plaintext files from
 /// devices that have not been switched over yet.
-({Uint8List nonce, Uint8List cipherText, Uint8List mac})? readEnvelope(
-  String raw,
-) {
+///
+/// `zip` says how the contents were packed before they were sealed (#500),
+/// null where they were not. An unknown value is still this app's envelope,
+/// only not one this version opens.
+({Uint8List nonce, Uint8List cipherText, Uint8List mac, String? zip})?
+readEnvelope(String raw) {
   final Object? json;
   try {
     json = jsonDecode(raw);
@@ -287,7 +328,13 @@ Future<String?> decryptFromFolder(String raw, FolderKey key) async {
   if (nonce == null || data == null || mac == null) return null;
   if (nonce.length != _nonceLength) return null;
 
-  return (nonce: nonce, cipherText: data, mac: mac);
+  final zip = json['zip'];
+  return (
+    nonce: nonce,
+    cipherText: data,
+    mac: mac,
+    zip: zip == null ? null : '$zip',
+  );
 }
 
 /// Whether [raw] is one of this app's encrypted files.

@@ -269,8 +269,13 @@ class SharedFolderSyncService {
   /// into a household that has lost no rows since, has nothing new to
   /// give. Kept in memory only, so every start of the app reads it all
   /// once.
+  ///
+  /// Beside it, whether the device that wrote the file can read a packed
+  /// one (#500), which is asked of every file on every run.
   static final _applied =
-      Expando<Map<String, ({int length, int hash, int rows})>>();
+      Expando<
+        Map<String, ({int length, int hash, int rows, bool readsPacked})>
+      >();
 
   /// This device's own files in the clear, by length and hash, that were
   /// read once and hold nothing that belongs in a sealed folder only --
@@ -302,6 +307,31 @@ class SharedFolderSyncService {
     return holds;
   }
 
+  /// This device's own sealed files, by length and hash, known to say that
+  /// this device reads packed files (#500) -- per database, like
+  /// [_nothingHeldBack], and filled as a file is written, so that only the
+  /// first run of the app has to open its own file to see.
+  static final _saysItReadsPacked = Expando<Set<(int, int)>>();
+
+  /// Whether [raw], this device's own sealed and unpacked file, does not
+  /// say yet that this device reads packed ones (#500).
+  ///
+  /// What a version up to 3.1.0 wrote. Without a reason of its own this
+  /// device would not write the file again until something changed, and the
+  /// others would go on writing theirs unpacked for it. A file that cannot
+  /// be opened is left to the rules for that.
+  Future<bool> _hidesThatItReadsPacked(String raw) async {
+    final known = _saysItReadsPacked[_db] ??= {};
+    final print = (raw.length, raw.hashCode);
+    if (known.contains(print)) return false;
+    final opened = await _open(raw);
+    final snapshot = opened == null ? null : DeviceSnapshot.decode(opened);
+    if (snapshot == null) return false;
+    if (!snapshot.reads.contains(folderGzip)) return true;
+    known.add(print);
+    return false;
+  }
+
   Future<SharedFolderSyncResult> sync() async {
     try {
       if (checkWritable && !await _folder.isWritable()) {
@@ -325,6 +355,7 @@ class SharedFolderSyncService {
       var foreignFiles = 0;
       var skippedFiles = 0;
       final plainDevices = <String>[];
+      final readers = _PackedReaders();
 
       // Our own file can only contain what we already have, once this
       // database has written it. Until then it may be all that is left: a
@@ -339,6 +370,9 @@ class SharedFolderSyncService {
         if (own && ownFileKnown) continue;
 
         final raw = await _folder.readDeviceFile(id);
+        final applied = _applied[_db] ??= {};
+        final memo = '$householdId/$id';
+        final before = applied[memo];
         // A plain file in a sealed folder is never read. Anybody who can
         // write to the folder — the cloud provider, a Syncthing peer —
         // could otherwise put rows and tombstones into every device
@@ -351,20 +385,23 @@ class SharedFolderSyncService {
         // version cannot read.
         if (raw != null && _sealing && !looksEncrypted(raw)) {
           ownFileUnread = ownFileUnread || own;
-          if (!own) plainDevices.add(id);
+          if (!own) {
+            plainDevices.add(id);
+            // Not read, so not believed either. Known only from before:
+            // a sealed file cut short on its way looks like a plain one.
+            readers.add(before?.readsPacked);
+          }
           continue;
         }
 
         if (!own) foreignFiles++;
 
-        final applied = _applied[_db] ??= {};
-        final memo = '$householdId/$id';
-        final before = applied[memo];
         if (raw != null &&
             before != null &&
             before.length == raw.length &&
             before.hash == raw.hashCode &&
             before.rows == await _db.householdRowCount(householdId)) {
+          if (!own) readers.add(before.readsPacked);
           continue;
         }
 
@@ -378,9 +415,14 @@ class SharedFolderSyncService {
             ownFileUnread = true;
           } else {
             skippedFiles++;
+            // As it was when it could last be read, if ever: a download
+            // under way is no reason to write the next file unpacked.
+            readers.add(before?.readsPacked);
           }
           continue;
         }
+        final readsPacked = snapshot.reads.contains(folderGzip);
+        if (!own) readers.add(readsPacked);
         if (snapshot.householdId != householdId) continue;
 
         // Health data (#428) and exact places (#498) only out of a sealed
@@ -394,6 +436,7 @@ class SharedFolderSyncService {
           length: raw!.length,
           hash: raw.hashCode,
           rows: await _db.householdRowCount(householdId),
+          readsPacked: readsPacked,
         );
       }
 
@@ -419,19 +462,28 @@ class SharedFolderSyncService {
       // because the first row here lifts this.
       final holdsBack =
           ownFileUnread && await _db.householdRowCount(householdId) == 0;
+      final ourSealed = _sealing && ourFile != null ? ourFile : null;
+      final ourEnvelope = ourSealed == null ? null : readEnvelope(ourSealed);
       final published =
           !holdsBack &&
           await _publishIfNeeded(
             ownFileWasKnown: ownFileKnown,
             learnedSomething: received > 0 || listsFilled > 0,
             ourFileExists: ourFile != null,
-            ourFileIsPlain:
-                _sealing && ourFile != null && !looksEncrypted(ourFile),
+            ourFileIsPlain: ourSealed != null && ourEnvelope == null,
             ourFileHoldsSealedOnly:
                 !_sealing &&
                 ourFile != null &&
                 !looksEncrypted(ourFile) &&
                 _holdsSealedOnly(ourFile),
+            // Packed, and a device of an older version is there, or has
+            // come back: it reads nothing of this until it is unpacked.
+            ourFileShutsOut: ourEnvelope?.zip != null && readers.someCannot,
+            ourFileHidesReading:
+                ourEnvelope != null &&
+                ourEnvelope.zip == null &&
+                await _hidesThatItReadsPacked(ourSealed!),
+            packed: _sealing && readers.allCan,
           );
 
       // Only after a run that read every file in the folder. A file still
@@ -665,12 +717,20 @@ class SharedFolderSyncService {
   /// health data (#428) or an exact place (#498), written by a version
   /// before that left it out: it lies in plain text where the folder lies
   /// until it is rewritten.
+  ///
+  /// In a sealed folder the file is written [packed] once every other
+  /// device there reads that (#500), and only from the next write on. The
+  /// other way round does not wait: a packed file that a device of an older
+  /// version cannot open is written unpacked at once.
   Future<bool> _publishIfNeeded({
     required bool ownFileWasKnown,
     required bool learnedSomething,
     required bool ourFileExists,
     required bool ourFileIsPlain,
     required bool ourFileHoldsSealedOnly,
+    required bool ourFileShutsOut,
+    required bool ourFileHidesReading,
+    required bool packed,
   }) async {
     // Re-offer clean rows once after upgrading the conflict rule. The old
     // second-granularity acknowledgement could mark an unpublished edit
@@ -705,6 +765,8 @@ class SharedFolderSyncService {
     if (!republish &&
         !ourFileIsPlain &&
         !ourFileHoldsSealedOnly &&
+        !ourFileShutsOut &&
+        !ourFileHidesReading &&
         !needsRepair &&
         !learnedSomething &&
         ourFileExists &&
@@ -724,6 +786,8 @@ class SharedFolderSyncService {
       // settings stay in step": a station changed on the telephone is
       // published on the next round and reaches the desktop on its own.
       settings: settings,
+      // Said by every sealed file, packed or not (#500).
+      reads: sealing ? const {folderGzip} : const {},
     );
 
     final folderKey = key;
@@ -740,12 +804,16 @@ class SharedFolderSyncService {
         // somebody takes wait here until the folder is sealed, and the
         // first sealed run writes them, as it writes everything.
         : snapshot.withoutPhotoLists().withoutHealthData();
-    await _folder.writeDeviceFile(
-      deviceId,
-      sealing
-          ? await encryptForFolder(written.encode(), folderKey!)
-          : written.encode(),
-    );
+    final contents = sealing
+        ? await encryptForFolder(written.encode(), folderKey!, packed: packed)
+        : written.encode();
+    await _folder.writeDeviceFile(deviceId, contents);
+    if (sealing) {
+      (_saysItReadsPacked[_db] ??= {}).add((
+        contents.length,
+        contents.hashCode,
+      ));
+    }
     // What went into the file, and nothing else: a row left out stays
     // dirty, as the rule for acknowledging says.
     List<PublishedRow> versions(List<Map<String, Object?>> rows) => [
@@ -829,4 +897,29 @@ class SharedFolderSyncService {
         (await _db.dirtyPossessions(householdId)).isNotEmpty ||
         (await _db.dirtyNeighbourOffers(householdId)).isNotEmpty;
   }
+}
+
+/// Whether the other devices of a sealed folder can read a packed file
+/// (#500), gathered as a run reads theirs.
+///
+/// Three answers per device: it can, it cannot, or it is not known --
+/// a file that did not open, or one in plain text. Not known is reason
+/// enough not to pack, and no reason to write a packed file again.
+class _PackedReaders {
+  var _others = 0;
+  var _can = 0;
+
+  /// Whether a device is there that certainly cannot.
+  bool someCannot = false;
+
+  void add(bool? reads) {
+    _others++;
+    if (reads == true) _can++;
+    if (reads == false) someCannot = true;
+  }
+
+  /// Whether every other device can. Not for a device alone in its folder:
+  /// nobody downloads its file yet, and the next device to join may run an
+  /// older version, which has to find something it can read.
+  bool get allCan => _others > 0 && _can == _others;
 }

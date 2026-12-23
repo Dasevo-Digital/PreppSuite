@@ -230,7 +230,7 @@ void main() {
         'Metformin',
         'Salbutamol',
         'Ramipril',
-        'refillLeadDays": 14',
+        'refillLeadDays":14',
       ]) {
         expect(written, isNot(contains(health)), reason: health);
       }

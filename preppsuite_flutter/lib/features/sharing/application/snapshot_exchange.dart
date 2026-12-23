@@ -52,6 +52,9 @@ Future<DeviceSnapshot> readHouseholdSnapshot(
   /// restoring one should not argue with the other devices about who
   /// changed the river gauge last.
   Map<String, StampedSetting> settings = const {},
+
+  /// See [DeviceSnapshot.reads]: for the file in a sealed folder only.
+  Set<String> reads = const {},
 }) async {
   // Do not silently drop or rewrite a bad legacy row. Keep it editable
   // and tell the household to correct it before exporting a safety copy.
@@ -66,6 +69,7 @@ Future<DeviceSnapshot> readHouseholdSnapshot(
   if (invalid.isNotEmpty) throw InventoryNeedsCorrection(invalid);
   return DeviceSnapshot(
     settings: settings,
+    reads: reads,
     deviceId: deviceId,
     householdId: householdId,
     // Informational only. The merge compares each row's own version, not

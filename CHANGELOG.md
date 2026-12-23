@@ -40,6 +40,9 @@ stehen bei den Releases auf GitHub.
 - Der Hinweis beim Foto im Hausrat, die gedruckte Hausratliste und die
   Erinnerung an die Datensicherung sagen jetzt richtig, dass Fotos in einen
   verschlüsselten gemeinsamen Ordner mitgehen (#499).
+- Jede Änderung überträgt in einem verschlüsselten Ordner nur noch rund ein
+  Zehntel der bisherigen Datenmenge, sobald alle Geräte darin aktualisiert
+  sind; mit älteren Geräten läuft der Abgleich weiter wie bisher (#500).
 
 ## 3.1.0 – 2026-12-15
 

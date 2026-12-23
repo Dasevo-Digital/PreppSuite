@@ -6,6 +6,7 @@ import '../../../core/photo_hashes.dart';
 import '../../../local_db/database.dart';
 import '../../inventory/application/inventory_numbers.dart';
 import '../../inventory/application/package_nutrition.dart';
+import 'folder_crypto.dart' show folderGzip;
 import 'health_data.dart';
 import 'settings_sync.dart';
 
@@ -35,6 +36,7 @@ class DeviceSnapshot {
     this.possessions = const [],
     this.neighbourOffers = const [],
     this.settings = const {},
+    this.reads = const {},
   });
 
   /// See [HouseholdFile.currentVersion] for how a mismatch is handled: a
@@ -102,7 +104,16 @@ class DeviceSnapshot {
   /// version simply has no such key.
   final Map<String, StampedSetting> settings;
 
-  String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
+  /// What the app that wrote this can read beyond what every version can:
+  /// [folderGzip] for a packed device file (#500). The other devices only
+  /// pack theirs once every file in the folder says so.
+  ///
+  /// Added after the fact, like [possessions], and only in a sealed folder:
+  /// a version up to 3.1.0 neither writes it nor minds it.
+  final Set<String> reads;
+
+  /// Without indentation, which was a third of the file (#500).
+  String encode() => jsonEncode(toJson());
 
   /// This snapshot without the lists of pictures; see [withoutPhotoList].
   DeviceSnapshot withoutPhotoLists() => DeviceSnapshot(
@@ -118,6 +129,7 @@ class DeviceSnapshot {
     possessions: [for (final row in possessions) withoutPhotoList(row)],
     neighbourOffers: neighbourOffers,
     settings: settings,
+    reads: reads,
   );
 
   /// This snapshot as a folder in the clear may hold it (#428): without
@@ -143,6 +155,7 @@ class DeviceSnapshot {
     possessions: possessions,
     neighbourOffers: neighbourOffers,
     settings: settings,
+    reads: reads,
   );
 
   /// The same content as [encode], still as a map.
@@ -166,6 +179,7 @@ class DeviceSnapshot {
     'possessions': possessions,
     'neighbourOffers': neighbourOffers,
     if (settings.isNotEmpty) 'settings': encodeStampedSettings(settings),
+    if (reads.isNotEmpty) 'reads': reads.toList()..sort(),
   };
 
   static DeviceSnapshot? decode(String raw) {
@@ -194,6 +208,11 @@ class DeviceSnapshot {
         possessions: _rows(json['possessions']),
         neighbourOffers: _rows(json['neighbourOffers']),
         settings: decodeStampedSettings(json['settings']),
+        reads: {
+          if (json['reads'] case final List<Object?> reads)
+            for (final entry in reads)
+              if (entry is String) entry,
+        },
       );
     } on FormatException {
       return null;

@@ -5207,6 +5207,34 @@ verworfen (`rowVersion`), weil sie am Ende des `DateTime`-Bereichs
 unbearbeitbar wäre: Jedes Schreiben stempelt die gespeicherte Sekunde plus
 eins. Die Grenze ist fest, damit alle Geräte gleich entscheiden.
 
+**Eine versiegelte Gerätedatei wird gepackt, aber nur, wenn alle anderen das
+lesen** (#500). Jede Änderung schreibt die ganze Datei, 507 KB bei 300
+Artikeln; ohne Einrückung sind es 383, mit gzip vor dem Versiegeln 35.
+`encryptForFolder(…, packed: true)` setzt `zip: gzip` in den Umschlag und
+bindet es über die AAD, damit niemand ohne Schlüssel das Feld setzt oder
+wegnimmt. `v` und `alg` bleiben: Einen Umschlag, den eine Fassung bis 3.1.0
+nicht erkennt, hielte sie für Klartext und böte ihn zum Löschen an. So
+scheitert dort nur das Siegel, und sie überspringt die Datei. Ein unbekanntes
+`zip` ist aus demselben Grund versiegelt und unlesbar, nicht Klartext.
+Entpackt wird mit `gunzipBounded` bis `maxSnapshotBytes`, und mehr wird auch
+nicht gepackt. Packen ist ein Schalter nur für Gerätedateien: Übergabe,
+Sicherung und Einstellungsspeicher nehmen dieselbe Funktion ungepackt.
+
+**Wer Gepacktes liest, sagt es in seiner Gerätedatei** (#500), mit
+`DeviceSnapshot.reads` im versiegelten Inhalt; `version` bleibt 1, weil eine
+höhere jede ältere Fassung aussperrte. `_PackedReaders` sammelt je Lauf drei
+Antworten: ja, nein, unbekannt. Gepackt wird nur, wenn mindestens ein anderes
+Gerät da ist und alle ja sagen. Ein Nein schreibt die eigene gepackte Datei
+sofort ungepackt neu; ein Unbekannt (nie geöffnet, Klartext) verhindert nur
+das nächste Packen, sonst schriebe ein halber Download die Datei hin und her.
+Dafür merkt sich `_applied` die letzte Antwort jeder Datei. Nur um zu packen,
+wird nie geschrieben. Die eigene Datei einer Fassung bis 3.1.0 wird dagegen
+einmal neu geschrieben (`_hidesThatItReadsPacked`), sonst hielte ein
+aktualisiertes Gerät, an dem sich nichts ändert, alle anderen auf.
+`test/features/sharing/version_3_1_0.dart` ist die Leselogik jener Fassung und
+wird nicht nachgezogen. Wer das Format noch einmal ändert, braucht einen
+neuen Wert in `reads`, nicht ein neues `v`.
+
 **Jede Seite einer Übergabe spricht nur für sich** (#399). Keine Seite weiß,
 was die andere aufgenommen hat; „schon auf demselben Stand“ hieß nur, dass
 hier nichts ankam. Beide nehmen jetzt `handoverResultText`, der nur sagt,

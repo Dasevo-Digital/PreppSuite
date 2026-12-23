@@ -56,8 +56,10 @@ vereinigt.
 ### `devices/<id>.json`
 
 Ein vollständiger Abzug dessen, was dieses Gerät weiß — keine Liste von
-Änderungen. Das kostet ein paar hundert Kilobyte pro Gerät und bringt
-zwei Dinge, die deutlich mehr wert sind:
+Änderungen. Das kostet je Änderung eine ganze Datei, bei 300 Artikeln rund
+380 KB, in einem verschlüsselten Ordner gepackt rund 35 KB (#500, siehe
+[Gepackte Gerätedateien](#gepackte-gerätedateien-500)), und bringt zwei
+Dinge, die deutlich mehr wert sind:
 
 - Ein Gerät, das einen Monat aus war, muss nichts nachholen.
 - Ein Haushalt, dessen erstes Gerät verloren ist, hat trotzdem noch alles,
@@ -410,6 +412,50 @@ nicht.
 Ein Gerät ohne Schlüssel meldet `locked` und **schreibt nichts** – eine
 Klartextdatei in einem verschlüsselten Ordner würde die Verschlüsselung für
 alle Zeilen dieses Geräts wieder aufheben.
+
+### Gepackte Gerätedateien (#500)
+
+Jede Änderung schreibt die ganze Gerätedatei neu, und jedes andere Gerät
+lädt sie. Verschlüsseltes lässt sich nicht mehr packen, also packt die App
+vorher (gzip) und vermerkt es im Umschlag:
+
+```json
+{ "preppsuite": "enc", "v": 1, "alg": "aes-gcm-256", "zip": "gzip",
+  "nonce": "…", "data": "…", "mac": "…" }
+```
+
+Gemessen mit den eingebauten Checklisten, verschlüsselt:
+
+| Artikel | bis 3.1.0 | ohne Einrückung | gepackt |
+|---|---|---|---|
+| 100 | 260 KB | 201 KB | 21 KB |
+| 300 | 507 KB | 383 KB | 35 KB |
+| 1000 | 1372 KB | 1020 KB | 87 KB |
+
+**Eine Fassung bis 3.1.0 kann eine gepackte Datei nicht öffnen.** Sie
+erkennt sie als verschlüsselt, überspringt sie und löscht sie nicht, sieht
+die Zeilen darin aber nicht. Deshalb schreibt jedes Gerät in seine
+versiegelte Datei, was es lesen kann (`"reads": ["gzip"]`; ältere Fassungen
+übergehen das Feld), und gepackt wird nur, wenn **jede** andere Gerätedatei
+im Ordner das sagt:
+
+- **Ein Gerät allein im Ordner** packt nicht. Das nächste, das beitritt,
+  kann eine ältere Fassung haben und muss etwas Lesbares vorfinden.
+- **Taucht ein älteres Gerät auf**, schreibt jedes andere seine gepackte
+  Datei beim nächsten Lauf ungepackt neu. Bis dahin meldet das ältere, der
+  Ordner sei von einer neueren Version; es verliert nichts.
+- **Eine Datei, die sich gerade nicht öffnen lässt**, zählt so, wie sie
+  zuletzt gelesen wurde. Wurde sie noch nie gelesen, wird nicht gepackt.
+- **Eine Klartextdatei** wird in einem verschlüsselten Ordner nicht gelesen,
+  also auch nicht ihr Vermerk: Bis sie ersetzt oder mit „Klartextdateien
+  löschen“ entfernt ist, bleibt es beim ungepackten Format.
+- **Die Datei eines Geräts, das es nicht mehr gibt**, zählt mit, wenn eine
+  Fassung bis 3.1.0 sie geschrieben hat. Der Ordner bleibt dann so groß wie
+  bisher. Wer sicher ist, dass das Gerät nicht wiederkommt, kann seine Datei
+  in `devices/` von Hand löschen.
+
+Nur um zu packen, schreibt kein Gerät; das kommt mit der nächsten Änderung.
+Ein offener Ordner bleibt ungepackt, verliert aber die Einrückung.
 
 ### Kein Weg zurück
 

@@ -93,8 +93,8 @@ void main() {
       ).encode();
       // As a tampered file would say it.
       folder.deviceFiles['laptop'] = snapshot.replaceFirst(
-        '"sortOrder": 1',
-        '"sortOrder": 1e400',
+        '"sortOrder":1',
+        '"sortOrder":1e400',
       );
       expect(folder.deviceFiles['laptop'], contains('1e400'));
 
