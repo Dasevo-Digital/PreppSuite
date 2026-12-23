@@ -107,8 +107,9 @@ class BackupStatusController extends Notifier<BackupStatus> {
     state = BackupStatus(lastBackup: _last, everyDays: state.everyDays);
   }
 
-  /// Called once a backup has left the app: saved, or handed to the share
-  /// sheet. Not for one that was cancelled half way.
+  /// Called once a backup has left the app: saved, or handed on by the share
+  /// sheet. Not for one that was cancelled half way, nor for a share sheet
+  /// that was closed without choosing anything (#495).
   Future<void> markBackedUp({DateTime? at}) async {
     final moment = (at ?? DateTime.now()).toUtc();
     _marked = true;

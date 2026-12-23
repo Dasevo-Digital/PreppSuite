@@ -101,6 +101,12 @@ stehen bei den Releases auf GitHub.
   und bei Erwachsenen auch den Treffpunkten; Anschrift und Geburtsdatum
   werden nur beim Drucken abgefragt und nicht gespeichert (#487).
 
+### Datensicherung
+
+- Wer das Teilen-Blatt ohne Auswahl schließt, bekommt keine „Letzte
+  Datensicherung: heute“ mehr, sondern den Hinweis, dass keine
+  Datensicherung gespeichert wurde (#495).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten

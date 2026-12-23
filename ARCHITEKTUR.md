@@ -3522,6 +3522,9 @@ nicht lesen.
   die Bytes im Speicher. Dort entsteht die Datei deshalb im temporären Ordner.
   Bis 100 MB geht sie dann durch den Dialog, darüber an den Teilen-Dialog
   („In Dateien sichern“).
+  Ein Teilen-Dialog, der ohne Auswahl geschlossen wird (`dismissed`), ist
+  keine Sicherung und rückt „Letzte Datensicherung“ nicht weiter (#495);
+  `unavailable` (Windows sagt nie, was geschah) zählt als übergeben.
 - **Auswahl.** Vor dem Schreiben sind alle Teile angehakt. Fotos und Dokumente
   sind je eine Gruppe, Karte und jedes Archiv einzeln abwählbar. Beim
   Wiederherstellen ist nicht angehakt, was das Gerät schon lesbar hat

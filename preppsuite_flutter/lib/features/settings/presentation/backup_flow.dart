@@ -517,18 +517,21 @@ String backupFileName([DateTime? now]) {
 const _pickerLimitBytes = 100 * 1024 * 1024;
 
 /// Finishes a backup written by [backupTarget].
-/// Answers false when the person backed out.
+/// Answers false when the person backed out, of the dialog or of the share
+/// sheet (#495).
 Future<bool> saveOrShareBackup(
   File file, {
   required String dialogTitle,
   required String subject,
+  @visibleForTesting bool? pickerWrites,
+  @visibleForTesting int pickerLimit = _pickerLimitBytes,
 }) async {
-  if (!_pickerWritesItself) {
+  if (!(pickerWrites ?? _pickerWritesItself)) {
     await finishBackupFile(file);
     return true;
   }
   try {
-    if (await file.length() <= _pickerLimitBytes) {
+    if (await file.length() <= pickerLimit) {
       return await saveFileWithPicker(
         dialogTitle: dialogTitle,
         fileName: backupFileName(),
@@ -536,20 +539,28 @@ Future<bool> saveOrShareBackup(
         bytes: await file.readAsBytes(),
       );
     }
-    await shareBackup(file, subject: subject);
-    return true;
+    return await shareBackup(file, subject: subject);
   } finally {
     await _deleteQuietly(file);
   }
 }
 
-Future<void> shareBackup(File file, {required String subject}) async {
-  await SharePlus.instance.share(
+/// Hands [file] to the share sheet. Answers whether it was handed on: false
+/// when the sheet was closed without choosing anything, or the chosen app
+/// was cancelled (#495).
+///
+/// Handed over is as far as this app can see. Whether the other app kept it
+/// is beyond it, and asking would be asking every time. That nobody took it
+/// it can see: iOS, Android and macOS report it. Windows says `unavailable`
+/// whatever happened, which counts as handed on.
+Future<bool> shareBackup(File file, {required String subject}) async {
+  final result = await SharePlus.instance.share(
     ShareParams(
       files: [XFile(file.path, mimeType: 'application/octet-stream')],
       subject: subject,
     ),
   );
+  return result.status != ShareResultStatus.dismissed;
 }
 
 Future<void> _deleteQuietly(File file) async {

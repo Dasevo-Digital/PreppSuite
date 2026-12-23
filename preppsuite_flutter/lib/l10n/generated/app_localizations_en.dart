@@ -8747,6 +8747,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupCancelled => 'Cancelled. No incomplete file was kept.';
 
   @override
+  String get backupNotSaved => 'Cancelled. No backup was saved.';
+
+  @override
   String backupFilesUnreadable(String files) {
     return 'Not in the backup because it could not be read: $files';
   }

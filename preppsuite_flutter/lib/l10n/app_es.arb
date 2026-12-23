@@ -2412,6 +2412,7 @@
   "backupProgressRestoring": "Restaurando archivos …",
   "backupProgressPreparing": "Preparando …",
   "backupCancelled": "Cancelado. No se ha conservado ningún archivo incompleto.",
+  "backupNotSaved": "Cancelado. No se ha guardado ninguna copia de seguridad.",
   "backupFilesUnreadable": "No está en la copia porque no se pudo leer: {files}",
   "backupFilesRestored": "{count} archivos restaurados.",
   "backupFilesFailed": "No restaurado: {files}",

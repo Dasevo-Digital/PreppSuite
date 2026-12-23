@@ -64,7 +64,10 @@ class BackupCard extends ConsumerWidget {
         dialogTitle: l10n.backupCreate,
         subject: l10n.backupShareSubject,
       );
-      if (!saved) return;
+      if (!saved) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.backupNotSaved)));
+        return;
+      }
       await ref.read(backupStatusProvider.notifier).markBackedUp();
       messenger.showSnackBar(
         SnackBar(content: Text(_created(written.unreadable))),
@@ -103,9 +106,10 @@ class BackupCard extends ConsumerWidget {
       );
       if (written == null) return;
       file = written.file;
-      await shareBackup(file, subject: l10n.backupShareSubject);
-      // Handed over is as far as this app can see. Whether the other app
-      // kept it is beyond it, and asking would be asking every time.
+      if (!await shareBackup(file, subject: l10n.backupShareSubject)) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.backupNotSaved)));
+        return;
+      }
       await ref.read(backupStatusProvider.notifier).markBackedUp();
       if (written.unreadable.isNotEmpty) {
         messenger.showSnackBar(

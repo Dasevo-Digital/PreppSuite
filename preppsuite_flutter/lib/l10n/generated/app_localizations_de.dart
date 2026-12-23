@@ -8785,6 +8785,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Abgebrochen. Eine unvollständige Datei wurde nicht behalten.';
 
   @override
+  String get backupNotSaved =>
+      'Abgebrochen. Es wurde keine Datensicherung gespeichert.';
+
+  @override
   String backupFilesUnreadable(String files) {
     return 'Nicht in der Sicherung, weil nicht lesbar: $files';
   }

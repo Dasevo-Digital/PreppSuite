@@ -8813,6 +8813,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cancelado. No se ha conservado ningún archivo incompleto.';
 
   @override
+  String get backupNotSaved =>
+      'Cancelado. No se ha guardado ninguna copia de seguridad.';
+
+  @override
   String backupFilesUnreadable(String files) {
     return 'No está en la copia porque no se pudo leer: $files';
   }

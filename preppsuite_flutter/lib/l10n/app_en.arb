@@ -5021,6 +5021,7 @@
   "backupProgressRestoring": "Restoring files …",
   "backupProgressPreparing": "Preparing …",
   "backupCancelled": "Cancelled. No incomplete file was kept.",
+  "backupNotSaved": "Cancelled. No backup was saved.",
   "backupFilesUnreadable": "Not in the backup because it could not be read: {files}",
   "@backupFilesUnreadable": {
     "placeholders": {

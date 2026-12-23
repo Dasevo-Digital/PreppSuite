@@ -14347,6 +14347,12 @@ abstract class AppLocalizations {
   /// **'Cancelled. No incomplete file was kept.'**
   String get backupCancelled;
 
+  /// No description provided for @backupNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled. No backup was saved.'**
+  String get backupNotSaved;
+
   /// No description provided for @backupFilesUnreadable.
   ///
   /// In en, this message translates to:

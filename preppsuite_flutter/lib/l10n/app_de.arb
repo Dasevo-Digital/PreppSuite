@@ -3696,6 +3696,7 @@
   "backupProgressRestoring": "Dateien werden wiederhergestellt …",
   "backupProgressPreparing": "Wird vorbereitet …",
   "backupCancelled": "Abgebrochen. Eine unvollständige Datei wurde nicht behalten.",
+  "backupNotSaved": "Abgebrochen. Es wurde keine Datensicherung gespeichert.",
   "backupFilesUnreadable": "Nicht in der Sicherung, weil nicht lesbar: {files}",
   "backupFilesRestored": "{count} Dateien wiederhergestellt.",
   "backupFilesFailed": "Nicht wiederhergestellt: {files}",
