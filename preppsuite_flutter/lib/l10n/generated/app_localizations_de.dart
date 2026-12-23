@@ -6364,7 +6364,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get possessionsKeepElsewhere =>
-      'Diese Liste gehört nicht nur in die Wohnung, um die es geht. Ausdrucken und woanders hinlegen, oder an sich selbst mailen. Die Fotos sind nicht in dieser Datei – sie liegen nur auf dem Gerät, das sie aufgenommen hat.';
+      'Diese Liste gehört nicht nur in die Wohnung, um die es geht. Ausdrucken und woanders hinlegen, oder an sich selbst mailen. Die Fotos sind nicht in dieser Datei; sie stehen beim jeweiligen Gegenstand in der App.';
 
   @override
   String get possessionAdd => 'Eintrag';
@@ -6413,7 +6413,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get possessionPhotoWhy =>
-      'Ein Bild überzeugt eine Versicherung mehr als jede Beschreibung. Es bleibt auf diesem Gerät und geht nicht in den geteilten Ordner.';
+      'Ein Bild überzeugt eine Versicherung mehr als jede Beschreibung. In einen gemeinsamen Ordner kommt es nur, wenn dieser verschlüsselt ist.';
 
   @override
   String get possessionPhotoCamera => 'Aufnehmen';
@@ -9147,12 +9147,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String backupReminderBody(String date) {
-    return 'Die letzte Datensicherung auf diesem Gerät ist vom $date. Fotos, eigene Dokumente und Archive überstehen ein verlorenes Gerät nur in einer Sicherung.';
+    return 'Die letzte Datensicherung auf diesem Gerät ist vom $date. Eigene Dokumente und Archive überstehen ein verlorenes Gerät nur in einer Sicherung, Fotos sonst nur in einem verschlüsselten gemeinsamen Ordner.';
   }
 
   @override
   String get backupReminderBodyNever =>
-      'Auf diesem Gerät wurde noch keine Datensicherung erstellt. Fotos, eigene Dokumente und Archive überstehen ein verlorenes Gerät nur in einer Sicherung.';
+      'Auf diesem Gerät wurde noch keine Datensicherung erstellt. Eigene Dokumente und Archive überstehen ein verlorenes Gerät nur in einer Sicherung, Fotos sonst nur in einem verschlüsselten gemeinsamen Ordner.';
 
   @override
   String get backupLastNever =>

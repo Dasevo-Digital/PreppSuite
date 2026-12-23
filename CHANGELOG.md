@@ -37,6 +37,9 @@ stehen bei den Releases auf GitHub.
   Tageslicht gehen nur noch in einen verschlüsselten gemeinsamen Ordner;
   bisher standen Adresse und Koordinaten auch in einem unverschlüsselten,
   obwohl die App sagte, das Ergebnis bleibe auf dem Gerät (#498).
+- Der Hinweis beim Foto im Hausrat, die gedruckte Hausratliste und die
+  Erinnerung an die Datensicherung sagen jetzt richtig, dass Fotos in einen
+  verschlüsselten gemeinsamen Ordner mitgehen (#499).
 
 ## 3.1.0 – 2026-12-15
 

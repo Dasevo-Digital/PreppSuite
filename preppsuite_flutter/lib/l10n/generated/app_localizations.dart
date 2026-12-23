@@ -10399,7 +10399,7 @@ abstract class AppLocalizations {
   /// No description provided for @possessionsKeepElsewhere.
   ///
   /// In en, this message translates to:
-  /// **'This list does not belong only in the home it describes. Print it and keep it elsewhere, or mail it to yourself. The photos are not in this file — they are only on the device that took them.'**
+  /// **'This list does not belong only in the home it describes. Print it and keep it elsewhere, or mail it to yourself. The photos are not in this file; they are in the app, with each item.'**
   String get possessionsKeepElsewhere;
 
   /// No description provided for @possessionAdd.
@@ -10489,7 +10489,7 @@ abstract class AppLocalizations {
   /// No description provided for @possessionPhotoWhy.
   ///
   /// In en, this message translates to:
-  /// **'A picture convinces an insurer more than any description. It stays on this device and does not go into the shared folder.'**
+  /// **'A picture convinces an insurer more than any description. It only goes into a shared folder if that folder is encrypted.'**
   String get possessionPhotoWhy;
 
   /// No description provided for @possessionPhotoCamera.
@@ -14926,13 +14926,13 @@ abstract class AppLocalizations {
   /// No description provided for @backupReminderBody.
   ///
   /// In en, this message translates to:
-  /// **'The last backup on this device is from {date}. Photos, your own documents and archives only survive a lost device in a backup.'**
+  /// **'The last backup on this device is from {date}. Your own documents and archives only survive a lost device in a backup, photos otherwise only in an encrypted shared folder.'**
   String backupReminderBody(String date);
 
   /// No description provided for @backupReminderBodyNever.
   ///
   /// In en, this message translates to:
-  /// **'No backup has been made on this device yet. Photos, your own documents and archives only survive a lost device in a backup.'**
+  /// **'No backup has been made on this device yet. Your own documents and archives only survive a lost device in a backup, photos otherwise only in an encrypted shared folder.'**
   String get backupReminderBodyNever;
 
   /// No description provided for @backupLastNever.

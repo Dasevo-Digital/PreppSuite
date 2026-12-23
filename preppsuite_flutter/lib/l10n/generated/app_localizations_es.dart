@@ -6372,7 +6372,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get possessionsKeepElsewhere =>
-      'Esta lista no debe estar solo en la casa que describe. Imprímela y guárdala en otro sitio, o envíatela por correo. Las fotos no están en este archivo: solo están en el dispositivo que las hizo.';
+      'Esta lista no debe estar solo en la casa que describe. Imprímela y guárdala en otro sitio, o envíatela por correo. Las fotos no están en este archivo: están en la app, junto a cada objeto.';
 
   @override
   String get possessionAdd => 'Entrada';
@@ -6421,7 +6421,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get possessionPhotoWhy =>
-      'Una imagen convence a una aseguradora más que cualquier descripción. Se queda en este dispositivo y no va a la carpeta compartida.';
+      'Una imagen convence a una aseguradora más que cualquier descripción. Solo entra en una carpeta compartida si está cifrada.';
 
   @override
   String get possessionPhotoCamera => 'Hacer foto';
@@ -9177,12 +9177,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String backupReminderBody(String date) {
-    return 'La última copia de seguridad en este dispositivo es del $date. Las fotos, los documentos propios y los archivos solo sobreviven a la pérdida del dispositivo en una copia.';
+    return 'La última copia de seguridad en este dispositivo es del $date. Los documentos propios y los archivos solo sobreviven a la pérdida del dispositivo en una copia; las fotos, si no, solo en una carpeta compartida cifrada.';
   }
 
   @override
   String get backupReminderBodyNever =>
-      'Aún no se ha hecho ninguna copia de seguridad en este dispositivo. Las fotos, los documentos propios y los archivos solo sobreviven a la pérdida del dispositivo en una copia.';
+      'Aún no se ha hecho ninguna copia de seguridad en este dispositivo. Los documentos propios y los archivos solo sobreviven a la pérdida del dispositivo en una copia; las fotos, si no, solo en una carpeta compartida cifrada.';
 
   @override
   String get backupLastNever =>
