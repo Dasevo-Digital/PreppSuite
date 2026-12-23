@@ -968,7 +968,8 @@ Die App ist im Alltag benutzbar, einige Kanten sind aber bekannt:
   Karte, von OpenFreeMap (frei und ohne Schlüssel) oder von MapTiler (mit
   eigenem Schlüssel). OpenFreeMap erlaubt seit dem 24.11.2026 je Download
   höchstens 3.000 Kacheln und 50 MB; die App plant darin, mit gröberen
-  äußeren Ringen, und bricht bei 50 MB ab, ohne etwas zu behalten. Mit
+  äußeren Ringen. Erreicht ein Download die 50 MB trotzdem, bleiben die
+  fertigen Zoomstufen als Karte. Mit
   eigenem MapTiler-Schlüssel geht ein ganzes Land gestaffelt – außen
   gröber, um den gewählten Ort herum voll –, flach dagegen nicht: über
   100 000 Kacheln lehnt die App ab, aus Rücksicht auf einen öffentlichen

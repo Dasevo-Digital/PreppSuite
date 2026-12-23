@@ -20,6 +20,7 @@ class _TileServer extends http.BaseClient {
     this.status = 200,
     this.failAfter,
     this.tileBytes,
+    this.bytesAt,
     this.delay = Duration.zero,
   });
 
@@ -33,6 +34,9 @@ class _TileServer extends http.BaseClient {
   /// Answers with this many bytes that do not compress, so a download
   /// can be made to weigh what a test needs.
   final int? tileBytes;
+
+  /// The same, by zoom level: [tileBytes] where it says null.
+  final int? Function(int zoom)? bytesAt;
 
   /// How long each answer takes, so requests overlap.
   final Duration delay;
@@ -71,7 +75,8 @@ class _TileServer extends http.BaseClient {
     if (status != 200) {
       return http.StreamedResponse(const Stream.empty(), status);
     }
-    final size = tileBytes;
+    final zoom = int.parse(path.split('/')[1]);
+    final size = bytesAt?.call(zoom) ?? tileBytes;
     final List<int> body = size == null
         ? utf8.encode('tile at $path')
         : _noise(size, requested.length);
@@ -510,6 +515,154 @@ void main() {
       expect(await File(target).exists(), isFalse);
       expect(await PmTilesWriter.scratchFileIn(dir).exists(), isFalse);
       expect(await PmTilesWriter.journalFileIn(dir).exists(), isFalse);
+    });
+
+    // Germany to level 9: 105 small tiles down to level 8, and then more
+    // than 50 MB in level 9 (#503).
+    final germanyTo9 = _germany.withDetail(9);
+    int? heavyAt9(int zoom) => zoom == 9 ? 200000 : null;
+
+    test(
+      'past 50 MB the levels that are complete stay as a map (#503)',
+      () async {
+        final server = _TileServer(bytesAt: heavyAt9);
+        final target = '${dir.path}/shortened.pmtiles';
+
+        final progress =
+            await MapAreaDownloader(httpClient: server, concurrency: 4)
+                .download(
+                  plan: MapDownloadPlan.single(germanyTo9),
+                  source: _source(14),
+                  targetPath: target,
+                  workingDirectory: dir,
+                )
+                .last;
+
+        expect(server.requested.length, lessThan(germanyTo9.tileCount));
+        expect(progress.shortenedTo, 8);
+
+        final archive = await PmTilesArchive.open(
+          await FileByteRangeSource.open(File(target)),
+        );
+        addTearDown(archive.close);
+
+        // The renderer draws anything deeper from the level the header names
+        // as the last, so it has to be the last one that is all there.
+        expect(archive.header.maxZoom, 8);
+        expect((await archive.metadata())['bounds'], '5.9,47.3,15.0,55.1');
+        for (final tile in _germany.tiles()) {
+          expect(
+            await archive.tile(tile.z, tile.x, tile.y),
+            isNotNull,
+            reason: '${tile.z}/${tile.x}/${tile.y}',
+          );
+        }
+        // What had arrived of level 9 is not carried along: 50 MB nobody
+        // could look at.
+        expect(await File(target).length(), lessThan(1000000));
+
+        // And nothing is left to resume.
+        expect(await PmTilesWriter.scratchFileIn(dir).exists(), isFalse);
+        expect(await PmTilesWriter.journalFileIn(dir).exists(), isFalse);
+      },
+    );
+
+    test(
+      'a resumed download past 50 MB keeps its complete levels too',
+      () async {
+        final target = '${dir.path}/resumed_short.pmtiles';
+        await expectLater(
+          MapAreaDownloader(
+                httpClient: _TileServer(bytesAt: heavyAt9, failAfter: 200),
+                concurrency: 4,
+              )
+              .download(
+                plan: MapDownloadPlan.single(germanyTo9),
+                source: _source(14),
+                targetPath: target,
+                workingDirectory: dir,
+              )
+              .toList(),
+          throwsA(isNot(isA<MapDownloadOverLimit>())),
+        );
+
+        final progress =
+            await MapAreaDownloader(
+                  httpClient: _TileServer(bytesAt: heavyAt9),
+                  concurrency: 4,
+                )
+                .download(
+                  plan: MapDownloadPlan.single(germanyTo9),
+                  source: _source(14),
+                  targetPath: target,
+                  workingDirectory: dir,
+                  resume: true,
+                )
+                .last;
+
+        expect(progress.shortenedTo, 8);
+        final archive = await PmTilesArchive.open(
+          await FileByteRangeSource.open(File(target)),
+        );
+        addTearDown(archive.close);
+        expect(archive.header.maxZoom, 8);
+        expect(await archive.tile(8, 134, 84), isNotNull);
+      },
+    );
+
+    test('a level the server has holes in still counts as complete', () async {
+      final target = '${dir.path}/holes.pmtiles';
+      final progress =
+          await MapAreaDownloader(
+                httpClient: _TileServer(
+                  bytesAt: heavyAt9,
+                  missing: {'/8/134/84.pbf', '/6/33/20.pbf'},
+                ),
+              )
+              .download(
+                plan: MapDownloadPlan.single(germanyTo9),
+                source: _source(14),
+                targetPath: target,
+                workingDirectory: dir,
+              )
+              .last;
+
+      expect(progress.shortenedTo, 8);
+    });
+
+    // A state coarse and a town in it deep, with the town's levels too
+    // heavy: what is left is the state, and that is what it says it is.
+    test('a shortened map states the area of the rings it still has', () async {
+      final target = '${dir.path}/rings.pmtiles';
+      const town = MapArea(
+        minLongitude: 4.0,
+        minLatitude: 52.0,
+        maxLongitude: 12.0,
+        maxLatitude: 53.0,
+        maxZoom: 14,
+      );
+      await MapAreaDownloader(
+            httpClient: _TileServer(bytesAt: (z) => z > 8 ? 1500000 : null),
+          )
+          .download(
+            plan: MapDownloadPlan([
+              MapDownloadStep(label: 'Welt', area: MapArea.world(to: 2)),
+              MapDownloadStep(label: 'Land', area: _germany.band(3, 8)),
+              MapDownloadStep(label: 'Ort', area: town.band(9, 11)),
+            ]),
+            source: _source(14),
+            targetPath: target,
+            workingDirectory: dir,
+          )
+          .drain<void>();
+
+      final archive = await PmTilesArchive.open(
+        await FileByteRangeSource.open(File(target)),
+      );
+      addTearDown(archive.close);
+      expect(archive.header.maxZoom, 8);
+      expect(archive.bounds.west, closeTo(5.9, 1e-6));
+      expect((await archive.metadata())['bounds'], '5.9,47.3,15.0,55.1');
     });
 
     test('the same tiles from MapTiler are not held to 50 MB', () async {

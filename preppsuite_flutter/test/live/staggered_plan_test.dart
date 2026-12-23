@@ -6,11 +6,13 @@ import 'package:preppsuite_flutter/features/maps/application/map_area_download.d
 import 'package:preppsuite_flutter/features/maps/application/map_download_plan.dart';
 import 'package:preppsuite_flutter/features/maps/application/pmtiles_archive.dart';
 import 'package:preppsuite_flutter/features/maps/application/place_search.dart';
+import 'package:preppsuite_flutter/features/maps/application/tile_download_limits.dart';
 import 'package:preppsuite_flutter/features/maps/application/tile_source.dart';
 
 /// The whole staggered path against the real services: geocode a town,
 /// resolve the state and country around it, and see what the plan comes
-/// to — then actually build a small one and read it back.
+/// to — then build the one the app would build from OpenFreeMap and read
+/// it back.
 ///
 /// Skipped unless `PREPPSUITE_TEST_NETWORK` is set.
 void main() {
@@ -54,7 +56,7 @@ void main() {
       }
       stdout.writeln(
         'gestaffelt: ${plan.tileCount} Kacheln, '
-        'ca. ${formatByteSize(plan.tileCount * 45000)} '
+        'ca. ${formatByteSize(plan.estimatedBytes)} '
         '(${(flat / plan.tileCount).toStringAsFixed(1)}x weniger)',
       );
 
@@ -69,39 +71,32 @@ void main() {
   );
 
   test(
-    'a small staggered plan downloads and reads back',
+    'a town and its state from OpenFreeMap fit, and read back',
     () async {
       final client = PlaceSearchClient();
       final place = (await client.search('Wolfsburg')).first;
       await Future<void>.delayed(const Duration(milliseconds: 1100));
       final region = await client.resolve(place.stateName!);
 
-      // Deliberately tiny, so this stays polite to a public server: the
-      // world's low levels, which every plan starts with (9a22e60), and
-      // 400 tiles beside them. With 400 in all, as this test once asked,
-      // the world alone took 341 and no plan fitted.
-      final world = MapDownloadStep(
-        label: 'world',
-        area: MapArea.world(),
-      ).tileCount;
-      final budget = world + 400;
+      // What the app plans under OpenFreeMap's limits, which is as much as
+      // one household fetches: under 50 MB.
+      const limits = TileDownloadLimits.openFreeMap;
       final plan = staggeredPlan(
         rings: [
           MapDownloadRing(label: region!.name, box: region.areaAt(14)),
           MapDownloadRing(label: place.name, box: place.areaAt(14)),
         ],
-        budget: budget,
+        limits: limits,
       )!;
 
       for (final step in plan.steps) {
         stdout.writeln(
           '  ${step.label} z${step.area.minZoom}-${step.area.maxZoom}: '
-          '${step.tileCount}',
+          '${step.tileCount}, geschätzt ${formatByteSize(step.estimatedBytes)}',
         );
       }
       expect(plan.steps, hasLength(3));
       expect(plan.steps.first.area.minZoom, 0);
-      expect(plan.tileCount, lessThanOrEqualTo(budget));
 
       final source = await TileSourceClient().load(MapTileProvider.openFreeMap);
       final directory = await Directory.systemTemp.createTemp('stagger_live');
@@ -118,8 +113,15 @@ void main() {
           .last;
       stdout.writeln(
         'geladen: ${progress.done}/${progress.total}, '
-        '${formatByteSize(progress.bytes)}',
+        '${progress.bytes} Bytes, geschätzt ${plan.estimatedBytes}, '
+        'Stufe ${progress.shortenedTo ?? plan.maxZoom}',
       );
+      // The estimate is what keeps the plan whole: too low, and the map
+      // comes out short of what was promised (#503); far too high, and it
+      // gives up levels it could have had.
+      expect(progress.shortenedTo, isNull);
+      expect(progress.bytes, lessThanOrEqualTo(plan.estimatedBytes));
+      expect(progress.bytes, greaterThan(plan.estimatedBytes ~/ 2));
 
       final archive = await PmTilesArchive.open(
         await FileByteRangeSource.open(File(target)),

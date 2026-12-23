@@ -101,30 +101,32 @@ void main() {
     await tester.pump();
 
     // Every ring is still there, the outer ones coarser, and the town
-    // at full detail: 341 + 100 + 266 + 250 tiles.
-    expect(find.text('Welt: Stufe 0 bis 4, 341 Kacheln'), findsOneWidget);
+    // at full detail. The world goes to level 2 here; to level 4 it alone
+    // took more than half of the 50 MB (#503).
+    expect(find.text('Welt: Stufe 0 bis 2, 21 Kacheln'), findsOneWidget);
     expect(
-      find.text('Deutschland: Stufe 5 bis 8, 100 Kacheln'),
+      find.text('Deutschland: Stufe 3 bis 7, 32 Kacheln'),
       findsOneWidget,
     );
     expect(
-      find.text('Niedersachsen: Stufe 9 bis 10, 266 Kacheln'),
+      find.text('Niedersachsen: Stufe 8 bis 9, 76 Kacheln'),
       findsOneWidget,
     );
     expect(
-      find.text('Hannover: Stufe 11 bis 14, 250 Kacheln'),
+      find.text('Hannover: Stufe 10 bis 14, 252 Kacheln'),
       findsOneWidget,
     );
-    expect(find.textContaining('957 Kacheln'), findsOneWidget);
+    // The size is the tiles' own, level by level, not a flat 45 kB each.
+    expect(find.text('381 Kacheln, ungefähr 45 MB'), findsOneWidget);
 
     // Where the limit comes from, what the app plans because of it, and
     // what the user's own MapTiler key would give instead.
     expect(
       find.text(
         'OpenFreeMap erlaubt seit dem 24.11.2026 je Download höchstens '
-        '3.000 Kacheln und 50 MB. Bei geschätzt 45 kB je Kachel plant die '
-        'App deshalb höchstens 1.111 Kacheln. Größere Gebiete gehen mit '
-        'einem eigenen MapTiler-Schlüssel.',
+        '3.000 Kacheln und 50 MB. Die App wählt die Detailstufen so, dass '
+        'es hineinpasst. Größere Gebiete gehen mit einem eigenen '
+        'MapTiler-Schlüssel.',
       ),
       findsOneWidget,
     );
@@ -139,6 +141,21 @@ void main() {
     // And it is downloadable, which is the whole claim.
     final button = find.widgetWithText(FilledButton, 'Karte herunterladen');
     expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+  });
+
+  // The own key would fetch the world two levels deeper and nothing more
+  // of the town. That is no reason to get one (#503).
+  testWidgets('a town that fits at full detail is not told to get a key', (
+    tester,
+  ) async {
+    await show(tester);
+    await chooseHannover(tester);
+
+    expect(
+      find.text('Hannover: Stufe 3 bis 14, 261 Kacheln'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('wären es'), findsNothing);
   });
 
   testWidgets('with the user\'s own MapTiler key the whole country keeps '

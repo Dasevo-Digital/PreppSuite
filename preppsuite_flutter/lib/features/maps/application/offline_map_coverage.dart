@@ -1,16 +1,22 @@
 /// Whether the offline map actually reaches the place being looked at.
 ///
 /// An extract is a region, not a world. Panning past its edge is the
-/// ordinary thing to do, and what the renderer does about it is draw a
-/// coarser tile where it has one and nothing where it does not — so the
-/// screen comes out half map and half empty, with no word anywhere about
-/// why. That is not a fault to hunt: it is the download ending. But it
-/// has to be said, because from the outside "the map does not load
-/// properly" and "you never downloaded this area" look exactly alike.
+/// ordinary thing to do, and what is drawn there is a coarser tile where
+/// the archive has one up to three levels above
+/// ([PmTilesVectorTileProvider.levelsAbove]) and nothing where it does
+/// not — so the screen comes out half map and half blurred or empty, with
+/// no word anywhere about why. That is not a fault to hunt: it is the
+/// download ending. But it has to be said, because from the outside "the
+/// map does not load properly" and "you never downloaded this area" look
+/// exactly alike.
 library;
+
+import 'dart:math' show min;
 
 import 'map_area_download.dart';
 import 'pmtiles_archive.dart';
+import 'pmtiles_tile_provider.dart';
+import 'tile_download_limits.dart';
 
 /// How much of an area an archive holds.
 class OfflineMapCoverage {
@@ -45,6 +51,11 @@ const _maxProbes = 64;
 /// level 14 of a file that stops at 10 would report nothing present and
 /// mean only that the question was wrong. Substituting a coarser tile is
 /// what the renderer does anyway.
+///
+/// Zoomed out to the levels a world base is for, the question is asked of
+/// the base (#503). Under a map from OpenFreeMap it ends at level 2, and
+/// levels 3 and 4 are drawn from it: a whole world, a little coarser,
+/// which is no reason for a notice every time somebody zooms out.
 Future<OfflineMapCoverage> offlineMapCoverage(
   PmTilesArchive archive, {
   required double west,
@@ -55,7 +66,10 @@ Future<OfflineMapCoverage> offlineMapCoverage(
 }) async {
   final header = archive.header;
   if (header.maxZoom < header.minZoom) return OfflineMapCoverage.unknown;
-  final level = zoom.clamp(header.minZoom, header.maxZoom);
+  final asked = zoom <= MapArea.worldBaseZoom
+      ? min(zoom, TileDownloadLimits.openFreeMap.worldBase)
+      : zoom;
+  final level = asked.clamp(header.minZoom, header.maxZoom);
 
   final area = MapArea(
     minLongitude: west,

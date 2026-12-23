@@ -5419,8 +5419,8 @@ abstract class AppLocalizations {
   /// No description provided for @mapDownloadTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'{count} tiles is too many. Shrink the area or the detail level.'**
-  String mapDownloadTooLarge(String count);
+  /// **'{count} tiles, roughly {size}, is too much. Shrink the area or the detail level.'**
+  String mapDownloadTooLarge(String count, String size);
 
   /// No description provided for @mapDownloadRunning.
   ///
@@ -5433,6 +5433,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The map is ready and now in use.'**
   String get mapDownloadFinished;
+
+  /// No description provided for @mapDownloadShortened.
+  ///
+  /// In en, this message translates to:
+  /// **'The map is ready and now in use. It goes to level {level} instead of level {planned}: the tiles were larger than estimated, and OpenFreeMap allows at most {size} per download. For more levels, choose a smaller area or use your own MapTiler key.'**
+  String mapDownloadShortened(String level, String planned, String size);
 
   /// No description provided for @mapDownloadFailed.
   ///
@@ -5491,14 +5497,8 @@ abstract class AppLocalizations {
   /// No description provided for @mapDownloadOpenFreeMapLimit.
   ///
   /// In en, this message translates to:
-  /// **'Since {date}, OpenFreeMap allows at most {tiles} tiles and {size} per download. At an estimated {tileSize} per tile, the app therefore plans at most {planned} tiles. Larger areas need your own MapTiler key.'**
-  String mapDownloadOpenFreeMapLimit(
-    String date,
-    String tiles,
-    String size,
-    String tileSize,
-    String planned,
-  );
+  /// **'Since {date}, OpenFreeMap allows at most {tiles} tiles and {size} per download. The app picks the detail levels so that it fits. Larger areas need your own MapTiler key.'**
+  String mapDownloadOpenFreeMapLimit(String date, String tiles, String size);
 
   /// No description provided for @mapDownloadLabel.
   ///
@@ -5929,13 +5929,13 @@ abstract class AppLocalizations {
   /// No description provided for @mapCoverageMissing.
   ///
   /// In en, this message translates to:
-  /// **'The offline map does not reach this far. Nothing was ever downloaded for this area.'**
+  /// **'The offline map does not reach this far. At most a coarser level is shown.'**
   String get mapCoverageMissing;
 
   /// No description provided for @mapCoverageIncomplete.
   ///
   /// In en, this message translates to:
-  /// **'The offline map only covers part of this view — roughly {present} tiles out of {total}. The rest stays empty because it was never downloaded.'**
+  /// **'The offline map only covers part of this view — roughly {present} tiles out of {total}. The rest is coarser or empty because it was never downloaded.'**
   String mapCoverageIncomplete(int present, int total);
 
   /// No description provided for @mapCoverageUseOnline.

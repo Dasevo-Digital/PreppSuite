@@ -206,9 +206,12 @@ class _BaseMapLayerState extends ConsumerState<BaseMapLayer> {
           ? 32
           : 80,
       // Show a coarser tile rather than nothing while the right one is
-      // still being read or fetched — and where there is no right one at
-      // all. A staggered download deliberately stops at a shallower zoom
-      // outside the chosen region, and 3 is the most the library allows.
+      // still being read or fetched; 3 is the most the library allows. It
+      // reads this in its vector mode only, which this layer does not use.
+      // Where there is no right tile at all -- a staggered download stops
+      // at a shallower zoom outside the chosen region -- the archive's
+      // provider cuts one out of the level above
+      // ([PmTilesVectorTileProvider.levelsAbove], #503).
       maximumTileSubstitutionDifference: 3,
       concurrency: _lowMemory
           ? 1

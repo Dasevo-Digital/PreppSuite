@@ -3288,8 +3288,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String mapDownloadTooLarge(String count) {
-    return '$count teselas son demasiadas. Reduce la zona o el nivel de detalle.';
+  String mapDownloadTooLarge(String count, String size) {
+    return '$count teselas, unos $size, es demasiado. Reduce la zona o el nivel de detalle.';
   }
 
   @override
@@ -3299,6 +3299,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapDownloadFinished => 'El mapa está listo y ya se está usando.';
+
+  @override
+  String mapDownloadShortened(String level, String planned, String size) {
+    return 'El mapa está listo y ya se está usando. Llega hasta el nivel $level en lugar del nivel $planned: las teselas eran más grandes de lo estimado y OpenFreeMap permite como máximo $size por descarga. Para más niveles, elige una zona más pequeña o usa una clave propia de MapTiler.';
+  }
 
   @override
   String mapDownloadFailed(String error) {
@@ -3337,14 +3342,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las teselas vienen de un servidor público que también usan otras personas. No descargues más de lo que necesitas.';
 
   @override
-  String mapDownloadOpenFreeMapLimit(
-    String date,
-    String tiles,
-    String size,
-    String tileSize,
-    String planned,
-  ) {
-    return 'Desde el $date, OpenFreeMap permite como máximo $tiles teselas y $size por descarga. Con unos $tileSize estimados por tesela, la app planifica por eso como máximo $planned teselas. Para zonas más grandes hace falta una clave propia de MapTiler.';
+  String mapDownloadOpenFreeMapLimit(String date, String tiles, String size) {
+    return 'Desde el $date, OpenFreeMap permite como máximo $tiles teselas y $size por descarga. La app elige los niveles de detalle para que quepa. Para zonas más grandes hace falta una clave propia de MapTiler.';
   }
 
   @override
@@ -3613,11 +3612,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapCoverageMissing =>
-      'El mapa sin conexión no llega hasta aquí. Para esta zona nunca se descargó nada.';
+      'El mapa sin conexión no llega hasta aquí. Como mucho se ve un nivel menos detallado.';
 
   @override
   String mapCoverageIncomplete(int present, int total) {
-    return 'El mapa sin conexión solo cubre parte de esta vista: unas $present teselas de $total. El resto queda vacío porque nunca se descargó.';
+    return 'El mapa sin conexión solo cubre parte de esta vista: unas $present teselas de $total. El resto se ve con menos detalle o vacío porque nunca se descargó.';
   }
 
   @override

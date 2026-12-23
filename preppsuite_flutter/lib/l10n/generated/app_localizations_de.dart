@@ -3289,8 +3289,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String mapDownloadTooLarge(String count) {
-    return '$count Kacheln sind zu viel. Verkleinere das Gebiet oder die Detailstufe.';
+  String mapDownloadTooLarge(String count, String size) {
+    return '$count Kacheln, ungefähr $size, sind zu viel. Verkleinere das Gebiet oder die Detailstufe.';
   }
 
   @override
@@ -3301,6 +3301,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get mapDownloadFinished =>
       'Die Karte ist fertig und wird jetzt verwendet.';
+
+  @override
+  String mapDownloadShortened(String level, String planned, String size) {
+    return 'Die Karte ist fertig und wird jetzt verwendet. Sie reicht bis Stufe $level statt bis Stufe $planned: Die Kacheln waren größer als geschätzt, und OpenFreeMap erlaubt je Download höchstens $size. Mehr Stufen gehen mit einem kleineren Gebiet oder einem eigenen MapTiler-Schlüssel.';
+  }
 
   @override
   String mapDownloadFailed(String error) {
@@ -3340,14 +3345,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Kacheln kommen von einem öffentlichen Server, den andere mitbenutzen. Nimm nicht mehr, als du brauchst.';
 
   @override
-  String mapDownloadOpenFreeMapLimit(
-    String date,
-    String tiles,
-    String size,
-    String tileSize,
-    String planned,
-  ) {
-    return 'OpenFreeMap erlaubt seit dem $date je Download höchstens $tiles Kacheln und $size. Bei geschätzt $tileSize je Kachel plant die App deshalb höchstens $planned Kacheln. Größere Gebiete gehen mit einem eigenen MapTiler-Schlüssel.';
+  String mapDownloadOpenFreeMapLimit(String date, String tiles, String size) {
+    return 'OpenFreeMap erlaubt seit dem $date je Download höchstens $tiles Kacheln und $size. Die App wählt die Detailstufen so, dass es hineinpasst. Größere Gebiete gehen mit einem eigenen MapTiler-Schlüssel.';
   }
 
   @override
@@ -3614,11 +3613,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mapCoverageMissing =>
-      'Die Offlinekarte reicht nicht bis hierher. Für diesen Ausschnitt wurde nie etwas heruntergeladen.';
+      'Die Offlinekarte reicht nicht bis hierher. Zu sehen ist höchstens eine gröbere Stufe.';
 
   @override
   String mapCoverageIncomplete(int present, int total) {
-    return 'Die Offlinekarte deckt diesen Ausschnitt nur teilweise ab – etwa $present von $total Kacheln. Der Rest bleibt leer, weil er nie heruntergeladen wurde.';
+    return 'Die Offlinekarte deckt diesen Ausschnitt nur teilweise ab – etwa $present von $total Kacheln. Der Rest ist gröber oder leer, weil er nie heruntergeladen wurde.';
   }
 
   @override

@@ -133,4 +133,50 @@ void main() {
     useLargeText(tester);
     await show(tester, unfinished: (session: session, stored: 8123));
   });
+
+  // It used to end in an error with nothing kept (#503).
+  testWidgets('a map cut short at the limit says how far it goes', (
+    tester,
+  ) async {
+    useLargeText(tester);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          unfinishedDownloadProvider.overrideWith((ref) async => null),
+          mapSourceProvider.overrideWith(
+            (ref) async =>
+                (provider: MapTileProvider.openFreeMap, apiKey: null),
+          ),
+          mapDownloadProvider.overrideWith(_CutShort.new),
+        ],
+        child: const MaterialApp(
+          locale: Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MapDownloadScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.text(
+        'Die Karte ist fertig und wird jetzt verwendet. Sie reicht bis '
+        'Stufe 13 statt bis Stufe 14: Die Kacheln waren größer als '
+        'geschätzt, und OpenFreeMap erlaubt je Download höchstens 50 MB. '
+        'Mehr Stufen gehen mit einem kleineren Gebiet oder einem eigenen '
+        'MapTiler-Schlüssel.',
+      ),
+      findsOneWidget,
+    );
+  });
+}
+
+class _CutShort extends MapDownloadController {
+  @override
+  MapDownloadState build() => const MapDownloadState(
+    finishedPath: '/tmp/karte.pmtiles',
+    shortened: (to: 13, planned: 14),
+  );
 }

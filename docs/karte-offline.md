@@ -66,11 +66,11 @@ ergibt dort:
 
 | Ring | Stufen | Kacheln |
 |---|---|---|
-| Welt | 0–4 | 341 |
-| Europa | 5 | 56 |
-| Deutschland | 6–8 | 96 |
-| Niedersachsen | 9–10 | 266 |
-| Hannover | 11–14 | 250 |
+| Welt | 0–2 | 21 |
+| Europa | 3 | 9 |
+| Deutschland | 4–7 | 31 |
+| Niedersachsen | 8–9 | 76 |
+| Hannover | 10–14 | 252 |
 
 Bundesland und Land kommen vom Geokodierer. **Der Kontinent nicht** — er
 steht als Rechteck in `continents.dart`. „Europa" ist nichts, worauf
@@ -79,11 +79,19 @@ nicht; das Netz nach einer Konstanten zu fragen hieße, einer Funktion, die
 gerade ohne Netz arbeiten soll, eine Anfrage einzubauen, die scheitern
 kann.
 
-**Die Welt ist immer dabei, Stufe 0 bis 4.** Ohne sie hält ein Archiv nur
-die Kacheln, die sein eigener Kasten berührt — und bei Stufe 3 deckt eine
-einzige Kachel schon Barcelona bis Warschau ab. Herausgezoomt stand dann
-ein Quadrat im leeren Grau, ohne Nachbarn zum Zeichnen. 341 Kacheln
-kaufen eine Karte, die überall vollständig aussieht.
+**Die Welt ist immer dabei: mit eigenem MapTiler-Schlüssel Stufe 0 bis 4,
+von OpenFreeMap Stufe 0 bis 2.** Ohne sie hält ein Archiv nur die Kacheln,
+die sein eigener Kasten berührt — und bei Stufe 3 deckt eine einzige Kachel
+schon Barcelona bis Warschau ab. Herausgezoomt stand dann ein Quadrat im
+leeren Grau, ohne Nachbarn zum Zeichnen.
+
+Bis Stufe 4 sind das 341 Kacheln und rund 29 MB, mehr als die Hälfte
+dessen, was OpenFreeMap je Download erlaubt. Bis Stufe 2 sind es 21 Kacheln
+und 7,5 MB. Was dazwischen fehlt, zeichnet die App aus der gröberen Stufe:
+Eine Kachel, die das Archiv nicht hat, schneidet sie aus der nächsten
+vorhandenen bis zu drei Stufen darüber. Die Welt sieht dadurch überall
+vollständig aus, außerhalb des gewählten Gebiets etwas gröber. Dasselbe
+gilt am Rand jedes Rings.
 
 Ein Schieberegler bestimmt, wie tief: Stufe 12 zeigt Ortschaften und
 Hauptstraßen, Stufe 14 einzelne Straßen und Gebäude. Solange er nicht
@@ -146,19 +154,20 @@ MapTiler-Schlüssel:
 | Niedersachsen | 13–14 | 64 560 |
 | **Summe** | | **85 399** |
 
-Das sind rund 3,8 GB statt 14 GB, und der Unterschied ist kein Verlust:
+Das sind geschätzt 2,2 GB statt 7 GB, und der Unterschied ist kein Verlust:
 ganz Deutschland ist drin, mit jeder Straße in Niedersachsen. Wer weiter
 weg fährt, hat dort Stufe 12 – Ortschaften und Hauptstraßen.
 
-Von OpenFreeMap wird daraus Deutschland bis Stufe 8, Niedersachsen bis 10
-und Hannover bis 14, zusammen 957 Kacheln. Der Bildschirm nennt beide
-Zahlen: was der Plan mit OpenFreeMap ist und wie viele Kacheln es mit
-einem eigenen MapTiler-Schlüssel wären.
+Von OpenFreeMap wird daraus Deutschland bis Stufe 7, Niedersachsen bis 9
+und Hannover bis 14, zusammen 381 Kacheln und geschätzt 45 MB. Der
+Bildschirm nennt beide Zahlen: was der Plan mit OpenFreeMap ist und wie
+viele Kacheln es mit einem eigenen MapTiler-Schlüssel wären. Bekäme der
+gewählte Ort damit nicht mehr Stufen, steht die zweite Zahl nicht da.
 
 Reicht der Rahmen nicht einmal dafür, dass der innerste Ring Stufe 14
-erreicht – Berlin in Deutschland ist auf Stufe 14 allein 832 Kacheln –,
+erreicht – Berlin ist auf Stufe 14 allein 832 Kacheln und rund 50 MB –,
 gibt auch der innerste Ring Stufen ab, statt dass es gar keinen Plan
-gibt.
+gibt. Berlin geht so bis Stufe 13.
 
 Ein Ring, den sein Nachbar schon vollständig abdeckt, fällt weg. Wer ein
 Bundesland und einen Ort darin wählt und genug Budget für das ganze Land
@@ -200,7 +209,8 @@ falsche Karte.
 
 Abbrechen ist damit dasselbe wie Pausieren. Weggeworfen wird nur, was man
 ausdrücklich verwirft, was ein neuer Download ersetzt – und ein Download
-von OpenFreeMap, der über 50 MB kommt (siehe unten).
+von OpenFreeMap, der 50 MB erreicht, bevor er eine brauchbare Karte ist
+(siehe unten).
 
 Ein Download, der vor dem 24.11.2026 begonnen wurde, kann größer sein,
 als OpenFreeMap jetzt erlaubt. Der Bildschirm bietet ihn dann nicht zum
@@ -226,12 +236,10 @@ gibt es nur mit einem eigenen MapTiler-Schlüssel.
 Die Zahlen stehen an einer Stelle, in `tile_download_limits.dart`
 (`OpenFreeMapTerms`), und gelten so:
 
-- **Geplant** wird mit OpenFreeMap höchstens das Kleinere aus 3.000
-  Kacheln und 50 MB bei der geschätzten Kachelgröße von 45 kB, also
-  **1.111 Kacheln**, die Welt mitgezählt. Mit 3.000 Kacheln wären es nach
-  derselben Schätzung rund 135 MB, und der Download bräche bei 50 MB ab.
-  Die 45 kB sind eine Schätzung, keine Messung; stellt sie sich als zu
-  hoch heraus, ist sie die Zahl, die man ändert.
+- **Geplant** wird mit OpenFreeMap, was höchstens 3.000 Kacheln hat und
+  nach der Schätzung höchstens 50 MB wiegt, die Welt mitgezählt. Meist
+  sind die 50 MB die engere Grenze. Geschätzt wird je Zoomstufe, siehe
+  unten.
 - **Abgelehnt** wird vor der ersten Anfrage jeder Download über 3.000
   Kacheln, auch ein unterbrochener aus der Zeit davor.
 - **Abgebrochen** wird ein Download, sobald das, was er geholt hat, mehr
@@ -239,17 +247,20 @@ Die Zahlen stehen an einer Stelle, in `tile_download_limits.dart`
   abgelegt wird – so groß ist sie auf dem Weg von einem Server, der
   komprimiert liefert –, gleiche Kacheln jede für sich, und ein
   fortgesetzter Download zählt mit, was seine früheren Läufe geholt
-  haben. Danach ist nichts mehr da: kein Archiv, keine Arbeitsdatei,
-  nichts zum Fortsetzen. Fortsetzen hieße, noch mehr von dem zu holen, was
-  nicht erlaubt ist.
+  haben. Geladen wird Stufe für Stufe; **was bis dahin vollständig ist,
+  bleibt als fertige Karte**, und der Bildschirm sagt, bis zu welcher
+  Stufe sie reicht. Die angefangene Stufe fällt weg, sie hätte Löcher.
+  Reicht es nicht bis Stufe 8, ist es keine brauchbare Karte, und nichts
+  bleibt übrig. Fortsetzen lässt sich beides nicht: Das hieße, noch mehr
+  von dem zu holen, was nicht erlaubt ist.
 - **Vier Anfragen** gleichzeitig, nie mehr, und jede Anfrage, die
   Beschreibung der Quelle eingeschlossen, trägt den User-Agent
   `PreppSuite/<Version> (offline map download;
   +https://github.com/Dasevo-Digital/PreppSuite)`.
 
 Der Bildschirm sagt beim Auswählen, was OpenFreeMap erlaubt und seit wann,
-was die App deshalb plant und wie viele Kacheln dieselbe Wahl mit einem
-eigenen MapTiler-Schlüssel wären. Ein abgelehnter oder abgebrochener
+was der Plan wiegt und, wo es etwas bringt, wie viele Kacheln dieselbe Wahl
+mit einem eigenen MapTiler-Schlüssel wären. Ein abgelehnter oder abgebrochener
 Download sagt, an welcher Grenze er gescheitert ist, und nennt MapTiler.
 
 **Mit eigenem MapTiler-Schlüssel** lehnt die App über 100 000 Kacheln
@@ -267,15 +278,38 @@ Umgrenzungen, die Nominatim liefert:
 | Niedersachsen | 68 913 | 14 |
 | Deutschland | 319 812 | **13** (80 563 Kacheln) |
 
-Ein ganzes Land auf Stufe 14 wären rund vierzehn Gigabyte und ebenso viele
+Ein ganzes Land auf Stufe 14 wären rund sieben Gigabyte und ebenso viele
 Anfragen wie Kacheln. Das ist nichts, was man einem Kachelserver zumutet,
 der für andere Leute läuft – und es wäre auch nicht zu Ende gebracht,
 bevor die App geschlossen wird. Gestaffelt (siehe oben) ist ein ganzes
 Land dagegen zu haben, und Stufe 13 flach ebenfalls.
 
-Die Größenangabe vorab ist grob geschätzt, mit 45 kB je Kachel
-(`estimatedTileBytes`). Eine Kachel Innenstadt ist ein Vielfaches einer
-Kachel Feld, und keine der beiden ist bekannt, bevor sie geladen ist.
+Die Größenangabe vorab ist geschätzt, mit einer Größe je Zoomstufe
+(`estimatedTileBytes`). Die Größen sind am 23.12.2026 an OpenFreeMap
+gemessen, mit rund einem Zehntel Aufschlag:
+
+| Stufe | Welt | Land | Stadt |
+|---|---:|---:|---:|
+| 2 | 485 kB | 800 kB | 800 kB |
+| 4 | 55 kB | 450 kB | 450 kB |
+| 6 | – | 230 kB | 295 kB |
+| 8 | – | 195 kB | 280 kB |
+| 10 | – | 95 kB | 165 kB |
+| 12 | – | 30 kB | 56 kB |
+| 14 | – | 20 kB | 61 kB |
+
+Bis 3.1.0 galten 45 kB für jede Kachel. Eine Karte von Köln war damit auf
+41 MB geschätzt und brach bei 50 ab. Eine Kachel Innenstadt ist ein
+Vielfaches einer Kachel Feld, und keine der beiden ist bekannt, bevor sie
+geladen ist; die Schätzung nimmt deshalb für einen Ort die Größen einer
+dichten Stadt. Zwei echte Downloads zum Vergleich:
+
+| Wahl | Kacheln | geschätzt | geladen | Stufe |
+|---|---:|---:|---:|---:|
+| Köln, nur der Ort | 526 | 40,8 MB | 37,0 MB | 14 |
+| Wolfsburg mit Niedersachsen | 382 | 41,5 MB | 29,0 MB | 14 (Land 9) |
+
+Für MapTiler gelten dieselben Größen, ohne dass sie dort gemessen wären.
 
 ## Eine Datei selbst herstellen
 
@@ -331,8 +365,9 @@ Webserver kommt. Sie ist ausgebaut: eine Karte, die offline funktionieren
 soll, hat keine Ebene zu enthalten, die ins Netz greift.
 
 **Nur so weit wie das Archiv reicht.** Außerhalb des heruntergeladenen
-Ausschnitts bleibt die Karte leer – die App fragt dort nicht ersatzweise
-das Netz. Die Zoomstufen, die ein Archiv hergibt, stehen in den
+Ausschnitts zeichnet die Karte die gröbere Stufe, die das Archiv dort noch
+hat, höchstens drei Stufen darüber. Weiter hineingezoomt bleibt sie leer –
+die App fragt dort nicht ersatzweise das Netz. Die Zoomstufen, die ein Archiv hergibt, stehen in den
 Einstellungen.
 
 **iOS ist ungeprüft.** Die Dateiauswahl legt dort wie unter Android eine

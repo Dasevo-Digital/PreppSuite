@@ -16,11 +16,10 @@ oder nach Absprache.
 
 Bis dahin lud die App bis zu 100.000 Kacheln am Stück: ein Bundesland in
 voller Tiefe, ein ganzes Land gestaffelt. Seit #427 hält sie sich an die
-neuen Zahlen. Mit OpenFreeMap plant sie höchstens 1.111 Kacheln (50 MB bei
-geschätzt 45 kB je Kachel), bricht bei 50 MB ab und behält dann nichts;
-größere Gebiete gibt es nur mit eigenem MapTiler-Schlüssel. Für einen
-Haushalt heißt das: die eigene Stadt in voller Tiefe, das Bundesland nur
-bis Stufe 10.
+neuen Zahlen. Mit OpenFreeMap plant sie, was nach ihrer Schätzung in 50 MB
+passt, und lädt bei 50 MB nichts mehr; größere Gebiete gibt es nur mit
+eigenem MapTiler-Schlüssel. Für einen Haushalt heißt das: die eigene Stadt
+in voller Tiefe, das Bundesland nur bis Stufe 9 oder 10.
 
 Mehrere Downloads helfen nicht: Die App hält ein Kartenarchiv je Gerät
 und setzt keine zusammen. Und ein Bundesland in voller Tiefe wären rund
@@ -41,11 +40,12 @@ Die Adresse steht hier nicht, aus demselben Grund wie der Absender unten:
 1. **Absender.** Unten stehen Platzhalter, und die bleiben hier stehen.
    Name, Anschrift und E-Mail gehören nicht in dieses Repository; die
    absendefertige Fassung liegt außerhalb.
-2. **Die Größen.** Die Megabyte im Brief sind die Schätzung der App (45 kB
-   je Kachel, komprimiert), keine Messung, und der Brief sagt das. Wer
-   echte Zahlen mitschicken will: `test/live/openfreemap_download_test.dart`
-   lädt mit `PREPPSUITE_TEST_NETWORK=1` ein kleines Stück Hannover und
-   nennt die Größe, innerhalb der neuen Grenzen.
+2. **Die Größen.** Die Megabyte im Brief sind die Schätzung der App, je
+   Zoomstufe aus Messungen vom 23.12.2026 hochgerechnet und nach oben
+   gerundet (#503), und der Brief sagt das. Gemessen sind zwei ganze
+   Downloads: Köln 37,0 MB, Wolfsburg mit Niedersachsen 29,0 MB. Für
+   weitere: `test/live/staggered_plan_test.dart` lädt mit
+   `PREPPSUITE_TEST_NETWORK=1` den zweiten noch einmal.
 3. **Wie viele Nutzer.** Die App hat keine Telemetrie, die Zahl ist also
    unbekannt, und der Brief sagt auch das. Über den User-Agent kann
    OpenFreeMap selbst sehen, was von der App kommt.
@@ -96,33 +96,32 @@ below).
 
 **A typical download.** The user searches for a place and chooses how far
 out the map should reach. The download is staggered: the whole world at
-zoom 0–4 so that the map is never empty when zoomed out, the outer rings
-coarse, the chosen place at full detail. These are the app's own plans;
-the sizes are its rough estimate of 45 kB per compressed tile, not
-measurements:
+the lowest zoom levels so that the map is never empty when zoomed out, the
+outer rings coarse, the chosen place at full detail. These are the app's
+own plans without your limits; the sizes are its estimate, extrapolated
+from tiles we measured at each zoom level and rounded up:
 
 | Choice | Zoom levels | Tiles | Estimated size |
 |---|---|---:|---:|
-| Hannover (city) | world 0–4, city 5–14 | 600 | 27 MB |
-| Berlin (city) | world 0–4, city 5–14 | 1,511 | 68 MB |
-| Lower Saxony (state), around Hannover | world 0–4, state 5–14 | 69,249 | 3.1 GB |
-| Bavaria (state) | world 0–4, state 5–14 | 68,364 | 3.1 GB |
-| Germany, around Hannover | world 0–4, Germany 5–12, Lower Saxony 13–14 | 85,399 | 3.8 GB |
+| Hannover (city) | world 0–4, city 5–14 | 600 | 49 MB |
+| Berlin (city) | world 0–4, city 5–14 | 1,511 | 103 MB |
+| Lower Saxony (state), around Hannover | world 0–4, state 5–14 | 69,249 | 1.6 GB |
+| Bavaria (state) | world 0–4, state 5–14 | 68,364 | 1.5 GB |
+| Germany, around Hannover | world 0–4, Germany 5–12, Lower Saxony 13–14 | 85,399 | 2.2 GB |
 
 Until your change, the app allowed up to 100,000 tiles in one download, so
 that every German state fits at zoom 14 and a whole country only
-staggered. Since your change it keeps to your figures. It plans at most
-1,111 tiles with OpenFreeMap (your 50 MB at our size estimate, so that a
-download does not stop half-way), refuses anything over 3,000 tiles and
-stops a download at 50 MB, keeping nothing of it. For the same choices
-that gives:
+staggered. Since your change it keeps to your figures. It plans what fits
+your 50 MB at our size estimate, with the world only to zoom 2, refuses
+anything over 3,000 tiles and stops a download at 50 MB; the zoom levels
+that are complete by then become the map. For the same choices that gives:
 
-| Choice | What the household gets | Tiles |
-|---|---|---:|
-| Hannover (city) | the city at zoom 14 | 600 |
-| Berlin (city) | the city to zoom 13 | 679 |
-| Lower Saxony, around Hannover | the state to zoom 10, the city 11–14 | 889 |
-| Germany, around Hannover | Germany to zoom 8, the state 9–10, the city 11–14 | 957 |
+| Choice | What the household gets | Tiles | Estimated size |
+|---|---|---:|---:|
+| Hannover (city) | the city at zoom 14 | 282 | 26 MB |
+| Berlin (city) | the city to zoom 13 | 361 | 30 MB |
+| Lower Saxony, around Hannover | the state to zoom 9, the city 10–14 | 363 | 40 MB |
+| Germany, around Hannover | Germany to zoom 7, the state 8–9, the city 10–14 | 381 | 45 MB |
 
 Your terms allow larger areas as several downloads. That does not fit
 how the app works: it keeps one map archive per device, and a state at

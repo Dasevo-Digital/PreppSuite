@@ -20,6 +20,7 @@ import 'map_style_fingerprint.dart';
 import 'map_archive_access.dart';
 import 'offline_map_store.dart';
 import 'pmtiles_archive.dart';
+import 'pmtiles_tile_provider.dart';
 import 'vector_tile_disk_cache.dart';
 
 /// Why an archive cannot be used. Null means it can.
@@ -275,11 +276,19 @@ final mapThemeProvider = Provider.family<Theme, Brightness>((
 /// changes instead. The archive's [PmTilesHeader.fingerprint] is the
 /// same for the same file after a restart, so what was drawn from it
 /// stays usable.
+///
+/// How far up a missing tile is looked for is in the id as well (#503): up
+/// to 3.1.0 such a tile was drawn empty, and those pictures are on disk
+/// for a month.
 final archiveMapThemeProvider =
     Provider.family<Theme, ({Brightness brightness, String archive})>((
       ref,
       key,
     ) {
       final theme = ref.watch(mapThemeProvider(key.brightness));
-      return theme.copyWith(id: '${theme.id}-${key.archive}');
+      return theme.copyWith(
+        id:
+            '${theme.id}-${key.archive}'
+            '-up${PmTilesVectorTileProvider.levelsAbove}',
+      );
     });

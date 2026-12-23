@@ -20,6 +20,7 @@ class MapDownloadState {
     this.progress,
     this.error,
     this.finishedPath,
+    this.shortened,
     this.running = false,
   });
 
@@ -28,6 +29,11 @@ class MapDownloadState {
 
   /// Set once the archive is built and has been taken into use.
   final String? finishedPath;
+
+  /// Set beside [finishedPath] when the provider's byte limit ended the
+  /// download early: the level the map goes to, and the one it was planned
+  /// for (#503).
+  final ({int to, int planned})? shortened;
 
   final bool running;
 
@@ -48,6 +54,17 @@ final unfinishedDownloadProvider =
       if (session == null) return null;
       return (session: session, stored: await store.storedTileCount(folder));
     });
+
+/// A map's [label] with the level the map really goes to (#503).
+///
+/// The label is written when a download begins, before that is known, and
+/// ends with the deepest level planned: "Köln (14)", "Eigener Ausschnitt,
+/// Stufe 14".
+String labelWithLevel(String label, {required int planned, required int to}) {
+  final number = RegExp('(?<![0-9])$planned(?![0-9])');
+  final last = number.allMatches(label).lastOrNull;
+  return last == null ? label : label.replaceRange(last.start, last.end, '$to');
+}
 
 /// Builds an offline map for a chosen area.
 class MapDownloadController extends Notifier<MapDownloadState> {
@@ -164,6 +181,15 @@ class MapDownloadController extends Notifier<MapDownloadState> {
             await const MapDownloadSessionStore().clear(folder);
             ref.invalidate(unfinishedDownloadProvider);
 
+            var path = target;
+            var label = session.label;
+            ({int to, int planned})? shortened;
+            if (state.progress?.shortenedTo case final to?) {
+              shortened = (to: to, planned: plan.maxZoom);
+              label = labelWithLevel(label, planned: plan.maxZoom, to: to);
+              path = await _renamed(target, planned: plan.maxZoom, to: to);
+            }
+
             // Taking it into use is the point of building it; the map
             // switches to the new archive without a further step.
             //
@@ -173,21 +199,43 @@ class MapDownloadController extends Notifier<MapDownloadState> {
             // on the next launch, which is how a finished download turned
             // into one the user had to go and find again by hand.
             final remembered = await rememberStoragePath(
-              target,
-              label: session.label,
+              path,
+              label: label,
             );
             await ref
                 .read(offlineMapProvider.notifier)
                 .useArchive(
-                  location: remembered?.value ?? target,
-                  label: session.label,
+                  location: remembered?.value ?? path,
+                  label: label,
                 );
             state = MapDownloadState(
               progress: state.progress,
-              finishedPath: target,
+              finishedPath: path,
+              shortened: shortened,
             );
           },
         );
+  }
+
+  /// The archive under a name that says the level it reached. Where it
+  /// cannot be renamed it keeps the one it has: the name is for whoever
+  /// looks into the folder, the map is not read from it.
+  static Future<String> _renamed(
+    String path, {
+    required int planned,
+    required int to,
+  }) async {
+    final file = File(path);
+    final name = path.split(Platform.pathSeparator).last;
+    final better = name.replaceFirst('-z$planned-', '-z$to-');
+    if (better == name) return path;
+    try {
+      return (await file.rename(
+        '${file.parent.path}${Platform.pathSeparator}$better',
+      )).path;
+    } on FileSystemException {
+      return path;
+    }
   }
 
   /// Stops the transfer. What arrived stays on disk, session and all, so

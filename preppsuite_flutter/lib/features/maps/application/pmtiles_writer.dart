@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'pmtiles_archive.dart';
@@ -43,7 +44,6 @@ class PmTilesWriter {
   final _byContent = <String, _Placement>{};
 
   int _scratchLength = 0;
-  int _addressedTiles = 0;
   int _fetchedLength = 0;
 
   /// Writes are chained rather than run as they come.
@@ -122,7 +122,6 @@ class PmTilesWriter {
 
     final writer = PmTilesWriter._(handle, scratch, journal)
       .._scratchLength = end
-      .._addressedTiles = entries.length
       .._fetchedLength = entries.fold(0, (sum, entry) => sum + entry.length);
     writer._entries.addAll(entries);
     await writer._openJournal();
@@ -168,7 +167,6 @@ class PmTilesWriter {
     final compressed = _gzipped(bytes);
     final key = _contentKey(compressed);
 
-    _addressedTiles++;
     _fetchedLength += compressed.length;
 
     final id = tileIdFor(z, x, y);
@@ -210,6 +208,10 @@ class PmTilesWriter {
       _journal?.writeString('$tileId $offset $length\n');
 
   /// Assembles the archive at [path] and discards the working files.
+  ///
+  /// Tiles deeper than [maxZoom] are left out. Nothing would ever ask for
+  /// them, and a download cut short at its provider's limit has fetched
+  /// part of a level it does not keep (#503).
   Future<void> finish({
     required String path,
     required int minZoom,
@@ -231,13 +233,22 @@ class PmTilesWriter {
     // The same tile twice would put two entries under one id, and the
     // directory's binary search assumes each id appears once.
     final unique = <_WriteEntry>[];
+    final end = tileIdFor(maxZoom + 1, 0, 0);
     for (final entry in _entries) {
+      if (entry.tileId >= end) break;
       if (unique.isNotEmpty && unique.last.tileId == entry.tileId) {
         unique[unique.length - 1] = entry;
       } else {
         unique.add(entry);
       }
     }
+
+    // The tiles lie in the order they came, level by level, so whatever
+    // was left out is at the end but for a few beside each other.
+    final dataLength = unique.fold(
+      0,
+      (length, entry) => math.max(length, entry.offset + entry.length),
+    );
 
     final directories = _buildDirectories(unique);
     final metadataBytes = Uint8List.fromList(
@@ -262,9 +273,9 @@ class PmTilesWriter {
           leafOffset: leafOffset,
           leafLength: directories.leaves.length,
           tileDataOffset: tileDataOffset,
-          tileDataLength: _scratchLength,
+          tileDataLength: dataLength,
           entryCount: unique.length,
-          contentCount: _byContent.length,
+          contentCount: {for (final entry in unique) entry.offset}.length,
           minZoom: minZoom,
           maxZoom: maxZoom,
           minLongitude: minLongitude,
@@ -278,7 +289,7 @@ class PmTilesWriter {
       await output.writeFrom(directories.leaves);
 
       // Streamed rather than read: this is the whole archive.
-      await for (final chunk in _scratchFile.openRead()) {
+      await for (final chunk in _scratchFile.openRead(0, dataLength)) {
         await output.writeFrom(chunk);
       }
     } finally {
@@ -439,7 +450,8 @@ class PmTilesWriter {
     u64(48, leafLength);
     u64(56, tileDataOffset);
     u64(64, tileDataLength);
-    u64(72, _addressedTiles);
+    // Every entry is one tile: nothing here is run-length encoded.
+    u64(72, entryCount);
     u64(80, entryCount);
     u64(88, contentCount);
 

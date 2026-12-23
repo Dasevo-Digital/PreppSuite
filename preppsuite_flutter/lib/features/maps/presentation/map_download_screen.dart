@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -84,7 +85,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
     super.dispose();
   }
 
-  static const _minDetail = 8.0;
+  static const _minDetail = MapAreaDownloader.leastUsefulZoom + 0.0;
   static const _maxDetail = 14.0;
 
   /// The provider new downloads come from. OpenFreeMap, the free
@@ -93,8 +94,8 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
       ref.read(mapSourceProvider).value?.provider ??
       MapTileProvider.openFreeMap;
 
-  /// How many tiles a plan may hold for [_provider] (#427).
-  int get _budget => _provider.downloadLimits.planBudget;
+  /// What a plan has to fit for [_provider] (#427).
+  TileDownloadLimits get _limits => _provider.downloadLimits;
 
   void _updateArea() {
     final place = _place;
@@ -116,7 +117,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
       _zoom =
           (deepestDetailWithin(
                     areaAt(_maxDetail.round()),
-                    budget: _budget,
+                    limits: _limits,
                     lowest: _minDetail.round(),
                     highest: _maxDetail.round(),
                   ) ??
@@ -250,7 +251,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
     return rings;
   }
 
-  MapDownloadPlan? _plan({int? budget}) {
+  MapDownloadPlan? _plan({TileDownloadLimits? limits}) {
     final place = _place;
     if (place == null) {
       final area = _area;
@@ -258,7 +259,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
     }
     return staggeredPlan(
       rings: _rings(),
-      budget: budget ?? _budget,
+      limits: limits ?? _limits,
       worldLabel: AppLocalizations.of(context)!.mapDownloadWorldBase,
     );
   }
@@ -320,6 +321,19 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
     );
     _updateArea();
     unawaited(_resolveRings(place));
+  }
+
+  /// The tiles of [plan] below the levels the world is fetched to with the
+  /// user's own key. Compared by all its tiles, that key would seem to add
+  /// detail to every town, and it is only the deeper world base (#503).
+  static int _tilesOfPlace(MapDownloadPlan? plan) {
+    const from = MapArea.worldBaseZoom + 1;
+    var tiles = 0;
+    for (final MapDownloadStep(:area) in plan?.steps ?? const []) {
+      if (area.maxZoom < from) continue;
+      tiles += area.band(math.max(area.minZoom, from), area.maxZoom).tileCount;
+    }
+    return tiles;
   }
 
   Future<void> _start(AppLocalizations l10n) async {
@@ -405,7 +419,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
                           const _Unfinished(),
                           ..._chooser(l10n, theme),
                         ] else if (download.finishedPath != null)
-                          _Finished(l10n: l10n)
+                          _Finished(l10n: l10n, state: download)
                         else if (download.error != null)
                           _Failed(l10n: l10n, error: download.error!),
                       ],
@@ -423,8 +437,9 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
   List<Widget> _chooser(AppLocalizations l10n, ThemeData theme) {
     final area = _area;
     final tiles = area?.tileCount ?? 0;
-    final budget = _budget;
-    final tooLarge = tiles > budget;
+    final limits = _limits;
+    final bytes = area?.estimatedBytes ?? 0;
+    final tooLarge = !limits.fits(tileCount: tiles, estimatedBytes: bytes);
 
     final place = _place;
     final plan = _plan();
@@ -432,23 +447,23 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
         ? null
         : deepestDetailWithin(
             area,
-            budget: budget,
+            limits: limits,
             lowest: _minDetail.round(),
             highest: _maxDetail.round(),
           );
 
     // What the same choice would come to without OpenFreeMap's limit, so
     // the screen can say what the user's own key would add (#427).
-    final ownKeyBudget = MapTileProvider.mapTiler.downloadLimits.planBudget;
+    final ownKeyLimits = MapTileProvider.mapTiler.downloadLimits;
     final int? ownKeyTiles;
-    if (budget >= ownKeyBudget) {
+    if (_provider == MapTileProvider.mapTiler) {
       ownKeyTiles = null;
     } else if (place == null) {
       final ownKeyDeepest = area == null
           ? null
           : deepestDetailWithin(
               area,
-              budget: ownKeyBudget,
+              limits: ownKeyLimits,
               lowest: _minDetail.round(),
               highest: _maxDetail.round(),
             );
@@ -456,11 +471,10 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
           ? null
           : area!.withDetail(ownKeyDeepest).tileCount;
     } else {
-      final ownKeyPlan = _plan(budget: ownKeyBudget);
-      ownKeyTiles =
-          ownKeyPlan == null || ownKeyPlan.tileCount <= (plan?.tileCount ?? 0)
+      final ownKeyPlan = _plan(limits: ownKeyLimits);
+      ownKeyTiles = _tilesOfPlace(ownKeyPlan) <= _tilesOfPlace(plan)
           ? null
-          : ownKeyPlan.tileCount;
+          : ownKeyPlan!.tileCount;
     }
     final tileFormat = NumberFormat.decimalPattern(l10n.localeName);
 
@@ -602,13 +616,13 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
         const SizedBox(height: 8),
         Text(
           tooLarge
-              ? l10n.mapDownloadTooLarge('$tiles')
+              ? l10n.mapDownloadTooLarge('$tiles', formatByteSize(bytes))
               // Rough on purpose: a tile of a city centre is many times
               // the size of one of a field, and neither is known before
               // it is fetched.
               : l10n.mapDownloadTileCount(
                   '$tiles',
-                  formatByteSize(tiles * estimatedTileBytes),
+                  formatByteSize(bytes),
                 ),
           style: theme.textTheme.bodyMedium?.copyWith(
             color: tooLarge ? theme.colorScheme.error : null,
@@ -669,7 +683,7 @@ class _MapDownloadScreenState extends ConsumerState<MapDownloadScreen> {
         Text(
           l10n.mapDownloadTileCount(
             '${plan.tileCount}',
-            formatByteSize(plan.tileCount * estimatedTileBytes),
+            formatByteSize(plan.estimatedBytes),
           ),
           style: theme.textTheme.bodyMedium,
         ),
@@ -821,16 +835,29 @@ class _Running extends ConsumerWidget {
 }
 
 class _Finished extends ConsumerWidget {
-  const _Finished({required this.l10n});
+  const _Finished({required this.l10n, required this.state});
 
   final AppLocalizations l10n;
+  final MapDownloadState state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.mapDownloadFinished),
+        Text(
+          switch (state.shortened) {
+            null => l10n.mapDownloadFinished,
+            (:final to, :final planned) => l10n.mapDownloadShortened(
+              '$to',
+              '$planned',
+              formatByteSize(
+                OpenFreeMapTerms.bytesPerDownload,
+                locale: l10n.localeName,
+              ),
+            ),
+          },
+        ),
         const SizedBox(height: 8),
         FilledButton(
           onPressed: () {
@@ -964,8 +991,8 @@ class _SourcePickerState extends ConsumerState<_SourcePicker> {
   }
 }
 
-/// What OpenFreeMap allows one download, and what the app plans for it
-/// (#427): said where the area is chosen.
+/// What OpenFreeMap allows one download (#427): said where the area is
+/// chosen.
 String openFreeMapLimitText(AppLocalizations l10n) {
   const limits = TileDownloadLimits.openFreeMap;
   final numbers = NumberFormat.decimalPattern(l10n.localeName);
@@ -973,7 +1000,5 @@ String openFreeMapLimitText(AppLocalizations l10n) {
     DateFormat.yMd(l10n.localeName).format(OpenFreeMapTerms.updated),
     numbers.format(limits.tiles),
     formatByteSize(limits.bytes!, locale: l10n.localeName),
-    formatByteSize(estimatedTileBytes, locale: l10n.localeName),
-    numbers.format(limits.planBudget),
   );
 }

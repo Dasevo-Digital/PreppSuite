@@ -1,5 +1,6 @@
 import 'map_area_download.dart';
 import 'pmtiles_archive.dart' show tileIdFor;
+import 'tile_download_limits.dart';
 
 /// How far out a download reaches around the chosen place.
 enum MapDownloadScope {
@@ -32,6 +33,8 @@ class MapDownloadStep {
   final MapArea area;
 
   int get tileCount => area.tileCount;
+
+  int get estimatedBytes => area.estimatedBytes;
 
   Map<String, Object?> toJson() => {
     'label': label,
@@ -81,9 +84,9 @@ class MapDownloadStep {
 /// What a download covers, ring by ring.
 ///
 /// A whole country at street level is a third of a million tiles and some
-/// fourteen gigabytes — but almost none of those tiles are ever looked at.
+/// seven gigabytes — but almost none of those tiles are ever looked at.
 /// Staggering keeps the country whole and spends the detail where somebody
-/// actually is: the same archive comes to a twentieth of the size and
+/// actually is: the same archive comes to a third of the size and
 /// still has every road in it at the level that road matters.
 class MapDownloadPlan {
   const MapDownloadPlan(this.steps);
@@ -97,6 +100,22 @@ class MapDownloadPlan {
 
   /// The rings cover distinct zoom bands, so this is a plain sum.
   int get tileCount => steps.fold(0, (total, step) => total + step.tileCount);
+
+  /// What the download is reckoned to weigh ([MapArea.estimatedBytes]).
+  int get estimatedBytes =>
+      steps.fold(0, (total, step) => total + step.estimatedBytes);
+
+  /// The plan without what lies deeper than [zoom].
+  MapDownloadPlan to(int zoom) => MapDownloadPlan([
+    for (final step in steps)
+      if (step.area.minZoom <= zoom)
+        MapDownloadStep(
+          label: step.label,
+          area: step.area.maxZoom <= zoom
+              ? step.area
+              : step.area.withDetail(zoom),
+        ),
+  ]);
 
   int get minZoom =>
       steps.map((step) => step.area.minZoom).reduce((a, b) => a < b ? a : b);
@@ -179,6 +198,9 @@ class MapDownloadRing {
 /// Fits [rings] into [budget] by giving each one a band of zoom levels,
 /// coarse on the outside and deepest in the middle.
 ///
+/// [budget] counts tiles. With [limits] a plan has to fit those instead,
+/// tiles and bytes, over the world base they allow (#503).
+///
 /// [rings] runs outermost first — country, state, town. Something reaches
 /// [deepest] whenever the budget allows it; what the budget decides is
 /// how far out that detail extends. Preference runs inward-out: the ring
@@ -200,6 +222,7 @@ class MapDownloadRing {
 MapDownloadPlan? staggeredPlan({
   required List<MapDownloadRing> rings,
   int budget = MapAreaDownloader.tileLimit,
+  TileDownloadLimits? limits,
   int deepest = 14,
   String worldLabel = 'world',
 }) {
@@ -208,42 +231,48 @@ MapDownloadPlan? staggeredPlan({
   // The whole planet at the lowest levels, always, ahead of everything
   // else. Without it a zoomed-out map is a single tile floating in grey:
   // the rings only ever fetch what their own box touches, and at zoom 3
-  // one tile already spans Barcelona to Warsaw. 341 tiles buys a map
-  // that is whole wherever it is pointed.
-  final base = MapDownloadStep(label: worldLabel, area: MapArea.world());
-  const shallowest = MapArea.worldBaseZoom + 1;
-
-  if (rings.length == 1) {
-    final ring = rings.single;
-    final detail = deepestDetailWithin(
-      ring.box.withDetail(deepest),
-      budget: budget - base.tileCount,
-      lowest: shallowest,
-      highest: deepest,
-    );
-    if (detail == null) return null;
-    return MapDownloadPlan([
-      base,
-      MapDownloadStep(
-        label: ring.label,
-        area: ring.box.band(shallowest, detail),
-      ),
-    ]);
-  }
+  // one tile already spans Barcelona to Warsaw. The world buys a map that
+  // is whole wherever it is pointed. How deep it goes is the provider's
+  // matter, and the first ring starts where it ends.
+  final worldBase = limits?.worldBase ?? MapArea.worldBaseZoom;
+  final base = MapDownloadStep(
+    label: worldLabel,
+    area: MapArea.world(to: worldBase),
+  );
+  final shallowest = worldBase + 1;
 
   // Cuts[i] is the last zoom level ring i covers. Enumerated with the
   // innermost cut most significant and counted downwards, so the first
   // arrangement that fits is the one with the most detail nearest the
   // middle.
+  final outermost = [if (limits?.bytes != null) _leastOuterZoom, 0];
   for (var inner = deepest; inner >= shallowest; inner--) {
-    for (final cuts in _cutCombinations(rings.length - 1, inner)) {
-      final plan = _planFor(rings, cuts, inner, base, shallowest);
-      if (plan.tileCount <= budget) return plan;
+    for (final least in outermost) {
+      for (final cuts in _cutCombinations(rings.length - 1, inner)) {
+        if (cuts.isNotEmpty && cuts.first < least) continue;
+        final plan = _planFor(rings, cuts, inner, base, shallowest);
+        final fits =
+            limits?.fits(
+              tileCount: plan.tileCount,
+              estimatedBytes: plan.estimatedBytes,
+            ) ??
+            plan.tileCount <= budget;
+        if (fits) return plan;
+      }
     }
   }
 
   return null;
 }
+
+/// The level the outermost ring reaches before the next one is deepened
+/// any further, where that costs the innermost none of its own (#503).
+///
+/// Köln with its state and country left the country two tiles at level 4
+/// for the sake of one more level of the state: no more of Germany than
+/// the world base has. At 6 it is a map of the country. Asked only where a
+/// download is limited in bytes; without that there is room enough.
+const _leastOuterZoom = 6;
 
 MapDownloadPlan _planFor(
   List<MapDownloadRing> rings,

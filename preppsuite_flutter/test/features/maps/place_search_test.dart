@@ -101,7 +101,7 @@ void main() {
     test('a country does not, and the answer is a shallower level', () {
       final germany = areaOf(5.8663, 47.2701, 15.0419, 55.0992);
 
-      // 319,812 tiles at the deepest level, some fourteen gigabytes.
+      // 319,812 tiles at the deepest level, some seven gigabytes.
       expect(germany.tileCount, greaterThan(MapAreaDownloader.tileLimit));
 
       // One level down it fits, at 80,563 — which is the honest answer

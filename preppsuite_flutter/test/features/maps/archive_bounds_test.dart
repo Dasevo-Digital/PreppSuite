@@ -7,6 +7,7 @@ import 'package:preppsuite_flutter/features/maps/application/map_area_download.d
 import 'package:preppsuite_flutter/features/maps/application/map_download_plan.dart';
 import 'package:preppsuite_flutter/features/maps/application/pmtiles_archive.dart';
 import 'package:preppsuite_flutter/features/maps/application/pmtiles_writer.dart';
+import 'package:preppsuite_flutter/features/maps/application/tile_download_limits.dart';
 
 import 'pmtiles_fixture.dart';
 
@@ -177,6 +178,37 @@ void main() {
       expect(
         bounds.west,
         inInclusiveRange(lowerSaxony.minLongitude - tile, 6.35),
+      );
+      expect(
+        bounds.north,
+        inInclusiveRange(54.13, lowerSaxony.maxLatitude + tile),
+      );
+    });
+
+    // The base is shallower under a map from OpenFreeMap (#503). Its own
+    // header names the area; one that somebody rewrote may not.
+    test('a map over a base that ends at level 2 is its outermost ring '
+        'too', () async {
+      final plan = staggeredPlan(
+        rings: [
+          MapDownloadRing(label: 'Niedersachsen', box: lowerSaxony),
+          MapDownloadRing(label: 'Hannover', box: hannover),
+        ],
+        limits: TileDownloadLimits.openFreeMap,
+      )!;
+      final state = plan.steps[1].area;
+      expect(state.minZoom, 3);
+
+      final bounds = (await builtBy303(plan)).bounds;
+
+      final tile = 360 / (1 << state.maxZoom);
+      expect(
+        bounds.west,
+        inInclusiveRange(lowerSaxony.minLongitude - tile, 6.35),
+      );
+      expect(
+        bounds.east,
+        inInclusiveRange(11.59, lowerSaxony.maxLongitude + tile),
       );
       expect(
         bounds.north,

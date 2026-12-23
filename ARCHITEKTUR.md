@@ -448,8 +448,8 @@ for. That asymmetry is the whole reason the order is fixed.
 **Cancelling a map download pauses it.** `MapAreaDownloader` calls
 `writer.close()` rather than `abandon()` on the way out, and the session
 file stays; only `discard()`, starting a new download and a download
-stopped at its provider's byte limit (#427) delete the working files. A
-country is over an hour of tiles, so treating a
+stopped at its provider's byte limit before it was a map (#427, #503)
+delete the working files. A country is over an hour of tiles, so treating a
 cancellation as "start again" would mean the feature never finished for
 anything larger than a town.
 
@@ -478,11 +478,11 @@ reads the limit as "how much disk to use" has it backwards.
 the user's own key.** `MapAreaDownloader.tileLimit` is 100,000 so that
 every German state fits at zoom 14 — the largest, Bayern, is 68,028 tiles
 by Nominatim's bounding box — and a country does not: Germany would be
-319,812, some fourteen gigabytes and as many requests as tiles, against a
+319,812, some seven gigabytes and as many requests as tiles, against a
 server run for other people. It is MapTiler's budget. OpenFreeMap allows
 3,000 tiles and 50 MB a download since 24 November 2026
 (`OpenFreeMapTerms`, #427), which is a town at full detail and its state
-to zoom 10. Moving either changes which places the feature can promise,
+to zoom 9. Moving either changes which places the feature can promise,
 so move it with the numbers in `docs/karte-offline.md`.
 
 **A downloaded map must copy the source's `vector_layers` into the
@@ -5295,7 +5295,8 @@ eine Region nennt, sonst ein regionales `bounds`, sonst schließt es aus den
 Kacheln auf den äußersten Ring: die erste nicht ganz belegte Ebene, nach
 unten verfolgt, solange jede Ebene dieselbe Box in doppelter Auflösung hält.
 Gelesen werden nur Blätter bis Zoom 12 und höchstens 50.000 Einträge, und
-ganz belegt ab Zoom 5 bleibt Welt.
+ganz belegt ab Zoom 5 bleibt Welt. Das gilt für eine Weltbasis bis Stufe 4
+wie für eine bis Stufe 2 (#503).
 
 **Ein Kartenverzeichnis glaubt seiner Eintragszahl nicht** (#327). Eine Zahl
 um 2^27 ließ den Leser bei jedem Start Listen von Gigabyte anlegen, und ein
@@ -5943,25 +5944,55 @@ doppelten (das leere Meer), und `resume` übernimmt die Summe aus dem
 Journal. `dataLength` legt gleiche Kacheln einmal ab und läge zu niedrig,
 `bodyBytes` ist entpackt und das Zwei- bis Dreifache.
 
-**Ein Download über der Bytegrenze behält nichts, und ein alter über der
-Grenze wird nicht fortgesetzt** (#427). Fortsetzen hieße, mehr zu holen, als
-erlaubt ist, und was da ist, ist eine Karte ohne ihre tieferen Stufen: Der
-Downloader ruft `abandon()`, der Controller löscht `download.json`. Ein vor
-dem 24. November begonnener Download kann über der Grenze liegen; die Karte
-„Unterbrochener Download“ sagt dann, warum, und bietet nur Verwerfen an,
-außer mit MapTiler als Quelle.
+**An der Bytegrenze bleibt, was fertig ist, und ein alter Download über der
+Kachelgrenze wird nicht fortgesetzt** (#427, #503). Bis 3.1.0 warf ein
+Download, der 50 MB erreichte, alles weg. Die Kacheln kommen Stufe für
+Stufe, also sind alle Stufen vor der angefangenen vollständig: Der
+Downloader baut daraus die Karte (`MapDownloadPlan.to`), und der Bildschirm
+sagt, bis zu welcher Stufe sie reicht (`MapDownloadProgress.shortenedTo`,
+`MapDownloadState.shortened`); Name und Dateiname nennen diese Stufe.
+`maxZoom` im Kopf ist die letzte vollständige Stufe, denn nur jenseits davon
+vergrößert die Kartenbibliothek die letzte vorhandene; eine angefangene
+Stufe im Kopf ergäbe Löcher. `PmTilesWriter.finish` lässt deren Kacheln weg.
+Unter Stufe 8 (`MapAreaDownloader.leastUsefulZoom`) ist es keine brauchbare
+Karte: Dann ruft der Downloader wie bisher `abandon()`, und der Controller
+löscht `download.json`. Ein vor dem 24. November begonnener Download kann
+über der Kachelgrenze liegen; die Karte „Unterbrochener Download“ sagt dann,
+warum, und bietet nur Verwerfen an, außer mit MapTiler als Quelle.
 
-**Der Planer plant mit OpenFreeMap 1.111 Kacheln, nicht 3.000** (#427).
-`TileDownloadLimits.planBudget` ist das Kleinere aus Kachelgrenze und
-Bytegrenze durch `estimatedTileBytes` (45 kB, dieselbe Schätzung wie die
-Größenangabe des Bildschirms). Mit 3.000 hätte der Bildschirm „ungefähr
-135 MB“ neben „OpenFreeMap erlaubt 50 MB“ gezeigt, und der Download wäre auf
-halbem Weg abgebrochen. Die 45 kB sind nicht gemessen; sind sie zu hoch, ist
-`estimatedTileBytes` die Zahl, die man ändert. Unter dieser Grenze bringt
-schon für Berlin kein Plan den innersten Ring auf Stufe 14, deshalb gibt er
-Stufen ab (siehe „A map download is a plan of rings“). Der Bildschirm sagt,
-was seit wann erlaubt ist und wie viele Kacheln dieselbe Wahl mit eigenem
-MapTiler-Schlüssel wären.
+**Der Planer rechnet für OpenFreeMap in Bytes, mit einer Größe je
+Zoomstufe** (#503). Bis 3.1.0 teilte er 50 MB durch geschätzte 45 kB und
+plante 1.111 Kacheln. Eine Kachel der Welt auf Stufe 2 wiegt fast das
+Zehnfache: Köln war auf 41 MB geschätzt, wog 58 und brach ab, Niedersachsen
+ebenso. `estimatedTileBytes` nennt jetzt gemessene Größen je Stufe
+(23. Dezember 2026, OpenFreeMap, rund ein Zehntel aufgeschlagen), eigene für
+die Welt, für Land und für Stadt; `MapArea` rechnet das erste Viertel eines
+Quadratgrads als Stadt und den Rest als Land. Köln ist auf 40,8 MB geschätzt
+und wiegt 37,0; Wolfsburg mit Niedersachsen 41,5 und 29,0. Eine kleine Stadt
+liegt also deutlich unter der Schätzung, und das ist die richtige Seite.
+`TileDownloadLimits.fits` prüft Kacheln und Bytes. Unter dieser Grenze bringt
+für Berlin kein Plan den innersten Ring auf Stufe 14, deshalb gibt er Stufen
+ab (siehe „A map download is a plan of rings“). Der Bildschirm sagt, was seit
+wann erlaubt ist, und, wo ein eigener MapTiler-Schlüssel dem gewählten Ort
+mehr brächte, wie viele Kacheln es damit wären.
+
+**Unter einer Karte von OpenFreeMap reicht die Welt bis Stufe 2, und
+fehlende Kacheln zeichnet die App aus bis zu drei Stufen darüber** (#503).
+Bis Stufe 4 wiegt die Welt rund 29 MB, mehr als die Hälfte dessen, was ein
+Download darf; bis Stufe 2 sind es 7,5 (`TileDownloadLimits.worldBase`, mit
+MapTiler weiter 4). `vector_map_tiles` füllt eine Lücke nur jenseits von
+`maxZoom`; darunter zeichnet es in der Betriebsart, die die App nutzt
+(Rasterbilder), eine fehlende Kachel als leeren Hintergrund, und
+`maximumTileSubstitutionDifference` wirkt dort nicht. Deshalb schneidet
+`PmTilesVectorTileProvider` die Kachel aus der nächsten vorhandenen Stufe
+darüber (`overzoomedTile`: Geometrie verschoben, Raster verkleinert, nichts
+neu gezeichnet). Das hilft auch neben den Ringen und bei alten Archiven:
+Neben dem gewählten Gebiet steht eine gröbere Karte statt Grau. Fertig
+gezeichnete Kacheln liegen einen Monat auf der Platte, auch die leeren;
+deshalb steht `levelsAbove` in der Kennung von `archiveMapThemeProvider`, und
+wer die Zahl ändert, verwirft damit die alten Bilder. Bis Stufe 4 fragt
+`offlineMapCoverage` nach der Weltbasis, sonst käme beim Herauszoomen jedes
+Mal der Hinweis, die Karte decke den Ausschnitt nur teilweise ab.
 
 #### Erste Hilfe (#172)
 

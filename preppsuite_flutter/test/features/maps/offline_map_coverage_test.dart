@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/features/maps/application/map_area_download.dart';
 import 'package:preppsuite_flutter/features/maps/application/offline_map_coverage.dart';
 import 'package:preppsuite_flutter/features/maps/application/pmtiles_archive.dart';
 
@@ -132,5 +133,41 @@ void main() {
     expect(coverage.total, lessThanOrEqualTo(64));
     expect(coverage.total, greaterThan(1));
     expect(coverage.isMissing, isTrue);
+  });
+
+  group('a town over a world that ends at level 2 (#503)', () {
+    Future<PmTilesArchive> town() => archiveOf(
+      buildArchive(
+        maxZoom: 6,
+        tiles: {
+          for (final tile in MapArea.world(to: 2).tiles())
+            (tile.z, tile.x, tile.y): 'world',
+          (3, 4, 2): 'town',
+          (4, 8, 5): 'town',
+          (5, 16, 10): 'town',
+          (6, 33, 21): 'town',
+        },
+      ),
+    );
+
+    Future<OfflineMapCoverage> europeAt(int zoom) async => offlineMapCoverage(
+      await town(),
+      west: -20,
+      south: 30,
+      east: 40,
+      north: 65,
+      zoom: zoom,
+    );
+
+    test('zoomed out, the world is whole and nothing is missing', () async {
+      for (var zoom = 0; zoom <= 4; zoom++) {
+        expect((await europeAt(zoom)).isComplete, isTrue, reason: '$zoom');
+      }
+    });
+
+    test('closer in, the edge of the download is still named', () async {
+      expect((await europeAt(5)).isPartial, isTrue);
+      expect((await europeAt(6)).isPartial, isTrue);
+    });
   });
 }

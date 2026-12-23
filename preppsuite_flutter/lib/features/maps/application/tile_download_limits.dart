@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../../../core/app_user_agent.dart';
 
 /// What OpenFreeMap's terms allow one offline download, as they stand
@@ -29,20 +27,49 @@ abstract final class OpenFreeMapTerms {
   static const parallelRequests = 4;
 }
 
-/// What a tile in a plan is reckoned to weigh, compressed as it is fetched
-/// and stored.
+/// What a tile at [zoom] is reckoned to weigh, compressed as it is fetched
+/// and stored, in an area of which [townShare] is town.
 ///
-/// A guess, not a measurement: a tile of a city centre is many times one
-/// of a field, and neither is known before it arrives. It is what the
-/// screen's size estimate has always used, and it is what turns a limit
-/// in megabytes into one in tiles for the planner ([planBudget]).
-const estimatedTileBytes = 45000;
+/// Until 3.1.0 this was one figure, 45 kB for every tile, and it was a
+/// guess. A tile of the world at level 2 weighs ten times that, so a
+/// download that was reckoned to fit in 50 MB ran into them with half its
+/// levels missing (#503). These are measured, from OpenFreeMap on
+/// 23 December 2026: Niedersachsen for the land to level 11, Köln for the
+/// town, each rounded up by about a tenth. The land from level 12 on lies
+/// between Wolfsburg (9 to 23 kB) and Köln. Köln is among the densest
+/// there are, so a small town comes out well below its estimate, which is
+/// the side to be wrong on.
+int estimatedTileBytes(int zoom, {required double townShare}) {
+  final level = zoom.clamp(0, _landTileBytes.length - 1);
+  final land = _landTileBytes[level];
+  return (land + (_townTileBytes[level] - land) * townShare).round();
+}
+
+/// The same for a tile of the whole world, most of which is sea.
+int estimatedWorldTileBytes(int zoom) =>
+    _worldTileBytes[zoom.clamp(0, _worldTileBytes.length - 1)];
+
+/// To level 4, the deepest a base goes.
+const _worldTileBytes = [55000, 125000, 485000, 155000, 55000];
+
+const _landTileBytes = [
+  ...[55000, 130000, 800000, 600000, 450000],
+  ...[320000, 230000, 230000, 195000, 160000],
+  ...[95000, 50000, 30000, 22000, 20000],
+];
+
+const _townTileBytes = [
+  ...[55000, 130000, 800000, 600000, 450000],
+  ...[320000, 295000, 295000, 280000, 285000],
+  ...[165000, 85000, 56000, 45000, 61000],
+];
 
 /// What one download may ask of the provider it comes from.
 class TileDownloadLimits {
   const TileDownloadLimits({
     required this.tiles,
     required this.parallelRequests,
+    required this.worldBase,
     this.bytes,
   });
 
@@ -55,23 +82,30 @@ class TileDownloadLimits {
 
   final int parallelRequests;
 
+  /// The last level the whole world is fetched to under every map.
+  ///
+  /// To level 4 the world is 341 tiles and some 29 MB, more than half of
+  /// what OpenFreeMap allows for everything. To level 2 it is 21 tiles and
+  /// 7 MB, and the map draws the levels between from it
+  /// (`PmTilesVectorTileProvider.levelsAbove`, #503).
+  final int worldBase;
+
   static const openFreeMap = TileDownloadLimits(
     tiles: OpenFreeMapTerms.tilesPerDownload,
     bytes: OpenFreeMapTerms.bytesPerDownload,
     parallelRequests: OpenFreeMapTerms.parallelRequests,
+    worldBase: 2,
   );
 
-  /// How many tiles a plan may hold so that it fits both limits.
+  /// Whether a download of [tileCount] tiles weighing [estimatedBytes] is
+  /// planned at all.
   ///
-  /// The tile limit alone would plan 3,000 tiles that at the estimated
-  /// size come to some 135 MB: a download stopped at 50 MB, partway and
-  /// with nothing kept. Planned in this budget, the estimate says it fits,
-  /// and the byte limit is the guard for the areas where tiles turn out
-  /// heavier than reckoned.
-  int get planBudget {
+  /// Both, not the tiles alone: 3,000 tiles would be well over 100 MB. The
+  /// byte limit in the downloader is the guard for the areas where the
+  /// tiles turn out heavier than reckoned.
+  bool fits({required int tileCount, required int estimatedBytes}) {
     final bytes = this.bytes;
-    if (bytes == null) return tiles;
-    return math.min(tiles, bytes ~/ estimatedTileBytes);
+    return tileCount <= tiles && (bytes == null || estimatedBytes <= bytes);
   }
 }
 

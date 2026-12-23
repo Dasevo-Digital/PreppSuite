@@ -86,6 +86,11 @@ stehen bei den Releases auf GitHub.
 - „In der Nähe“ zeigt einen anderen Filter oder einen kleineren Umkreis
   sofort, ohne die Karte neu zu lesen, und die erste Suche ist schneller
   (#502).
+- Ohne eigenen Schlüssel lassen sich Großstädte und ganze Bundesländer
+  wieder laden, die Größenangabe stimmt ungefähr, und erreicht ein Download
+  die 50 MB von OpenFreeMap trotzdem, bleiben die fertigen Zoomstufen als
+  Karte; außerhalb des geladenen Gebiets steht eine gröbere Karte statt
+  einer grauen Fläche (#503).
 
 ### Erste Hilfe
 

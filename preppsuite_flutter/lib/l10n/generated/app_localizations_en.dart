@@ -3271,8 +3271,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String mapDownloadTooLarge(String count) {
-    return '$count tiles is too many. Shrink the area or the detail level.';
+  String mapDownloadTooLarge(String count, String size) {
+    return '$count tiles, roughly $size, is too much. Shrink the area or the detail level.';
   }
 
   @override
@@ -3282,6 +3282,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapDownloadFinished => 'The map is ready and now in use.';
+
+  @override
+  String mapDownloadShortened(String level, String planned, String size) {
+    return 'The map is ready and now in use. It goes to level $level instead of level $planned: the tiles were larger than estimated, and OpenFreeMap allows at most $size per download. For more levels, choose a smaller area or use your own MapTiler key.';
+  }
 
   @override
   String mapDownloadFailed(String error) {
@@ -3320,14 +3325,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'The tiles come from a public server other people use too. Take no more than you need.';
 
   @override
-  String mapDownloadOpenFreeMapLimit(
-    String date,
-    String tiles,
-    String size,
-    String tileSize,
-    String planned,
-  ) {
-    return 'Since $date, OpenFreeMap allows at most $tiles tiles and $size per download. At an estimated $tileSize per tile, the app therefore plans at most $planned tiles. Larger areas need your own MapTiler key.';
+  String mapDownloadOpenFreeMapLimit(String date, String tiles, String size) {
+    return 'Since $date, OpenFreeMap allows at most $tiles tiles and $size per download. The app picks the detail levels so that it fits. Larger areas need your own MapTiler key.';
   }
 
   @override
@@ -3594,11 +3593,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapCoverageMissing =>
-      'The offline map does not reach this far. Nothing was ever downloaded for this area.';
+      'The offline map does not reach this far. At most a coarser level is shown.';
 
   @override
   String mapCoverageIncomplete(int present, int total) {
-    return 'The offline map only covers part of this view — roughly $present tiles out of $total. The rest stays empty because it was never downloaded.';
+    return 'The offline map only covers part of this view — roughly $present tiles out of $total. The rest is coarser or empty because it was never downloaded.';
   }
 
   @override

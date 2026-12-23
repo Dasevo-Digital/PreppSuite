@@ -175,13 +175,14 @@ class PmTilesArchive {
   static const _boundsEntryLimit = 50000;
 
   /// A level held for the whole world this deep is not a base under a
-  /// region, it is a map of the world. The app's base ends at 4.
+  /// region, it is a map of the world. The app's base ends at 4, and since
+  /// #503 at 2 under a map from OpenFreeMap.
   static const _worldBaseDeepest = 5;
 
   /// The outermost ring's box, read from which tiles the archive holds.
   ///
-  /// An archive the app built is a world base, levels 0 to 4 everywhere,
-  /// and then rings that nest: the country coarse from level 5, the state
+  /// An archive the app built is a world base, levels 0 to 4 or 0 to 2
+  /// everywhere, and then rings that nest: the country coarse, the state
   /// deeper, the place deepest. So the walk passes over the levels that
   /// are held whole, takes the first that is not, and follows it down for
   /// as long as each level holds the same box at twice the resolution --

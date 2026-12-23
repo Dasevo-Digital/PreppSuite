@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 
+import 'overzoomed_tile.dart';
 import 'pmtiles_archive.dart';
 
 /// Serves vector tiles out of a local PMTiles archive.
@@ -13,6 +14,15 @@ class PmTilesVectorTileProvider implements VectorTileProvider {
   PmTilesVectorTileProvider(this.archive);
 
   final PmTilesArchive archive;
+
+  /// How many levels up a missing tile is looked for (#503).
+  ///
+  /// The world under a downloaded map ends at level 2 and a ring ends
+  /// where the next one begins, so this is what is drawn beside the
+  /// chosen area. Eight times the size is as far as a coarse tile still
+  /// reads as a map, and as far as the library itself goes between levels
+  /// (`maximumTileSubstitutionDifference`).
+  static const levelsAbove = 3;
 
   @override
   int get minimumZoom => archive.header.minZoom;
@@ -33,7 +43,8 @@ class PmTilesVectorTileProvider implements VectorTileProvider {
   Future<Uint8List> provide(TileIdentity tile) async {
     final Uint8List? bytes;
     try {
-      bytes = await archive.tile(tile.z, tile.x, tile.y);
+      bytes =
+          await archive.tile(tile.z, tile.x, tile.y) ?? await _fromAbove(tile);
     } on PmTilesException catch (error) {
       // Damaged or past the size limit: asking again reads the same bytes.
       throw _damaged(error);
@@ -48,6 +59,7 @@ class PmTilesVectorTileProvider implements VectorTileProvider {
     if (bytes == null) {
       // An extract covers a region; asking past its edge is what panning
       // does. Not retryable — the tile will not appear on a second look.
+      // The library draws the background for it.
       throw ProviderException(
         message: 'no tile at ${tile.key()}',
         statusCode: 404,
@@ -55,6 +67,29 @@ class PmTilesVectorTileProvider implements VectorTileProvider {
       );
     }
     return bytes;
+  }
+
+  /// [tile] cut out of the nearest level above that has it, or null.
+  ///
+  /// The library fills a hole like this only past the archive's deepest
+  /// level. Below that, in the mode the map is drawn in, a missing tile is
+  /// an empty one: grey beside the chosen area, however much coarser map
+  /// the archive holds of the same place.
+  Future<Uint8List?> _fromAbove(TileIdentity tile) async {
+    for (var levels = 1; levels <= levelsAbove; levels++) {
+      final z = tile.z - levels;
+      if (z < archive.header.minZoom) return null;
+      final above = await archive.tile(z, tile.x >> levels, tile.y >> levels);
+      if (above == null) continue;
+      final parts = 1 << levels;
+      return overzoomedTile(
+        above,
+        levels: levels,
+        column: tile.x % parts,
+        row: tile.y % parts,
+      );
+    }
+    return null;
   }
 
   static ProviderException _damaged(Object error) => ProviderException(
