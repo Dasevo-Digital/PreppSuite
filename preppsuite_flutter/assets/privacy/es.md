@@ -34,7 +34,7 @@ La app guarda lo que introduces: hogar y personas, tarjetas de emergencia con da
 
 **Transferir sin red.** Esta transferencia conecta dos dispositivos en la misma red local o mediante una serie de códigos QR. En la red local, el dispositivo que envía se anuncia con un mensaje breve y anónimo; el código QR de la pantalla contiene la dirección y la clave, y el hogar pasa cifrado directamente de un dispositivo a otro. En una red ajena o compartida, protege el código de miradas ajenas y termina la transferencia después.
 
-**Compartir, imprimir, mensajes.** Los PDF, las tarjetas de emergencia, las ofertas al vecindario y el registro de errores se generan en el dispositivo. Solo van adonde los envías tú mediante el diálogo de compartir, el de impresión o el portapapeles. Una señal de vida se prepara en la app de SMS del teléfono y solo se envía cuando pulsas enviar; solo contiene la posición si la añades. Las llamadas de emergencia las marca la app de teléfono.
+**Compartir, imprimir, mensajes.** Los PDF, las tarjetas de emergencia, las ofertas al vecindario y el registro de errores se generan en el dispositivo. Solo van adonde los envías tú mediante el diálogo de compartir, el de impresión o el portapapeles. Una señal de vida se prepara en la app de SMS del teléfono y solo se envía cuando pulsas enviar; solo contiene la posición si la añades. Las llamadas de emergencia las marca la app de teléfono. La app pide la dirección y la fecha de nacimiento para las tarjetas de la cartera y la chaqueta solo al imprimir; figuran en el papel y no se guardan.
 
 ## Conexiones de red
 

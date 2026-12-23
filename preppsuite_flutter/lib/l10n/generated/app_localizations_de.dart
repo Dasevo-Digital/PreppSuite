@@ -2525,6 +2525,71 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lockScreenCardFailed => 'Das Bild konnte nicht erstellt werden.';
 
   @override
+  String get walletCardsTitle => 'Karten für Geldbeutel und Jacke';
+
+  @override
+  String get walletCardsIntro =>
+      'Ein A4-Bogen mit Karten in Scheckkartengröße zum Ausschneiden, falls ihr getrennt werdet oder das Telefon leer ist. Auf einer Kinderkarte steht, wen man wegen des Kindes anruft. Auf einer für Erwachsene stehen auch der auswärtige Kontakt und die Treffpunkte.';
+
+  @override
+  String get walletCardsWearInside =>
+      'Innen tragen, nicht sichtbar: Wer den Namen eines Kindes lesen kann, kann es damit ansprechen.';
+
+  @override
+  String get walletCardsNotSaved =>
+      'Anschrift und Geburtsdatum kommen nur auf den Ausdruck. Die App speichert sie nicht. Leer gelassen, stehen sie nicht auf der Karte.';
+
+  @override
+  String get walletCardsAddress => 'Anschrift';
+
+  @override
+  String get walletCardsBirthDate => 'Geburtsdatum';
+
+  @override
+  String get walletCardsChild => 'Kind';
+
+  @override
+  String get walletCardsAdult => 'Erwachsen';
+
+  @override
+  String get walletCardsNoNumber =>
+      'Hier fehlt eine Rufnummer. Trage auf der Notfallkarte ein, wen man anruft.';
+
+  @override
+  String get walletCardsHealth => 'Gesundheitsangaben mitdrucken';
+
+  @override
+  String get walletCardsHealthNote =>
+      'Was auf der Notfallkarte steht, etwa Allergien und Medikamente. Wer die Karte findet, kann es lesen.';
+
+  @override
+  String walletCardsLeftOff(String name, String fields) {
+    return 'Auf der Karte von $name ist kein Platz für: $fields. Kürze die Angaben, oder drucke trotzdem. Auf der Karte steht dann, was fehlt.';
+  }
+
+  @override
+  String get walletCardsPrint => 'Bogen drucken';
+
+  @override
+  String get walletCardsPrintAnyway => 'Trotzdem drucken';
+
+  @override
+  String get walletCardsFailed => 'Der Bogen konnte nicht gedruckt werden.';
+
+  @override
+  String get walletSheetHow =>
+      'In Originalgröße drucken (100 %), nicht an die Seite anpassen. An der durchgezogenen Linie ausschneiden, an der gestrichelten falten.';
+
+  @override
+  String get walletSheetScale =>
+      'Zum Nachmessen: Diese Linie ist 5 cm lang, wenn der Maßstab stimmt.';
+
+  @override
+  String walletSheetNotAll(String fields) {
+    return 'Kein Platz auf der Karte für: $fields';
+  }
+
+  @override
   String emergencyCardRemoveConfirm(String name) {
     return 'Die Karte von $name entfernen?';
   }

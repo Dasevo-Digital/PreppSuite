@@ -94,6 +94,13 @@ stehen bei den Releases auf GitHub.
   jetzt auch Erste-Hilfe-Anleitungen, etwa über „Kopfschmerz“ oder „Grill“
   (#483).
 
+### Haushalt
+
+- Aus den Notfallkarten lässt sich ein A4-Bogen mit Karten in
+  Scheckkartengröße für Geldbeutel und Kinderjacke drucken, mit Rufnummern
+  und bei Erwachsenen auch den Treffpunkten; Anschrift und Geburtsdatum
+  werden nur beim Drucken abgefragt und nicht gespeichert (#487).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten

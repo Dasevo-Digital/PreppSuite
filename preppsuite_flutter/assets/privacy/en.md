@@ -34,7 +34,7 @@ The app stores what you enter: household and people, emergency cards with health
 
 **Transfer without a network.** This transfer connects two devices on the same local network or through a sequence of QR codes. On the local network the sending device announces itself with a short, anonymous message; the QR code on screen holds the address and the key, and the household goes encrypted directly from device to device. On a foreign or shared network, keep the code out of sight and end the transfer afterwards.
 
-**Sharing, printing, messages.** PDFs, emergency cards, offers to the neighbourhood and the error log are made on the device. They only go where you send them yourself through the share sheet, the print dialogue or the clipboard. A sign of life is prepared in the phone's SMS app and only sent when you tap send yourself; it contains the position only if you add it. Emergency calls are dialled by the phone app.
+**Sharing, printing, messages.** PDFs, emergency cards, offers to the neighbourhood and the error log are made on the device. They only go where you send them yourself through the share sheet, the print dialogue or the clipboard. A sign of life is prepared in the phone's SMS app and only sent when you tap send yourself; it contains the position only if you add it. Emergency calls are dialled by the phone app. The app asks for the address and date of birth on the cards for wallet and jacket only when printing; they are on the printout and are not stored.
 
 ## Network connections
 

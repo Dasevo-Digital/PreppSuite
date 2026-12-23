@@ -1410,6 +1410,41 @@
   "lockScreenCardHeading": "IN CASE OF EMERGENCY",
   "lockScreenCardCall": "Call in an emergency",
   "lockScreenCardFailed": "The picture could not be created.",
+  "walletCardsTitle": "Cards for wallet and jacket",
+  "walletCardsIntro": "An A4 sheet of bank-card-sized cards to cut out, in case you get separated or the phone is dead. A child's card says who to ring about the child. An adult's also has the contact outside the region and the meeting points.",
+  "walletCardsWearInside": "Wear it inside, out of sight: anybody who can read a child's name can call the child by it.",
+  "walletCardsNotSaved": "Address and date of birth only go onto the printout. The app does not store them. Left empty, they are not on the card.",
+  "walletCardsAddress": "Address",
+  "walletCardsBirthDate": "Date of birth",
+  "walletCardsChild": "Child",
+  "walletCardsAdult": "Adult",
+  "walletCardsNoNumber": "There is no phone number here. Enter on the emergency card who to ring.",
+  "walletCardsHealth": "Print health data too",
+  "walletCardsHealthNote": "What is on the emergency card, such as allergies and medication. Whoever finds the card can read it.",
+  "walletCardsLeftOff": "The card of {name} has no room for: {fields}. Shorten the details, or print anyway. The card will then say what is missing.",
+  "@walletCardsLeftOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCardsPrint": "Print the sheet",
+  "walletCardsPrintAnyway": "Print anyway",
+  "walletCardsFailed": "The sheet could not be printed.",
+  "walletSheetHow": "Print at actual size (100%), not fitted to the page. Cut along the solid line and fold along the dashed one.",
+  "walletSheetScale": "To check with a ruler: this line is 5 cm long if the scale is right.",
+  "walletSheetNotAll": "No room on the card for: {fields}",
+  "@walletSheetNotAll": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "emergencyCardRemoveConfirm": "Remove the card for {name}?",
   "@emergencyCardRemoveConfirm": {
     "placeholders": {

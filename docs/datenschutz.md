@@ -52,7 +52,7 @@ Die App speichert, was man in ihr einträgt: Haushalt und Personen, Notfallkarte
 
 **Ohne Netz übertragen.** Diese Übertragung verbindet zwei Geräte im selben lokalen Netz oder über eine Folge von QR-Codes. Im lokalen Netz kündigt sich das sendende Gerät mit einer kurzen, anonymen Meldung an; der angezeigte QR-Code enthält Adresse und Schlüssel, und der Haushalt geht verschlüsselt direkt von Gerät zu Gerät. In einem fremden oder gemeinsam genutzten Netz sollte der Code vor fremden Blicken geschützt und die Übertragung danach beendet werden.
 
-**Teilen, Drucken, Nachrichten.** PDFs, Notfallkarten, Angebote an die Nachbarschaft und das Fehlerprotokoll entstehen auf dem Gerät. Sie gehen nur dorthin, wohin man sie über den Teilen-Dialog, den Druckdialog oder die Zwischenablage selbst gibt. Ein Lebenszeichen wird in der SMS-App des Telefons vorbereitet und erst mit dem eigenen Tippen auf Senden verschickt; die Position steht nur darin, wenn man sie hinzufügt. Notrufe wählt die Telefon-App.
+**Teilen, Drucken, Nachrichten.** PDFs, Notfallkarten, Angebote an die Nachbarschaft und das Fehlerprotokoll entstehen auf dem Gerät. Sie gehen nur dorthin, wohin man sie über den Teilen-Dialog, den Druckdialog oder die Zwischenablage selbst gibt. Ein Lebenszeichen wird in der SMS-App des Telefons vorbereitet und erst mit dem eigenen Tippen auf Senden verschickt; die Position steht nur darin, wenn man sie hinzufügt. Notrufe wählt die Telefon-App. Anschrift und Geburtsdatum für die Karten in Geldbeutel und Jacke fragt die App nur beim Drucken ab; sie stehen auf dem Ausdruck und werden nicht gespeichert.
 
 ## Netzwerkverbindungen
 

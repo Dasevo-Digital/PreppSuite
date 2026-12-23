@@ -4204,6 +4204,114 @@ abstract class AppLocalizations {
   /// **'The picture could not be created.'**
   String get lockScreenCardFailed;
 
+  /// No description provided for @walletCardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards for wallet and jacket'**
+  String get walletCardsTitle;
+
+  /// No description provided for @walletCardsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'An A4 sheet of bank-card-sized cards to cut out, in case you get separated or the phone is dead. A child\'s card says who to ring about the child. An adult\'s also has the contact outside the region and the meeting points.'**
+  String get walletCardsIntro;
+
+  /// No description provided for @walletCardsWearInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear it inside, out of sight: anybody who can read a child\'s name can call the child by it.'**
+  String get walletCardsWearInside;
+
+  /// No description provided for @walletCardsNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Address and date of birth only go onto the printout. The app does not store them. Left empty, they are not on the card.'**
+  String get walletCardsNotSaved;
+
+  /// No description provided for @walletCardsAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get walletCardsAddress;
+
+  /// No description provided for @walletCardsBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get walletCardsBirthDate;
+
+  /// No description provided for @walletCardsChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get walletCardsChild;
+
+  /// No description provided for @walletCardsAdult.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult'**
+  String get walletCardsAdult;
+
+  /// No description provided for @walletCardsNoNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no phone number here. Enter on the emergency card who to ring.'**
+  String get walletCardsNoNumber;
+
+  /// No description provided for @walletCardsHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Print health data too'**
+  String get walletCardsHealth;
+
+  /// No description provided for @walletCardsHealthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What is on the emergency card, such as allergies and medication. Whoever finds the card can read it.'**
+  String get walletCardsHealthNote;
+
+  /// No description provided for @walletCardsLeftOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The card of {name} has no room for: {fields}. Shorten the details, or print anyway. The card will then say what is missing.'**
+  String walletCardsLeftOff(String name, String fields);
+
+  /// No description provided for @walletCardsPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print the sheet'**
+  String get walletCardsPrint;
+
+  /// No description provided for @walletCardsPrintAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Print anyway'**
+  String get walletCardsPrintAnyway;
+
+  /// No description provided for @walletCardsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet could not be printed.'**
+  String get walletCardsFailed;
+
+  /// No description provided for @walletSheetHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Print at actual size (100%), not fitted to the page. Cut along the solid line and fold along the dashed one.'**
+  String get walletSheetHow;
+
+  /// No description provided for @walletSheetScale.
+  ///
+  /// In en, this message translates to:
+  /// **'To check with a ruler: this line is 5 cm long if the scale is right.'**
+  String get walletSheetScale;
+
+  /// No description provided for @walletSheetNotAll.
+  ///
+  /// In en, this message translates to:
+  /// **'No room on the card for: {fields}'**
+  String walletSheetNotAll(String fields);
+
   /// No description provided for @emergencyCardRemoveConfirm.
   ///
   /// In en, this message translates to:

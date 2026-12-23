@@ -2523,6 +2523,71 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lockScreenCardFailed => 'No se ha podido crear la imagen.';
 
   @override
+  String get walletCardsTitle => 'Tarjetas para la cartera y la chaqueta';
+
+  @override
+  String get walletCardsIntro =>
+      'Una hoja A4 con tarjetas del tamaño de una tarjeta bancaria para recortar, por si os separáis o el teléfono se queda sin batería. La de un niño dice a quién llamar por él. La de un adulto lleva también el contacto de fuera y los puntos de encuentro.';
+
+  @override
+  String get walletCardsWearInside =>
+      'Llevarla por dentro, no a la vista: quien puede leer el nombre de un niño puede llamarlo por él.';
+
+  @override
+  String get walletCardsNotSaved =>
+      'La dirección y la fecha de nacimiento solo van a la hoja impresa. La app no las guarda. Si se dejan vacías, no salen en la tarjeta.';
+
+  @override
+  String get walletCardsAddress => 'Dirección';
+
+  @override
+  String get walletCardsBirthDate => 'Fecha de nacimiento';
+
+  @override
+  String get walletCardsChild => 'Niño';
+
+  @override
+  String get walletCardsAdult => 'Adulto';
+
+  @override
+  String get walletCardsNoNumber =>
+      'Aquí falta un número de teléfono. Anota en la tarjeta de emergencia a quién llamar.';
+
+  @override
+  String get walletCardsHealth => 'Imprimir también datos de salud';
+
+  @override
+  String get walletCardsHealthNote =>
+      'Lo que hay en la tarjeta de emergencia, como alergias y medicación. Quien encuentre la tarjeta puede leerlo.';
+
+  @override
+  String walletCardsLeftOff(String name, String fields) {
+    return 'En la tarjeta de $name no caben: $fields. Acorta los datos o imprime de todos modos. En la tarjeta pondrá entonces qué falta.';
+  }
+
+  @override
+  String get walletCardsPrint => 'Imprimir la hoja';
+
+  @override
+  String get walletCardsPrintAnyway => 'Imprimir de todos modos';
+
+  @override
+  String get walletCardsFailed => 'No se ha podido imprimir la hoja.';
+
+  @override
+  String get walletSheetHow =>
+      'Imprimir a tamaño real (100 %), sin ajustar a la página. Recortar por la línea continua y doblar por la discontinua.';
+
+  @override
+  String get walletSheetScale =>
+      'Para comprobar con una regla: esta línea mide 5 cm si la escala es correcta.';
+
+  @override
+  String walletSheetNotAll(String fields) {
+    return 'No caben en la tarjeta: $fields';
+  }
+
+  @override
   String emergencyCardRemoveConfirm(String name) {
     return '¿Eliminar la tarjeta de $name?';
   }

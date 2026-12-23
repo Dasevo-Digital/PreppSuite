@@ -131,6 +131,9 @@ const builtInChecklistsEs = <String, String>{
       'corriente',
   '00000000-0000-4000-8000-000000000811':
       'Teléfono, cable de carga, batería externa',
+  '00000000-0000-4000-8000-000000000812':
+      'Para cada niño, una tarjeta con su nombre y los números de los '
+      'padres, llevada por dentro',
   // Sicherheit im Haus
   '00000000-0000-4000-8000-000000000009': 'Seguridad en casa',
   '00000000-0000-4000-8000-000000000901':

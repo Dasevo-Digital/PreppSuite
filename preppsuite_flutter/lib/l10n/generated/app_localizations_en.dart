@@ -2509,6 +2509,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockScreenCardFailed => 'The picture could not be created.';
 
   @override
+  String get walletCardsTitle => 'Cards for wallet and jacket';
+
+  @override
+  String get walletCardsIntro =>
+      'An A4 sheet of bank-card-sized cards to cut out, in case you get separated or the phone is dead. A child\'s card says who to ring about the child. An adult\'s also has the contact outside the region and the meeting points.';
+
+  @override
+  String get walletCardsWearInside =>
+      'Wear it inside, out of sight: anybody who can read a child\'s name can call the child by it.';
+
+  @override
+  String get walletCardsNotSaved =>
+      'Address and date of birth only go onto the printout. The app does not store them. Left empty, they are not on the card.';
+
+  @override
+  String get walletCardsAddress => 'Address';
+
+  @override
+  String get walletCardsBirthDate => 'Date of birth';
+
+  @override
+  String get walletCardsChild => 'Child';
+
+  @override
+  String get walletCardsAdult => 'Adult';
+
+  @override
+  String get walletCardsNoNumber =>
+      'There is no phone number here. Enter on the emergency card who to ring.';
+
+  @override
+  String get walletCardsHealth => 'Print health data too';
+
+  @override
+  String get walletCardsHealthNote =>
+      'What is on the emergency card, such as allergies and medication. Whoever finds the card can read it.';
+
+  @override
+  String walletCardsLeftOff(String name, String fields) {
+    return 'The card of $name has no room for: $fields. Shorten the details, or print anyway. The card will then say what is missing.';
+  }
+
+  @override
+  String get walletCardsPrint => 'Print the sheet';
+
+  @override
+  String get walletCardsPrintAnyway => 'Print anyway';
+
+  @override
+  String get walletCardsFailed => 'The sheet could not be printed.';
+
+  @override
+  String get walletSheetHow =>
+      'Print at actual size (100%), not fitted to the page. Cut along the solid line and fold along the dashed one.';
+
+  @override
+  String get walletSheetScale =>
+      'To check with a ruler: this line is 5 cm long if the scale is right.';
+
+  @override
+  String walletSheetNotAll(String fields) {
+    return 'No room on the card for: $fields';
+  }
+
+  @override
   String emergencyCardRemoveConfirm(String name) {
     return 'Remove the card for $name?';
   }

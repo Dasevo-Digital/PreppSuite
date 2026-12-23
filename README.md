@@ -570,6 +570,15 @@ Penicillinallergie", ist es wert. Das sind Gesundheitsdaten, und der
 Bildschirm sagt vor dem ersten Buchstaben, ob der gemeinsame Ordner, über
 den sie wandern, verschlüsselt ist.
 
+**Karten für Geldbeutel und Jacke.** Aus den Notfallkarten druckt die App
+einen A4-Bogen mit Karten in Scheckkartengröße (85,6 × 54 mm) und
+Schnittlinien. Auf einer Kinderkarte steht, wen man wegen des Kindes
+anruft; auf einer für Erwachsene stehen auch der auswärtige Kontakt und die
+Treffpunkte. Anschrift und Geburtsdatum fragt die App beim Drucken ab und
+speichert sie nicht, Gesundheitsangaben sind aus, bis man sie einschaltet.
+Reicht eine Seite nicht, wird die Karte zum Falten; was auch dann keinen
+Platz hat, nennt die App vor dem Druck und die Karte selbst.
+
 **Haustiere.** Ein Tier bekommt eine eigene Notfallkarte: Hund, Katze oder
 anderes Tier, mit Chip- oder Tätowierungsnummer, Tierärztin oder Tierarzt
 und wer es im Notfall aufnimmt. Tierfutter ist eine eigene

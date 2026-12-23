@@ -2798,6 +2798,26 @@ Wertmigration -- was vorher als freier Text dastand ("Dr. Müller, Praxis am
 Markt"), liest sich als ein Eintrag mit Namen und schreibt sich unverändert
 zurück. Siehe `features/household/application/card_people.dart`.
 
+### Eine Karte zum Ausschneiden schneidet nichts still ab
+
+Die Karten für Geldbeutel und Jacke (#487) sind 85,6 × 54 mm groß, und
+Namen und Nummern sind so lang, wie sie sind. `core/pdf_cut_sheet.dart`
+misst deshalb jede Zeile mit der Schrift, mit der gedruckt wird, statt
+Zeichen zu zählen: erst eine Seite, dann Vorder- und Rückseite zum Falten,
+dann kleinere Schrift bis 6,5 Punkt. Was auch so nicht passt, fällt als
+ganze Angabe weg, nie mittendrin -- eine halbe Medikamentenliste liest sich
+wie eine ganze --, und wird genannt: vor dem Druck auf dem Bildschirm und
+auf der Karte selbst. Eine Rufnummer bricht nicht um. Geschützte
+Leerzeichen helfen dabei nicht, `pdf` druckt sie mit der mitgelieferten
+Schrift als anderes Zeichen.
+
+Anschrift und Geburtsdatum stehen nur in den Textfeldern des Bildschirms
+und im PDF im Speicher. Kein Entwurf, keine Einstellung, und auch die
+Fehlermeldung nennt den Fehler nicht, weil er den Text enthalten könnte.
+Der Bogen selbst weiß nichts von Personen: Er nimmt Zeilen aus Bezeichnung
+und Wert und ein Kartenmaß, damit ein anderer Ausdruck zum Ausschneiden
+(#449) ihn benutzen kann.
+
 ### Checklisten haben zwei Achsen, nicht eine
 
 Eine Liste hat eine Kategorie (Wasser, Energie, Naturgefahren) *und* eine

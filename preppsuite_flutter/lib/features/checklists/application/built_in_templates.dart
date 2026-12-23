@@ -361,6 +361,12 @@ const builtInTemplates = [
         '00000000-0000-4000-8000-000000000811',
         'Telefon, Ladekabel, Powerbank',
       ),
+      // Zu drucken unter Haushalt → Notfallkarten (#487).
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000000812',
+        'Für jedes Kind eine Karte mit Name und Nummern der Eltern, '
+            'innen getragen',
+      ),
     ],
   ),
   BuiltInTemplate(

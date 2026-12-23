@@ -19,6 +19,7 @@ import '../application/card_species.dart';
 import '../application/household_member_controller.dart';
 import 'emergency_card_form_screen.dart';
 import 'lock_screen_card_dialog.dart';
+import 'wallet_cards_screen.dart';
 import '../../../core/error_text.dart';
 import '../../../core/phone_call.dart';
 
@@ -57,6 +58,20 @@ class EmergencyCardsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   const _HealthDataNotice(),
+                  // Not for a household of animals: they carry no wallet.
+                  if (members.any((member) => !member.isAnimal)) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              WalletCardsScreen(householdId: householdId),
+                        ),
+                      ),
+                      icon: const Icon(Icons.content_cut),
+                      label: Text(l10n.walletCardsTitle),
+                    ),
+                  ],
                 ],
               ),
               if (members.isEmpty)

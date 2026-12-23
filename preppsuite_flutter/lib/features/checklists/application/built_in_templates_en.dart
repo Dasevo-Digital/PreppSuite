@@ -120,6 +120,9 @@ const builtInChecklistsEn = <String, String>{
   '00000000-0000-4000-8000-000000000810':
       'Cash in small notes — card payment needs power',
   '00000000-0000-4000-8000-000000000811': 'Phone, charging cable, power bank',
+  '00000000-0000-4000-8000-000000000812':
+      'For every child a card with the name and the parents’ numbers, '
+      'worn inside',
   // Sicherheit im Haus
   '00000000-0000-4000-8000-000000000009': 'Safety at home',
   '00000000-0000-4000-8000-000000000901':
