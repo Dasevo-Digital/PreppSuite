@@ -22,11 +22,13 @@ void main() {
   late Map<int, Map<String, dynamic>> pending;
   late Map<int, Map<String, dynamic>> shown;
   late int calls;
+  late bool refuses;
 
   void mock() {
     pending = {};
     shown = {};
     calls = 0;
+    refuses = false;
     AndroidFlutterLocalNotificationsPlugin.registerWith();
     const channel = MethodChannel('dexterous.com/flutter/local_notifications');
     final messenger =
@@ -38,6 +40,7 @@ void main() {
         case 'pendingNotificationRequests':
           return pending.values.toList();
         case 'zonedSchedule':
+          if (refuses) throw PlatformException(code: 'refused');
           final a = Map<String, dynamic>.from(call.arguments as Map);
           pending[a['id'] as int] = a;
           calls++;
@@ -95,6 +98,28 @@ void main() {
         'notificationsEnabled': true,
         ...more,
       });
+
+  testWidgets('what could not be planned is planned with the next change', (
+    tester,
+  ) async {
+    mock();
+    on();
+    await start(tester);
+    refuses = true;
+    await store.save(
+      OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+    );
+    await settle(tester);
+    expect(reminders(), isEmpty);
+
+    // The same blackout once more, as an arrival from the folder brings it.
+    refuses = false;
+    await store.save(
+      OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+    );
+    await settle(tester);
+    expect(reminders(), hasLength(3));
+  });
 
   testWidgets('starting the clock plans what it counts down to', (
     tester,

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/error_log.dart';
 import '../../../core/notification_service.dart';
 import '../../../core/notifications_provider.dart';
 import '../../../core/settings_arrival.dart';
@@ -82,6 +83,12 @@ class _OutageReminderSchedulerState
         _again = false;
         await _followOnce();
       } while (_again && mounted);
+    } on Object catch (error, stack) {
+      // What could not be planned counts as not planned: the next change
+      // or arrival tries again, instead of taking it for done.
+      _planned = null;
+      _plannedDevices = null;
+      ErrorLog.instance.record(error, stack, context: 'outage notices');
     } finally {
       _running = false;
     }
