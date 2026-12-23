@@ -267,23 +267,26 @@ void main() {
       east: 10.60,
       north: 52.30,
     );
-    await const ShelterCache().save(bounds, const [
-      ClassifiedShelter(
-        id: 'osm:42',
-        name: 'Testschutzraum',
-        lat: 52.25,
-        lon: 10.55,
-        confidence: ShelterConfidence.yellow,
-        sourceLabel: 'OpenStreetMap',
-      ),
-    ]);
+    await const ShelterCache().save(
+      bounds,
+      overpass: const [
+        ClassifiedShelter(
+          id: 'osm:42',
+          name: 'Testschutzraum',
+          lat: 52.25,
+          lon: 10.55,
+          confidence: ShelterConfidence.yellow,
+          sourceLabel: 'OpenStreetMap',
+        ),
+      ],
+    );
 
     await expectSealed('shelterCache.v3', clear: 'Testschutzraum');
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('shelterCache.v3'), isNot(contains('52.2')));
     expect(prefs.getKeys().where((key) => key.contains('52.2')), isEmpty);
     expect(
-      (await const ShelterCache().load(bounds))!.shelters.single.name,
+      (await const ShelterCache().load(bounds))!.overpass!.shelters.single.name,
       'Testschutzraum',
     );
   }, skip: _skip);

@@ -6,17 +6,29 @@ import '../../../core/private_preferences.dart';
 import 'geo_bounds.dart';
 import 'shelter_classification.dart';
 
-/// A last-known answer from the public shelter directories.
+/// What one shelter directory answered for a box, and when.
+class DirectoryAnswer {
+  const DirectoryAnswer(this.shelters, {this.savedAt});
+
+  final List<ClassifiedShelter> shelters;
+
+  /// When a kept answer came in; null for one from the running search.
+  final DateTime? savedAt;
+}
+
+/// A last-known answer from the public shelter directories, each kept for
+/// itself (#493).
 ///
 /// Overpass is deliberately rate-limited and WWBOTA is a volunteer service.
 /// A temporary refusal must not turn a previously useful, explicitly dated
 /// list into an empty map. The cache stays on this device and is only used for
 /// the same search area; it never changes a shelter's confidence.
 class ShelterCacheEntry {
-  const ShelterCacheEntry({required this.savedAt, required this.shelters});
+  const ShelterCacheEntry({this.wwbota, this.overpass});
 
-  final DateTime savedAt;
-  final List<ClassifiedShelter> shelters;
+  /// Null where nothing not older than [ShelterCache.maxAge] is kept.
+  final DirectoryAnswer? wwbota;
+  final DirectoryAnswer? overpass;
 }
 
 class ShelterCache {
@@ -31,7 +43,14 @@ class ShelterCache {
   /// looked for shelter, usually around home. A key cannot be sealed, so
   /// the areas moved inside the value. What the old keys hold is taken in
   /// the first time the cache is used, and the keys go.
+  ///
+  /// An area holds one answer per directory under `directories` since
+  /// #493. Before, it held one list of both, which is split when it is
+  /// read; `savedAt` beside them is the newest and what [_pruned] goes by.
   static const _key = 'shelterCache.v3';
+
+  static const _wwbota = 'wwbota';
+  static const _overpass = 'overpass';
 
   /// The last form kept in the clear, `v2` since bus stops stopped
   /// counting as shelters (#338).
@@ -54,32 +73,75 @@ class ShelterCache {
   Future<ShelterCacheEntry?> load(GeoBoundingBox bounds) async {
     final json = (await _areas())[_keyFor(bounds)];
     if (json is! Map<String, Object?>) return null;
-    final savedAt = _savedAt(json);
-    if (savedAt == null) return null;
-    if (DateTime.now().toUtc().difference(savedAt) > maxAge) return null;
-    final values = json['shelters'];
-    if (values is! List) return null;
-    return ShelterCacheEntry(
-      savedAt: savedAt,
-      shelters: [
-        for (final value in values)
-          if (value is Map<String, Object?>) _shelterFromJson(value),
-      ].whereType<ClassifiedShelter>().toList(growable: false),
-    );
+    final directories = _directoriesOf(json);
+    final wwbota = _answerFrom(directories[_wwbota]);
+    final overpass = _answerFrom(directories[_overpass]);
+    if (wwbota == null && overpass == null) return null;
+    return ShelterCacheEntry(wwbota: wwbota, overpass: overpass);
   }
 
+  /// Keeps what a directory answered now. One left out did not answer, and
+  /// what is kept from it stays with its own date.
   Future<void> save(
-    GeoBoundingBox bounds,
-    List<ClassifiedShelter> shelters,
-  ) => _update(
-    (areas) => _pruned({
-      ...areas,
-      _keyFor(bounds): {
-        'savedAt': DateTime.now().toUtc().millisecondsSinceEpoch,
-        'shelters': shelters.map(_shelterToJson).toList(growable: false),
-      },
-    }),
-  );
+    GeoBoundingBox bounds, {
+    List<ClassifiedShelter>? wwbota,
+    List<ClassifiedShelter>? overpass,
+  }) async {
+    if (wwbota == null && overpass == null) return;
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    Map<String, Object?> answer(List<ClassifiedShelter> shelters) => {
+      'savedAt': now,
+      'shelters': shelters.map(_shelterToJson).toList(growable: false),
+    };
+    await _update((areas) {
+      final kept = areas[_keyFor(bounds)];
+      return _pruned({
+        ...areas,
+        _keyFor(bounds): {
+          'savedAt': now,
+          'directories': {
+            if (kept is Map<String, Object?>) ..._directoriesOf(kept),
+            _wwbota: ?(wwbota == null ? null : answer(wwbota)),
+            _overpass: ?(overpass == null ? null : answer(overpass)),
+          },
+        },
+      });
+    });
+  }
+
+  /// The answers in an area, those from before #493 split by the prefix of
+  /// their ids. A directory without an entry in the old list may have been
+  /// the one that failed, so it is unknown and not "none here".
+  static Map<String, Object?> _directoriesOf(Map<String, Object?> area) {
+    final directories = area['directories'];
+    if (directories is Map<String, Object?>) return directories;
+    final shelters = area['shelters'];
+    if (shelters is! List) return const {};
+    List<Object?> from(String prefix) => [
+      for (final shelter in shelters)
+        if (shelter is Map && '${shelter['id']}'.startsWith(prefix)) shelter,
+    ];
+    return {
+      for (final (name, found) in [
+        (_wwbota, from('wwbota:')),
+        (_overpass, from('osm:')),
+      ])
+        if (found.isNotEmpty)
+          name: {'savedAt': area['savedAt'], 'shelters': found},
+    };
+  }
+
+  static DirectoryAnswer? _answerFrom(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final savedAt = _savedAt(json);
+    final shelters = json['shelters'];
+    if (savedAt == null || shelters is! List) return null;
+    if (DateTime.now().toUtc().difference(savedAt) > maxAge) return null;
+    return DirectoryAnswer([
+      for (final value in shelters)
+        if (value is Map<String, Object?>) ?_shelterFromJson(value),
+    ], savedAt: savedAt);
+  }
 
   /// Every cached area, for a household that is deleted (#255): they say,
   /// to a square kilometre, where somebody searched.

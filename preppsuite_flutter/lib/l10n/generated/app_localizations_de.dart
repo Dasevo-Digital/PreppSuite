@@ -1760,6 +1760,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'In diesem Umkreis nichts gefunden. Versuch einen größeren Umkreis oder einen anderen Ort.';
 
   @override
+  String get shelterListUnanswered =>
+      'Kein Treffer, aber mindestens eine Quelle hat nicht geantwortet. Ob es hier etwas gibt, ist offen.';
+
+  @override
   String shelterDistanceMeters(int meters, String direction) {
     return '$meters m $direction';
   }
@@ -4934,7 +4938,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String shelterCachedAt(Object date, Object time) {
-    return 'Zwischengespeicherte Schutzraumdaten vom $date, $time. Sie werden angezeigt, weil mindestens eine Quelle gerade nicht erreichbar ist.';
+    return 'Aus dieser Quelle zeigt die Karte den Stand vom $date, $time.';
   }
 
   @override

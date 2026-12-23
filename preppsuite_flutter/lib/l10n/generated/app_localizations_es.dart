@@ -1761,6 +1761,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nada en este radio. Prueba con uno mayor o con otro lugar.';
 
   @override
+  String get shelterListUnanswered =>
+      'Sin resultados, pero al menos una fuente no ha respondido. No se sabe si hay algo aquí.';
+
+  @override
   String shelterDistanceMeters(int meters, String direction) {
     return '$meters m $direction';
   }
@@ -4943,7 +4947,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String shelterCachedAt(Object date, Object time) {
-    return 'Se muestran datos de refugios guardados del $date, $time, porque al menos una fuente no está disponible ahora mismo.';
+    return 'De esta fuente el mapa muestra lo que indicó el $date, $time.';
   }
 
   @override

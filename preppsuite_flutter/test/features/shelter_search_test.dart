@@ -21,19 +21,15 @@ void main() {
     // 50 km found shelters; 10 km, or another town, is not in the cache and
     // both services fail. The list used to keep the 50 km shelters under
     // "within 10 km", with distances from the new place.
-    const before = ShelterListing(shelters: [shelter]);
+    const before = ShelterListing(overpass: DirectoryAnswer([shelter]));
     const bothFailed = ShelterSearchResult(
-      [],
-      0,
-      0,
-      OverpassException(504),
-      OverpassException(504),
+      wwbotaError: OverpassException(504),
+      overpassError: OverpassException(504),
     );
 
     test('a box the cache does not hold starts empty', () {
       final next = ShelterListing.startingWith(null);
       expect(next.shelters, isEmpty);
-      expect(next.cachedAt, isNull);
       // And stays so when nothing answers.
       expect(next.after(bothFailed).shelters, isEmpty);
       expect(before.shelters, isNotEmpty);
@@ -42,17 +38,39 @@ void main() {
     test('a box the cache holds starts from that, with its day', () {
       final savedAt = DateTime.utc(2026, 11, 20);
       final next = ShelterListing.startingWith(
-        ShelterCacheEntry(savedAt: savedAt, shelters: const [shelter]),
+        ShelterCacheEntry(
+          overpass: DirectoryAnswer(const [shelter], savedAt: savedAt),
+        ),
       );
       expect(next.shelters, [shelter]);
-      expect(next.cachedAt, savedAt);
-      expect(next.after(bothFailed).cachedAt, savedAt);
+      expect(next.overpass!.savedAt, savedAt);
+      expect(next.after(bothFailed).overpass!.savedAt, savedAt);
     });
 
     test('an answer replaces it, an empty one too', () {
-      const empty = ShelterSearchResult([], 0, 1, null, null);
+      const empty = ShelterSearchResult(wwbota: [], overpass: []);
       expect(before.after(empty).shelters, isEmpty);
-      expect(before.after(empty).cachedAt, isNull);
+      expect(before.after(empty).overpass!.savedAt, isNull);
+    });
+
+    test('one that answers leaves the other its list and date (#493)', () {
+      final savedAt = DateTime.utc(2026, 11, 20);
+      final kept = ShelterListing.startingWith(
+        ShelterCacheEntry(
+          wwbota: DirectoryAnswer(const [shelter], savedAt: savedAt),
+          overpass: DirectoryAnswer(const [shelter], savedAt: savedAt),
+        ),
+      );
+      final next = kept.after(
+        const ShelterSearchResult(
+          wwbota: [],
+          overpassError: OverpassException(429),
+        ),
+      );
+      expect(next.wwbota!.savedAt, isNull);
+      expect(next.wwbota!.shelters, isEmpty);
+      expect(next.overpass!.savedAt, savedAt);
+      expect(next.shelters, [shelter]);
     });
   });
 

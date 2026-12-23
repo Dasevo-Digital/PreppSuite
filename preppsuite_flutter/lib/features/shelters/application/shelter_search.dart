@@ -6,17 +6,19 @@ typedef ShelterSource = Future<List<ClassifiedShelter>> Function(
   GeoBoundingBox bounds,
 );
 
+/// What the two directories have said so far, each for itself (#493).
 class ShelterSearchResult {
-  const ShelterSearchResult(
-    this.shelters,
-    this.pending,
-    this.successfulSources,
+  const ShelterSearchResult({
+    this.wwbota,
+    this.overpass,
     this.wwbotaError,
     this.overpassError,
-  );
-  final List<ClassifiedShelter> shelters;
-  final int pending;
-  final int successfulSources;
+  });
+
+  /// What the directory answered, or null while it has not. An empty list
+  /// is a current, successful answer.
+  final List<ClassifiedShelter>? wwbota;
+  final List<ClassifiedShelter>? overpass;
 
   /// Why a source came back empty, or null when it did not.
   ///
@@ -27,23 +29,31 @@ class ShelterSearchResult {
   final Object? wwbotaError;
   final Object? overpassError;
 
+  List<ClassifiedShelter> get shelters => [...?wwbota, ...?overpass];
+
+  /// How many directories are still being asked.
+  int get pending =>
+      (wwbota == null && wwbotaError == null ? 1 : 0) +
+      (overpass == null && overpassError == null ? 1 : 0);
+
   bool get wwbotaFailed => wwbotaError != null;
   bool get overpassFailed => overpassError != null;
-
-  /// An empty list can still be a current, successful answer. This matters
-  /// for the cache: replacing a known list with a confirmed empty result is
-  /// correct; replacing it because both public services timed out is not.
-  bool get hasSuccessfulSource => successfulSources > 0;
 }
 
-/// What the shelter list shows, and from when if it is a kept one.
+/// What the shelter list shows: per directory its answer to this search,
+/// or the kept one with its date.
 class ShelterListing {
-  const ShelterListing({this.shelters = const [], this.cachedAt});
+  const ShelterListing({this.wwbota, this.overpass});
 
-  final List<ClassifiedShelter> shelters;
+  /// Null where the directory has not answered for this box, now or
+  /// within the cache's week.
+  final DirectoryAnswer? wwbota;
+  final DirectoryAnswer? overpass;
 
-  /// When the kept list was saved; null for a list from this search.
-  final DateTime? cachedAt;
+  List<ClassifiedShelter> get shelters => [
+    ...?wwbota?.shelters,
+    ...?overpass?.shelters,
+  ];
 
   /// What a search for a new box starts from: what the cache holds for
   /// that box, or nothing (#404).
@@ -54,15 +64,20 @@ class ShelterListing {
   /// old box's shelters under "within 10 km", with distances from the new
   /// place.
   factory ShelterListing.startingWith(ShelterCacheEntry? cached) =>
-      cached == null
-      ? const ShelterListing()
-      : ShelterListing(shelters: cached.shelters, cachedAt: cached.savedAt);
+      ShelterListing(wwbota: cached?.wwbota, overpass: cached?.overpass);
 
-  /// After [result]: its shelters where a source answered, this list
-  /// where none did. A confirmed empty answer replaces it too.
-  ShelterListing after(ShelterSearchResult result) => result.hasSuccessfulSource
-      ? ShelterListing(shelters: result.shelters)
-      : this;
+  /// After [result]: what a directory answered, empty or not, in place of
+  /// what was kept from it; what the other one said before stays.
+  ///
+  /// Until #493 one answer replaced the whole list. Overpass is the one
+  /// that refuses, and WWBOTA's answer then took every shelter from
+  /// OpenStreetMap off the map and out of the cache.
+  ShelterListing after(ShelterSearchResult result) => ShelterListing(
+    wwbota: result.wwbota == null ? wwbota : DirectoryAnswer(result.wwbota!),
+    overpass: result.overpass == null
+        ? overpass
+        : DirectoryAnswer(result.overpass!),
+  );
 }
 
 /// Independent sources publish partial results; only the newest search may win.
@@ -83,19 +98,16 @@ class ShelterSearch {
     void Function(ShelterSearchResult) publish,
   ) async {
     final generation = ++_generation;
-    final results = <List<ClassifiedShelter>>[[], []];
+    final results = <List<ClassifiedShelter>?>[null, null];
     final failed = <Object?>[null, null];
-    var pending = 2;
-    var successfulSources = 0;
     void emit() {
       if (generation == _generation) {
         publish(
           ShelterSearchResult(
-            [...results[0], ...results[1]],
-            pending,
-            successfulSources,
-            failed[0],
-            failed[1],
+            wwbota: results[0],
+            overpass: results[1],
+            wwbotaError: failed[0],
+            overpassError: failed[1],
           ),
         );
       }
@@ -105,11 +117,9 @@ class ShelterSearch {
     Future<void> load(int index, ShelterSource source) async {
       try {
         results[index] = await source(bounds).timeout(timeout);
-        successfulSources++;
       } catch (error) {
         failed[index] = error;
       }
-      pending--;
       emit();
     }
 

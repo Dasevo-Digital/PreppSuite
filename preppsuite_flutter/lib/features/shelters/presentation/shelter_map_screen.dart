@@ -3,6 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import '../../../core/error_text.dart';
@@ -28,7 +29,10 @@ import 'shelter_list.dart';
 const _germanyFallbackCenter = LatLng(51.1657, 10.4515);
 
 class ShelterMapScreen extends StatefulWidget {
-  const ShelterMapScreen({super.key});
+  const ShelterMapScreen({super.key, this.httpClient});
+
+  /// Stands in for the network in tests.
+  final http.Client? httpClient;
 
   @override
   State<ShelterMapScreen> createState() => _ShelterMapScreenState();
@@ -37,9 +41,13 @@ class ShelterMapScreen extends StatefulWidget {
 class _ShelterMapScreenState extends State<ShelterMapScreen> {
   final _mapController = MapController();
   final _searchController = TextEditingController();
-  final _geolocationService = GeolocationService();
-  final _wwbotaClient = WwbotaClient();
-  final _overpassClient = OverpassShelterClient();
+  late final _geolocationService = GeolocationService(
+    httpClient: widget.httpClient,
+  );
+  late final _wwbotaClient = WwbotaClient(httpClient: widget.httpClient);
+  late final _overpassClient = OverpassShelterClient(
+    httpClient: widget.httpClient,
+  );
   final _cache = const ShelterCache();
 
   LatLng? _center;
@@ -52,7 +60,6 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
   String? _locationError;
 
   List<ClassifiedShelter> get _shelters => _listing.shelters;
-  DateTime? get _cachedAt => _listing.cachedAt;
 
   int _lookupGeneration = 0;
   late final _shelterSearch = ShelterSearch(
@@ -155,8 +162,14 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
         _overpassError = result.overpassError;
         _isLoading = result.pending > 0;
       });
-      if (result.pending == 0 && result.hasSuccessfulSource) {
-        unawaited(_cache.save(bounds, result.shelters));
+      if (result.pending == 0) {
+        unawaited(
+          _cache.save(
+            bounds,
+            wwbota: result.wwbota,
+            overpass: result.overpass,
+          ),
+        );
       }
     });
   }
@@ -177,6 +190,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
           : l10n.shelterOverpassErrorMessage,
       reason: busy ? null : describeError(l10n, error),
       transient: busy,
+      keptFrom: _listing.overpass?.savedAt,
       l10n: l10n,
     );
   }
@@ -506,6 +520,10 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
           const SizedBox(height: 12),
           ShelterList(
             shelters: visibleShelters,
+            incomplete: _isLoading
+                ? null
+                : (_wwbotaError != null && _listing.wwbota == null) ||
+                      (_overpassError != null && _listing.overpass == null),
             center: _center,
             l10n: l10n,
             colorFor: _colorFor,
@@ -580,28 +598,13 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
             _SourceFailure(
               message: l10n.shelterWwbotaErrorMessage,
               reason: describeError(l10n, _wwbotaError!),
+              keptFrom: _listing.wwbota?.savedAt,
               l10n: l10n,
             ),
           ],
           if (_overpassError != null) ...[
             const SizedBox(height: 8),
             _overpassFailure(l10n),
-          ],
-          if (_cachedAt != null &&
-              _wwbotaError != null &&
-              _overpassError != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.shelterCachedAt(
-                MaterialLocalizations.of(
-                  context,
-                ).formatFullDate(_cachedAt!.toLocal()),
-                MaterialLocalizations.of(context).formatTimeOfDay(
-                  TimeOfDay.fromDateTime(_cachedAt!.toLocal()),
-                ),
-              ),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
           ],
         ],
       ),
@@ -620,6 +623,7 @@ class _SourceFailure extends StatelessWidget {
     required this.message,
     required this.reason,
     this.transient = false,
+    required this.keptFrom,
     required this.l10n,
   });
 
@@ -632,11 +636,16 @@ class _SourceFailure extends StatelessWidget {
   /// unusable. Present it as a temporary notice rather than an alarm.
   final bool transient;
 
+  /// When what the list still shows from this source came in; null if it
+  /// shows nothing from it.
+  final DateTime? keptFrom;
+
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final kept = keptFrom?.toLocal();
     final color = transient
         ? theme.colorScheme.tertiary
         : theme.colorScheme.error;
@@ -651,6 +660,16 @@ class _SourceFailure extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(
               color: color,
             ),
+          ),
+        if (kept != null)
+          Text(
+            l10n.shelterCachedAt(
+              MaterialLocalizations.of(context).formatFullDate(kept),
+              MaterialLocalizations.of(
+                context,
+              ).formatTimeOfDay(TimeOfDay.fromDateTime(kept)),
+            ),
+            style: theme.textTheme.bodySmall,
           ),
       ],
     );

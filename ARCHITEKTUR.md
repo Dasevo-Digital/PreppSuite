@@ -4271,8 +4271,13 @@ parallel one.
   Timeouts produce a source failure, not an empty successful search. A generation
   counter rejects responses to superseded or canceled searches. A search for
   a new box starts from that box's cache entry or from an empty list, never
-  from the previous box's (`ShelterListing`, #404). Geocoding has
-  a 15-second timeout; WWBOTA and Overpass requests have 20/30-second timeouts.
+  from the previous box's (`ShelterListing`, #404). Each source keeps its own
+  answer and date, on screen and in the cache (#493): Overpass is the one
+  that refuses, and WWBOTA's answer used to take every shelter from
+  OpenStreetMap out of both. Lists of both from before are split by the
+  prefix of their ids; a source such a list does not name is unknown, not
+  "none here". An empty list is "nothing found" only when both have said so
+  (`ShelterList.incomplete`). Geocoding has a 15-second timeout; WWBOTA and Overpass requests have 20/30-second timeouts.
 - Inventory search combines terms across name, barcode, location and notes.
   Category, location and status filters can be combined; sorting supports name,
   expiry and attention. Expiry filters use calendar dates (today remains valid)

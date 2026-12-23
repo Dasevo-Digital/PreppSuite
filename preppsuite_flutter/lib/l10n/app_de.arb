@@ -578,6 +578,7 @@
   "shelterEmptyPrompt": "Noch keine Standortdaten geladen. Nutze den Standort- oder die Ortssuche.",
   "shelterListHeading": "Gefundene Schutzräume",
   "shelterListEmpty": "In diesem Umkreis nichts gefunden. Versuch einen größeren Umkreis oder einen anderen Ort.",
+  "shelterListUnanswered": "Kein Treffer, aber mindestens eine Quelle hat nicht geantwortet. Ob es hier etwas gibt, ist offen.",
   "shelterDistanceMeters": "{meters} m {direction}",
   "shelterDistanceKilometers": "{km} km {direction}",
   "shelterListSubtitle": "{distance} · {confidence} · {source}",
@@ -1632,7 +1633,7 @@
       }
     }
   },
-  "shelterCachedAt": "Zwischengespeicherte Schutzraumdaten vom {date}, {time}. Sie werden angezeigt, weil mindestens eine Quelle gerade nicht erreichbar ist.",
+  "shelterCachedAt": "Aus dieser Quelle zeigt die Karte den Stand vom {date}, {time}.",
   "@shelterCachedAt": {
     "placeholders": {
       "date": {},

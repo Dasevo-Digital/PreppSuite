@@ -3010,6 +3010,12 @@ abstract class AppLocalizations {
   /// **'Nothing in this radius. Try a wider one, or a different place.'**
   String get shelterListEmpty;
 
+  /// No description provided for @shelterListUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'No match, but at least one source did not answer. Whether there is anything here is open.'**
+  String get shelterListUnanswered;
+
   /// No description provided for @shelterDistanceMeters.
   ///
   /// In en, this message translates to:
@@ -8053,7 +8059,7 @@ abstract class AppLocalizations {
   /// No description provided for @shelterCachedAt.
   ///
   /// In en, this message translates to:
-  /// **'Showing cached shelter data from {date}, {time} because at least one source is currently unavailable.'**
+  /// **'From this source the map shows what it said on {date}, {time}.'**
   String shelterCachedAt(Object date, Object time);
 
   /// No description provided for @appLockTitle.

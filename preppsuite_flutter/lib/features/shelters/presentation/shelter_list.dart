@@ -18,6 +18,7 @@ class ShelterList extends StatelessWidget {
   const ShelterList({
     super.key,
     required this.shelters,
+    this.incomplete = false,
     required this.center,
     required this.l10n,
     required this.colorFor,
@@ -25,6 +26,10 @@ class ShelterList extends StatelessWidget {
   });
 
   final List<ClassifiedShelter> shelters;
+
+  /// Whether a directory has said nothing at all about this place, so that
+  /// an empty list is not "none here" (#493); null while one is asked.
+  final bool? incomplete;
 
   /// Null until a location or a search has resolved. Without it there is
   /// nothing to measure from, so the entries carry no distance.
@@ -40,7 +45,14 @@ class ShelterList extends StatelessWidget {
     if (center == null) return const SizedBox.shrink();
 
     if (shelters.isEmpty) {
-      return Text(l10n.shelterListEmpty, style: theme.textTheme.bodySmall);
+      return switch (incomplete) {
+        null => const SizedBox.shrink(),
+        true => Text(
+          l10n.shelterListUnanswered,
+          style: theme.textTheme.bodySmall,
+        ),
+        false => Text(l10n.shelterListEmpty, style: theme.textTheme.bodySmall),
+      };
     }
 
     // Nearest first. The sources hand them over in their own order, which

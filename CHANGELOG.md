@@ -73,6 +73,9 @@ stehen bei den Releases auf GitHub.
 - „Unter 10 cm“ steht bei Starkregen nur noch, wenn die Karte des eigenen
   Bundeslands das sagt; bisher galt dafür auch die Null der Nachbarkarte, im
   Saarland beim extremen Starkregen überall (#489).
+- Antwortet bei der Schutzraumsuche nur eine der beiden Quellen, bleiben die
+  Schutzräume der anderen mit ihrem Datum stehen, auch in der gespeicherten
+  Fassung ohne Netz (#493).
 
 ## 3.1.0 – 2026-12-15
 

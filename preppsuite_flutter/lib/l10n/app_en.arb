@@ -829,6 +829,7 @@
   "@shelterListHeading": {},
   "shelterListEmpty": "Nothing in this radius. Try a wider one, or a different place.",
   "@shelterListEmpty": {},
+  "shelterListUnanswered": "No match, but at least one source did not answer. Whether there is anything here is open.",
   "shelterDistanceMeters": "{meters} m {direction}",
   "@shelterDistanceMeters": {
     "placeholders": {
@@ -2861,7 +2862,7 @@
       }
     }
   },
-  "shelterCachedAt": "Showing cached shelter data from {date}, {time} because at least one source is currently unavailable.",
+  "shelterCachedAt": "From this source the map shows what it said on {date}, {time}.",
   "@shelterCachedAt": {
     "placeholders": {
       "date": {},

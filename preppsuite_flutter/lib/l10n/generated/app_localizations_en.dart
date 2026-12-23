@@ -1749,6 +1749,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing in this radius. Try a wider one, or a different place.';
 
   @override
+  String get shelterListUnanswered =>
+      'No match, but at least one source did not answer. Whether there is anything here is open.';
+
+  @override
   String shelterDistanceMeters(int meters, String direction) {
     return '$meters m $direction';
   }
@@ -4908,7 +4912,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shelterCachedAt(Object date, Object time) {
-    return 'Showing cached shelter data from $date, $time because at least one source is currently unavailable.';
+    return 'From this source the map shows what it said on $date, $time.';
   }
 
   @override
