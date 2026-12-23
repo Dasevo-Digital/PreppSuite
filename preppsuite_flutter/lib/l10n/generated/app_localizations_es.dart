@@ -6600,17 +6600,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String outageDeviceNotice(String time) {
-    return 'Aparatos propios: batería hasta $time';
+    return 'Batería hasta $time';
   }
 
   @override
   String outageDeviceNoticeOver(String time) {
-    return 'Aparatos propios: duración agotada desde $time';
+    return 'Batería agotada: $time';
   }
 
   @override
   String get outageDeviceNoticeBody =>
-      'Qué aparato es y lo acordado para entonces está en la app.';
+      'Aparatos propios: cuál es y lo acordado para entonces está en la app.';
 
   @override
   String get outageChangeStart => 'Otra hora';

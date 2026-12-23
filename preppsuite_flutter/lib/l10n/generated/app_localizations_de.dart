@@ -6590,17 +6590,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String outageDeviceNotice(String time) {
-    return 'Eigene Geräte: Akku bis $time';
+    return 'Akku bis $time';
   }
 
   @override
   String outageDeviceNoticeOver(String time) {
-    return 'Eigene Geräte: Akkulaufzeit um seit $time';
+    return 'Akkulaufzeit zu Ende: $time';
   }
 
   @override
   String get outageDeviceNoticeBody =>
-      'Welches Gerät und was dann vereinbart ist, steht in der App.';
+      'Eigene Geräte: Welches gemeint ist und was dann vereinbart ist, steht in der App.';
 
   @override
   String get outageChangeStart => 'Anderer Zeitpunkt';

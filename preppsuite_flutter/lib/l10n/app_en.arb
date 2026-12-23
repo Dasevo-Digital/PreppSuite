@@ -3849,7 +3849,7 @@
   },
   "outageDeviceSinceQuestion": "Since when has this battery been in use?",
   "outageDeviceSinceTooEarly": "That time is before the power cut. Nothing was changed.",
-  "outageDeviceNotice": "Your own devices: battery until {time}",
+  "outageDeviceNotice": "Battery until {time}",
   "@outageDeviceNotice": {
     "placeholders": {
       "time": {
@@ -3857,7 +3857,7 @@
       }
     }
   },
-  "outageDeviceNoticeOver": "Your own devices: battery runtime over since {time}",
+  "outageDeviceNoticeOver": "Battery runtime over: {time}",
   "@outageDeviceNoticeOver": {
     "placeholders": {
       "time": {
@@ -3865,7 +3865,7 @@
       }
     }
   },
-  "outageDeviceNoticeBody": "Which device, and what has been agreed for then, is in the app.",
+  "outageDeviceNoticeBody": "Your own devices: which one, and what has been agreed for then, is in the app.",
   "outageChangeStart": "Different time",
   "outageStartQuestion": "Since when has the power been off?",
   "outageStartInFuture": "That time has not come yet. Nothing was changed.",

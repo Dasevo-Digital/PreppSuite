@@ -495,4 +495,18 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     debugDefaultTargetPlatformOverride = null;
   });
+
+  // Seen on a locked iPhone: "Eigene Geräte: Akkulaufzeit um s…", with the
+  // time cut off, which is the one thing the title is there to say.
+  test('the title of a device notification is short enough for its time', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      for (final title in [
+        l10n.outageDeviceNotice('12:59 PM'),
+        l10n.outageDeviceNoticeOver('12:59 PM'),
+      ]) {
+        expect(title.length, lessThanOrEqualTo(32), reason: title);
+      }
+    }
+  });
 }
