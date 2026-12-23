@@ -60,6 +60,9 @@ stehen bei den Releases auf GitHub.
 - Geht die Uhr des Geräts nach, etwa nach einem Stromausfall, bleibt eine
   laufende Warnung im Banner, und die App nennt den Stand veraltet und weist
   auf Datum und Uhrzeit hin (#494).
+- Antwortet bei den Autobahnsperrungen eine der beobachteten Autobahnen
+  nicht, steht das jetzt da, statt dass „keine Sperrung“ auch für sie gilt
+  (#489).
 
 ### Karte
 

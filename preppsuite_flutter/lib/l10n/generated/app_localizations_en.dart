@@ -127,6 +127,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The traffic reports cannot be reached right now.';
 
   @override
+  String roadClosureSilent(String roads) {
+    return 'No answer for $roads. What is closed there is not listed here.';
+  }
+
+  @override
   String get roadClosureNow => 'Now';
 
   @override

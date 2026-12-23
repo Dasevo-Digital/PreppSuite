@@ -93,11 +93,32 @@ void main() {
   test('an entry without a title is skipped rather than shown blank', () {
     expect(
       RoadClosureClient.parseEvents(
-        '{"closure":[{"identifier":"x"}]}',
+        '{"closure":[{"identifier":"x"},{"identifier":"y","title":"A7 | Nord"}]}',
         road: 'A7',
         kind: RoadEventKind.closure,
-      ),
-      isEmpty,
+      ).single.title,
+      'A7 | Nord',
     );
+  });
+
+  test('an answer that cannot be read is no open road (#489)', () {
+    for (final body in [
+      // The list under another name, an error in the answer, no object.
+      '{"closures":[{"title":"A7 | Nord"}]}',
+      '{"error":"Service Unavailable"}',
+      '[]',
+      // Entries none of which has a title: the field has moved.
+      '{"closure":[{"headline":"A7 | Nord"}]}',
+    ]) {
+      expect(
+        () => RoadClosureClient.parseEvents(
+          body,
+          road: 'A7',
+          kind: RoadEventKind.closure,
+        ),
+        throwsA(isA<RoadClosureException>()),
+        reason: body,
+      );
+    }
   });
 }

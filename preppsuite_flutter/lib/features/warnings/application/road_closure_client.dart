@@ -121,16 +121,20 @@ class RoadClosureClient {
     ];
   }
 
+  /// The events in one answer. An empty list is an open road; an answer
+  /// without the list, or with entries none of which can be read, throws a
+  /// [RoadClosureException] with status 200, because read as "nothing" it
+  /// would say the same (#489).
   static List<RoadEvent> parseEvents(
     String body, {
     required String road,
     required RoadEventKind kind,
   }) {
     final decoded = jsonDecode(body);
-    if (decoded is! Map<String, Object?>) return const [];
-    final items =
-        decoded[kind == RoadEventKind.closure ? 'closure' : 'warning'];
-    if (items is! List) return const [];
+    final items = decoded is Map<String, Object?>
+        ? decoded[kind == RoadEventKind.closure ? 'closure' : 'warning']
+        : null;
+    if (items is! List) throw const RoadClosureException(200);
 
     final events = <RoadEvent>[];
     for (final item in items) {
@@ -164,6 +168,9 @@ class RoadClosureClient {
         ),
       );
     }
+    if (events.isEmpty && items.isNotEmpty) {
+      throw const RoadClosureException(200);
+    }
     return events;
   }
 }
@@ -171,6 +178,7 @@ class RoadClosureClient {
 class RoadClosureException implements Exception {
   const RoadClosureException(this.statusCode);
 
+  /// The HTTP status; 200 for an answer that was not one.
   final int statusCode;
 
   @override

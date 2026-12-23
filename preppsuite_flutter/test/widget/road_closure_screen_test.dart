@@ -26,17 +26,26 @@ RoadEvent _event({
 );
 
 class _FakeClient implements RoadClosureClient {
-  _FakeClient({this.events = const [], this.fails = false});
+  _FakeClient({
+    this.events = const [],
+    this.fails = false,
+    this.failing = const {},
+  });
 
   final List<RoadEvent> events;
   final bool fails;
+
+  /// The roads that do not answer while the others do.
+  final Set<String> failing;
 
   @override
   Future<List<String>> fetchRoads() async => const ['A2', 'A39'];
 
   @override
   Future<List<RoadEvent>> fetchEvents(String road) async {
-    if (fails) throw const RoadClosureException(503);
+    if (fails || failing.contains(road)) {
+      throw const RoadClosureException(503);
+    }
     return events;
   }
 
@@ -117,6 +126,15 @@ void main() {
     await show(tester, _FakeClient());
 
     expect(find.textContaining('keine Sperrung'), findsOneWidget);
+    expect(find.textContaining('Keine Antwort für'), findsNothing);
+  });
+
+  testWidgets('a road that did not answer is named beside one that did '
+      '(#489)', (tester) async {
+    await const RoadClosureStore().save(['A2', 'A39']);
+    await show(tester, _FakeClient(failing: {'A2'}));
+
+    expect(find.textContaining('Keine Antwort für A2.'), findsOneWidget);
   });
 
   testWidgets('a blocked carriageway is marked as blocked', (tester) async {

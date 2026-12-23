@@ -65,12 +65,21 @@ class WwbotaClient {
     }
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    if (decoded is! List) return [];
+    // Only an empty list is "none here". Anything else read as one would
+    // put it on the map, and into the copy kept for the day without a
+    // network (#489).
+    if (decoded is! List) {
+      throw http.ClientException('Shelter service gave no list', uri);
+    }
 
-    return [
+    final bunkers = [
       for (final entry in decoded)
         if (entry is Map<String, dynamic>) _parseEntry(entry),
     ].whereType<WwbotaBunker>().toList();
+    if (bunkers.isEmpty && decoded.isNotEmpty) {
+      throw http.ClientException('Shelter service gave no usable entry', uri);
+    }
+    return bunkers;
   }
 
   WwbotaBunker? _parseEntry(Map<String, dynamic> entry) {

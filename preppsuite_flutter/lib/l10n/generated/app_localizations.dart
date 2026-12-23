@@ -304,6 +304,12 @@ abstract class AppLocalizations {
   /// **'The traffic reports cannot be reached right now.'**
   String get roadClosureLoadFailed;
 
+  /// No description provided for @roadClosureSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer for {roads}. What is closed there is not listed here.'**
+  String roadClosureSilent(String roads);
+
   /// No description provided for @roadClosureNow.
   ///
   /// In en, this message translates to:

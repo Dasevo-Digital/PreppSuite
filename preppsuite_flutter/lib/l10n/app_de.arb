@@ -64,6 +64,7 @@
   "roadClosureDone": "Fertig",
   "roadClosureRefresh": "Neu laden",
   "roadClosureLoadFailed": "Die Verkehrsmeldungen sind gerade nicht zu erreichen.",
+  "roadClosureSilent": "Keine Antwort für {roads}. Was dort gesperrt ist, steht hier nicht.",
   "roadClosureNow": "Jetzt",
   "roadClosureNothingNow": "Zurzeit keine Sperrung und keine Warnung.",
   "roadClosureLater": "Angekündigt",

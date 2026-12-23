@@ -41,6 +41,10 @@ class _RoadClosureScreenState extends State<RoadClosureScreen>
   var _loading = true;
   var _failed = false;
 
+  /// The roads that did not answer while others did. Without their names
+  /// an empty list below speaks for them too (#489).
+  var _silent = <String>[];
+
   @override
   void initState() {
     super.initState();
@@ -94,18 +98,21 @@ class _RoadClosureScreenState extends State<RoadClosureScreen>
     );
 
     final collected = <RoadEvent>[];
-    var answered = 0;
-    for (final events in answers) {
-      if (events == null) continue;
-      answered++;
-      collected.addAll(events);
+    final silent = <String>[];
+    for (final (index, events) in answers.indexed) {
+      if (events == null) {
+        silent.add(_roads[index]);
+      } else {
+        collected.addAll(events);
+      }
     }
 
     if (!mounted) return;
     setState(() {
       _events = collected;
       _loading = false;
-      _failed = answered == 0;
+      _failed = silent.length == answers.length;
+      _silent = silent;
     });
   }
 
@@ -196,6 +203,13 @@ class _RoadClosureScreenState extends State<RoadClosureScreen>
         else if (_failed)
           Text(l10n.roadClosureLoadFailed)
         else ...[
+          if (_silent.isNotEmpty) ...[
+            Text(
+              l10n.roadClosureSilent(_silent.join(', ')),
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+            const SizedBox(height: 16),
+          ],
           Text(l10n.roadClosureNow, style: theme.textTheme.titleSmall),
           const SizedBox(height: 4),
           if (now.isEmpty)

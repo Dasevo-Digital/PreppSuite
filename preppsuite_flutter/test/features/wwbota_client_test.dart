@@ -56,4 +56,21 @@ void main() {
       throwsA(isA<http.ClientException>()),
     );
   });
+
+  test('only an empty list is "no bunker near" (#489)', () async {
+    final bounds = boundingBoxForRadius(const LatLng(52.25, 10.5), 25);
+    Future<List<WwbotaBunker>> answer(String body) => WwbotaClient(
+      httpClient: MockClient((_) async => http.Response(body, 200)),
+    ).fetchBunkers(bounds);
+
+    expect(await answer('[]'), isEmpty);
+    for (final body in [
+      '{"detail":"Internal error"}',
+      '<html>Wartung</html>',
+      // Every entry without the field the position is read from.
+      '[{"reference":"B/DL-0151","name":"Hochbunker","lat":52.1,"lon":10.4}]',
+    ]) {
+      await expectLater(answer(body), throwsException, reason: body);
+    }
+  });
 }

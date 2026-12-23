@@ -34,6 +34,7 @@
   "roadClosureDone": "Listo",
   "roadClosureRefresh": "Recargar",
   "roadClosureLoadFailed": "Ahora mismo no se puede acceder a los avisos de tráfico.",
+  "roadClosureSilent": "Sin respuesta para {roads}. Lo que está cortado allí no aparece aquí.",
   "roadClosureNow": "Ahora",
   "roadClosureNothingNow": "Ningún corte ni aviso en este momento.",
   "roadClosureLater": "Anunciado",
