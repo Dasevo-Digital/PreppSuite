@@ -1,4 +1,6 @@
 import '../../../core/calendar_day.dart';
+import '../../household/application/review_providers.dart';
+import '../../household/presentation/review_screen.dart';
 import '../../inventory/application/inventory_numbers.dart';
 
 import 'package:intl/intl.dart';
@@ -59,6 +61,7 @@ class OverviewScreen extends ConsumerWidget {
 
     final cards = <Widget>[
       _AttentionCard(
+        householdId: profile.id,
         overview: overview,
         items: items,
         onOpen: () => onNavigate(ShellDestination.inventory),
@@ -490,11 +493,13 @@ class _Meter extends StatelessWidget {
 /// What is expired, running low or about to run out.
 class _AttentionCard extends ConsumerWidget {
   const _AttentionCard({
+    required this.householdId,
     required this.overview,
     required this.items,
     required this.onOpen,
   });
 
+  final String householdId;
   final InventoryOverview overview;
   final List<InventoryItem> items;
   final VoidCallback onOpen;
@@ -513,11 +518,18 @@ class _AttentionCard extends ConsumerWidget {
     // household's one for everything else.
     final devices = deviceCharges(items);
     final devicesDue = devices.where((d) => d.isDue()).length;
+    // The household's own details (#486): only once they are due. On
+    // Linux, which cannot plan a notification, this line is the reminder.
+    final reviewDue = ref.watch(reviewProvider(householdId))?.isDue ?? false;
     final wanted =
-        overview.needsAttention > 0 || check.isDue() || devicesDue > 0;
+        overview.needsAttention > 0 ||
+        check.isDue() ||
+        devicesDue > 0 ||
+        reviewDue;
     final footer = [
       if (!check.isOff) _ChargeRow(check: check),
       if (devices.isNotEmpty) _DeviceChargeRow(devices: devices),
+      if (reviewDue) _ReviewRow(householdId: householdId),
     ];
 
     return _OverviewCard(
@@ -657,6 +669,40 @@ class _DeviceChargeRow extends ConsumerWidget {
                 .markCharged(due.single.item),
             child: Text(l10n.overviewChargeDone),
           ),
+      ],
+    );
+  }
+}
+
+/// That the household's own details are due for a look, and the way there.
+class _ReviewRow extends StatelessWidget {
+  const _ReviewRow({required this.householdId});
+
+  final String householdId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Icon(
+          Icons.fact_check_outlined,
+          size: 18,
+          color: theme.colorScheme.error,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(l10n.reviewDue, style: theme.textTheme.bodySmall),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ReviewScreen(householdId: householdId),
+            ),
+          ),
+          child: Text(l10n.reviewTitle),
+        ),
       ],
     );
   }

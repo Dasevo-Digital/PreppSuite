@@ -35,6 +35,7 @@ class DeviceSnapshot {
     this.householdMembers = const [],
     this.possessions = const [],
     this.neighbourOffers = const [],
+    this.reviewConfirmations = const [],
     this.settings = const {},
     this.reads = const {},
   });
@@ -57,7 +58,8 @@ class DeviceSnapshot {
       householdPlans.length +
       householdMembers.length +
       possessions.length +
-      neighbourOffers.length;
+      neighbourOffers.length +
+      reviewConfirmations.length;
 
   final String deviceId;
   final String householdId;
@@ -88,6 +90,11 @@ class DeviceSnapshot {
   /// What the household offers its neighbours and what it has scanned
   /// from them (#152). Added after the fact, like [possessions].
   final List<Map<String, Object?>> neighbourOffers;
+
+  /// When which part of the household's details was last found right
+  /// (#486). Added after the fact, like [possessions], and in a sealed
+  /// folder only ([withoutHealthData]).
+  final List<Map<String, Object?>> reviewConfirmations;
 
   /// The household's settings, each with the moment this device last saw
   /// it change — which river gauge it reads, what the energy plan is,
@@ -128,6 +135,7 @@ class DeviceSnapshot {
     householdMembers: householdMembers,
     possessions: [for (final row in possessions) withoutPhotoList(row)],
     neighbourOffers: neighbourOffers,
+    reviewConfirmations: reviewConfirmations,
     settings: settings,
     reads: reads,
   );
@@ -140,6 +148,10 @@ class DeviceSnapshot {
   /// that are there and newer, so a device reading this keeps whatever it
   /// holds of them; a deletion travels as a tombstone, and the tombstone
   /// of such a row stays out with it.
+  ///
+  /// The confirmations of a review stay out as well (#486), all of them:
+  /// they name the cards by their ids and say when somebody last went
+  /// through them, which such a folder never told anybody.
   DeviceSnapshot withoutHealthData() => DeviceSnapshot(
     deviceId: deviceId,
     householdId: householdId,
@@ -178,6 +190,7 @@ class DeviceSnapshot {
     'householdMembers': householdMembers,
     'possessions': possessions,
     'neighbourOffers': neighbourOffers,
+    'reviewConfirmations': reviewConfirmations,
     if (settings.isNotEmpty) 'settings': encodeStampedSettings(settings),
     if (reads.isNotEmpty) 'reads': reads.toList()..sort(),
   };
@@ -207,6 +220,7 @@ class DeviceSnapshot {
         householdMembers: _rows(json['householdMembers']),
         possessions: _rows(json['possessions']),
         neighbourOffers: _rows(json['neighbourOffers']),
+        reviewConfirmations: _rows(json['reviewConfirmations']),
         settings: decodeStampedSettings(json['settings']),
         reads: {
           if (json['reads'] case final List<Object?> reads)
@@ -758,6 +772,44 @@ NeighbourOffersCompanion? decodeNeighbourOffer(Map<String, Object?> json) {
     offeredOn: asUtcDate(json['offeredOn']) ?? updatedAt,
     updatedAt: updatedAt,
     deletedAt: Value(asUtcDate(json['deletedAt'])),
+    dirty: const Value(false),
+  );
+}
+
+Map<String, Object?> encodeReviewConfirmation(ReviewConfirmation row) => {
+  'clientId': row.clientId,
+  'householdId': row.householdId,
+  'subject': row.subject,
+  'state': row.state,
+  'confirmedAt': _date(row.confirmedAt),
+  'updatedAt': _date(row.updatedAt),
+};
+
+ReviewConfirmationsCompanion? decodeReviewConfirmation(
+  Map<String, Object?> json,
+) {
+  final clientId = _string(json['clientId']);
+  final householdId = _string(json['householdId']);
+  final subject = _string(json['subject']);
+  final state = _string(json['state']);
+  final confirmedAt = rowVersion(json['confirmedAt']);
+  final updatedAt = rowVersion(json['updatedAt']);
+  if (clientId == null ||
+      householdId == null ||
+      subject == null ||
+      state == null ||
+      confirmedAt == null ||
+      updatedAt == null) {
+    return null;
+  }
+
+  return ReviewConfirmationsCompanion.insert(
+    clientId: clientId,
+    householdId: householdId,
+    subject: subject,
+    state: state,
+    confirmedAt: confirmedAt,
+    updatedAt: updatedAt,
     dirty: const Value(false),
   );
 }

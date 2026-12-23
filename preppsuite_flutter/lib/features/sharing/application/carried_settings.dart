@@ -38,6 +38,7 @@ import '../../../core/settings_arrival.dart';
 import '../../../model/household_profile.dart';
 import '../../../model/household_profile_store.dart';
 import '../../inventory/application/expiry_reminder_provider.dart';
+import '../../household/application/review_providers.dart';
 import '../../inventory/application/charge_reminder_provider.dart';
 
 /// What kind of value a setting holds.
@@ -92,6 +93,7 @@ const _privateSettings = {
   'checkInContacts.v1',
   'heavyRainHazard.v1',
   'nearbyEmergencyContacts',
+  'reviewHere.v1',
   // Where the sun is worked out for, usually home (#342). Still sent as
   // numbers and a name: only how this device keeps them changed.
   'daylightLatitude',
@@ -174,6 +176,11 @@ const carriedSettings = <String, CarriedSetting>{
   // other devices are told without a decision that it may be.
   'nearbyEmergencyContacts': (kind: CarriedKind.text, when: _deviceOnly),
 
+  // Which of this device's own settings were last found right in the
+  // review, and since when it counts (#486). About this device: each has
+  // its own warning region, and which one that is stays here.
+  'reviewHere.v1': (kind: CarriedKind.text, when: _deviceOnly),
+
   // Who is told that the household is alive. Typed in once, and the
   // thing nobody wants to be typing on a second phone after the event.
   'checkInContacts.v1': (kind: CarriedKind.text, when: _always),
@@ -191,6 +198,8 @@ const carriedSettings = <String, CarriedSetting>{
   // How far ahead the household wants to be warned.
   'expiryLeadDays': (kind: CarriedKind.text, when: _always),
   'chargeReminderDays': (kind: CarriedKind.integer, when: _always),
+  // How often the household goes through its own details (#486).
+  'reviewReminderDays': (kind: CarriedKind.integer, when: _always),
 
   // Which tiles new map downloads come from. The key for them does not
   // travel; see the note above.
@@ -563,6 +572,7 @@ const carriedNumberRanges = {
   'chargeReminderDays',
   'daylightLatitude',
   'daylightLongitude',
+  'reviewReminderDays',
 };
 
 /// The range each carried number may take, named by key. Checked by kind
@@ -572,6 +582,7 @@ bool _withinRange(String key, num value) => switch (key) {
   'chargeReminderDays' => isChargeReminderDays(value.toInt()),
   'daylightLatitude' => value.abs() <= 90,
   'daylightLongitude' => value.abs() <= 180,
+  'reviewReminderDays' => selectableReviewReminderDays.contains(value.toInt()),
   _ => true,
 };
 

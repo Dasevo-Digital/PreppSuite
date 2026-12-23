@@ -287,6 +287,7 @@ void main() {
       'radioFrequencies',
       'expiryLeadDays',
       'chargeReminderDays',
+      'reviewReminderDays',
       'mapTileProvider',
       'firstAidPackUrl',
       'knowledgeArticleBookmarksV1',

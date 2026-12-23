@@ -833,6 +833,7 @@ class SharedFolderSyncService {
       members: versions(written.householdMembers),
       owned: versions(written.possessions),
       offers: versions(written.neighbourOffers),
+      reviews: versions(written.reviewConfirmations),
     );
     await _db.setLastPulledAt(_publishedEntity, DateTime.now().toUtc());
     await _rememberPublishedSettings(settingsKey, settingsPrint);
@@ -893,7 +894,10 @@ class SharedFolderSyncService {
         (await _db.dirtyBudgetEntries(householdId)).isNotEmpty ||
         (await _db.dirtyHouseholdPlans(householdId)).isNotEmpty ||
         (healthData &&
-            (await _db.dirtyHouseholdMembers(householdId)).isNotEmpty) ||
+            ((await _db.dirtyHouseholdMembers(householdId)).isNotEmpty ||
+                (await _db.dirtyReviewConfirmations(
+                  householdId,
+                )).isNotEmpty)) ||
         (await _db.dirtyPossessions(householdId)).isNotEmpty ||
         (await _db.dirtyNeighbourOffers(householdId)).isNotEmpty;
   }

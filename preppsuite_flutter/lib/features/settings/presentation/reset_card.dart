@@ -93,6 +93,7 @@ class ResetCard extends ConsumerWidget {
       'notificationsEnabled',
       'expiryLeadDays',
       'chargeReminderDays',
+      'reviewReminderDays',
       'mapTileProvider',
       'mapTilerApiKey',
       'mapSourcePreference',

@@ -15,6 +15,7 @@ import 'tables/household_plans_table.dart';
 import 'tables/inventory_items_table.dart';
 import 'tables/neighbour_offers_table.dart';
 import 'tables/possessions_table.dart';
+import 'tables/review_confirmations_table.dart';
 import 'tables/sync_state_table.dart';
 import 'tables/warnings_table.dart';
 
@@ -30,13 +31,14 @@ part 'database.g.dart';
     HouseholdPlans,
     Possessions,
     NeighbourOffers,
+    ReviewConfirmations,
     Warnings,
     SyncState,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Shown in the settings version information without opening the database.
-  static const currentSchemaVersion = 32;
+  static const currentSchemaVersion = 33;
 
   AppDatabase() : super(_openConnection()) {
     OpenDatabases.track(this);
@@ -711,6 +713,19 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, warnings, warnings.claimedAt);
         }
       }
+      if (from < 33) {
+        // When the household's own details were last found to be right
+        // (#486). A new table, so nothing to convert, and looked for all
+        // the same, with its index by name, for the reasons the schema-25
+        // branch gives.
+        if (!await _hasTable('review_confirmations')) {
+          await m.createTable(reviewConfirmations);
+        }
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS review_confirmations_household '
+          'ON review_confirmations (household_id)',
+        );
+      }
     },
   );
 
@@ -762,6 +777,9 @@ class AppDatabase extends _$AppDatabase {
     )..where((t) => t.householdId.equals(householdId))).go();
     await (delete(
       neighbourOffers,
+    )..where((t) => t.householdId.equals(householdId))).go();
+    await (delete(
+      reviewConfirmations,
     )..where((t) => t.householdId.equals(householdId))).go();
     // The record that this database wrote its device file in the folder.
     // Left behind it outlived the rows, and joining the same folder again
@@ -951,6 +969,38 @@ class AppDatabase extends _$AppDatabase {
     )..where((t) => t.householdId.equals(householdId))).get();
   }
 
+  // --- Review confirmations ----------------------------------------------
+
+  /// When which part of the household's details was last found right.
+  Stream<List<ReviewConfirmation>> watchReviewConfirmations(
+    String householdId,
+  ) => (select(
+    reviewConfirmations,
+  )..where((t) => t.householdId.equals(householdId))).watch();
+
+  Future<void> upsertReviewConfirmation(
+    ReviewConfirmationsCompanion confirmation,
+  ) => _writeLocal(
+    reviewConfirmations,
+    confirmation.clientId.value,
+    confirmation.updatedAt.value,
+    (timestamp) => confirmation.copyWith(updatedAt: Value(timestamp)),
+  );
+
+  Future<List<ReviewConfirmation>> dirtyReviewConfirmations(
+    String householdId,
+  ) =>
+      (select(reviewConfirmations)..where(
+            (t) => t.householdId.equals(householdId) & t.dirty.equals(true),
+          ))
+          .get();
+
+  Future<List<ReviewConfirmation>> reviewConfirmationsForSync(
+    String householdId,
+  ) => (select(
+    reviewConfirmations,
+  )..where((t) => t.householdId.equals(householdId))).get();
+
   /// Points one row at a picture that has just arrived from another device.
   ///
   /// Deliberately **not** an upsert: the stored path is local to this
@@ -1065,12 +1115,17 @@ class AppDatabase extends _$AppDatabase {
   /// Selected by [clientId] rather than by household, because for this one
   /// table they are the same value — see [HouseholdPlans]. A tombstoned
   /// plan reads as absent, which is what "we deleted it" should look like.
-  Stream<HouseholdPlan?> watchHouseholdPlan(String householdId) {
-    return (select(householdPlans)..where(
-          (t) => t.clientId.equals(householdId) & t.deletedAt.isNull(),
-        ))
-        .watchSingleOrNull();
-  }
+  Stream<HouseholdPlan?> watchHouseholdPlan(String householdId) =>
+      _householdPlanQuery(householdId).watchSingleOrNull();
+
+  /// The same plan once.
+  Future<HouseholdPlan?> householdPlanOnce(String householdId) =>
+      _householdPlanQuery(householdId).getSingleOrNull();
+
+  SimpleSelectStatement<$HouseholdPlansTable, HouseholdPlan>
+  _householdPlanQuery(String householdId) =>
+      select(householdPlans)
+        ..where((t) => t.clientId.equals(householdId) & t.deletedAt.isNull());
 
   Future<void> upsertHouseholdPlan(HouseholdPlansCompanion plan) {
     return _writeLocal(
@@ -1975,6 +2030,7 @@ class AppDatabase extends _$AppDatabase {
     List<PublishedRow> members = const [],
     List<PublishedRow> owned = const [],
     List<PublishedRow> offers = const [],
+    List<PublishedRow> reviews = const [],
   }) {
     return transaction(() async {
       for (final (table, rows)
@@ -1987,6 +2043,7 @@ class AppDatabase extends _$AppDatabase {
             (householdMembers, members),
             (possessions, owned),
             (neighbourOffers, offers),
+            (reviewConfirmations, reviews),
           ]) {
         for (final row in rows) {
           await customUpdate(
@@ -2145,6 +2202,38 @@ class AppDatabase extends _$AppDatabase {
         }
       }
 
+      // The confirmations of a review name their household in their id as
+      // the plan does (#486), and move by the same rule: under the new id,
+      // and only where they win over one already there.
+      final reviews = await (select(
+        reviewConfirmations,
+      )..where((t) => t.householdId.equals(from))).get();
+      for (final review in reviews) {
+        await (delete(
+          reviewConfirmations,
+        )..where((t) => t.clientId.equals(review.clientId))).go();
+        final id = reviewConfirmationId(to, review.subject);
+        final moved = review
+            .toCompanion(false)
+            .copyWith(
+              clientId: Value(id),
+              householdId: Value(to),
+              dirty: const Value(true),
+            );
+        final there = await (select(
+          reviewConfirmations,
+        )..where((t) => t.clientId.equals(id))).getSingleOrNull();
+        if (there == null ||
+            _wins(
+              moved,
+              review.updatedAt,
+              there.toCompanion(false),
+              there.updatedAt,
+            )) {
+          await into(reviewConfirmations).insertOnConflictUpdate(moved);
+        }
+      }
+
       // The marks that this database wrote its file in a folder of either
       // household (#397). Under [from] the rows are gone from the file's
       // household: a device alone in a folder that merged into another
@@ -2172,6 +2261,9 @@ class AppDatabase extends _$AppDatabase {
   /// that exists. Out of the way first, the other household's version is
   /// the one that stays. Rows under a third id, or none, are left from
   /// an older version and are this device's as well.
+  ///
+  /// The confirmations of a review are not among them: their ids name
+  /// their household, so no two households share one.
   Future<void> deleteRowsGivingWay(
     String householdId, {
     Set<String> inventory = const {},
@@ -2222,6 +2314,7 @@ class AppDatabase extends _$AppDatabase {
     List<IncomingRow<HouseholdMembersCompanion>> members = const [],
     List<IncomingRow<PossessionsCompanion>> owned = const [],
     List<IncomingRow<NeighbourOffersCompanion>> offers = const [],
+    List<IncomingRow<ReviewConfirmationsCompanion>> reviews = const [],
   }) {
     return transaction(() async {
       var changed = 0;
@@ -2274,6 +2367,12 @@ class AppDatabase extends _$AppDatabase {
       changed += await _mergeInto(
         neighbourOffers,
         offers,
+        (row) => (clientId: row.clientId, updatedAt: row.updatedAt),
+        (row) => row.toCompanion(false),
+      );
+      changed += await _mergeInto(
+        reviewConfirmations,
+        reviews,
         (row) => (clientId: row.clientId, updatedAt: row.updatedAt),
         (row) => row.toCompanion(false),
       );
@@ -2475,7 +2574,8 @@ class AppDatabase extends _$AppDatabase {
         await rows(householdPlans, householdPlans.householdId) +
         await rows(householdMembers, householdMembers.householdId) +
         await rows(possessions, possessions.householdId) +
-        await rows(neighbourOffers, neighbourOffers.householdId);
+        await rows(neighbourOffers, neighbourOffers.householdId) +
+        await rows(reviewConfirmations, reviewConfirmations.householdId);
   }
 
   Future<DateTime?> lastPulledAt(String entity) async {

@@ -7454,6 +7454,492 @@ class NeighbourOffersCompanion extends UpdateCompanion<NeighbourOffer> {
   }
 }
 
+class $ReviewConfirmationsTable extends ReviewConfirmations
+    with TableInfo<$ReviewConfirmationsTable, ReviewConfirmation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReviewConfirmationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _householdIdMeta = const VerificationMeta(
+    'householdId',
+  );
+  @override
+  late final GeneratedColumn<String> householdId = GeneratedColumn<String>(
+    'household_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subjectMeta = const VerificationMeta(
+    'subject',
+  );
+  @override
+  late final GeneratedColumn<String> subject = GeneratedColumn<String>(
+    'subject',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _confirmedAtMeta = const VerificationMeta(
+    'confirmedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> confirmedAt = GeneratedColumn<DateTime>(
+    'confirmed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    clientId,
+    householdId,
+    subject,
+    state,
+    confirmedAt,
+    updatedAt,
+    dirty,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'review_confirmations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReviewConfirmation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('household_id')) {
+      context.handle(
+        _householdIdMeta,
+        householdId.isAcceptableOrUnknown(
+          data['household_id']!,
+          _householdIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_householdIdMeta);
+    }
+    if (data.containsKey('subject')) {
+      context.handle(
+        _subjectMeta,
+        subject.isAcceptableOrUnknown(data['subject']!, _subjectMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subjectMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('confirmed_at')) {
+      context.handle(
+        _confirmedAtMeta,
+        confirmedAt.isAcceptableOrUnknown(
+          data['confirmed_at']!,
+          _confirmedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_confirmedAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {clientId};
+  @override
+  ReviewConfirmation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReviewConfirmation(
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      )!,
+      householdId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}household_id'],
+      )!,
+      subject: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      confirmedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}confirmed_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+    );
+  }
+
+  @override
+  $ReviewConfirmationsTable createAlias(String alias) {
+    return $ReviewConfirmationsTable(attachedDatabase, alias);
+  }
+}
+
+class ReviewConfirmation extends DataClass
+    implements Insertable<ReviewConfirmation> {
+  /// `<householdId>/<subject>`, see `reviewConfirmationId`. Made up from
+  /// what it is about rather than generated, so that two devices confirming
+  /// the same thing write one row. Moving into another household gives the
+  /// rows new ids for that reason, see `adoptHouseholdId`.
+  final String clientId;
+  final String householdId;
+
+  /// What was confirmed: `member:<id>`, `contact`, `kit` and so on.
+  final String subject;
+  final String state;
+
+  /// The day somebody said so. Shown, and counted from for the next time;
+  /// which of two rows wins is [updatedAt]'s to decide, as everywhere.
+  final DateTime confirmedAt;
+  final DateTime updatedAt;
+  final bool dirty;
+  const ReviewConfirmation({
+    required this.clientId,
+    required this.householdId,
+    required this.subject,
+    required this.state,
+    required this.confirmedAt,
+    required this.updatedAt,
+    required this.dirty,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['client_id'] = Variable<String>(clientId);
+    map['household_id'] = Variable<String>(householdId);
+    map['subject'] = Variable<String>(subject);
+    map['state'] = Variable<String>(state);
+    map['confirmed_at'] = Variable<DateTime>(confirmedAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['dirty'] = Variable<bool>(dirty);
+    return map;
+  }
+
+  ReviewConfirmationsCompanion toCompanion(bool nullToAbsent) {
+    return ReviewConfirmationsCompanion(
+      clientId: Value(clientId),
+      householdId: Value(householdId),
+      subject: Value(subject),
+      state: Value(state),
+      confirmedAt: Value(confirmedAt),
+      updatedAt: Value(updatedAt),
+      dirty: Value(dirty),
+    );
+  }
+
+  factory ReviewConfirmation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReviewConfirmation(
+      clientId: serializer.fromJson<String>(json['clientId']),
+      householdId: serializer.fromJson<String>(json['householdId']),
+      subject: serializer.fromJson<String>(json['subject']),
+      state: serializer.fromJson<String>(json['state']),
+      confirmedAt: serializer.fromJson<DateTime>(json['confirmedAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'clientId': serializer.toJson<String>(clientId),
+      'householdId': serializer.toJson<String>(householdId),
+      'subject': serializer.toJson<String>(subject),
+      'state': serializer.toJson<String>(state),
+      'confirmedAt': serializer.toJson<DateTime>(confirmedAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'dirty': serializer.toJson<bool>(dirty),
+    };
+  }
+
+  ReviewConfirmation copyWith({
+    String? clientId,
+    String? householdId,
+    String? subject,
+    String? state,
+    DateTime? confirmedAt,
+    DateTime? updatedAt,
+    bool? dirty,
+  }) => ReviewConfirmation(
+    clientId: clientId ?? this.clientId,
+    householdId: householdId ?? this.householdId,
+    subject: subject ?? this.subject,
+    state: state ?? this.state,
+    confirmedAt: confirmedAt ?? this.confirmedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    dirty: dirty ?? this.dirty,
+  );
+  ReviewConfirmation copyWithCompanion(ReviewConfirmationsCompanion data) {
+    return ReviewConfirmation(
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      householdId: data.householdId.present
+          ? data.householdId.value
+          : this.householdId,
+      subject: data.subject.present ? data.subject.value : this.subject,
+      state: data.state.present ? data.state.value : this.state,
+      confirmedAt: data.confirmedAt.present
+          ? data.confirmedAt.value
+          : this.confirmedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewConfirmation(')
+          ..write('clientId: $clientId, ')
+          ..write('householdId: $householdId, ')
+          ..write('subject: $subject, ')
+          ..write('state: $state, ')
+          ..write('confirmedAt: $confirmedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('dirty: $dirty')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    clientId,
+    householdId,
+    subject,
+    state,
+    confirmedAt,
+    updatedAt,
+    dirty,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReviewConfirmation &&
+          other.clientId == this.clientId &&
+          other.householdId == this.householdId &&
+          other.subject == this.subject &&
+          other.state == this.state &&
+          other.confirmedAt == this.confirmedAt &&
+          other.updatedAt == this.updatedAt &&
+          other.dirty == this.dirty);
+}
+
+class ReviewConfirmationsCompanion extends UpdateCompanion<ReviewConfirmation> {
+  final Value<String> clientId;
+  final Value<String> householdId;
+  final Value<String> subject;
+  final Value<String> state;
+  final Value<DateTime> confirmedAt;
+  final Value<DateTime> updatedAt;
+  final Value<bool> dirty;
+  final Value<int> rowid;
+  const ReviewConfirmationsCompanion({
+    this.clientId = const Value.absent(),
+    this.householdId = const Value.absent(),
+    this.subject = const Value.absent(),
+    this.state = const Value.absent(),
+    this.confirmedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReviewConfirmationsCompanion.insert({
+    required String clientId,
+    required String householdId,
+    required String subject,
+    required String state,
+    required DateTime confirmedAt,
+    required DateTime updatedAt,
+    this.dirty = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : clientId = Value(clientId),
+       householdId = Value(householdId),
+       subject = Value(subject),
+       state = Value(state),
+       confirmedAt = Value(confirmedAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ReviewConfirmation> custom({
+    Expression<String>? clientId,
+    Expression<String>? householdId,
+    Expression<String>? subject,
+    Expression<String>? state,
+    Expression<DateTime>? confirmedAt,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? dirty,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (clientId != null) 'client_id': clientId,
+      if (householdId != null) 'household_id': householdId,
+      if (subject != null) 'subject': subject,
+      if (state != null) 'state': state,
+      if (confirmedAt != null) 'confirmed_at': confirmedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (dirty != null) 'dirty': dirty,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReviewConfirmationsCompanion copyWith({
+    Value<String>? clientId,
+    Value<String>? householdId,
+    Value<String>? subject,
+    Value<String>? state,
+    Value<DateTime>? confirmedAt,
+    Value<DateTime>? updatedAt,
+    Value<bool>? dirty,
+    Value<int>? rowid,
+  }) {
+    return ReviewConfirmationsCompanion(
+      clientId: clientId ?? this.clientId,
+      householdId: householdId ?? this.householdId,
+      subject: subject ?? this.subject,
+      state: state ?? this.state,
+      confirmedAt: confirmedAt ?? this.confirmedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      dirty: dirty ?? this.dirty,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (householdId.present) {
+      map['household_id'] = Variable<String>(householdId.value);
+    }
+    if (subject.present) {
+      map['subject'] = Variable<String>(subject.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (confirmedAt.present) {
+      map['confirmed_at'] = Variable<DateTime>(confirmedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewConfirmationsCompanion(')
+          ..write('clientId: $clientId, ')
+          ..write('householdId: $householdId, ')
+          ..write('subject: $subject, ')
+          ..write('state: $state, ')
+          ..write('confirmedAt: $confirmedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -8021,7 +8507,7 @@ class Warning extends DataClass implements Insertable<Warning> {
   /// When a poll last set out to announce this warning (schema 32, #479).
   ///
   /// A claim, not a record: it keeps a second poll from showing the same
-  /// warning at the same moment, for [AppDatabase.warningClaimHoldsFor],
+  /// warning at the same moment, for `AppDatabase.warningClaimHoldsFor`,
   /// and [notified] is only set once the notification is up. A poll that
   /// ends in between leaves the warning unannounced, and the next one
   /// announces it. This device's own business, like everything here.
@@ -8868,6 +9354,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NeighbourOffersTable neighbourOffers = $NeighbourOffersTable(
     this,
   );
+  late final $ReviewConfirmationsTable reviewConfirmations =
+      $ReviewConfirmationsTable(this);
   late final $WarningsTable warnings = $WarningsTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
   late final Index inventoryItemsHousehold = Index(
@@ -8906,6 +9394,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'neighbour_offers_household',
     'CREATE INDEX neighbour_offers_household ON neighbour_offers (household_id)',
   );
+  late final Index reviewConfirmationsHousehold = Index(
+    'review_confirmations_household',
+    'CREATE INDEX review_confirmations_household ON review_confirmations (household_id)',
+  );
   late final Index warningsExpires = Index(
     'warnings_expires',
     'CREATE INDEX warnings_expires ON warnings (expires)',
@@ -8927,6 +9419,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     householdPlans,
     possessions,
     neighbourOffers,
+    reviewConfirmations,
     warnings,
     syncState,
     inventoryItemsHousehold,
@@ -8938,6 +9431,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     householdPlansHousehold,
     possessionsHousehold,
     neighbourOffersHousehold,
+    reviewConfirmationsHousehold,
     warningsExpires,
     warningsSent,
   ];

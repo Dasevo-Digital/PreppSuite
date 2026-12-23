@@ -38,10 +38,10 @@ class AdditionalRegionsCard extends ConsumerWidget {
                       ? Icons.location_city
                       : Icons.map_outlined,
                 ),
-                title: Text(region.label ?? _regionTitle(ref, region)),
+                title: Text(region.label ?? warningRegionTitle(ref, region)),
                 subtitle: Text(
                   [
-                    _regionTitle(ref, region),
+                    warningRegionTitle(ref, region),
                     region.kind == WarningRegionKind.kreis
                         ? l10n.settingsRegionTypeKreis
                         : l10n.settingsRegionTypeBundesland,
@@ -75,9 +75,11 @@ class AdditionalRegionsCard extends ConsumerWidget {
   }
 }
 
+/// What a followed region is called.
+///
 /// "NI" is what gets stored and what the BBK feed says; it is not what
 /// anyone calls the place they live. Neither is "03101".
-String _regionTitle(WidgetRef ref, WarningRegion region) {
+String warningRegionTitle(WidgetRef ref, WarningRegion region) {
   if (region.kind == WarningRegionKind.kreis) {
     final described = describeRegionKey(
       ref.watch(dwdAreasProvider).value,

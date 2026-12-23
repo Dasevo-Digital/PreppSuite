@@ -65,6 +65,17 @@ final class NotificationDocuments extends NotificationTarget {
   int get hashCode => 1;
 }
 
+/// The review of the household's own details (#486).
+final class NotificationReview extends NotificationTarget {
+  const NotificationReview();
+
+  @override
+  bool operator ==(Object other) => other is NotificationReview;
+
+  @override
+  int get hashCode => 2;
+}
+
 /// The page [payload] belongs to, or null for one this version does not
 /// know -- a reminder scheduled by a later version, say -- which then only
 /// opens the app, as before.
@@ -77,6 +88,9 @@ NotificationTarget? notificationTargetFor(String payload) {
 
   if (payload == NotificationService.backupReminderPayload) {
     return const NotificationBackup();
+  }
+  if (payload == NotificationService.reviewReminderPayload) {
+    return const NotificationReview();
   }
   // The household's check of everything rechargeable: the overview is where
   // it is confirmed.

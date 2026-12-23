@@ -11,11 +11,13 @@ import 'package:preppsuite_flutter/features/checklists/presentation/checklist_li
 import 'package:preppsuite_flutter/features/household/application/household_member_controller.dart';
 import 'package:preppsuite_flutter/features/household/application/household_providers.dart';
 import 'package:preppsuite_flutter/features/household/application/household_plan_controller.dart';
+import 'package:preppsuite_flutter/features/household/application/review_providers.dart';
 import 'package:preppsuite_flutter/features/household/presentation/emergency_card_form_screen.dart';
 import 'package:preppsuite_flutter/features/household/presentation/emergency_cards_screen.dart';
 import 'package:preppsuite_flutter/features/household/presentation/household_overview_screen.dart';
 import 'package:preppsuite_flutter/features/household/presentation/household_plan_screen.dart';
 import 'package:preppsuite_flutter/features/household/presentation/profile_setup_screen.dart';
+import 'package:preppsuite_flutter/features/household/presentation/review_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
 import 'package:preppsuite_flutter/features/inventory/presentation/inventory_csv_import_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/presentation/inventory_item_form_screen.dart';
@@ -141,6 +143,9 @@ void _screens(Locale locale) {
           householdPlanProvider(
             householdId,
           ).overrideWith((ref) => Stream.value(null)),
+          reviewConfirmationsProvider(
+            householdId,
+          ).overrideWith((ref) => Stream.value(const [])),
           possessionsProvider(
             householdId,
           ).overrideWith((ref) => Stream.value(const [])),
@@ -196,6 +201,17 @@ void _screens(Locale locale) {
 
   testWidgets('the household overview', (tester) async {
     await pump(tester, const HouseholdOverviewScreen(profile: profile));
+  });
+
+  testWidgets('the review', (tester) async {
+    await pump(tester, const ReviewScreen(householdId: householdId));
+  });
+
+  testWidgets('a card of the review', (tester) async {
+    await pump(
+      tester,
+      const ReviewRunScreen(householdId: householdId, subjects: ['contact']),
+    );
   });
 
   testWidgets('the possessions list', (tester) async {

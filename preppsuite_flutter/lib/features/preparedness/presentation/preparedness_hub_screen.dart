@@ -1,4 +1,4 @@
-import 'dart:async' show Timer, unawaited;
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +18,8 @@ import '../../energy/application/energy_store.dart';
 import '../../energy/application/outage_store.dart';
 import '../../warnings/application/warning_providers.dart';
 import '../../household/application/card_species.dart';
+import '../../household/application/review_providers.dart';
+import '../../household/presentation/review_screen.dart';
 import '../../household/application/emergency_plan_report.dart';
 import '../../household/application/household_providers.dart';
 import '../../household/application/meeting_point_places.dart';
@@ -74,14 +76,19 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
   /// the fridge's four are counted against it (#262).
   Timer? _outageTick;
 
+  StreamSubscription<void>? _updated;
+
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+    // Ticked in the review, which can be opened from here (#486).
+    _updated = PreparednessHubStore.updated.listen((_) => unawaited(_load()));
   }
 
   @override
   void dispose() {
+    unawaited(_updated?.cancel());
     _outageTick?.cancel();
     super.dispose();
   }
@@ -1099,7 +1106,8 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
           },
         ),
     ];
-    await Printing.layoutPdf(
+    final review = ref.read(reviewControllerProvider(widget.householdId));
+    final printed = await Printing.layoutPdf(
       name: l10n.hubFolderReportFile,
       onLayout: (_) => const EmergencyFolderReport().build(
         householdName: profile?.name ?? '',
@@ -1158,6 +1166,9 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
         ),
       ),
     );
+    if (printed) {
+      await review.recordPrintout(withPlan: plan != null, withCards: withCards);
+    }
   }
 
   /// True to include the cards, false for the folder alone, null to
@@ -1214,6 +1225,18 @@ class _PreparednessHubScreenState extends ConsumerState<PreparednessHubScreen>
             unawaited(_change(_data.copyWith(maintenance: updated)));
           },
         ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ReviewScreen(householdId: widget.householdId),
+            ),
+          ),
+          icon: const Icon(Icons.fact_check_outlined),
+          label: Text(_l10n.reviewTitle),
+        ),
+      ),
     ],
   );
 

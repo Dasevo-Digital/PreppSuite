@@ -2830,6 +2830,12 @@ abstract class AppLocalizations {
   /// **'Backup'**
   String get notificationChannelBackup;
 
+  /// No description provided for @notificationChannelReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review of your own details'**
+  String get notificationChannelReview;
+
   /// No description provided for @notificationChannelWarningDay.
   ///
   /// In en, this message translates to:
@@ -3909,6 +3915,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write down at least one thing before saving.'**
   String get householdPlanNothingEntered;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this still right?'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers change, medicines change, children outgrow the clothes in the emergency kit. Here you go through your own details, card by card. You can stop at any time and carry on from there next time.'**
+  String get reviewIntro;
+
+  /// No description provided for @reviewDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own details are due for a review.'**
+  String get reviewDue;
+
+  /// No description provided for @reviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next review: {date}'**
+  String reviewNext(String date);
+
+  /// No description provided for @reviewNoReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder set'**
+  String get reviewNoReminder;
+
+  /// No description provided for @reviewGoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Go through the open item (1)} other{Go through the open items ({count})}}'**
+  String reviewGoOpen(int count);
+
+  /// No description provided for @reviewGoAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Go through everything'**
+  String get reviewGoAll;
+
+  /// No description provided for @reviewProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String reviewProgress(int current, int total);
+
+  /// No description provided for @reviewConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Still right'**
+  String get reviewConfirm;
+
+  /// No description provided for @reviewChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get reviewChange;
+
+  /// No description provided for @reviewEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get reviewEnter;
+
+  /// No description provided for @reviewLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get reviewLater;
+
+  /// No description provided for @reviewPrintAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Print again'**
+  String get reviewPrintAgain;
+
+  /// No description provided for @reviewPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get reviewPrint;
+
+  /// No description provided for @reviewPrintFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine as it is'**
+  String get reviewPrintFine;
+
+  /// No description provided for @reviewConfirmedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed: {date}'**
+  String reviewConfirmedOn(String date);
+
+  /// No description provided for @reviewChangedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed: {date}'**
+  String reviewChangedOn(String date);
+
+  /// No description provided for @reviewNeverConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed yet'**
+  String get reviewNeverConfirmed;
+
+  /// No description provided for @reviewDoneAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything reviewed.'**
+  String get reviewDoneAll;
+
+  /// No description provided for @reviewDoneOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item is still open.} other{{count} items are still open.}} You can carry on at any time.'**
+  String reviewDoneOpen(int count);
+
+  /// No description provided for @reviewPeopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who lives here'**
+  String get reviewPeopleTitle;
+
+  /// No description provided for @reviewPeopleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Are the numbers still right? The app works out water and food from them.'**
+  String get reviewPeopleHint;
+
+  /// No description provided for @reviewPeopleCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency cards: {names}'**
+  String reviewPeopleCards(String names);
+
+  /// No description provided for @reviewCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Are the details and numbers on this card still right?'**
+  String get reviewCardHint;
+
+  /// No description provided for @reviewCardNameOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'So far the card holds only the name.'**
+  String get reviewCardNameOnly;
+
+  /// No description provided for @reviewContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Best to ring briefly: is the number still right, and does the person know that everyone rings them in an emergency?'**
+  String get reviewContactHint;
+
+  /// No description provided for @reviewContactCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get reviewContactCall;
+
+  /// No description provided for @reviewMeetingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Are the places still as they were, and does everyone know them by heart?'**
+  String get reviewMeetingHint;
+
+  /// No description provided for @reviewRegionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning region'**
+  String get reviewRegionTitle;
+
+  /// No description provided for @reviewRegionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Are the warnings still for the right place?'**
+  String get reviewRegionHint;
+
+  /// No description provided for @reviewKitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency kit'**
+  String get reviewKitTitle;
+
+  /// No description provided for @reviewKitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Do the clothes still fit, the children’s above all? Are medicines, copies and batteries still usable?'**
+  String get reviewKitHint;
+
+  /// No description provided for @reviewPrintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed copy'**
+  String get reviewPrintTitle;
+
+  /// No description provided for @reviewPrintedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last printed: {date}'**
+  String reviewPrintedOn(String date);
+
+  /// No description provided for @reviewPrintedNever.
+  ///
+  /// In en, this message translates to:
+  /// **'The app knows of no printed copy. On paper the plan helps even when the battery is flat.'**
+  String get reviewPrintedNever;
+
+  /// No description provided for @reviewPrintOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan or the emergency cards have been changed since.'**
+  String get reviewPrintOutdated;
+
+  /// No description provided for @reviewTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check interval from the crisis organisation'**
+  String get reviewTaskHint;
+
+  /// No description provided for @reviewReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get reviewReminderTitle;
+
+  /// No description provided for @reviewReminderNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get reviewReminderNever;
+
+  /// No description provided for @reviewReminderQuarterly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 3 months'**
+  String get reviewReminderQuarterly;
+
+  /// No description provided for @reviewReminderHalfYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 6 months'**
+  String get reviewReminderHalfYearly;
+
+  /// No description provided for @reviewReminderYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get reviewReminderYearly;
+
+  /// No description provided for @reviewReminderTwoYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 years'**
+  String get reviewReminderTwoYearly;
+
+  /// No description provided for @reviewReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification names nobody and nothing from your details.'**
+  String get reviewReminderHint;
+
+  /// No description provided for @reviewReminderDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are switched off. What is due is shown here and on the overview.'**
+  String get reviewReminderDisabled;
+
+  /// No description provided for @reviewReminderUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'On this system the app cannot schedule a notification. What is due is shown here and on the overview.'**
+  String get reviewReminderUnsupported;
+
+  /// No description provided for @reviewReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to go through your own details briefly.'**
+  String get reviewReminderBody;
+
+  /// No description provided for @reviewPlainFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'The shared folder is not encrypted, so confirmations stay on this device.'**
+  String get reviewPlainFolder;
 
   /// No description provided for @drillsEmergencyMode.
   ///

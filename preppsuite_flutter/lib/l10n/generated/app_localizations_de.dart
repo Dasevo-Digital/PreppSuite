@@ -1648,6 +1648,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationChannelBackup => 'Datensicherung';
 
   @override
+  String get notificationChannelReview => 'Durchsicht der eigenen Angaben';
+
+  @override
   String get notificationChannelWarningDay => 'Bundesweiter Warntag';
 
   @override
@@ -2358,6 +2361,192 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get householdPlanNothingEntered =>
       'Schreib mindestens eine Sache auf, bevor du speicherst.';
+
+  @override
+  String get reviewTitle => 'Stimmt das noch?';
+
+  @override
+  String get reviewIntro =>
+      'Nummern ändern sich, Medikamente wechseln, Kinder wachsen aus den Sachen im Notgepäck. Hier gehst du die eigenen Angaben durch, Karte für Karte. Aufhören geht jederzeit; beim nächsten Mal geht es dort weiter.';
+
+  @override
+  String get reviewDue => 'Die eigenen Angaben sollten durchgesehen werden.';
+
+  @override
+  String reviewNext(String date) {
+    return 'Nächste Durchsicht: $date';
+  }
+
+  @override
+  String get reviewNoReminder => 'Keine Erinnerung eingestellt';
+
+  @override
+  String reviewGoOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Offene Punkte durchgehen ($count)',
+      one: 'Offenen Punkt durchgehen (1)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewGoAll => 'Alles durchgehen';
+
+  @override
+  String reviewProgress(int current, int total) {
+    return '$current von $total';
+  }
+
+  @override
+  String get reviewConfirm => 'Stimmt noch';
+
+  @override
+  String get reviewChange => 'Ändern';
+
+  @override
+  String get reviewEnter => 'Eintragen';
+
+  @override
+  String get reviewLater => 'Später';
+
+  @override
+  String get reviewPrintAgain => 'Neu drucken';
+
+  @override
+  String get reviewPrint => 'Drucken';
+
+  @override
+  String get reviewPrintFine => 'Passt so';
+
+  @override
+  String reviewConfirmedOn(String date) {
+    return 'Bestätigt: $date';
+  }
+
+  @override
+  String reviewChangedOn(String date) {
+    return 'Zuletzt geändert: $date';
+  }
+
+  @override
+  String get reviewNeverConfirmed => 'Noch nicht bestätigt';
+
+  @override
+  String get reviewDoneAll => 'Alles durchgesehen.';
+
+  @override
+  String reviewDoneOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Punkte sind noch offen.',
+      one: '1 Punkt ist noch offen.',
+    );
+    return '$_temp0 Weitermachen geht jederzeit.';
+  }
+
+  @override
+  String get reviewPeopleTitle => 'Wer hier lebt';
+
+  @override
+  String get reviewPeopleHint =>
+      'Stimmen die Zahlen noch? Nach ihnen rechnet die App den Bedarf an Wasser und Essen.';
+
+  @override
+  String reviewPeopleCards(String names) {
+    return 'Notfallkarten: $names';
+  }
+
+  @override
+  String get reviewCardHint =>
+      'Stimmen die Angaben und die Nummern auf dieser Karte noch?';
+
+  @override
+  String get reviewCardNameOnly => 'Auf der Karte steht bisher nur der Name.';
+
+  @override
+  String get reviewContactHint =>
+      'Am besten kurz anrufen: Stimmt die Nummer noch, und weiß die Person, dass im Ernstfall alle sie anrufen?';
+
+  @override
+  String get reviewContactCall => 'Anrufen';
+
+  @override
+  String get reviewMeetingHint =>
+      'Gibt es die Orte noch so, und kennen alle sie auswendig?';
+
+  @override
+  String get reviewRegionTitle => 'Warnregion';
+
+  @override
+  String get reviewRegionHint =>
+      'Kommen die Warnungen noch für den richtigen Ort?';
+
+  @override
+  String get reviewKitTitle => 'Notgepäck';
+
+  @override
+  String get reviewKitHint =>
+      'Passt die Kleidung noch, vor allem die der Kinder? Sind Medikamente, Kopien und Batterien noch brauchbar?';
+
+  @override
+  String get reviewPrintTitle => 'Ausdruck auf Papier';
+
+  @override
+  String reviewPrintedOn(String date) {
+    return 'Zuletzt gedruckt: $date';
+  }
+
+  @override
+  String get reviewPrintedNever =>
+      'Die App weiß von keinem Ausdruck. Auf Papier hilft der Plan auch, wenn der Akku leer ist.';
+
+  @override
+  String get reviewPrintOutdated =>
+      'Seitdem wurden Plan oder Notfallkarten geändert.';
+
+  @override
+  String get reviewTaskHint => 'Prüfrhythmus aus der Krisenorganisation';
+
+  @override
+  String get reviewReminderTitle => 'Erinnern';
+
+  @override
+  String get reviewReminderNever => 'Nie';
+
+  @override
+  String get reviewReminderQuarterly => 'Alle 3 Monate';
+
+  @override
+  String get reviewReminderHalfYearly => 'Alle 6 Monate';
+
+  @override
+  String get reviewReminderYearly => 'Jährlich';
+
+  @override
+  String get reviewReminderTwoYearly => 'Alle 2 Jahre';
+
+  @override
+  String get reviewReminderHint =>
+      'Die Mitteilung nennt keine Namen und keine Angaben.';
+
+  @override
+  String get reviewReminderDisabled =>
+      'Mitteilungen sind ausgeschaltet. Was fällig ist, steht hier und auf der Übersicht.';
+
+  @override
+  String get reviewReminderUnsupported =>
+      'Auf diesem System kann die App keine Mitteilung vorausplanen. Was fällig ist, steht hier und auf der Übersicht.';
+
+  @override
+  String get reviewReminderBody =>
+      'Zeit, die eigenen Angaben kurz durchzugehen.';
+
+  @override
+  String get reviewPlainFolder =>
+      'Der gemeinsame Ordner ist nicht verschlüsselt. Bestätigungen bleiben deshalb auf diesem Gerät.';
 
   @override
   String get drillsEmergencyMode => 'Notfallmodus';

@@ -1638,6 +1638,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationChannelBackup => 'Backup';
 
   @override
+  String get notificationChannelReview => 'Review of your own details';
+
+  @override
   String get notificationChannelWarningDay => 'National warning day';
 
   @override
@@ -2341,6 +2344,191 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get householdPlanNothingEntered =>
       'Write down at least one thing before saving.';
+
+  @override
+  String get reviewTitle => 'Is this still right?';
+
+  @override
+  String get reviewIntro =>
+      'Numbers change, medicines change, children outgrow the clothes in the emergency kit. Here you go through your own details, card by card. You can stop at any time and carry on from there next time.';
+
+  @override
+  String get reviewDue => 'Your own details are due for a review.';
+
+  @override
+  String reviewNext(String date) {
+    return 'Next review: $date';
+  }
+
+  @override
+  String get reviewNoReminder => 'No reminder set';
+
+  @override
+  String reviewGoOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Go through the open items ($count)',
+      one: 'Go through the open item (1)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewGoAll => 'Go through everything';
+
+  @override
+  String reviewProgress(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get reviewConfirm => 'Still right';
+
+  @override
+  String get reviewChange => 'Change';
+
+  @override
+  String get reviewEnter => 'Enter';
+
+  @override
+  String get reviewLater => 'Later';
+
+  @override
+  String get reviewPrintAgain => 'Print again';
+
+  @override
+  String get reviewPrint => 'Print';
+
+  @override
+  String get reviewPrintFine => 'Fine as it is';
+
+  @override
+  String reviewConfirmedOn(String date) {
+    return 'Confirmed: $date';
+  }
+
+  @override
+  String reviewChangedOn(String date) {
+    return 'Last changed: $date';
+  }
+
+  @override
+  String get reviewNeverConfirmed => 'Not confirmed yet';
+
+  @override
+  String get reviewDoneAll => 'Everything reviewed.';
+
+  @override
+  String reviewDoneOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items are still open.',
+      one: '1 item is still open.',
+    );
+    return '$_temp0 You can carry on at any time.';
+  }
+
+  @override
+  String get reviewPeopleTitle => 'Who lives here';
+
+  @override
+  String get reviewPeopleHint =>
+      'Are the numbers still right? The app works out water and food from them.';
+
+  @override
+  String reviewPeopleCards(String names) {
+    return 'Emergency cards: $names';
+  }
+
+  @override
+  String get reviewCardHint =>
+      'Are the details and numbers on this card still right?';
+
+  @override
+  String get reviewCardNameOnly => 'So far the card holds only the name.';
+
+  @override
+  String get reviewContactHint =>
+      'Best to ring briefly: is the number still right, and does the person know that everyone rings them in an emergency?';
+
+  @override
+  String get reviewContactCall => 'Call';
+
+  @override
+  String get reviewMeetingHint =>
+      'Are the places still as they were, and does everyone know them by heart?';
+
+  @override
+  String get reviewRegionTitle => 'Warning region';
+
+  @override
+  String get reviewRegionHint => 'Are the warnings still for the right place?';
+
+  @override
+  String get reviewKitTitle => 'Emergency kit';
+
+  @override
+  String get reviewKitHint =>
+      'Do the clothes still fit, the children’s above all? Are medicines, copies and batteries still usable?';
+
+  @override
+  String get reviewPrintTitle => 'Printed copy';
+
+  @override
+  String reviewPrintedOn(String date) {
+    return 'Last printed: $date';
+  }
+
+  @override
+  String get reviewPrintedNever =>
+      'The app knows of no printed copy. On paper the plan helps even when the battery is flat.';
+
+  @override
+  String get reviewPrintOutdated =>
+      'The plan or the emergency cards have been changed since.';
+
+  @override
+  String get reviewTaskHint => 'Check interval from the crisis organisation';
+
+  @override
+  String get reviewReminderTitle => 'Remind';
+
+  @override
+  String get reviewReminderNever => 'Never';
+
+  @override
+  String get reviewReminderQuarterly => 'Every 3 months';
+
+  @override
+  String get reviewReminderHalfYearly => 'Every 6 months';
+
+  @override
+  String get reviewReminderYearly => 'Every year';
+
+  @override
+  String get reviewReminderTwoYearly => 'Every 2 years';
+
+  @override
+  String get reviewReminderHint =>
+      'The notification names nobody and nothing from your details.';
+
+  @override
+  String get reviewReminderDisabled =>
+      'Notifications are switched off. What is due is shown here and on the overview.';
+
+  @override
+  String get reviewReminderUnsupported =>
+      'On this system the app cannot schedule a notification. What is due is shown here and on the overview.';
+
+  @override
+  String get reviewReminderBody =>
+      'Time to go through your own details briefly.';
+
+  @override
+  String get reviewPlainFolder =>
+      'The shared folder is not encrypted, so confirmations stay on this device.';
 
   @override
   String get drillsEmergencyMode => 'Emergency mode';

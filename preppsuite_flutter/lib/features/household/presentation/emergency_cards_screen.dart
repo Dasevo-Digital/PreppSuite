@@ -17,8 +17,10 @@ import '../../../model/categories.dart';
 import '../application/card_people.dart';
 import '../application/card_species.dart';
 import '../application/household_member_controller.dart';
+import '../application/review_items.dart';
 import 'emergency_card_form_screen.dart';
 import 'lock_screen_card_dialog.dart';
+import 'review_screen.dart';
 import 'wallet_cards_screen.dart';
 import '../../../core/error_text.dart';
 import '../../../core/phone_call.dart';
@@ -180,10 +182,6 @@ class _MemberCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final items =
-        ref.watch(inventoryItemsProvider(householdId)).value ?? const [];
-    // Counted from today, so built again when the day changes (#262).
-    final today = ref.watch(calendarDayProvider);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -244,35 +242,115 @@ class _MemberCard extends ConsumerWidget {
               ],
             ),
           ),
-          for (final line in _lines(_stored(items, today)))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 140,
-                    child: Text(
-                      line.label,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: line.phone == null
-                        ? Text(line.value, style: theme.textTheme.bodyMedium)
-                        : _CallableValue(
-                            value: line.value,
-                            phone: line.phone!,
-                          ),
-                  ),
-                ],
-              ),
+          EmergencyCardDetails(
+            member: member,
+            householdId: householdId,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: ReviewDates(
+              householdId: householdId,
+              kinds: const {ReviewKind.member},
+              memberId: member.clientId,
             ),
+          ),
           const SizedBox(height: 4),
         ],
       ),
+    );
+  }
+
+  static String _initial(String name) {
+    final trimmed = name.trim();
+    return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase();
+  }
+
+  Future<void> _remove(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.emergencyCardRemoveConfirm(member.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.deleteButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    Feel.removed();
+
+    await ref
+        .read(householdMemberControllerProvider(householdId))
+        .remove(member);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.emergencyCardRemoved)));
+  }
+}
+
+/// Everything a card holds, one row each, with what the stores have for
+/// this person. On the card itself and in the review (#486).
+class EmergencyCardDetails extends ConsumerWidget {
+  const EmergencyCardDetails({
+    super.key,
+    required this.member,
+    required this.householdId,
+    required this.padding,
+  });
+
+  final HouseholdMember member;
+  final String householdId;
+
+  /// Around each row.
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final items =
+        ref.watch(inventoryItemsProvider(householdId)).value ?? const [];
+    // Counted from today, so built again when the day changes (#262).
+    final today = ref.watch(calendarDayProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final line in _lines(l10n, _stored(l10n, items, today)))
+          Padding(
+            padding: padding,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 140,
+                  child: Text(
+                    line.label,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: line.phone == null
+                      ? Text(line.value, style: theme.textTheme.bodyMedium)
+                      : _CallableValue(
+                          value: line.value,
+                          phone: line.phone!,
+                        ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -283,7 +361,11 @@ class _MemberCard extends ConsumerWidget {
   ///
   /// Beside the typed "Dauermedikation", not instead of it: the card says
   /// what is taken, this says whether there is enough of it in the house.
-  String? _stored(List<InventoryItem> items, DateTime today) {
+  String? _stored(
+    AppLocalizations l10n,
+    List<InventoryItem> items,
+    DateTime today,
+  ) {
     final mine = [
       for (final item in items)
         if (item.memberId == member.clientId &&
@@ -316,17 +398,18 @@ class _MemberCard extends ConsumerWidget {
             days((item.quantity / perDay).floor()),
           )
         else
-          '${item.name}: ${_amount(item.quantity)} ${item.unit}'.trim(),
+          '${item.name}: ${_amount(l10n, item.quantity)} ${item.unit}'.trim(),
     ].join('\n');
   }
 
-  String _amount(double value) => NumberFormat.decimalPattern(
-    l10n.localeName,
-  ).format(double.parse(value.toStringAsFixed(2)));
+  String _amount(AppLocalizations l10n, double value) =>
+      NumberFormat.decimalPattern(
+        l10n.localeName,
+      ).format(double.parse(value.toStringAsFixed(2)));
 
   /// Only the fields that were filled in. An empty row would read as
   /// "no allergies" when it means "nobody said".
-  List<_CardLine> _lines(String? stored) => [
+  List<_CardLine> _lines(AppLocalizations l10n, String? stored) => [
     if (member.chipNumber != null)
       (label: l10n.cardChipNumber, value: member.chipNumber!, phone: null),
     if (member.bloodType != null)
@@ -397,41 +480,21 @@ class _MemberCard extends ConsumerWidget {
       );
     }
   }
-
-  static String _initial(String name) {
-    final trimmed = name.trim();
-    return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase();
-  }
-
-  Future<void> _remove(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.emergencyCardRemoveConfirm(member.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancelButton),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.deleteButton),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    Feel.removed();
-
-    await ref
-        .read(householdMemberControllerProvider(householdId))
-        .remove(member);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.emergencyCardRemoved)));
-  }
 }
+
+/// Whether nothing but the name was ever written on [member]'s card.
+bool emergencyCardIsNameOnly(HouseholdMember member) => [
+  member.chipNumber,
+  member.bloodType,
+  member.allergies,
+  member.medication,
+  member.conditions,
+  member.insurance,
+  member.doctor,
+  member.emergencyContact,
+  member.careNeeds,
+  member.notes,
+].every((field) => field == null);
 
 /// One row of a card: what it is called, what it says, and the number in
 /// it if there is one.

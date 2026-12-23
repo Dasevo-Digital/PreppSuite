@@ -233,7 +233,8 @@ zur Starkregenprüfung sagten, das Ergebnis bleibe auf dem Gerät.
   jedem Ordner. Ein Pfad, der drüben ins Leere zeigt, wäre schlechter als
   gar keiner.
 - **Notfallkarten und Medikamente in Gebrauch in einem offenen Ordner**
-  (siehe oben).
+  (siehe oben), und mit ihnen, was in der Durchsicht „Stimmt das noch?“
+  bestätigt wurde (#486).
 - **Das Ergebnis der Starkregenprüfung und der Ort für das Tageslicht in
   einem offenen Ordner** (siehe oben).
 - **Eigene Orte der Karte, nahe Notfallkontakte und der Krisenplan** in
@@ -325,6 +326,14 @@ Seit Schema 14 kommt ein dritter dazu:
 - **Das Hausratverzeichnis** – eine Zeile je Gegenstand, mit Raum,
   Seriennummer, Kaufdatum und Preis. Das Foto reist wie bei
   Vorratsartikeln nur durch einen verschlüsselten Ordner (#376).
+
+Seit Schema 33 dazu:
+
+- **Die Bestätigungen der Durchsicht** (#486) – eine Zeile je Karte und je
+  Teil des Notfallplans: was bestätigt wurde und wann. Sie ändern die Karte
+  selbst nicht; eine Änderung auf einem anderen Gerät bleibt, auch wenn
+  hier später der alte Stand bestätigt wurde. Nur in einem verschlüsselten
+  Ordner. Personenzahl und Warnregion bestätigt jedes Gerät für sich.
 
 Eine Datei, die vor Schema 14 geschrieben wurde, hat diesen Satz gar nicht.
 Sie bleibt lesbar: ein fehlender Schlüssel wird als leere Liste gelesen,

@@ -6,6 +6,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../model/household_profile.dart';
 import '../application/household_providers.dart';
 import '../application/household_plan_controller.dart';
+import '../application/review_providers.dart';
 import 'household_plan_screen.dart';
 import '../application/household_member_controller.dart';
 import '../../possessions/application/possession_controller.dart';
@@ -15,6 +16,7 @@ import '../../neighbourhood/presentation/neighbourhood_screen.dart';
 import '../../settings/presentation/followed_places_screen.dart';
 import 'emergency_cards_screen.dart';
 import 'count_tile.dart';
+import 'review_screen.dart';
 
 /// The household's own details.
 ///
@@ -102,6 +104,24 @@ class HouseholdOverviewScreen extends ConsumerWidget {
                         MaterialPageRoute(
                           builder: (_) =>
                               EmergencyCardsScreen(householdId: profile.id),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                Consumer(
+                  builder: (context, ref, _) {
+                    final review = ref.watch(reviewProvider(profile.id));
+                    return ListTile(
+                      leading: const IconBadge(Icons.fact_check_outlined),
+                      title: Text(l10n.reviewTitle),
+                      subtitle: Text(
+                        review == null ? '' : reviewStatusText(l10n, review),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ReviewScreen(householdId: profile.id),
                         ),
                       ),
                     );

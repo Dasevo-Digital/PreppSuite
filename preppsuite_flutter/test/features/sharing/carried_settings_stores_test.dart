@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/locale_provider.dart';
 import 'package:preppsuite_flutter/core/notifications_provider.dart';
 import 'package:preppsuite_flutter/core/theme_provider.dart';
+import 'package:preppsuite_flutter/features/household/application/review_here.dart';
+import 'package:preppsuite_flutter/features/household/application/review_providers.dart';
 import 'package:preppsuite_flutter/features/daylight/application/daylight_store.dart';
 import 'package:preppsuite_flutter/features/energy/application/energy_range.dart';
 import 'package:preppsuite_flutter/features/energy/application/energy_store.dart';
@@ -129,6 +131,8 @@ void main() {
       1,
     ]);
     await container.read(chargeReminderDaysProvider.notifier).setDays(30);
+    await container.read(reviewReminderDaysProvider.notifier).setDays(180);
+    await const ReviewHereStore().confirm('region', 'DE|03101', at);
     await const MapSourceStore().useProvider(MapTileProvider.values.last);
     await container
         .read(mapSourceProvider.notifier)

@@ -100,6 +100,10 @@ stehen bei den Releases auf GitHub.
   Scheckkartengröße für Geldbeutel und Kinderjacke drucken, mit Rufnummern
   und bei Erwachsenen auch den Treffpunkten; Anschrift und Geburtsdatum
   werden nur beim Drucken abgefragt und nicht gespeichert (#487).
+- „Stimmt das noch?“ führt einmal im Jahr (oder in einem anderen Abstand)
+  Karte für Karte durch Personen, Kontakt, Treffpunkte, Warnregion,
+  Notgepäck und Ausdruck; Notfallkarten und Notfallplan zeigen, wann sie
+  zuletzt geändert und bestätigt wurden (#486).
 
 ### Datensicherung
 

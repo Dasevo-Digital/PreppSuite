@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/household/application/household_member_controller.dart';
+import 'package:preppsuite_flutter/features/household/application/review_providers.dart';
 import 'package:preppsuite_flutter/features/household/presentation/emergency_card_form_screen.dart';
 import 'package:preppsuite_flutter/features/household/presentation/emergency_cards_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
@@ -63,6 +64,7 @@ void main() {
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          reviewProvider(householdId).overrideWithValue(null),
           inventoryItemsProvider(
             householdId,
           ).overrideWith((ref) => Stream.value([food])),

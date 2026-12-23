@@ -65,6 +65,7 @@ class _WindowsToasts extends Fake
 const _warningDayId = 90408;
 const _backupReminderId = 90409;
 const _chargeReminderId = 90407;
+const _reviewReminderId = 90410;
 
 ExpiryReminder _expiry(int id) => ExpiryReminder(
   id: id,
@@ -103,7 +104,7 @@ void main() {
       );
     });
 
-    test('on Windows every one but the three single reminders, each time '
+    test('on Windows every one but the single reminders, each time '
         'it is listed', () {
       // Before #343 nothing matched here: the payload is null on every
       // entry, so no prefix fit and nothing was cancelled.
@@ -113,6 +114,7 @@ void main() {
         const PendingNotificationRequest(_warningDayId, null, null, null),
         const PendingNotificationRequest(_backupReminderId, null, null, null),
         const PendingNotificationRequest(_chargeReminderId, null, null, null),
+        const PendingNotificationRequest(_reviewReminderId, null, null, null),
       ];
       expect(
         NotificationService.plannedReminderIds(pending, payloadsKept: false),
@@ -211,10 +213,20 @@ void main() {
             title: 'Akkus',
             body: 'Prüfen',
           );
+          await service.scheduleReviewReminder(
+            fireAt: fireAt,
+            title: 'Durchsicht',
+            body: 'Durchgehen',
+          );
         }
         expect(
           toasts.scheduled..sort(),
-          [_chargeReminderId, _warningDayId, _backupReminderId],
+          [
+            _chargeReminderId,
+            _warningDayId,
+            _backupReminderId,
+            _reviewReminderId,
+          ],
         );
       },
     );

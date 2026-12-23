@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/features/household/application/review_providers.dart';
 import 'package:preppsuite_flutter/features/checklists/application/checklist_providers.dart';
 import 'package:preppsuite_flutter/features/home/presentation/home_shell.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
@@ -25,6 +26,7 @@ void main() {
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
+          reviewProvider('h').overrideWithValue(null),
           inventoryItemsProvider('h').overrideWith((ref) => Stream.value([])),
           activeWarningsProvider.overrideWith((ref) => Stream.value([])),
           checklistTemplatesProvider(

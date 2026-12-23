@@ -27,6 +27,7 @@ class _CountingDatabase extends AppDatabase {
     List<IncomingRow<HouseholdMembersCompanion>> members = const [],
     List<IncomingRow<PossessionsCompanion>> owned = const [],
     List<IncomingRow<NeighbourOffersCompanion>> offers = const [],
+    List<IncomingRow<ReviewConfirmationsCompanion>> reviews = const [],
   }) {
     merges++;
     return super.mergeIncomingRows(
@@ -38,6 +39,7 @@ class _CountingDatabase extends AppDatabase {
       members: members,
       owned: owned,
       offers: offers,
+      reviews: reviews,
     );
   }
 }

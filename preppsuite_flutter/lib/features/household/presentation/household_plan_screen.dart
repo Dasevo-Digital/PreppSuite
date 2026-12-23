@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/feel.dart';
@@ -17,9 +19,12 @@ import '../application/emergency_plan_report.dart';
 import '../application/household_providers.dart';
 import '../application/household_plan_controller.dart';
 import '../application/meeting_point_places.dart';
+import '../application/review_items.dart';
+import '../application/review_providers.dart';
 import '../../maps/application/personal_place.dart';
 import '../../maps/presentation/place_picker_screen.dart';
 import 'meeting_point_way.dart';
+import 'review_screen.dart';
 import '../../../core/error_text.dart';
 
 /// The household's emergency plan.
@@ -29,9 +34,17 @@ import '../../../core/error_text.dart';
 /// that agreed a meeting point and nothing else has a perfectly good plan,
 /// and a form that insists on more would get none at all.
 class HouseholdPlanScreen extends ConsumerStatefulWidget {
-  const HouseholdPlanScreen({super.key, required this.householdId});
+  const HouseholdPlanScreen({
+    super.key,
+    required this.householdId,
+    this.printOnOpen = false,
+  });
 
   final String householdId;
+
+  /// Goes straight on to printing it, for the review (#486). A household
+  /// without a plan sees the empty form instead.
+  final bool printOnOpen;
 
   @override
   ConsumerState<HouseholdPlanScreen> createState() =>
@@ -62,6 +75,13 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
     if (_loaded) return;
     _loaded = true;
     if (plan == null) return;
+    if (widget.printOnOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_export(plan, AppLocalizations.of(context)!));
+        }
+      });
+    }
 
     _field('near').text = plan.meetingPointNear ?? '';
     _field('far').text = plan.meetingPointFar ?? '';
@@ -120,6 +140,17 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
                   l10n.householdPlanIntro,
                   style: theme.textTheme.bodyMedium,
                 ),
+                if (plan != null) ...[
+                  const SizedBox(height: 8),
+                  ReviewDates(
+                    householdId: widget.householdId,
+                    kinds: const {
+                      ReviewKind.contact,
+                      ReviewKind.meetingPoints,
+                      ReviewKind.kit,
+                    },
+                  ),
+                ],
                 const SizedBox(height: 20),
                 _Field(
                   controller: _field('near'),
@@ -399,7 +430,8 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
     final places = await ref.read(meetingPointStoreProvider).load();
     if (!mounted) return;
 
-    await Printing.layoutPdf(
+    final review = ref.read(reviewControllerProvider(widget.householdId));
+    final printed = await Printing.layoutPdf(
       onLayout: (_) => const EmergencyPlanReport().build(
         plan: plan,
         meetingPlaces: {
@@ -444,6 +476,9 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
         ),
       ),
     );
+    // For the review: how old the copy on paper is, and whether it still
+    // shows what stands here.
+    if (printed) await review.recordPrintout(withCards: withCards);
   }
 
   /// Opens the system's own share sheet. No safety state is sent by the app;

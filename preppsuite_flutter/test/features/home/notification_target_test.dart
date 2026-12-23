@@ -12,6 +12,10 @@ void main() {
       const NotificationBackup(),
     );
     expect(
+      notificationTargetFor(NotificationService.reviewReminderPayload),
+      const NotificationReview(),
+    );
+    expect(
       notificationTargetFor(NotificationService.chargeReminderPayload),
       const NotificationTab(ShellDestination.overview),
     );

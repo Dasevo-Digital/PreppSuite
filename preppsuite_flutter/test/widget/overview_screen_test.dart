@@ -8,6 +8,9 @@ import 'package:preppsuite_flutter/features/home/presentation/overview_screen.da
 import 'package:preppsuite_flutter/features/home/presentation/readiness_screen.dart';
 import 'package:preppsuite_flutter/features/household/application/household_member_controller.dart';
 import 'package:preppsuite_flutter/features/household/application/household_plan_controller.dart';
+import 'package:preppsuite_flutter/features/household/application/review_items.dart';
+import 'package:preppsuite_flutter/features/household/application/review_providers.dart';
+import 'package:preppsuite_flutter/features/household/presentation/review_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/application/charge_reminder_provider.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_freshness.dart';
@@ -87,6 +90,7 @@ void main() {
     int adults = 2,
     Size size = const Size(900, 1600),
     WarningPollStatus? polled,
+    Review? review,
   }) async {
     final navigated = <ShellDestination>[];
 
@@ -96,6 +100,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          reviewProvider(householdId).overrideWithValue(review),
           inventoryItemsProvider(
             householdId,
           ).overrideWith((ref) => Stream.value(items)),
@@ -212,6 +217,36 @@ void main() {
     expect(find.text('abgelaufen'), findsOneWidget);
     expect(find.text('unter Mindestmenge'), findsOneWidget);
     expect(find.text('läuft in den nächsten 30 Tagen ab'), findsOneWidget);
+  });
+
+  testWidgets('details due for a review are named, and only then (#486)', (
+    tester,
+  ) async {
+    // On Linux, which plans no notification, this line is all there is.
+    Review review({required int since}) => Review(
+      items: const [ReviewItem(kind: ReviewKind.region, subject: 'region')],
+      everyDays: 365,
+      since: DateTime(now.year, now.month, now.day - since),
+      today: now,
+    );
+    await pumpOverview(tester, review: review(since: 364));
+    expect(find.byIcon(Icons.fact_check_outlined), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpOverview(tester, review: review(since: 365));
+    await tester.tap(
+      find.descendant(
+        of: find
+            .ancestor(
+              of: find.byIcon(Icons.fact_check_outlined),
+              matching: find.byType(Row),
+            )
+            .first,
+        matching: find.byType(TextButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ReviewScreen), findsOneWidget);
   });
 
   testWidgets('a warning for this region is named on the card', (tester) async {

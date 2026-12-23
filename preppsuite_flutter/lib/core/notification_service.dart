@@ -104,6 +104,7 @@ List<AndroidNotificationChannel> androidNotificationChannels(
     l10n.notificationChannelEquipmentChecks,
   ),
   AndroidNotificationChannel('backup-reminder', l10n.notificationChannelBackup),
+  AndroidNotificationChannel('review-reminder', l10n.notificationChannelReview),
   AndroidNotificationChannel('warning-day', l10n.notificationChannelWarningDay),
 ];
 
@@ -445,11 +446,13 @@ class NotificationService {
   /// back to its page by them (#382).
   static const chargeReminderPayload = 'charge-reminder';
   static const backupReminderPayload = 'backup-reminder';
+  static const reviewReminderPayload = 'review-reminder';
   static const warningDayPayload = 'warning-day';
   static const warningPayloadPrefix = 'warning:';
   static const _chargeReminderId = 90407;
   static const _warningDayId = 90408;
   static const _backupReminderId = 90409;
+  static const _reviewReminderId = 90410;
 
   /// Adds the expiry reminders [reminders]; [cancelReminders] clears the
   /// old ones first.
@@ -536,6 +539,7 @@ class NotificationService {
     _chargeReminderId,
     _warningDayId,
     _backupReminderId,
+    _reviewReminderId,
   };
 
   /// The ids [cancelReminders] cancels out of [pending], once per entry
@@ -764,6 +768,43 @@ class NotificationService {
     await _cancelEvery(_backupReminderId);
   }
 
+  /// Schedules the reminder to go through the household's own details
+  /// (#486). One fixed id, so a confirmation replaces the pending one.
+  Future<void> scheduleReviewReminder({
+    required DateTime fireAt,
+    required String title,
+    // Read on a locked screen: never a name, and nothing about what is due.
+    required String body,
+  }) async {
+    if (!supportsScheduledNotifications) return;
+    await _ensureInitialized();
+    await _clearForFixedId(_reviewReminderId);
+    await _plugin.zonedSchedule(
+      id: _reviewReminderId,
+      title: title,
+      body: body,
+      payload: reviewReminderPayload,
+      scheduledDate: tz.TZDateTime.from(fireAt.toUtc(), tz.UTC),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      notificationDetails: const NotificationDetails(
+        macOS: DarwinNotificationDetails(),
+        iOS: DarwinNotificationDetails(),
+        android: AndroidNotificationDetails(
+          'review-reminder',
+          'Durchsicht der eigenen Angaben',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+      ),
+    );
+  }
+
+  Future<void> cancelReviewReminder() async {
+    if (!supportsScheduledNotifications) return;
+    await _ensureInitialized();
+    await _cancelEvery(_reviewReminderId);
+  }
+
   /// Schedules the reminder for the nationwide warning day.
   ///
   /// One fixed id, like the charge check: rescheduling replaces rather
@@ -804,11 +845,12 @@ class NotificationService {
     await _cancelEvery(_warningDayId);
   }
 
-  /// Every reminder this app has planned, of all seven kinds (#336).
+  /// Every reminder this app has planned, of all eight kinds (#336).
   Future<void> cancelAllReminders() async {
     await cancelReminders();
     await cancelChargeReminder();
     await cancelBackupReminder();
+    await cancelReviewReminder();
     await cancelWarningDayReminder();
   }
 }

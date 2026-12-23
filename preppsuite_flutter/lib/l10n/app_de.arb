@@ -528,6 +528,7 @@
   "notificationChannelCharge": "Akkus",
   "notificationChannelEquipmentChecks": "Akkus und Geräte prüfen",
   "notificationChannelBackup": "Datensicherung",
+  "notificationChannelReview": "Durchsicht der eigenen Angaben",
   "notificationChannelWarningDay": "Bundesweiter Warntag",
   "settingsExtremeWarningsHint": "Android legt das je Kanal fest, und nur du kannst es erlauben. Öffnet den Kanal „Extreme Warnungen“; dort „Bitte nicht stören“ ignorieren einschalten. Andere Warnungen bleiben still.",
   "settingsExtremeWarningsFailed": "Die Einstellung ließ sich nicht öffnen. Sie steht unter Einstellungen → Apps → PreppSuite → Benachrichtigungen → Extreme Warnungen.",
@@ -742,6 +743,113 @@
   "householdPlanClearConfirm": "Den Plan für alle Geräte dieses Haushalts entfernen?",
   "householdPlanShared": "Dieser Plan erreicht über den gemeinsamen Ordner jedes Gerät des Haushalts.",
   "householdPlanNothingEntered": "Schreib mindestens eine Sache auf, bevor du speicherst.",
+  "reviewTitle": "Stimmt das noch?",
+  "reviewIntro": "Nummern ändern sich, Medikamente wechseln, Kinder wachsen aus den Sachen im Notgepäck. Hier gehst du die eigenen Angaben durch, Karte für Karte. Aufhören geht jederzeit; beim nächsten Mal geht es dort weiter.",
+  "reviewDue": "Die eigenen Angaben sollten durchgesehen werden.",
+  "reviewNext": "Nächste Durchsicht: {date}",
+  "@reviewNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNoReminder": "Keine Erinnerung eingestellt",
+  "reviewGoOpen": "{count, plural, =1{Offenen Punkt durchgehen (1)} other{Offene Punkte durchgehen ({count})}}",
+  "@reviewGoOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewGoAll": "Alles durchgehen",
+  "reviewProgress": "{current} von {total}",
+  "@reviewProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewConfirm": "Stimmt noch",
+  "reviewChange": "Ändern",
+  "reviewEnter": "Eintragen",
+  "reviewLater": "Später",
+  "reviewPrintAgain": "Neu drucken",
+  "reviewPrint": "Drucken",
+  "reviewPrintFine": "Passt so",
+  "reviewConfirmedOn": "Bestätigt: {date}",
+  "@reviewConfirmedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewChangedOn": "Zuletzt geändert: {date}",
+  "@reviewChangedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNeverConfirmed": "Noch nicht bestätigt",
+  "reviewDoneAll": "Alles durchgesehen.",
+  "reviewDoneOpen": "{count, plural, =1{1 Punkt ist noch offen.} other{{count} Punkte sind noch offen.}} Weitermachen geht jederzeit.",
+  "@reviewDoneOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPeopleTitle": "Wer hier lebt",
+  "reviewPeopleHint": "Stimmen die Zahlen noch? Nach ihnen rechnet die App den Bedarf an Wasser und Essen.",
+  "reviewPeopleCards": "Notfallkarten: {names}",
+  "@reviewPeopleCards": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCardHint": "Stimmen die Angaben und die Nummern auf dieser Karte noch?",
+  "reviewCardNameOnly": "Auf der Karte steht bisher nur der Name.",
+  "reviewContactHint": "Am besten kurz anrufen: Stimmt die Nummer noch, und weiß die Person, dass im Ernstfall alle sie anrufen?",
+  "reviewContactCall": "Anrufen",
+  "reviewMeetingHint": "Gibt es die Orte noch so, und kennen alle sie auswendig?",
+  "reviewRegionTitle": "Warnregion",
+  "reviewRegionHint": "Kommen die Warnungen noch für den richtigen Ort?",
+  "reviewKitTitle": "Notgepäck",
+  "reviewKitHint": "Passt die Kleidung noch, vor allem die der Kinder? Sind Medikamente, Kopien und Batterien noch brauchbar?",
+  "reviewPrintTitle": "Ausdruck auf Papier",
+  "reviewPrintedOn": "Zuletzt gedruckt: {date}",
+  "@reviewPrintedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPrintedNever": "Die App weiß von keinem Ausdruck. Auf Papier hilft der Plan auch, wenn der Akku leer ist.",
+  "reviewPrintOutdated": "Seitdem wurden Plan oder Notfallkarten geändert.",
+  "reviewTaskHint": "Prüfrhythmus aus der Krisenorganisation",
+  "reviewReminderTitle": "Erinnern",
+  "reviewReminderNever": "Nie",
+  "reviewReminderQuarterly": "Alle 3 Monate",
+  "reviewReminderHalfYearly": "Alle 6 Monate",
+  "reviewReminderYearly": "Jährlich",
+  "reviewReminderTwoYearly": "Alle 2 Jahre",
+  "reviewReminderHint": "Die Mitteilung nennt keine Namen und keine Angaben.",
+  "reviewReminderDisabled": "Mitteilungen sind ausgeschaltet. Was fällig ist, steht hier und auf der Übersicht.",
+  "reviewReminderUnsupported": "Auf diesem System kann die App keine Mitteilung vorausplanen. Was fällig ist, steht hier und auf der Übersicht.",
+  "reviewReminderBody": "Zeit, die eigenen Angaben kurz durchzugehen.",
+  "reviewPlainFolder": "Der gemeinsame Ordner ist nicht verschlüsselt. Bestätigungen bleiben deshalb auf diesem Gerät.",
   "drillsEmergencyMode": "Notfallmodus",
   "drillsCallEmergency": "112 anrufen",
   "drillsHarmless": "Die Übung verändert keine Vorräte und verschickt keine Nachrichten.",

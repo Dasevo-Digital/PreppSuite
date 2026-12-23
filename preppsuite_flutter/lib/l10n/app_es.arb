@@ -482,6 +482,7 @@
   "notificationChannelCharge": "Baterías",
   "notificationChannelEquipmentChecks": "Revisar baterías y aparatos",
   "notificationChannelBackup": "Copia de seguridad",
+  "notificationChannelReview": "Revisión de los propios datos",
   "notificationChannelWarningDay": "Día nacional de alerta",
   "settingsExtremeWarningsHint": "Android lo decide por canal y solo tú puedes permitirlo. Abre el canal «Extreme Warnungen»; activa allí «Ignorar No molestar». Los demás avisos siguen en silencio.",
   "settingsExtremeWarningsFailed": "No se pudo abrir el ajuste. Está en Ajustes → Aplicaciones → PreppSuite → Notificaciones → Extreme Warnungen.",
@@ -662,6 +663,113 @@
   "householdPlanClearConfirm": "¿Eliminar el plan en todos los dispositivos de este hogar?",
   "householdPlanShared": "Este plan llega a todos los dispositivos del hogar a través de la carpeta compartida.",
   "householdPlanNothingEntered": "Anota al menos una cosa antes de guardar.",
+  "reviewTitle": "¿Sigue siendo correcto?",
+  "reviewIntro": "Los números cambian, los medicamentos cambian, a los niños se les queda pequeña la ropa del equipaje de emergencia. Aquí repasas los propios datos, ficha por ficha. Puedes parar en cualquier momento y seguir desde ahí la próxima vez.",
+  "reviewDue": "Toca repasar los propios datos.",
+  "reviewNext": "Próxima revisión: {date}",
+  "@reviewNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNoReminder": "Sin recordatorio",
+  "reviewGoOpen": "{count, plural, =1{Repasar el punto pendiente (1)} other{Repasar los puntos pendientes ({count})}}",
+  "@reviewGoOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewGoAll": "Repasar todo",
+  "reviewProgress": "{current} de {total}",
+  "@reviewProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewConfirm": "Sigue bien",
+  "reviewChange": "Cambiar",
+  "reviewEnter": "Anotar",
+  "reviewLater": "Más tarde",
+  "reviewPrintAgain": "Imprimir de nuevo",
+  "reviewPrint": "Imprimir",
+  "reviewPrintFine": "Está bien así",
+  "reviewConfirmedOn": "Confirmado: {date}",
+  "@reviewConfirmedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewChangedOn": "Último cambio: {date}",
+  "@reviewChangedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNeverConfirmed": "Aún sin confirmar",
+  "reviewDoneAll": "Todo repasado.",
+  "reviewDoneOpen": "{count, plural, =1{Queda 1 punto pendiente.} other{Quedan {count} puntos pendientes.}} Puedes seguir en cualquier momento.",
+  "@reviewDoneOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPeopleTitle": "Quién vive aquí",
+  "reviewPeopleHint": "¿Siguen bien los números? Con ellos calcula la app el agua y la comida.",
+  "reviewPeopleCards": "Tarjetas de emergencia: {names}",
+  "@reviewPeopleCards": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCardHint": "¿Siguen bien los datos y números de esta tarjeta?",
+  "reviewCardNameOnly": "Por ahora la tarjeta solo tiene el nombre.",
+  "reviewContactHint": "Lo mejor es llamar un momento: ¿sigue bien el número y sabe esa persona que todos la llamarán en una emergencia?",
+  "reviewContactCall": "Llamar",
+  "reviewMeetingHint": "¿Siguen igual los lugares y los conocen todos de memoria?",
+  "reviewRegionTitle": "Región de avisos",
+  "reviewRegionHint": "¿Siguen llegando los avisos para el lugar correcto?",
+  "reviewKitTitle": "Equipaje de emergencia",
+  "reviewKitHint": "¿Sigue quedando bien la ropa, sobre todo la de los niños? ¿Siguen sirviendo medicamentos, copias y pilas?",
+  "reviewPrintTitle": "Copia en papel",
+  "reviewPrintedOn": "Última impresión: {date}",
+  "@reviewPrintedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPrintedNever": "La app no sabe de ninguna copia impresa. En papel, el plan ayuda aunque la batería esté vacía.",
+  "reviewPrintOutdated": "Desde entonces han cambiado el plan o las tarjetas de emergencia.",
+  "reviewTaskHint": "Intervalo de revisión de la organización para crisis",
+  "reviewReminderTitle": "Recordar",
+  "reviewReminderNever": "Nunca",
+  "reviewReminderQuarterly": "Cada 3 meses",
+  "reviewReminderHalfYearly": "Cada 6 meses",
+  "reviewReminderYearly": "Cada año",
+  "reviewReminderTwoYearly": "Cada 2 años",
+  "reviewReminderHint": "La notificación no menciona nombres ni datos.",
+  "reviewReminderDisabled": "Las notificaciones están desactivadas. Lo que toca se muestra aquí y en el resumen.",
+  "reviewReminderUnsupported": "En este sistema la app no puede programar notificaciones. Lo que toca se muestra aquí y en el resumen.",
+  "reviewReminderBody": "Es hora de repasar brevemente los propios datos.",
+  "reviewPlainFolder": "La carpeta compartida no está cifrada, así que las confirmaciones se quedan en este dispositivo.",
   "drillsEmergencyMode": "Modo de emergencia",
   "drillsCallEmergency": "Llamar al 112",
   "drillsHarmless": "Un simulacro no cambia provisiones ni envía mensajes.",

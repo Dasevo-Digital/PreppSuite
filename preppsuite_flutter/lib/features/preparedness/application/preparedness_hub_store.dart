@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import '../../../core/private_preferences.dart';
@@ -34,6 +35,40 @@ class PreparednessHubStore {
       _key,
       jsonEncode(value.toJson()),
     );
+    _saved.add(null);
+  }
+
+  static final _saved = StreamController<void>.broadcast();
+  static final _updated = StreamController<void>.broadcast();
+
+  /// After every write, whoever made it.
+  static Stream<void> get saved => _saved.stream;
+
+  /// After a write by [update]: something other than the hub's own screen
+  /// changed the plan. That screen keeps the plan in its state and writes
+  /// it back whole, so it has to read again before its next change.
+  static Stream<void> get updated => _updated.stream;
+
+  /// Changes what is stored, for a caller that does not hold the plan.
+  ///
+  /// Read and written in one step, so a change made meanwhile is not lost.
+  /// A plan that cannot be read is left alone: written anew from an empty
+  /// one, a tick on the review would cost the household its crisis plan.
+  Future<void> update(
+    PreparednessHubData Function(PreparednessHubData current) change,
+  ) async {
+    const store = PrivatePreferences();
+    if (await store.getString(_key) == null && await store.containsKey(_key)) {
+      throw StateError('The crisis plan cannot be read');
+    }
+    await store.updateString(_key, (raw) {
+      final current = raw == null
+          ? const PreparednessHubData()
+          : PreparednessHubData.fromJson(jsonDecode(raw));
+      return jsonEncode(change(current).toJson());
+    });
+    _saved.add(null);
+    _updated.add(null);
   }
 
   /// Folds a restored plan into the one this device holds.

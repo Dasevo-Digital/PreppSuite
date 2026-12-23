@@ -35,6 +35,7 @@ import '../features/home/presentation/radio_emergency_screen.dart';
 import '../features/home/presentation/readiness_screen.dart';
 import '../features/household/presentation/emergency_cards_screen.dart';
 import '../features/household/presentation/household_plan_screen.dart';
+import '../features/household/presentation/review_screen.dart';
 import '../features/household/presentation/wallet_cards_screen.dart';
 import '../features/inventory/presentation/medication_range_screen.dart';
 import '../features/inventory/presentation/prepper_recipes_screen.dart';
@@ -649,6 +650,14 @@ List<AppDestination> appDestinations() => [
     area: ShellDestination.household,
     aliases: ['scheckkarte', 'notfallkarte', 'kinderjacke', 'sos', 'wallet'],
     open: (p) => WalletCardsScreen(householdId: p.id),
+  ),
+  AppDestination(
+    id: 'review',
+    title: (l) => l.reviewTitle,
+    icon: Icons.fact_check_outlined,
+    area: ShellDestination.household,
+    open: (p) => ReviewScreen(householdId: p.id),
+    aliases: ['durchsicht', 'aktuell', 'kontrolle', 'veraltet'],
   ),
   AppDestination(
     id: 'possessions',

@@ -753,6 +753,7 @@
   "notificationChannelCharge": "Batteries",
   "notificationChannelEquipmentChecks": "Check batteries and devices",
   "notificationChannelBackup": "Backup",
+  "notificationChannelReview": "Review of your own details",
   "notificationChannelWarningDay": "National warning day",
   "settingsExtremeWarningsHint": "Android sets this per channel, and only you can allow it. Opens the channel “Extreme Warnungen”; switch on “Override Do Not Disturb” there. Other warnings stay quiet.",
   "settingsExtremeWarningsFailed": "The setting could not be opened. It is under Settings → Apps → PreppSuite → Notifications → Extreme Warnungen.",
@@ -1339,6 +1340,113 @@
   "householdPlanClearConfirm": "Remove the plan for every device in this household?",
   "householdPlanShared": "This plan reaches every device in the household through the shared folder.",
   "householdPlanNothingEntered": "Write down at least one thing before saving.",
+  "reviewTitle": "Is this still right?",
+  "reviewIntro": "Numbers change, medicines change, children outgrow the clothes in the emergency kit. Here you go through your own details, card by card. You can stop at any time and carry on from there next time.",
+  "reviewDue": "Your own details are due for a review.",
+  "reviewNext": "Next review: {date}",
+  "@reviewNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNoReminder": "No reminder set",
+  "reviewGoOpen": "{count, plural, =1{Go through the open item (1)} other{Go through the open items ({count})}}",
+  "@reviewGoOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewGoAll": "Go through everything",
+  "reviewProgress": "{current} of {total}",
+  "@reviewProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewConfirm": "Still right",
+  "reviewChange": "Change",
+  "reviewEnter": "Enter",
+  "reviewLater": "Later",
+  "reviewPrintAgain": "Print again",
+  "reviewPrint": "Print",
+  "reviewPrintFine": "Fine as it is",
+  "reviewConfirmedOn": "Confirmed: {date}",
+  "@reviewConfirmedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewChangedOn": "Last changed: {date}",
+  "@reviewChangedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNeverConfirmed": "Not confirmed yet",
+  "reviewDoneAll": "Everything reviewed.",
+  "reviewDoneOpen": "{count, plural, =1{1 item is still open.} other{{count} items are still open.}} You can carry on at any time.",
+  "@reviewDoneOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewPeopleTitle": "Who lives here",
+  "reviewPeopleHint": "Are the numbers still right? The app works out water and food from them.",
+  "reviewPeopleCards": "Emergency cards: {names}",
+  "@reviewPeopleCards": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewCardHint": "Are the details and numbers on this card still right?",
+  "reviewCardNameOnly": "So far the card holds only the name.",
+  "reviewContactHint": "Best to ring briefly: is the number still right, and does the person know that everyone rings them in an emergency?",
+  "reviewContactCall": "Call",
+  "reviewMeetingHint": "Are the places still as they were, and does everyone know them by heart?",
+  "reviewRegionTitle": "Warning region",
+  "reviewRegionHint": "Are the warnings still for the right place?",
+  "reviewKitTitle": "Emergency kit",
+  "reviewKitHint": "Do the clothes still fit, the children’s above all? Are medicines, copies and batteries still usable?",
+  "reviewPrintTitle": "Printed copy",
+  "reviewPrintedOn": "Last printed: {date}",
+  "@reviewPrintedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPrintedNever": "The app knows of no printed copy. On paper the plan helps even when the battery is flat.",
+  "reviewPrintOutdated": "The plan or the emergency cards have been changed since.",
+  "reviewTaskHint": "Check interval from the crisis organisation",
+  "reviewReminderTitle": "Remind",
+  "reviewReminderNever": "Never",
+  "reviewReminderQuarterly": "Every 3 months",
+  "reviewReminderHalfYearly": "Every 6 months",
+  "reviewReminderYearly": "Every year",
+  "reviewReminderTwoYearly": "Every 2 years",
+  "reviewReminderHint": "The notification names nobody and nothing from your details.",
+  "reviewReminderDisabled": "Notifications are switched off. What is due is shown here and on the overview.",
+  "reviewReminderUnsupported": "On this system the app cannot schedule a notification. What is due is shown here and on the overview.",
+  "reviewReminderBody": "Time to go through your own details briefly.",
+  "reviewPlainFolder": "The shared folder is not encrypted, so confirmations stay on this device.",
   "drillsEmergencyMode": "Emergency mode",
   "@drillsEmergencyMode": {},
   "drillsCallEmergency": "Call 112",

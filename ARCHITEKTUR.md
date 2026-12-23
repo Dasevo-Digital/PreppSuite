@@ -4103,6 +4103,48 @@ einem anderen bearbeitet wird; eine verwaiste Kennung liest sich als „für
 den ganzen Haushalt“. Die Karte zeigt den Vorrat neben der getippten
 „Dauermedikation“, nicht an ihrer Stelle.
 
+### „Stimmt das noch?“: eine Bestätigung ist keine Änderung
+
+Lebensmittel haben ein Datum, eine Telefonnummer nicht. Die Durchsicht
+(#486, `review_items.dart`) fragt deshalb Karte für Karte, ob die eigenen
+Angaben noch stimmen, und merkt sich den Tag. Wer etwas ändert, hat es
+dabei angesehen: Auch das Änderungsdatum zählt.
+
+**Die Bestätigung steht in einer eigenen Zeile** (`review_confirmations`,
+Schema 33), nie im `updatedAt` der Karte. Das ist eine Versionsnummer für
+den Abgleich: Eine mittags bestätigte alte Karte hätte sonst die neue
+Nummer verdrängt, die ein anderes Gerät um elf eingetragen hat. Eine Zeile
+je Karte und nicht eine Einstellung für alle, weil eine Einstellung als
+Ganzes gewinnt oder verliert und dann von zwei Geräten eines seine
+Bestätigungen verlöre. `state` nennt, was bestätigt wurde: bei einer Karte
+ihre Version, bei einem Teil des Plans eine Prüfsumme seiner Felder, denn
+der Plan ist eine Zeile und trägt nur ein Datum. Passt `state` nicht mehr
+zum heutigen Stand, gilt die Bestätigung nicht, wie spät sie auch kam.
+
+Welche Karten es gibt und wann jemand sie durchgesehen hat, stand nie in
+einem offenen Ordner. Die Tabelle bleibt deshalb ganz draußen, wie die
+Notfallkarten (`withoutHealthData`, #428). Personenzahl und Warnregion
+gehören zum Profil, das jedes Gerät für sich hat; ihre Bestätigung bleibt
+auf dem Gerät (`reviewHere.v1`, nur Sicherung). Auch eine Prüfsumme davon
+verriete den anderen Geräten die Region: Kreisschlüssel lassen sich
+durchprobieren.
+
+**Es gibt eine Erinnerung, nicht eine je Karte.** Ist ein Punkt fällig,
+sind alle gemeinsamen offen, und was in den letzten 30 Tagen bestätigt
+wurde, gehört schon zu dieser Runde. Dadurch braucht Abbrechen keinen
+gespeicherten Zustand. Einen eigenen Tag bringen nur Punkte mit eigenem
+Rhythmus mit: die Prüfungen der Krisenorganisation (`everyDays`) und, was
+an einem festen Datum endet (`dueOn`, gedacht für #469 und #364). Das
+Notgepäck ist hier und dort derselbe Punkt. Gezählt wird ab
+`ReviewHere.since`, und in den ersten 30 Tagen ist nichts fällig: Ein
+Haushalt mit einem drei Jahre alten Plan hat mit dem Update nichts
+versäumt. Linux kann keine Mitteilung vorausplanen; dort ist die Zeile auf
+der Übersicht die Erinnerung.
+
+Wer den Plan oder die Karten druckt, ruft danach
+`ReviewController.recordPrintout` auf, sonst weiß die Durchsicht nichts
+vom Ausdruck.
+
 ### Texterkennung: die Systeme lesen, die App zeichnet
 
 Ein gescanntes PDF wird seit #66 auf Wunsch Seite für Seite gelesen. Die
@@ -4339,8 +4381,9 @@ it never extends the document's validity. Expiry today remains valid through
 the day. Reminders are optional, future dates at 09:00 local time, and use
 generic lock-screen text without document titles or original locations.
 They share the existing 60-slot budget: prescription refills, device charging,
-documents, then inventory expiry. The global notification switch cancels all
-four categories. Linux keeps the in-app due list without scheduled delivery.
+documents, then inventory expiry. The other four are the single reminders
+with a fixed id (equipment, warning day, backup, review), which leaves none of
+iOS' 64 to spare. The global notification switch cancels all of them. Linux keeps the in-app due list without scheduled delivery.
 A plan that is already pending schedules nothing: the scheduler compares
 what it would schedule (id, time, title, text) with what it last left
 pending, and only a difference cancels and schedules again, with one look

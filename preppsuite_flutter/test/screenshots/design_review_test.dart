@@ -22,6 +22,7 @@ import 'package:preppsuite_flutter/features/inventory/presentation/rotation_scre
 import 'package:preppsuite_flutter/features/inventory/presentation/shopping_list_screen.dart';
 import 'package:preppsuite_flutter/features/household/application/household_providers.dart';
 import 'package:preppsuite_flutter/features/household/presentation/household_overview_screen.dart';
+import 'package:preppsuite_flutter/features/household/presentation/review_screen.dart';
 import 'package:preppsuite_flutter/features/home/presentation/emergency_screen.dart';
 import 'package:preppsuite_flutter/features/checklists/presentation/checklist_list_screen.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_providers.dart';
@@ -365,6 +366,11 @@ void main() {
     'shopping': const ShoppingListScreen(householdId: householdId),
     'readiness': const ReadinessScreen(profile: profile),
     'emergencycards': const EmergencyCardsScreen(householdId: householdId),
+    'review': const ReviewScreen(householdId: householdId),
+    'reviewcard': const ReviewRunScreen(
+      householdId: householdId,
+      subjects: ['people', 'contact', 'kit'],
+    ),
     'outage': const OutageScreen(householdId: householdId),
   };
   for (final MapEntry(key: name, value: screen) in screens.entries) {

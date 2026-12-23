@@ -132,7 +132,7 @@ class _ResiliencePlanPanelState extends State<ResiliencePlanPanel> {
             task: task,
             lastChecked: maintenance[maintenanceCheckKey(task)],
             everyDays: plan.maintenanceEveryDays[task] ?? 0,
-            label: _maintenanceLabel(l10n, task),
+            label: maintenanceTaskTitle(l10n, task),
             l10n: l10n,
             onChanged: (days) => onMaintenanceIntervalChanged(task, days),
           ),
@@ -533,17 +533,18 @@ class _ResiliencePlanPanelState extends State<ResiliencePlanPanel> {
     'navigation' => l10n.resilienceLearningNavigation,
     _ => l10n.resilienceLearningSchool,
   };
-
-  String _maintenanceLabel(AppLocalizations l10n, String id) => switch (id) {
-    'batteries' => l10n.hubTaskBatteriesTitle,
-    'radio' => l10n.hubTaskRadioTitle,
-    'waterFilter' => l10n.hubTaskWaterFilterTitle,
-    'kit' => l10n.hubTaskKitTitle,
-    'medicine' => l10n.hubTaskMedicineTitle,
-    'extinguisher' => l10n.hubTaskExtinguisherTitle,
-    _ => l10n.hubTaskVehicleTitle,
-  };
 }
+
+/// What the hub calls the check it keeps under [id].
+String maintenanceTaskTitle(AppLocalizations l10n, String id) => switch (id) {
+  'batteries' => l10n.hubTaskBatteriesTitle,
+  'radio' => l10n.hubTaskRadioTitle,
+  'waterFilter' => l10n.hubTaskWaterFilterTitle,
+  'kit' => l10n.hubTaskKitTitle,
+  'medicine' => l10n.hubTaskMedicineTitle,
+  'extinguisher' => l10n.hubTaskExtinguisherTitle,
+  _ => l10n.hubTaskVehicleTitle,
+};
 
 class _MaintenanceScheduleRow extends StatelessWidget {
   const _MaintenanceScheduleRow({

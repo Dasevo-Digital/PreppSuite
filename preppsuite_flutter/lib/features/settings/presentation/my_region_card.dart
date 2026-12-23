@@ -43,7 +43,7 @@ class MyRegionCard extends ConsumerWidget {
         // region is right had nothing to check against. The number stays
         // alongside the name: it is what the BBK endpoint is asked for,
         // and what a person compares against a table if they go looking.
-        subtitle: Text(_regionSubtitle(ref)),
+        subtitle: Text(ownRegionTitle(ref, profile, l10n)),
         trailing: IconButton(
           icon: const Icon(Icons.edit_outlined),
           tooltip: l10n.csvImportEditRowTooltip,
@@ -54,22 +54,6 @@ class MyRegionCard extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  String _regionSubtitle(WidgetRef ref) {
-    final key = profile.regionKey;
-    if (key == null) return l10n.settingsNoRegionSet;
-
-    final described = describeRegionKey(
-      ref.watch(dwdAreasProvider).value,
-      key,
-    );
-    // While the table is still loading, and for a key it does not know.
-    // The second case is worth saying rather than passing over: a key
-    // that names no district matches no warning either.
-    return described == null
-        ? '$key — ${l10n.settingsRegionUnknownKey}'
-        : '$described ($key)';
   }
 }
 
@@ -195,3 +179,24 @@ class _EditRegionDialogState extends ConsumerState<_EditRegionDialog> {
 }
 
 AppLocalizations l10nOf(BuildContext context) => AppLocalizations.of(context)!;
+
+/// The household's own warning region in words, or that there is none.
+String ownRegionTitle(
+  WidgetRef ref,
+  HouseholdProfile profile,
+  AppLocalizations l10n,
+) {
+  final key = profile.regionKey;
+  if (key == null) return l10n.settingsNoRegionSet;
+
+  final described = describeRegionKey(
+    ref.watch(dwdAreasProvider).value,
+    key,
+  );
+  // While the table is still loading, and for a key it does not know.
+  // The second case is worth saying rather than passing over: a key
+  // that names no district matches no warning either.
+  return described == null
+      ? '$key — ${l10n.settingsRegionUnknownKey}'
+      : '$described ($key)';
+}

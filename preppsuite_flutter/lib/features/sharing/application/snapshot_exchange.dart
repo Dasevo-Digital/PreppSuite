@@ -121,6 +121,10 @@ Future<DeviceSnapshot> readHouseholdSnapshot(
       for (final row in await db.neighbourOffersForSync(householdId))
         encodeNeighbourOffer(row),
     ],
+    reviewConfirmations: [
+      for (final row in await db.reviewConfirmationsForSync(householdId))
+        encodeReviewConfirmation(row),
+    ],
   );
 }
 
@@ -135,6 +139,9 @@ Future<DeviceSnapshot> readHouseholdSnapshot(
 /// deleted row is no entry, and a built-in list or line counts only once
 /// it has been changed -- the seeder stamps all of them
 /// [ChecklistSeeder.seededAt], and any edit moves that on.
+///
+/// The confirmations of a review (#486) are no entries either: they say
+/// something about the ones counted here.
 ///
 /// Read from the tables rather than through [readHouseholdSnapshot],
 /// which refuses a household holding a stock row that cannot travel:
@@ -249,6 +256,13 @@ Future<int> applyHouseholdSnapshot(
     for (final json in taken.neighbourOffers)
       ?incomingRow(json, decodeNeighbourOffer(json)?.copyWith(dirty: dirty)),
   ];
+  final reviews = [
+    for (final json in taken.reviewConfirmations)
+      ?incomingRow(
+        json,
+        decodeReviewConfirmation(json)?.copyWith(dirty: dirty),
+      ),
+  ];
   Future<int> merge() async => db.mergeIncomingRows(
     inventory: healthData
         ? inventory
@@ -260,6 +274,7 @@ Future<int> applyHouseholdSnapshot(
     members: members,
     owned: owned,
     offers: offers,
+    reviews: reviews,
   );
   // One transaction where what is held here decides what is taken in.
   if (!replacing) return healthData ? merge() : db.transaction(merge);

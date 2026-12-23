@@ -588,6 +588,12 @@ dessen Karte, ebenso seine Medikamente. Den Impfpass legt man als PDF unter
 den eigenen Dokumenten ab. Das Trinkwasser rechnet weiter mit der Zahl der
 Tiere im Haushaltsprofil.
 
+**Stimmt das noch?** Einmal im Jahr, oder so oft man will, geht die App die
+eigenen Angaben Karte für Karte durch: Personen und Tiere, auswärtiger
+Kontakt, Treffpunkte, Warnregion, Notgepäck und das Alter des Ausdrucks.
+„Stimmt noch" oder „Ändern"; aufhören geht jederzeit. Die Erinnerung nennt
+keine Namen.
+
 **Übersicht mit zwei Ampeln.** Oben auf dem ersten Bildschirm: *Vorrat* gegen
 die Werte des BBK – zehn Tage, 2 l und 2200 kcal je Person und Tag –, und
 *Lage* mit der höchsten amtlichen Warnstufe, die gerade für eure Bereiche
