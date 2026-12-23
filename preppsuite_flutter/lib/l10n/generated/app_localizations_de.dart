@@ -9227,7 +9227,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get riverFloodLimits =>
-      'Hochwassergefahrenkarten nach der EU-Hochwasserrichtlinie, Wassertiefe im Umkreis von 25 m. Bereiche hinter Deichen und Schutzanlagen sind nicht oder nur grob erfasst.';
+      'Hochwassergefahrenkarten nach der EU-Hochwasserrichtlinie, Wassertiefe im Umkreis von 25 m. Bereiche hinter Deichen und Schutzanlagen sind nicht oder nur grob erfasst. Sturmfluten an der Küste sind nicht enthalten.';
 
   @override
   String get riverFloodSource =>
@@ -9235,7 +9235,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get riverFloodFailed =>
-      'Der Kartendienst des Landes hat nicht geantwortet.';
+      'Vom Kartendienst des Landes kam keine verwertbare Antwort.';
+
+  @override
+  String get riverFloodOutdated =>
+      'Die gespeicherte Auskunft ist nicht mehr verlässlich.';
+
+  @override
+  String riverFloodOutdatedBody(String date) {
+    return 'Der Kartendienst des Landes hat sein Format geändert. Die App hat das bei der Abfrage vom $date möglicherweise als „nicht überflutet“ gelesen, auch wo die Karte Wasser zeigt. Bitte mit Netz erneut abfragen.';
+  }
+
+  @override
+  String riverFloodCheckedAt(String date) {
+    return 'Hochwasserkarte abgefragt am $date.';
+  }
 
   @override
   String get emergencyPointsTitle => 'Notbrunnen, Infopunkte und Sirenen';
@@ -9530,6 +9544,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get riverFloodNoMap => 'keine Karte für dieses Szenario';
+
+  @override
+  String get riverFloodUnanswered =>
+      'keine Auskunft: Die Karte war nicht abfragbar';
 
   @override
   String get riverFloodSourceNational =>

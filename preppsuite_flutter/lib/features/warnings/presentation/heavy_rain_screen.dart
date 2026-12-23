@@ -82,6 +82,41 @@ class _HeavyRainScreenState extends ConsumerState<HeavyRainScreen>
       _hazard = kept;
       _restoring = false;
     });
+    if (kept != null && (kept.river?.outdated ?? false)) {
+      await _askRiverAgain(kept);
+    }
+  }
+
+  /// Asks the river map again for a kept answer that is no longer to be
+  /// believed (#489), without waiting to be told to. Only that map, and
+  /// only with what it was sent before: the point and its Land. Where it
+  /// does not answer, the card keeps saying that the answer is no good.
+  Future<void> _askRiverAgain(HeavyRainHazard kept) async {
+    setState(() => _busy = true);
+    try {
+      final river = await _river.check(
+        kept.latitude,
+        kept.longitude,
+        stateCode: kept.river?.stateCode,
+      );
+      // Another device's answer may have arrived meanwhile, and is not
+      // this one's to overwrite.
+      final now = await widget.store.load();
+      if (now == null ||
+          now.latitude != kept.latitude ||
+          now.longitude != kept.longitude ||
+          !(now.river?.outdated ?? false)) {
+        if (mounted) setState(() => _hazard = now);
+        return;
+      }
+      final hazard = now.withRiver(river.at(DateTime.now()));
+      await widget.store.save(hazard);
+      if (mounted) setState(() => _hazard = hazard);
+    } on Object {
+      // Offline, most likely. The card says what that leaves.
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _useLocation() async {
@@ -164,8 +199,23 @@ class _HeavyRainScreenState extends ConsumerState<HeavyRainScreen>
       river = await _river.check(latitude, longitude, stateCode: stateCode);
     } on Object {
       river = null;
-      _say(l10n.riverFloodFailed);
     }
+    // Nor does it cost what it said about this very place before, under
+    // the date it said it. The national map is known to lose a scenario
+    // for weeks (#261).
+    final before = switch (_hazard) {
+      final kept?
+          when kept.latitude == latitude && kept.longitude == longitude =>
+        kept.river?.at(kept.checkedAt),
+      _ => null,
+    };
+    final keepsBefore =
+        before != null &&
+        (river == null ||
+            river.unanswered.any(before.classes.containsKey) &&
+                before.classes.length > river.classes.length);
+    if (river == null || keepsBefore) _say(l10n.riverFloodFailed);
+    if (keepsBefore) river = before;
 
     final hazard = HeavyRainHazard(
       latitude: latitude,
@@ -289,6 +339,8 @@ class _HeavyRainScreenState extends ConsumerState<HeavyRainScreen>
         l10n: l10n,
         river: river,
         stateName: hazard.stateName,
+        checkedAt: hazard.checkedAt,
+        onRetry: _busy ? null : _refresh,
       ),
       null => null,
     };
@@ -631,20 +683,45 @@ Color depthClassColour(int depthClass) => switch (depthClass) {
 
 /// The Land's river flood map for the place (#124): three floods, each in
 /// the LAWA's five depth classes, or a sentence saying the Land is not
-/// in yet.
+/// in yet -- or that what is kept is not to be believed (#489).
 class _RiverCard extends StatelessWidget {
   const _RiverCard({
     required this.l10n,
     required this.river,
     required this.stateName,
+    required this.checkedAt,
+    required this.onRetry,
   });
 
   final AppLocalizations l10n;
   final RiverFloodResult river;
   final String? stateName;
 
+  /// When the place as a whole was checked, which the screen says above.
+  final DateTime checkedAt;
+  final VoidCallback? onRetry;
+
   @override
   Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toString();
+    String day(DateTime when) =>
+        DateFormat.yMMMd(locale).format(when.toLocal());
+    final asked = day(river.checkedAt ?? checkedAt);
+    if (river.outdated) {
+      return _HazardCard(
+        title: l10n.riverFloodTitle,
+        verdict: l10n.riverFloodOutdated,
+        rows: [
+          Text(l10n.riverFloodOutdatedBody(asked)),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: Text(l10n.heavyRainRefresh),
+          ),
+        ],
+        notes: const [],
+      );
+    }
     final classes = river.classes;
     final known = classes.values.where((depth) => depth >= 1 && depth <= 5);
     final worst = known.isNotEmpty
@@ -688,7 +765,10 @@ class _RiverCard extends StatelessWidget {
               },
               values: [
                 switch (classes[scenario]) {
-                  // Not dry: nobody has mapped it here (#148).
+                  // Not dry: its map could not be asked (#489), or
+                  // nobody has mapped it here (#148).
+                  null when river.unanswered.contains(scenario) =>
+                    l10n.riverFloodUnanswered,
                   null => l10n.riverFloodNoMap,
                   final depth => riverClassLabel(l10n, depth),
                 },
@@ -697,6 +777,7 @@ class _RiverCard extends StatelessWidget {
       ],
       notes: [
         if (river.covered) ...[
+          if (asked != day(checkedAt)) l10n.riverFloodCheckedAt(asked),
           l10n.riverFloodLimits,
           switch (river.stateCode) {
             // Checked first: a Land's own service that did not answer

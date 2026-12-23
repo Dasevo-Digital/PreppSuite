@@ -39,6 +39,9 @@ class RiverFloodResult {
     this.classes = const {},
     this.stateCode,
     this.national = false,
+    this.unanswered = const {},
+    this.checkedAt,
+    this.outdated = false,
   });
 
   /// False where this app has no source for the Land.
@@ -60,29 +63,90 @@ class RiverFloodResult {
   /// place, which is not the same as dry.
   final Map<RiverFloodScenario, int> classes;
 
+  /// The scenarios missing from [classes] because their map did not
+  /// answer, or not so that this can read it, rather than because there is
+  /// none here (#489).
+  final Set<RiverFloodScenario> unanswered;
+
+  /// When this map answered, where that was not the same check as the
+  /// rest of the place: asked again on its own, or kept because it did
+  /// not answer the last time.
+  final DateTime? checkedAt;
+
+  /// Kept from a version that could not tell "not flooded" from "not
+  /// understood", and of the kind where that went wrong (#489). It carries
+  /// no [classes], so that nothing can call the place dry by it; the
+  /// screen says so and asks the map again.
+  final bool outdated;
+
   bool get anyWater => classes.values.any((value) => value > 0);
+
+  /// Which reading of the maps wrote a kept answer. 2 is the one that
+  /// calls a place dry only where the map said so (#489); before it, the
+  /// field was missing.
+  static const _reading = 2;
+
+  /// This answer with the time it was given, for a card that shows it
+  /// beside one of another day.
+  RiverFloodResult at(DateTime? when) => RiverFloodResult(
+    covered: covered,
+    classes: classes,
+    unanswered: unanswered,
+    stateCode: stateCode,
+    national: national,
+    outdated: outdated,
+    checkedAt: checkedAt ?? when,
+  );
 
   Map<String, Object?> toJson() => {
     'covered': covered,
     'stateCode': ?stateCode,
     if (national) 'national': true,
+    'checkedAt': ?checkedAt?.toUtc().toIso8601String(),
+    if (outdated) 'outdated': true else 'reading': _reading,
     'classes': {
       for (final entry in classes.entries) entry.key.name: entry.value,
     },
+    if (unanswered.isNotEmpty)
+      'unanswered': [for (final scenario in unanswered) scenario.name],
   };
 
   static RiverFloodResult? fromJson(Object? json) {
     if (json is! Map) return null;
-    final classes = json['classes'];
+    final stored = json['classes'];
     final covered = json['covered'] == true;
+    final stateCode = json['stateCode'] as String? ?? (covered ? 'NI' : null);
+    final national = json['national'] == true;
+    final classes = {
+      if (stored is Map)
+        for (final scenario in RiverFloodScenario.values)
+          if (stored[scenario.name] case final int value) scenario: value,
+    };
+    // Every answer of the NLWKN's service without water, unless this
+    // reading wrote it: since the service renamed an attribute, at a time
+    // nobody knows, each one came out dry (#489). One with water was read
+    // before that. Judged here, where every kept answer comes through,
+    // because this one also arrives from the household's other devices
+    // and out of backups.
+    final reading = json['reading'];
+    final outdated =
+        json['outdated'] == true ||
+        covered &&
+            stateCode == 'NI' &&
+            !national &&
+            (reading is! int || reading < _reading) &&
+            classes.values.every((value) => value == 0);
     return RiverFloodResult(
       covered: covered,
-      stateCode: json['stateCode'] as String? ?? (covered ? 'NI' : null),
-      national: json['national'] == true,
-      classes: {
-        if (classes is Map)
+      stateCode: stateCode,
+      national: national,
+      checkedAt: DateTime.tryParse('${json['checkedAt']}'),
+      outdated: outdated,
+      classes: outdated ? const {} : classes,
+      unanswered: {
+        if (json['unanswered'] case final List names)
           for (final scenario in RiverFloodScenario.values)
-            if (classes[scenario.name] case final int value) scenario: value,
+            if (names.contains(scenario.name)) scenario,
       },
     );
   }
@@ -179,15 +243,65 @@ class RiverFloodClient {
     if (source == null) {
       return _checkNational(latitude, longitude, stateCode: stateCode!);
     }
+    // Not complete where the Land's own service did not answer -- the
+    // NLWKN's was out for an afternoon on 2026-10-09 -- or not in a way
+    // this can read. The national map carries the same Land's maps, so the
+    // household is not left without an answer.
+    RiverFloodResult? own;
     try {
-      return await _checkLand(source, latitude, longitude, stateCode!);
+      own = await _checkLand(source, latitude, longitude, stateCode!);
     } on http.ClientException {
-      // The Land's own service did not answer -- the NLWKN's was out for
-      // an afternoon on 2026-10-09. The national map carries the same
-      // Land's maps, so the household is not left without an answer.
-      return _checkNational(latitude, longitude, stateCode: stateCode!);
+      own = null;
+    }
+    if (own != null && own.classes.length == RiverFloodScenario.values.length) {
+      return own;
+    }
+    final water = own != null && own.anyWater ? own : null;
+    try {
+      final national = await _checkNational(
+        latitude,
+        longitude,
+        stateCode: stateCode!,
+      );
+      return water == null ? national : _deeper(national, water);
+    } on http.ClientException {
+      // Water the Land's map did show is said all the same. What it did
+      // not show is not.
+      if (water != null) return water;
+      rethrow;
     }
   }
+
+  /// [national] with the water [own] found, where that is deeper.
+  static RiverFloodResult _deeper(
+    RiverFloodResult national,
+    RiverFloodResult own,
+  ) {
+    int? deeper(int? a, int? b) {
+      if (a == null || b == null) return a ?? b;
+      return floodClassRank(a) >= floodClassRank(b) ? a : b;
+    }
+
+    final classes = {
+      for (final scenario in RiverFloodScenario.values)
+        scenario: ?deeper(national.classes[scenario], own.classes[scenario]),
+    };
+    return RiverFloodResult(
+      covered: true,
+      stateCode: national.stateCode,
+      national: true,
+      classes: classes,
+      unanswered: national.unanswered.difference(classes.keys.toSet()),
+    );
+  }
+
+  /// What the Land's own map says around the point, per scenario it can be
+  /// taken at its word for.
+  ///
+  /// A class deeper than dry counts from any one point. Dry counts only
+  /// where every point said so (#489): a point that did not answer, or
+  /// answered something that cannot be read, may be the one in the water.
+  /// Such a scenario is missing from the result.
 
   Future<RiverFloodResult> _checkLand(
     _RiverSource source,
@@ -196,34 +310,53 @@ class RiverFloodClient {
     String stateCode,
   ) async {
     final points = samplePoints(latitude, longitude);
-    final answers = <String?>[];
+    final readings = <Map<RiverFloodScenario, int>>[];
+    final silent = <(double, double)>[];
     for (var i = 0; i < points.length; i += 4) {
+      final asked = points.skip(i).take(4).toList();
       final batch = await Future.wait([
-        for (final (lat, lon) in points.skip(i).take(4))
-          _get(source.uri(lat, lon)),
+        for (final (lat, lon) in asked) _get(source.uri(lat, lon)),
       ]);
       // Nobody at home: the other points are on the same host, and each
-      // batch would wait out the same twenty seconds again (#270).
-      if (batch.every((answer) => !answer.reached)) {
-        throw http.ClientException('the flood map service did not answer');
+      // batch would wait out the same twenty seconds again (#270). The
+      // same for one that has nothing to say that can be read -- a
+      // maintenance page, a renamed attribute, a place off its rasters.
+      final read = [
+        for (final answer in batch)
+          answer.body == null ? null : source.parse(answer.body!),
+      ];
+      if (read.every((reading) => reading == null || reading.isEmpty)) {
+        throw http.ClientException('no answer from the flood map service');
       }
-      answers.addAll([for (final answer in batch) answer.body]);
+      for (final (index, reading) in read.indexed) {
+        if (reading == null) {
+          silent.add(asked[index]);
+        } else {
+          readings.add(reading);
+        }
+      }
     }
-    if (answers.every((answer) => answer == null)) {
-      throw http.ClientException('no answer from the flood map service');
+    // One of seventeen requests lost on the way is asked once more, so
+    // that it does not cost the other sixteen their word.
+    for (final (lat, lon) in silent) {
+      final body = (await _get(source.uri(lat, lon))).body;
+      readings.add(body == null ? const {} : source.parse(body));
     }
 
-    final deepest = {
-      for (final scenario in RiverFloodScenario.values) scenario: 0,
-    };
-    for (final answer in answers.whereType<String>()) {
-      for (final (scenario, depthClass) in source.parse(answer)) {
-        if (depthClass > deepest[scenario]!) deepest[scenario] = depthClass;
+    final classes = <RiverFloodScenario, int>{};
+    for (final scenario in RiverFloodScenario.values) {
+      final said = [for (final reading in readings) ?reading[scenario]];
+      final deepest = said.fold(0, max);
+      if (deepest > 0 || said.length == points.length) {
+        classes[scenario] = deepest;
       }
     }
     return RiverFloodResult(
       covered: true,
-      classes: deepest,
+      classes: classes,
+      unanswered: RiverFloodScenario.values.toSet().difference(
+        classes.keys.toSet(),
+      ),
       stateCode: stateCode,
     );
   }
@@ -241,8 +374,9 @@ class RiverFloodClient {
   /// started"), and the map went dark for every Land without a service of
   /// its own (#261). Their successors in `nHWGK_HWRK_live` come in pairs,
   /// and of each pair only one could be queried then, a different one per
-  /// scenario; for the extreme flood neither could. A scenario none of
-  /// them answers is left out, which the screen shows as "no map", and
+  /// scenario; for the extreme flood neither could. By 2026-12-23 the
+  /// hundred-year flood had gone the same way. A scenario none of them
+  /// answers is [RiverFloodResult.unanswered], which the screen says, and
   /// one that becomes queryable later is taken up without a release.
   static const _nationalServices = {
     RiverFloodScenario.frequent: [
@@ -291,6 +425,7 @@ class RiverFloodClient {
   }) async {
     final (x, y) = webMercator(latitude, longitude);
     final classes = <RiverFloodScenario, int>{};
+    final unanswered = <RiverFloodScenario>{};
     // Whether any service listed its layers, whether any had one here, and
     // whether any of those answered. Layers here that all stayed silent
     // are a failure, not dry land.
@@ -307,6 +442,7 @@ class RiverFloodClient {
         // Every other service is on the same host (#270).
         throw http.ClientException('the national flood map did not answer');
       } on Object {
+        unanswered.add(scenario);
         continue;
       }
       listed = true;
@@ -336,17 +472,23 @@ class RiverFloodClient {
             ? null
             : parseNationalCodes(body, layer.field);
         if (codes == null) continue;
+        final depths = [for (final code in codes) nationalFloodClass(code)];
+        for (final depth in depths.nonNulls) {
+          if (floodClassRank(depth) > floodClassRank(deepest)) deepest = depth;
+        }
+        // Likewise a code the legend does not have, unless there is water
+        // here anyway (#489).
+        if (depths.contains(null) && !depths.any((depth) => (depth ?? 0) > 0)) {
+          continue;
+        }
         heardAny = true;
         if (own.contains(layer)) heardOwn = true;
-        for (final code in codes) {
-          final depth = nationalFloodClass(code);
-          if (depth != null &&
-              floodClassRank(depth) > floodClassRank(deepest)) {
-            deepest = depth;
-          }
-        }
       }
-      if (heardOwn || deepest > 0) classes[scenario] = deepest;
+      if (heardOwn || deepest > 0) {
+        classes[scenario] = deepest;
+      } else if (own.isNotEmpty) {
+        unanswered.add(scenario);
+      }
     }
     if (!listed || asked && !heardAny) {
       throw http.ClientException('no answer from the national flood map');
@@ -354,6 +496,7 @@ class RiverFloodClient {
     return RiverFloodResult(
       covered: true,
       classes: classes,
+      unanswered: unanswered,
       stateCode: stateCode,
       national: true,
     );
@@ -521,13 +664,20 @@ class _RiverSource {
   const _RiverSource({required this.uri, required this.parse});
 
   final Uri Function(double latitude, double longitude) uri;
-  final List<(RiverFloodScenario, int)> Function(String body) parse;
+
+  /// What one answer says, per scenario: the class of the water, 0 where it
+  /// says there is none, and nothing for a scenario it does not speak of.
+  /// Empty for a body that is no answer at all. Dry is never the default
+  /// (#489).
+  final Map<RiverFloodScenario, int> Function(String body) parse;
 }
 
-/// The LAWA class for a water depth in metres, or null for none: up to
-/// 0.5 m, 0.5 to 1, 1 to 2, 2 to 4, over 4.
+/// The LAWA class for a water depth in metres: up to 0.5 m, 0.5 to 1, 1 to
+/// 2, 2 to 4, over 4; 0 for none, and null for a number that is no depth,
+/// such as a raster's -9999.
 int? lawaClassForMetres(double metres) {
-  if (!metres.isFinite || metres <= 0) return null;
+  if (!metres.isFinite || metres < 0) return null;
+  if (metres == 0) return 0;
   if (metres <= 0.5) return 1;
   if (metres <= 1) return 2;
   if (metres <= 2) return 3;
@@ -536,38 +686,57 @@ int? lawaClassForMetres(double metres) {
 }
 
 /// The features of a GeoJSON GetFeatureInfo answer, each with the layer
-/// it came from.
-Iterable<(String, Map)> _featuresOf(String body) sync* {
+/// it came from. Null when the body is not such an answer, or holds a
+/// feature that does not say what it is: a list of features is only as
+/// good as every entry in it, because what cannot be placed may be the
+/// water.
+List<(RiverFloodScenario, Map)>? _featuresOf(
+  String body,
+  Map<String, RiverFloodScenario> layers,
+) {
   final Object? decoded;
   try {
     decoded = jsonDecode(body);
   } on FormatException {
-    return;
+    return null;
   }
-  if (decoded is! Map) return;
-  final features = decoded['features'];
-  if (features is! List) return;
+  final features = decoded is Map ? decoded['features'] : null;
+  if (features is! List) return null;
+  final found = <(RiverFloodScenario, Map)>[];
   for (final feature in features) {
-    if (feature is! Map) continue;
-    final layer = feature['layerName'];
+    if (feature is! Map) return null;
+    final scenario = layers[feature['layerName']];
     final properties = feature['properties'];
-    if (layer is String && properties is Map) yield (layer, properties);
+    if (scenario == null || properties is! Map) return null;
+    found.add((scenario, properties));
   }
+  return found;
 }
 
-/// The classes in one answer from the Bavarian LfU.
+/// What one answer from the Bavarian LfU says per scenario.
 ///
 /// Each polygon names its class in words, read off the live service on
 /// 2026-10-08 at Passau: "größer 0 - 0,5 m", "größer 0,5 - 1,0 m",
 /// "größer 1,0 - 2,0 m", "größer 2,0 - 4,0 m", "größer 4,0 m" -- the five
-/// LAWA classes, told apart by their lower bound. "nicht ermittelt" is
-/// what it says and is left out, like any text that is none of these.
-List<(RiverFloodScenario, int)> parseBavaria(String body) => [
-  for (final (layer, properties) in _featuresOf(body))
-    if (RiverFloodClient._byLayers[layer] case final scenario?)
-      if (_bavarianClass(properties['Überflutungstiefe']) case final depth?)
-        (scenario, depth),
-];
+/// LAWA classes, told apart by their lower bound. These are polygons, so a
+/// layer with none at the place says it stays dry. One that is there and
+/// says "nicht ermittelt", or anything else that is none of the five, says
+/// nothing about its scenario; it is not dry for that.
+Map<RiverFloodScenario, int> parseBavaria(String body) {
+  final features = _featuresOf(body, RiverFloodClient._byLayers);
+  if (features == null) return const {};
+  final classes = <RiverFloodScenario, int>{};
+  for (final scenario in RiverFloodScenario.values) {
+    final depths = [
+      for (final (layer, properties) in features)
+        if (layer == scenario) _bavarianClass(properties['Überflutungstiefe']),
+    ];
+    final known = depths.nonNulls;
+    if (known.isEmpty && depths.isNotEmpty) continue;
+    classes[scenario] = known.fold(0, max);
+  }
+  return classes;
+}
 
 int? _bavarianClass(Object? text) {
   if (text is! String) return null;
@@ -587,22 +756,49 @@ int? _bavarianClass(Object? text) {
   };
 }
 
-/// The classes in one answer from the NRW hazard map.
+/// What one answer from the NRW hazard map says per scenario.
 ///
 /// NRW answers with the computed depth itself, in metres, as the raster's
 /// pixel value -- 4.86 at the Rhine in Cologne on 2026-10-08 -- and
 /// "NoData" where the flood does not reach. Its own class number beside
 /// it follows a scheme of its own (7.1 m came back as class 4), so the
 /// depth is put into the LAWA classes here rather than trusting that.
-List<(RiverFloodScenario, int)> parseNorthRhineWestphalia(String body) => [
-  for (final (layer, properties) in _featuresOf(body))
-    if (RiverFloodClient._nwLayers[layer] case final scenario?)
-      if (double.tryParse('${properties['Classify.Pixel Value']}')
-          case final metres?)
-        if (lawaClassForMetres(metres) case final depth?) (scenario, depth),
+///
+/// A raster always has a pixel, so a layer that does not answer at all is
+/// one that does not reach the place, not dry land.
+Map<RiverFloodScenario, int> parseNorthRhineWestphalia(String body) {
+  final classes = <RiverFloodScenario, int>{};
+  for (final (scenario, properties)
+      in _featuresOf(body, RiverFloodClient._nwLayers) ??
+          const <(RiverFloodScenario, Map)>[]) {
+    final value = '${properties['Classify.Pixel Value']}';
+    final metres = double.tryParse(value);
+    final depth = _isNoData(value)
+        ? 0
+        : metres == null
+        ? null
+        : lawaClassForMetres(metres);
+    if (depth != null) classes[scenario] = max(classes[scenario] ?? 0, depth);
+  }
+  return classes;
+}
+
+/// What an ArcGIS raster says for a cell without a value: here, one the
+/// flood does not reach.
+bool _isNoData(Object? value) => '$value'.trim().toLowerCase() == 'nodata';
+
+/// Where the NLWKN's answer carries the pixel value, best first. The
+/// attribute was `UniqueValue.Pixelwert` when this was written and
+/// `UniqueValue.Pixel Value` by 2026-12-23 -- the language of whoever
+/// published the service last, by the look of it. The raster's own value
+/// says the same where there is one, and is missing for "NoData".
+const _niValueAttributes = [
+  'UniqueValue.Pixel Value',
+  'UniqueValue.Pixelwert',
+  'Raster.value',
 ];
 
-/// The classes in one answer from the NLWKN service.
+/// What one answer from the NLWKN service says per scenario.
 ///
 /// Each layer answers a pixel value. The service does not publish which
 /// value is which class, so it was read off the rendered map on
@@ -611,33 +807,50 @@ List<(RiverFloodScenario, int)> parseNorthRhineWestphalia(String body) => [
 /// classes in order. "NoData" is a cell the flood does not reach. The
 /// extreme layer's legend also has five "protected" classes behind flood
 /// defences, which no sample turned up; a value that is none of the known
-/// ones is left out rather than guessed at.
-List<(RiverFloodScenario, int)> parseNiedersachsen(String body) {
+/// ones says nothing here, neither water nor dry.
+///
+/// These are rasters, and each layer answers for every point within its
+/// rectangle. No answer from one is therefore not "dry": it is what the
+/// service says for a layer number it does not have, and for Cuxhaven,
+/// which lies north of them (#489).
+Map<RiverFloodScenario, int> parseNiedersachsen(String body) {
   final Object? decoded;
   try {
     decoded = jsonDecode(body);
   } on FormatException {
-    return const [];
+    return const {};
   }
-  if (decoded is! Map) return const [];
-  final results = decoded['results'];
-  if (results is! List) return const [];
-  final found = <(RiverFloodScenario, int)>[];
+  final results = decoded is Map ? decoded['results'] : null;
+  if (results is! List) return const {};
+  final classes = <RiverFloodScenario, int>{};
   for (final result in results) {
     if (result is! Map) continue;
     final scenario = RiverFloodClient._niLayers[result['layerId']];
     final attributes = result['attributes'];
     if (scenario == null || attributes is! Map) continue;
-    final value = int.tryParse('${attributes['UniqueValue.Pixelwert']}');
-    if (value == null) continue;
-    final depthClass = switch (value) {
-      >= 1 && <= 5 when scenario != RiverFloodScenario.extreme => value,
-      >= 11 && <= 15 when scenario == RiverFloodScenario.extreme => value - 10,
-      _ => null,
-    };
-    if (depthClass != null) found.add((scenario, depthClass));
+    final value = [
+      for (final name in _niValueAttributes) ?attributes[name],
+    ].firstOrNull;
+    final depthClass = _isNoData(value)
+        ? 0
+        : switch (int.tryParse('$value')) {
+            final int code
+                when code >= 1 &&
+                    code <= 5 &&
+                    scenario != RiverFloodScenario.extreme =>
+              code,
+            final int code
+                when code >= 11 &&
+                    code <= 15 &&
+                    scenario == RiverFloodScenario.extreme =>
+              code - 10,
+            _ => null,
+          };
+    if (depthClass != null) {
+      classes[scenario] = max(classes[scenario] ?? 0, depthClass);
+    }
   }
-  return found;
+  return classes;
 }
 
 /// A Land's polygon layer in one service of the national map.
@@ -817,21 +1030,22 @@ List<int>? parseNationalCodes(String body, String field) {
 /// A depth no map put a figure to: flooded, depth not given.
 const floodDepthUnknown = 6;
 
-/// The app's class for one code of the national map's legend, or null for
-/// one it leaves out.
+/// The app's class for one code of the national map's legend, 0 for one
+/// it does not count as water, or null for one the legend does not have.
 ///
 /// The legend, read off the service on 2026-10-09: 11 to 15 the five LAWA
 /// classes; 31 to 35 the same, "nachrichtlich" -- taken over from another
 /// authority, and water all the same; 16 and 17 Saxony's own two, 0.5 to
 /// 2 m and over 2 m, put at the deeper of the classes they span; 18
 /// flooded without a depth. 21 to 25 are areas behind flood defences,
-/// left out as the Länder's own services are.
+/// not counted as the Länder's own services are not.
 int? nationalFloodClass(int code) => switch (code) {
   >= 11 && <= 15 => code - 10,
   >= 31 && <= 35 => code - 30,
   16 => 3,
   17 => 4,
   18 => floodDepthUnknown,
+  >= 21 && <= 25 => 0,
   _ => null,
 };
 

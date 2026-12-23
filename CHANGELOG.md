@@ -61,6 +61,13 @@ stehen bei den Releases auf GitHub.
   laufende Warnung im Banner, und die App nennt den Stand veraltet und weist
   auf Datum und Uhrzeit hin (#494).
 
+### Karte
+
+- Die Hochwasserkarte zeigt für Niedersachsen wieder die echten
+  Wassertiefen; „nicht überflutet“ steht nur noch da, wo die Karte das
+  ausdrücklich sagt, und gespeicherte Ergebnisse von vorher werden neu
+  abgefragt (#489).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten

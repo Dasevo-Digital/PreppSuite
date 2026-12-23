@@ -125,6 +125,18 @@ class HeavyRainHazard {
   /// for an answer kept from before it was asked.
   final RiverFloodResult? river;
 
+  /// This answer with another word from the river map.
+  HeavyRainHazard withRiver(RiverFloodResult? river) => HeavyRainHazard(
+    latitude: latitude,
+    longitude: longitude,
+    placeName: placeName,
+    stateName: stateName,
+    checkedAt: checkedAt,
+    covered: covered,
+    results: results,
+    river: river,
+  );
+
   /// Whether any scenario, rain or river, puts water within reach.
   bool get anyWater =>
       results.values.any((r) => (r.depthClass ?? 0) > 0) ||

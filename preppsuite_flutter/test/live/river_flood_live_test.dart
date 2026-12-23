@@ -4,6 +4,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:preppsuite_flutter/features/warnings/application/river_flood.dart';
 
 /// Against the Länder's real map services. Skipped unless
@@ -24,6 +25,33 @@ void main() {
     // Class 4, 2 to 4 m, when this was written.
     expect(result.classes[RiverFloodScenario.hundred], greaterThanOrEqualTo(3));
     expect(result.classes[RiverFloodScenario.extreme], greaterThanOrEqualTo(3));
+    // From the NLWKN itself: the national map answers as well when that
+    // one cannot be read, and would hide that it cannot (#489).
+    expect(result.national, isFalse);
+  }, skip: reason);
+
+  test('the Harz is dry in as many words (Niedersachsen, #489)', () async {
+    final result = await RiverFloodClient().check(51.8, 10.4, stateCode: 'NI');
+    stdout.writeln(result.toJson());
+    expect(result.national, isFalse);
+    expect(result.classes, {
+      for (final scenario in RiverFloodScenario.values) scenario: 0,
+    });
+  }, skip: reason);
+
+  test('Cuxhaven is off the inland rasters, not dry by them (#489)', () async {
+    try {
+      final result = await RiverFloodClient().check(
+        53.87,
+        8.7,
+        stateCode: 'NI',
+      );
+      stdout.writeln(result.toJson());
+      expect(result.national, isTrue);
+    } on http.ClientException catch (error) {
+      // The national map in its place did not answer, as on 2026-12-23.
+      stdout.writeln(error);
+    }
   }, skip: reason);
 
   test('the Danube at Passau is deep at HQ100 (Bayern)', () async {
@@ -35,6 +63,7 @@ void main() {
     stdout.writeln(result.toJson());
     // Over 4 m in the river itself when this was written.
     expect(result.classes[RiverFloodScenario.hundred], greaterThanOrEqualTo(4));
+    expect(result.national, isFalse);
   }, skip: reason);
 
   test('the Rhine at Cologne is deep at HQ100 (NRW)', () async {
@@ -46,6 +75,7 @@ void main() {
     stdout.writeln(result.toJson());
     // 4.9 m when this was written.
     expect(result.classes[RiverFloodScenario.hundred], greaterThanOrEqualTo(4));
+    expect(result.national, isFalse);
   }, skip: reason);
 
   group('the national map (#148)', () {

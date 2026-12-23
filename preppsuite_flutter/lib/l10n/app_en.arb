@@ -5322,9 +5322,26 @@
       }
     }
   },
-  "riverFloodLimits": "Flood hazard maps under the EU Floods Directive, water depth within 25 m. Areas behind dikes and flood defences are not covered or only roughly estimated.",
+  "riverFloodLimits": "Flood hazard maps under the EU Floods Directive, water depth within 25 m. Areas behind dikes and flood defences are not covered or only roughly estimated. Storm surges on the coast are not included.",
   "riverFloodSource": "Source: NLWKN, flood hazard maps (Floods Directive, 2nd cycle)",
-  "riverFloodFailed": "The state's map service did not answer.",
+  "riverFloodFailed": "The state's map service gave no usable answer.",
+  "riverFloodOutdated": "The saved answer is no longer reliable.",
+  "riverFloodOutdatedBody": "The state’s map service changed its format. For the check on {date} the app may have read that as “not flooded”, even where the map shows water. Please check again with a connection.",
+  "@riverFloodOutdatedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "riverFloodCheckedAt": "Flood map checked on {date}.",
+  "@riverFloodCheckedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "emergencyPointsTitle": "Emergency wells, help points and sirens",
   "emergencyPointsEntryHint": "Water and information in a blackout, and whether a siren is within earshot.",
   "emergencyPointsIntro": "In a long blackout, mains water, phone and internet fail one after another. Where the nearest emergency well and help point are can still be looked up now – the search is kept and is there offline afterwards.",
@@ -5594,6 +5611,7 @@
   "errorLogClear": "Delete",
   "riverFloodClassUnknown": "flooded, depth not given",
   "riverFloodNoMap": "no map for this scenario",
+  "riverFloodUnanswered": "no answer: the map could not be queried",
   "riverFloodSourceNational": "Source: the Länder's flood hazard maps, brought together nationwide by the Federal Institute of Hydrology (geoportal.bafg.de)",
   "appLockBiometricTitle": "Unlock with face or fingerprint",
   "appLockBiometricHint": "Instead of typing the passphrase. It stays, and opens the app when the sensor does not recognise you.",

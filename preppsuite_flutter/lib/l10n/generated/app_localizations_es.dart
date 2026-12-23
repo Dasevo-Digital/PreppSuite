@@ -9257,7 +9257,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get riverFloodLimits =>
-      'Mapas de peligro de inundación según la Directiva europea, profundidad del agua en un radio de 25 m. Las zonas tras diques y defensas no se incluyen o solo de forma aproximada.';
+      'Mapas de peligro de inundación según la Directiva europea, profundidad del agua en un radio de 25 m. Las zonas tras diques y defensas no se incluyen o solo de forma aproximada. Las marejadas ciclónicas en la costa no están incluidas.';
 
   @override
   String get riverFloodSource =>
@@ -9265,7 +9265,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get riverFloodFailed =>
-      'El servicio de mapas del estado federado no ha respondido.';
+      'El servicio de mapas del estado federado no ha dado una respuesta utilizable.';
+
+  @override
+  String get riverFloodOutdated => 'La respuesta guardada ya no es fiable.';
+
+  @override
+  String riverFloodOutdatedBody(String date) {
+    return 'El servicio de mapas del estado federado ha cambiado su formato. En la consulta del $date la aplicación pudo leerlo como «sin inundación», incluso donde el mapa muestra agua. Vuelve a consultar con conexión.';
+  }
+
+  @override
+  String riverFloodCheckedAt(String date) {
+    return 'Mapa de crecidas consultado el $date.';
+  }
 
   @override
   String get emergencyPointsTitle =>
@@ -9560,6 +9573,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get riverFloodNoMap => 'no hay mapa para este escenario';
+
+  @override
+  String get riverFloodUnanswered =>
+      'sin respuesta: no se pudo consultar el mapa';
 
   @override
   String get riverFloodSourceNational =>

@@ -15064,7 +15064,7 @@ abstract class AppLocalizations {
   /// No description provided for @riverFloodLimits.
   ///
   /// In en, this message translates to:
-  /// **'Flood hazard maps under the EU Floods Directive, water depth within 25 m. Areas behind dikes and flood defences are not covered or only roughly estimated.'**
+  /// **'Flood hazard maps under the EU Floods Directive, water depth within 25 m. Areas behind dikes and flood defences are not covered or only roughly estimated. Storm surges on the coast are not included.'**
   String get riverFloodLimits;
 
   /// No description provided for @riverFloodSource.
@@ -15076,8 +15076,26 @@ abstract class AppLocalizations {
   /// No description provided for @riverFloodFailed.
   ///
   /// In en, this message translates to:
-  /// **'The state\'s map service did not answer.'**
+  /// **'The state\'s map service gave no usable answer.'**
   String get riverFloodFailed;
+
+  /// No description provided for @riverFloodOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved answer is no longer reliable.'**
+  String get riverFloodOutdated;
+
+  /// No description provided for @riverFloodOutdatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The state’s map service changed its format. For the check on {date} the app may have read that as “not flooded”, even where the map shows water. Please check again with a connection.'**
+  String riverFloodOutdatedBody(String date);
+
+  /// No description provided for @riverFloodCheckedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Flood map checked on {date}.'**
+  String riverFloodCheckedAt(String date);
 
   /// No description provided for @emergencyPointsTitle.
   ///
@@ -15522,6 +15540,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'no map for this scenario'**
   String get riverFloodNoMap;
+
+  /// No description provided for @riverFloodUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'no answer: the map could not be queried'**
+  String get riverFloodUnanswered;
 
   /// No description provided for @riverFloodSourceNational.
   ///

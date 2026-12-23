@@ -1931,7 +1931,11 @@ tree; the test suite deliberately targets that layer rather than the UI.
   scenario, best first, and the first whose layers carry `Query` in
   their `capabilities` is used. The extreme flood is "no map" until one
   of its services can be queried, and is taken up then without a
-  release. Checked against Koblenz (HQ100, class 2) and Dresden (5).
+  release. Checked against Koblenz (HQ100, class 2) and Dresden (5). By
+  2026-12-23 the hundred-year flood could not be queried either. Since
+  then such a scenario is `unanswered` in the result and the screen says
+  the map could not be asked; "no map" is left for a flood no layer of
+  the Land covers.
 
   **The renderer's field is checked against the layer's own fields.** In
   `RW_M_live` Saxony's layer is drawn by `LEGENDE` and its polygons carry
@@ -1958,6 +1962,37 @@ tree; the test suite deliberately targets that layer rather than the UI.
   reachable", where one candidate per scenario had taken one. `_get`
   tells the two apart. A Land's service that leaves a whole batch of four
   points silent is given up after that batch, not after all seventeen.
+
+  **"Not flooded" is something the map says, never what is left when
+  nothing was found** (#489). The NLWKN renamed an attribute
+  (`UniqueValue.Pixelwert` to `UniqueValue.Pixel Value`), the parser
+  skipped every hit, and with 0 as the default for each scenario all of
+  Niedersachsen read "in none of the three cases", floodplains included.
+  So each source's `parse` answers per scenario with a class, with 0
+  where the answer says dry in so many words, and with nothing
+  otherwise, and a scenario is dry only when every one of the seventeen
+  points said so (a lost request is asked once more). Dry in so many
+  words is `NoData` for the two rasters, and a valid list without a
+  polygon for Bayern and the national map. An empty list from a raster is
+  not: the NLWKN gives one for a layer number it does not have, and for
+  Cuxhaven, which lies north of its inland rasters. A value outside the
+  legend is no statement either. What stays open goes to the national
+  map, and where that fails too, to "no usable answer". Water found is
+  kept in every case. The live test asks that the Land's own service
+  answered, because the fallback would hide the next renaming.
+
+  A kept all-dry answer from the NLWKN's service without `reading` in its
+  JSON was written by the old parser and is `outdated`: no classes, a card
+  that says it is no longer reliable, and the map asked again on opening
+  -- that one map only, with the point and the Land it was sent before.
+  `RiverFloodResult.fromJson` decides this, not a migration, because the
+  same JSON keeps arriving from household devices on older versions and
+  out of backups.
+
+  The maps are river maps. Emden, Wilhelmshaven or Borkum are `NoData` in
+  them and under water in the NLWKN's separate layer for the coast's
+  extreme storm surge (23, classes behind the dikes as 31 to 35), which
+  this does not ask; the note under the card says so.
 
 - **Overpass wants a name.** Since autumn 2026 `overpass-api.de` answers
   a request with Dart's default user agent (`Dart/3.x (dart:io)`) with

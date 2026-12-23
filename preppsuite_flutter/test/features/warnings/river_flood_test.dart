@@ -22,13 +22,14 @@ void main() {
   });
 
   test('pixel values become the five LAWA classes', () {
-    expect(parseNiedersachsen(answer({20: 'NoData', 21: '4', 22: '14'})), [
-      (RiverFloodScenario.hundred, 4),
-      (RiverFloodScenario.extreme, 4),
-    ]);
-    expect(parseNiedersachsen(answer({22: '11'})), [
-      (RiverFloodScenario.extreme, 1),
-    ]);
+    expect(parseNiedersachsen(answer({20: 'NoData', 21: '4', 22: '14'})), {
+      RiverFloodScenario.frequent: 0,
+      RiverFloodScenario.hundred: 4,
+      RiverFloodScenario.extreme: 4,
+    });
+    expect(parseNiedersachsen(answer({22: '11'})), {
+      RiverFloodScenario.extreme: 1,
+    });
     // An unknown code -- the "protected" classes nobody has seen yet, or a
     // value in the wrong layer -- is left out, not guessed at.
     expect(parseNiedersachsen(answer({22: '23', 21: '14', 20: '0'})), isEmpty);
@@ -135,9 +136,12 @@ void main() {
         'größer 4,0 m': 5,
       };
       for (final MapEntry(key: text, value: depth) in texts.entries) {
-        expect(parseBavaria(bavarian({'wt_hq100': text})), [
-          (RiverFloodScenario.hundred, depth),
-        ], reason: text);
+        expect(parseBavaria(bavarian({'wt_hq100': text})), {
+          // No polygon in the other two: dry.
+          RiverFloodScenario.frequent: 0,
+          RiverFloodScenario.hundred: depth,
+          RiverFloodScenario.extreme: 0,
+        }, reason: text);
       }
       expect(
         parseBavaria(
@@ -146,24 +150,30 @@ void main() {
             'wt_hqextrem': 'größer 4,0 m',
           }),
         ),
-        [(RiverFloodScenario.frequent, 1), (RiverFloodScenario.extreme, 5)],
+        {
+          RiverFloodScenario.frequent: 1,
+          RiverFloodScenario.hundred: 0,
+          RiverFloodScenario.extreme: 5,
+        },
       );
     });
 
     test('"nicht ermittelt" and anything else unknown is left out', () {
-      expect(parseBavaria(bavarian({'wt_hq100': 'nicht ermittelt'})), isEmpty);
-      expect(
-        parseBavaria(bavarian({'wt_hq100': 'größer 3,0 - 7,0 m'})),
-        isEmpty,
-      );
+      // Left out of the scenario it stands in, and not dry there (#489).
+      for (final text in ['nicht ermittelt', 'größer 3,0 - 7,0 m']) {
+        expect(parseBavaria(bavarian({'wt_hq100': text})), {
+          RiverFloodScenario.frequent: 0,
+          RiverFloodScenario.extreme: 0,
+        });
+      }
+      // A layer that was not asked for: nothing here is what it seems.
       expect(
         parseBavaria(bavarian({'wt_hwgg_hq100': 'größer 4,0 m'})),
         isEmpty,
       );
-      expect(
-        parseBavaria('{"type":"FeatureCollection","features":[]}'),
-        isEmpty,
-      );
+      expect(parseBavaria('{"type":"FeatureCollection","features":[]}'), {
+        for (final scenario in RiverFloodScenario.values) scenario: 0,
+      });
       expect(parseBavaria('<html>ArcGIS Server Error</html>'), isEmpty);
     });
 
@@ -214,7 +224,11 @@ void main() {
             'Tiefen_Ueberflutungsgebiet_nw': '0.3',
           }),
         ),
-        [(RiverFloodScenario.hundred, 5), (RiverFloodScenario.extreme, 1)],
+        {
+          RiverFloodScenario.frequent: 0,
+          RiverFloodScenario.hundred: 5,
+          RiverFloodScenario.extreme: 1,
+        },
       );
       // The land behind defences is a layer of its own and not read.
       expect(
@@ -226,7 +240,8 @@ void main() {
     });
 
     test('the class boundaries', () {
-      expect(lawaClassForMetres(0), isNull);
+      expect(lawaClassForMetres(0), 0);
+      expect(lawaClassForMetres(-9999), isNull);
       expect(lawaClassForMetres(0.01), 1);
       expect(lawaClassForMetres(0.5), 1);
       expect(lawaClassForMetres(0.51), 2);
@@ -243,7 +258,11 @@ void main() {
         httpClient: MockClient((request) async {
           asked = request.url;
           return http.Response(
-            nrw({'Tiefen_Ueberflutungsgebiet_mw': '1.5'}),
+            nrw({
+              'Tiefen_Ueberflutungsgebiet_hw': 'NoData',
+              'Tiefen_Ueberflutungsgebiet_mw': '1.5',
+              'Tiefen_Ueberflutungsgebiet_nw': '2.5',
+            }),
             200,
           );
         }),
@@ -310,8 +329,9 @@ void main() {
       expect(nationalFloodClass(16), 3);
       expect(nationalFloodClass(17), 4);
       expect(nationalFloodClass(18), floodDepthUnknown);
-      // Behind flood defences, and anything unknown: left out.
-      expect(nationalFloodClass(23), isNull);
+      // Behind flood defences: not counted as flooded. Anything unknown:
+      // no statement at all.
+      expect(nationalFloodClass(23), 0);
       expect(nationalFloodClass(99), isNull);
       // A known depth outranks "depth not given", which outranks dry.
       expect(floodClassRank(1), greaterThan(floodClassRank(floodDepthUnknown)));

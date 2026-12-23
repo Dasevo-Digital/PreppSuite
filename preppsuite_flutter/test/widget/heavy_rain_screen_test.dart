@@ -1,7 +1,15 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:preppsuite_flutter/core/geolocation_service.dart';
+import 'package:preppsuite_flutter/core/private_preferences.dart';
 import 'package:preppsuite_flutter/core/settings_arrival.dart';
+import 'package:preppsuite_flutter/features/sharing/application/carried_settings.dart';
 import 'package:preppsuite_flutter/features/warnings/application/heavy_rain_hazard.dart';
 import 'package:preppsuite_flutter/features/warnings/application/river_flood.dart';
 import 'package:preppsuite_flutter/features/warnings/presentation/heavy_rain_screen.dart';
@@ -215,6 +223,25 @@ void main() {
     expect(find.byType(Checkbox), findsNothing);
   });
 
+  testWidgets('a flood whose map could not be asked says that (#489)', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      dryHere(
+        river: const RiverFloodResult(
+          covered: true,
+          national: true,
+          classes: {RiverFloodScenario.frequent: 0},
+          unanswered: {RiverFloodScenario.hundred, RiverFloodScenario.extreme},
+        ),
+      ),
+    );
+    expect(find.textContaining('nicht abfragbar'), findsNWidgets(2));
+    expect(find.text('keine Karte für dieses Szenario'), findsNothing);
+    expect(find.text('In keinem der drei Fälle überflutet.'), findsNothing);
+  });
+
   testWidgets('a flood not mapped here is no "dry" for the river', (
     tester,
   ) async {
@@ -271,4 +298,264 @@ void main() {
       );
     },
   );
+
+  group('a dry answer from before #489', () {
+    /// What a version before it kept for the Leine floodplain in Hannover,
+    /// where the map shows 2 to 4 m.
+    final oldDry = jsonEncode({
+      'latitude': 52.378,
+      'longitude': 9.7,
+      'placeName': 'Auenweg 1, Hannover',
+      'stateName': 'Niedersachsen',
+      'checkedAt': '2026-12-01T10:00:00.000Z',
+      'covered': true,
+      'results': {
+        'exceptional': {'maxDepthCm': 21.0, 'maxVelocity': 0.1},
+        'extreme': {'maxDepthCm': 52.0, 'maxVelocity': 0.1},
+      },
+      'river': {
+        'covered': true,
+        'stateCode': 'NI',
+        'classes': {'frequent': 0, 'hundred': 0, 'extreme': 0},
+      },
+    });
+    const key = 'heavyRainHazard.v1';
+    const leine =
+        '{"results":[{"layerId":20,"attributes":{"UniqueValue.Pixel Value":'
+        '"3"}},{"layerId":21,"attributes":{"UniqueValue.Pixel Value":"4"}},'
+        '{"layerId":22,"attributes":{"UniqueValue.Pixel Value":"14"}}]}';
+
+    Future<List<Uri>> open(
+      WidgetTester tester,
+      Future<http.Response> Function(http.Request request) answer,
+    ) async {
+      tester.view.physicalSize = const Size(400, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final asked = <Uri>[];
+      final client = MockClient((request) {
+        asked.add(request.url);
+        return answer(request);
+      });
+      final geolocation = GeolocationService(httpClient: client);
+      addTearDown(geolocation.close);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: HeavyRainScreen(
+              client: HeavyRainClient(httpClient: client),
+              riverClient: RiverFloodClient(httpClient: client),
+              geolocation: geolocation,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return asked;
+    }
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    testWidgets('is not shown as dry offline, but as no longer reliable', (
+      tester,
+    ) async {
+      await const PrivatePreferences().setString(key, oldDry);
+      await open(tester, (_) => throw TimeoutException('offline'));
+
+      expect(find.textContaining('nicht überflutet.'), findsNothing);
+      expect(find.text('laut Karte nicht überflutet'), findsNothing);
+      expect(
+        find.text('Die gespeicherte Auskunft ist nicht mehr verlässlich.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('vom 1. Dez. 2026'), findsOneWidget);
+      expect(find.text('Erneut abfragen'), findsOneWidget);
+      // The rain beside it was never in question.
+      expect(find.text('Wassertiefe: 50 bis 100 cm'), findsOneWidget);
+    });
+
+    testWidgets('is asked again on opening, at that map alone', (tester) async {
+      await const PrivatePreferences().setString(key, oldDry);
+      final asked = await open(tester, (_) async => http.Response(leine, 200));
+
+      expect(asked.map((uri) => uri.host).toSet(), {
+        'www.umweltkarten-niedersachsen.de',
+      });
+      expect(find.text('2 bis 4 m Wasser'), findsNWidgets(2));
+      expect(find.textContaining('nicht mehr verlässlich'), findsNothing);
+      // The rest of the place is from the day it was checked, the river
+      // from today, and both are said.
+      expect(find.textContaining('abgefragt am 1. Dez. 2026'), findsOneWidget);
+      expect(
+        find.textContaining('Hochwasserkarte abgefragt am'),
+        findsOneWidget,
+      );
+
+      final kept = await const HeavyRainStore().load();
+      expect(kept!.river!.outdated, isFalse);
+      expect(kept.river!.classes[RiverFloodScenario.hundred], 4);
+    });
+
+    testWidgets('does not come back in from another device', (tester) async {
+      // This device has the right answer; the other one still runs the
+      // version that reads the map as dry, and sends its own.
+      await const HeavyRainStore().save(
+        HeavyRainHazard(
+          latitude: 52.378,
+          longitude: 9.7,
+          placeName: 'Auenweg 1, Hannover',
+          stateName: 'Niedersachsen',
+          checkedAt: DateTime(2026, 12, 23),
+          covered: true,
+          river: const RiverFloodResult(
+            covered: true,
+            stateCode: 'NI',
+            classes: {
+              RiverFloodScenario.frequent: 3,
+              RiverFloodScenario.hundred: 4,
+              RiverFloodScenario.extreme: 4,
+            },
+          ),
+        ),
+      );
+      var online = false;
+      await open(tester, (_) async {
+        if (!online) throw TimeoutException('offline');
+        return http.Response(leine, 200);
+      });
+      expect(find.text('2 bis 4 m Wasser'), findsNWidgets(2));
+
+      expect(await applyCarriedSettings({key: oldDry}), 1);
+      await tester.pumpAndSettle();
+      expect(find.text('laut Karte nicht überflutet'), findsNothing);
+      expect(find.textContaining('nicht mehr verlässlich'), findsOneWidget);
+
+      online = true;
+      announceSettingsArrival();
+      await tester.pumpAndSettle();
+      expect(find.text('2 bis 4 m Wasser'), findsNWidgets(2));
+    });
+  });
+
+  group('checked again at the same place', () {
+    /// Shows a kept answer from 1 December with all three floods for
+    /// [stateCode], refreshes it, and gives the river maps [river].
+    Future<void> refresh(
+      WidgetTester tester, {
+      required String stateCode,
+      required String stateName,
+      required http.Response Function(Uri uri) river,
+    }) async {
+      tester.view.physicalSize = const Size(400, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      await const HeavyRainStore().save(
+        HeavyRainHazard(
+          latitude: 51.056,
+          longitude: 13.739,
+          placeName: 'Am Ufer',
+          stateName: stateName,
+          checkedAt: DateTime(2026, 12, 1),
+          covered: true,
+          river: RiverFloodResult(
+            covered: true,
+            stateCode: stateCode,
+            national: RiverFloodClient.isNational(stateCode),
+            classes: const {
+              RiverFloodScenario.frequent: 3,
+              RiverFloodScenario.hundred: 4,
+              RiverFloodScenario.extreme: 5,
+            },
+          ),
+        ),
+      );
+      final client = MockClient(
+        (request) async => switch (request.url.host) {
+          'nominatim.openstreetmap.org' => http.Response(
+            jsonEncode({
+              'address': {'state': stateName},
+            }),
+            200,
+          ),
+          'sgx.geodatenzentrum.de' => http.Response(
+            "Results for FeatureType 'https://bkg.bund.de/starkregen:"
+            "${stateCode.toLowerCase()}_tiefe_extrem':\nTiefe = 40.0\n",
+            200,
+          ),
+          _ => river(request.url),
+        },
+      );
+      final geolocation = GeolocationService(httpClient: client);
+      addTearDown(geolocation.close);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: HeavyRainScreen(
+              client: HeavyRainClient(httpClient: client),
+              riverClient: RiverFloodClient(httpClient: client),
+              geolocation: geolocation,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Erneut abfragen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Wassertiefe: 30 bis 50 cm'), findsOneWidget);
+    }
+
+    Future<void> expectKept() async {
+      expect(find.text('mehr als 4 m Wasser'), findsOneWidget);
+      expect(
+        find.text('Hochwasserkarte abgefragt am 1. Dez. 2026.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('keine verwertbare Antwort'), findsOneWidget);
+      final kept = await const HeavyRainStore().load();
+      expect(kept!.river!.checkedAt, DateTime(2026, 12, 1).toUtc());
+    }
+
+    testWidgets('a river map that fails keeps what it said before (#489)', (
+      tester,
+    ) async {
+      await refresh(
+        tester,
+        stateCode: 'NI',
+        stateName: 'Niedersachsen',
+        river: (_) => http.Response('', 503),
+      );
+      await expectKept();
+    });
+
+    testWidgets('and so does one that has lost two of its floods', (
+      tester,
+    ) async {
+      await refresh(
+        tester,
+        stateCode: 'SN',
+        stateName: 'Sachsen',
+        river: (uri) {
+          if (!uri.path.contains('/Wassertiefen_live_RWH/')) {
+            return http.Response('{"error":{"code":500}}', 200);
+          }
+          return http.Response(
+            uri.path.endsWith('/layers')
+                ? '{"layers":[{"id":8,"name":"DESN","extent":{"xmin":0,'
+                      '"ymin":0,"xmax":1e8,"ymax":1e8},"drawingInfo":'
+                      '{"renderer":{"field1":"T_Class"}}}]}'
+                : '{"features":[]}',
+            200,
+          );
+        },
+      );
+      await expectKept();
+    });
+  });
 }

@@ -9185,14 +9185,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get riverFloodLimits =>
-      'Flood hazard maps under the EU Floods Directive, water depth within 25 m. Areas behind dikes and flood defences are not covered or only roughly estimated.';
+      'Flood hazard maps under the EU Floods Directive, water depth within 25 m. Areas behind dikes and flood defences are not covered or only roughly estimated. Storm surges on the coast are not included.';
 
   @override
   String get riverFloodSource =>
       'Source: NLWKN, flood hazard maps (Floods Directive, 2nd cycle)';
 
   @override
-  String get riverFloodFailed => 'The state\'s map service did not answer.';
+  String get riverFloodFailed =>
+      'The state\'s map service gave no usable answer.';
+
+  @override
+  String get riverFloodOutdated => 'The saved answer is no longer reliable.';
+
+  @override
+  String riverFloodOutdatedBody(String date) {
+    return 'The state’s map service changed its format. For the check on $date the app may have read that as “not flooded”, even where the map shows water. Please check again with a connection.';
+  }
+
+  @override
+  String riverFloodCheckedAt(String date) {
+    return 'Flood map checked on $date.';
+  }
 
   @override
   String get emergencyPointsTitle => 'Emergency wells, help points and sirens';
@@ -9486,6 +9500,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get riverFloodNoMap => 'no map for this scenario';
+
+  @override
+  String get riverFloodUnanswered => 'no answer: the map could not be queried';
 
   @override
   String get riverFloodSourceNational =>
