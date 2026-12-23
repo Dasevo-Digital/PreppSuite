@@ -460,6 +460,8 @@ void main() {
     expect(running['ongoing'], isTrue);
     expect(running['usesChronometer'], isTrue);
     expect(running['chronometerCountDown'], isTrue);
+    // Not folded into the pile of an evening's warnings.
+    expect(running['groupKey'], 'outage-running');
     expect(
       running['when'],
       now.add(const Duration(hours: 4)).millisecondsSinceEpoch,

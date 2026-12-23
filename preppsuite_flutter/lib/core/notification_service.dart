@@ -942,6 +942,10 @@ class NotificationService {
           ongoing: true,
           autoCancel: false,
           onlyAlertOnce: true,
+          // From the fourth notification on Android folds all of an app's
+          // into one bundle, unless they name a group. The countdown was
+          // number 49 in a pile of storm warnings.
+          groupKey: 'outage-running',
           when: countdown.until.millisecondsSinceEpoch,
           usesChronometer: true,
           chronometerCountDown: true,
