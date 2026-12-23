@@ -227,6 +227,39 @@ void main() {
     }
   });
 
+  // The heavy rain paragraph said "the result stays on the device" while it
+  // went into every shared folder with coordinates and address (#498).
+  test('the heavy rain check is said to go only into a sealed folder', () {
+    const said = {
+      'de': (
+        '**Gemeinsamer Ordner.**',
+        'das Ergebnis der Prüfung auf Starkregen und Hochwasser',
+        '**Starkregen und Hochwasser.**',
+        'nur über einen verschlüsselten gemeinsamen Ordner',
+      ),
+      'en': (
+        '**Shared folder.**',
+        'the result of the heavy rain and flood check',
+        '**Heavy rain and floods.**',
+        'through an encrypted shared folder',
+      ),
+      'es': (
+        '**Carpeta compartida.**',
+        'el resultado de la comprobación de lluvias torrenciales',
+        '**Lluvias torrenciales e inundaciones.**',
+        'mediante una carpeta compartida cifrada',
+      ),
+    };
+    for (final MapEntry(key: language, value: (folder, result, check, where))
+        in said.entries) {
+      final paragraphs = policyText(language).split('\n\n');
+      String paragraph(String lead) =>
+          paragraphs.singleWhere((text) => text.startsWith(lead));
+      expect(paragraph(folder), contains(result), reason: language);
+      expect(paragraph(check), contains(where), reason: language);
+    }
+  });
+
   test('the controller is whoever publishes, named where it is published', () {
     // The placeholder the published copy replaces; it has to read as a
     // sentence in the app, where it is shown as it stands.

@@ -9,6 +9,7 @@ import '../../../local_db/database.dart';
 import '../../inventory/application/inventory_numbers.dart';
 import '../../inventory/application/inventory_photo_service.dart';
 import '../../inventory/application/photo_content_index.dart';
+import 'carried_settings.dart';
 import 'device_snapshot.dart';
 import 'folder_photos.dart';
 import 'health_data.dart';
@@ -272,28 +273,31 @@ class SharedFolderSyncService {
       Expando<Map<String, ({int length, int hash, int rows})>>();
 
   /// This device's own files in the clear, by length and hash, that were
-  /// read once and hold no health data -- per database, like [_applied],
-  /// so that the check below decodes a file once and not every run.
-  static final _healthFree = Expando<Set<(int, int)>>();
+  /// read once and hold nothing that belongs in a sealed folder only --
+  /// per database, like [_applied], so that the check below decodes a file
+  /// once and not every run.
+  static final _nothingHeldBack = Expando<Set<(int, int)>>();
 
   /// Whether [raw], this device's own file in a folder in the clear,
-  /// still holds health data (#428).
+  /// still holds what goes into a sealed folder only: health data (#428)
+  /// or an exact place (#498).
   ///
-  /// What a version before #428 wrote there: every card and every
-  /// medicine, in plain text. Nothing else would make this device write
-  /// its file again -- the rows are clean, and the ones it holds back do
-  /// not count -- so the file stayed as it was, in iCloud Drive as often
-  /// as not, until somebody changed something. A file that cannot be
-  /// read is left to the rules for that.
-  bool _holdsHealthData(String raw) {
-    final known = _healthFree[_db] ??= {};
+  /// What a version before those wrote there: every card, every medicine
+  /// and the address of the heavy rain check, in plain text. Nothing else
+  /// would make this device write its file again -- the rows are clean,
+  /// and what it holds back does not count -- so the file stayed as it
+  /// was, in iCloud Drive as often as not, until somebody changed
+  /// something. A file that cannot be read is left to the rules for that.
+  bool _holdsSealedOnly(String raw) {
+    final known = _nothingHeldBack[_db] ??= {};
     final print = (raw.length, raw.hashCode);
     if (known.contains(print)) return false;
     final snapshot = DeviceSnapshot.decode(raw);
     if (snapshot == null) return false;
     final holds =
         snapshot.householdMembers.isNotEmpty ||
-        snapshot.inventoryItems.any(inventoryJsonIsHealthData);
+        snapshot.inventoryItems.any(inventoryJsonIsHealthData) ||
+        snapshot.settings.keys.any(exactPlaceSettings.contains);
     if (!holds) known.add(print);
     return holds;
   }
@@ -379,8 +383,9 @@ class SharedFolderSyncService {
         }
         if (snapshot.householdId != householdId) continue;
 
-        // Health data only out of a sealed file (#428): one in the clear
-        // may still carry it from an older version, which wrote it there.
+        // Health data (#428) and exact places (#498) only out of a sealed
+        // file: one in the clear may still carry them from an older
+        // version, which wrote them there.
         received += await _apply(
           snapshot,
           sealed: raw != null && looksEncrypted(raw),
@@ -422,11 +427,11 @@ class SharedFolderSyncService {
             ourFileExists: ourFile != null,
             ourFileIsPlain:
                 _sealing && ourFile != null && !looksEncrypted(ourFile),
-            ourFileHoldsHealthData:
+            ourFileHoldsSealedOnly:
                 !_sealing &&
                 ourFile != null &&
                 !looksEncrypted(ourFile) &&
-                _holdsHealthData(ourFile),
+                _holdsSealedOnly(ourFile),
           );
 
       // Only after a run that read every file in the folder. A file still
@@ -624,7 +629,8 @@ class SharedFolderSyncService {
   ///
   /// The health data of a file that was not [sealed] stays out, and so
   /// does any row that is health data here (#428): see
-  /// [applyHouseholdSnapshot].
+  /// [applyHouseholdSnapshot]. So do the exact places of such a file
+  /// (#498): this device's own hold, whatever the stamps say.
   Future<int> _apply(DeviceSnapshot snapshot, {required bool sealed}) async {
     final rows = await applyHouseholdSnapshot(
       _db,
@@ -632,7 +638,9 @@ class SharedFolderSyncService {
       passOn: false,
       healthData: sealed,
     );
-    await applySyncedSettings(snapshot.settings);
+    await applySyncedSettings(
+      sealed ? snapshot.settings : withoutExactPlaces(snapshot.settings),
+    );
     return rows;
   }
 
@@ -654,14 +662,15 @@ class SharedFolderSyncService {
   /// reach nobody until it is.
   ///
   /// So is a file of our own in a folder in the clear that still holds
-  /// health data (#428), written by a version before that left it out:
-  /// it lies in plain text where the folder lies until it is rewritten.
+  /// health data (#428) or an exact place (#498), written by a version
+  /// before that left it out: it lies in plain text where the folder lies
+  /// until it is rewritten.
   Future<bool> _publishIfNeeded({
     required bool ownFileWasKnown,
     required bool learnedSomething,
     required bool ourFileExists,
     required bool ourFileIsPlain,
-    required bool ourFileHoldsHealthData,
+    required bool ourFileHoldsSealedOnly,
   }) async {
     // Re-offer clean rows once after upgrading the conflict rule. The old
     // second-granularity acknowledgement could mark an unpublished edit
@@ -679,7 +688,13 @@ class SharedFolderSyncService {
     // is something to say even when no row moved. Until #253 they were
     // read only once a row had already decided it, and a changed setting
     // on its own reached no other device -- not even on "sync now".
-    final settings = await readSyncedSettings();
+    //
+    // In a folder in the clear without the exact places (#498), and left
+    // out before the fingerprint: a new heavy rain check is nothing to
+    // say there.
+    final sealing = _sealing;
+    final stamped = await readSyncedSettings();
+    final settings = sealing ? stamped : withoutExactPlaces(stamped);
     final settingsPrint = await _settingsFingerprint(settings);
     final settingsKey =
         'sharedFolderSettingsPublished.v1.$householdId.$deviceId';
@@ -689,12 +704,12 @@ class SharedFolderSyncService {
 
     if (!republish &&
         !ourFileIsPlain &&
-        !ourFileHoldsHealthData &&
+        !ourFileHoldsSealedOnly &&
         !needsRepair &&
         !learnedSomething &&
         ourFileExists &&
         !settingsChanged &&
-        !await _hasUnpublishedRows(healthData: _sealing)) {
+        !await _hasUnpublishedRows(healthData: sealing)) {
       return false;
     }
 
@@ -712,7 +727,6 @@ class SharedFolderSyncService {
     );
 
     final folderKey = key;
-    final sealing = _sealing;
     // Belt and braces against publishing in the clear: the run is already
     // stopped with `locked` when the folder is sealed and no key is held,
     // and this refuses to write rather than fall back if that ever fails.

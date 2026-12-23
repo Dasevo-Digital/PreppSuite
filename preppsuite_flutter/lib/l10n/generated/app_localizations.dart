@@ -3667,13 +3667,13 @@ abstract class AppLocalizations {
   /// No description provided for @folderEncryptionOff.
   ///
   /// In en, this message translates to:
-  /// **'Off. Everything in the folder is readable by anyone who can see it — including your sync provider. Photos from the inventory and the household inventory, emergency cards and medicines in use therefore stay on each device until the folder is encrypted.'**
+  /// **'Off. Everything in the folder is readable by anyone who can see it — including your sync provider. Photos from the inventory and the household inventory, emergency cards, medicines in use, the result of the heavy rain and flood check and the place for daylight therefore stay on each device until the folder is encrypted.'**
   String get folderEncryptionOff;
 
   /// No description provided for @folderEncryptionOn.
   ///
   /// In en, this message translates to:
-  /// **'On. The folder holds only sealed files. Photos from the inventory and the household inventory, emergency cards and medicines in use travel with them, sealed.'**
+  /// **'On. The folder holds only sealed files. Photos from the inventory and the household inventory, emergency cards, medicines in use, the result of the heavy rain and flood check and the place for daylight travel with them, sealed.'**
   String get folderEncryptionOn;
 
   /// No description provided for @folderEncryptionOnPlainLeft.
@@ -14248,7 +14248,7 @@ abstract class AppLocalizations {
   /// No description provided for @heavyRainIntro.
   ///
   /// In en, this message translates to:
-  /// **'The heavy rain hazard map of the German Federal Agency for Cartography and Geodesy (BKG) shows where water collects after a cloudburst and how fast it flows. Checked once with a connection, the result stays on the device.'**
+  /// **'The heavy rain hazard map of the German Federal Agency for Cartography and Geodesy (BKG) shows where water collects after a cloudburst and how fast it flows. Checked once with a connection, the result is there without one afterwards. It only goes into a shared folder if that folder is encrypted.'**
   String get heavyRainIntro;
 
   /// No description provided for @heavyRainUseLocation.

@@ -2196,11 +2196,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get folderEncryptionOff =>
-      'Desactivado. Todo lo que hay en la carpeta lo puede leer quien pueda verla, incluido tu proveedor de sincronización. Por eso las fotos de las provisiones y del inventario del hogar, las tarjetas de emergencia y los medicamentos en uso se quedan en cada dispositivo hasta que la carpeta esté cifrada.';
+      'Desactivado. Todo lo que hay en la carpeta lo puede leer quien pueda verla, incluido tu proveedor de sincronización. Por eso las fotos de las provisiones y del inventario del hogar, las tarjetas de emergencia, los medicamentos en uso, el resultado de la comprobación de lluvias torrenciales y crecidas y el lugar para la luz del día se quedan en cada dispositivo hasta que la carpeta esté cifrada.';
 
   @override
   String get folderEncryptionOn =>
-      'Activado. La carpeta solo contiene archivos sellados. Las fotos de las provisiones y del inventario del hogar, las tarjetas de emergencia y los medicamentos en uso viajan también, sellados.';
+      'Activado. La carpeta solo contiene archivos sellados. Las fotos de las provisiones y del inventario del hogar, las tarjetas de emergencia, los medicamentos en uso, el resultado de la comprobación de lluvias torrenciales y crecidas y el lugar para la luz del día viajan también, sellados.';
 
   @override
   String folderEncryptionOnPlainLeft(int count) {
@@ -8755,7 +8755,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get heavyRainIntro =>
-      'El mapa de peligro por lluvias torrenciales de la Agencia Federal Alemana de Cartografía y Geodesia (BKG) muestra dónde se acumula el agua tras un aguacero y a qué velocidad fluye. Consultado una vez con conexión, el resultado se queda en el dispositivo.';
+      'El mapa de peligro por lluvias torrenciales de la Agencia Federal Alemana de Cartografía y Geodesia (BKG) muestra dónde se acumula el agua tras un aguacero y a qué velocidad fluye. Consultado una vez con conexión, el resultado queda disponible también sin ella. Solo entra en una carpeta compartida si está cifrada.';
 
   @override
   String get heavyRainUseLocation => 'Usar mi ubicación';

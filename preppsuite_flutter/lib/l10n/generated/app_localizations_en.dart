@@ -2184,11 +2184,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get folderEncryptionOff =>
-      'Off. Everything in the folder is readable by anyone who can see it — including your sync provider. Photos from the inventory and the household inventory, emergency cards and medicines in use therefore stay on each device until the folder is encrypted.';
+      'Off. Everything in the folder is readable by anyone who can see it — including your sync provider. Photos from the inventory and the household inventory, emergency cards, medicines in use, the result of the heavy rain and flood check and the place for daylight therefore stay on each device until the folder is encrypted.';
 
   @override
   String get folderEncryptionOn =>
-      'On. The folder holds only sealed files. Photos from the inventory and the household inventory, emergency cards and medicines in use travel with them, sealed.';
+      'On. The folder holds only sealed files. Photos from the inventory and the household inventory, emergency cards, medicines in use, the result of the heavy rain and flood check and the place for daylight travel with them, sealed.';
 
   @override
   String folderEncryptionOnPlainLeft(int count) {
@@ -8689,7 +8689,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heavyRainIntro =>
-      'The heavy rain hazard map of the German Federal Agency for Cartography and Geodesy (BKG) shows where water collects after a cloudburst and how fast it flows. Checked once with a connection, the result stays on the device.';
+      'The heavy rain hazard map of the German Federal Agency for Cartography and Geodesy (BKG) shows where water collects after a cloudburst and how fast it flows. Checked once with a connection, the result is there without one afterwards. It only goes into a shared folder if that folder is encrypted.';
 
   @override
   String get heavyRainUseLocation => 'Use my location';

@@ -31,6 +31,13 @@ stehen bei den Releases auf GitHub.
   geplant war, beim Auslösen abstürzen, statt zu erscheinen. Unter Windows
   hält eine Mitteilung die Oberfläche nicht mehr an (#482).
 
+### Gemeinsamer Ordner
+
+- Das Ergebnis der Prüfung auf Starkregen und Hochwasser und der Ort für das
+  Tageslicht gehen nur noch in einen verschlüsselten gemeinsamen Ordner;
+  bisher standen Adresse und Koordinaten auch in einem unverschlüsselten,
+  obwohl die App sagte, das Ergebnis bleibe auf dem Gerät (#498).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten

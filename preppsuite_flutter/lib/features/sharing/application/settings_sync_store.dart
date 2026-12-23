@@ -164,6 +164,19 @@ Map<String, StampedSetting> _shareable(Map<String, StampedSetting> values) => {
       ),
 };
 
+/// [settings] as a folder in the clear may hold them (#498): without the
+/// ones that say exactly where somebody is.
+///
+/// Left out altogether, a removed one too, which would otherwise travel as
+/// a deletion. The merge only looks at what is there, so a device reading
+/// the file keeps what it holds.
+Map<String, StampedSetting> withoutExactPlaces(
+  Map<String, StampedSetting> settings,
+) => {
+  for (final entry in settings.entries)
+    if (!exactPlaceSettings.contains(entry.key)) entry.key: entry.value,
+};
+
 Future<void>? _pending;
 
 // Publish and receive share one order, including separate service instances.

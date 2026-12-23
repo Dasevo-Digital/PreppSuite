@@ -458,10 +458,12 @@ Dropbox. PreppSuite legt dort nur Dateien ab; wer sie transportiert,
 entscheidest du. Kein Konto, kein Einladungscode, kein Dienst dazwischen.
 
 Mitgeteilt werden nicht nur die Zeilen, sondern auch **die Einstellungen des
-Haushalts** – welcher Pegel gelesen wird, der Energieplan, die vereinbarten
-Orte auf der Karte, wie weit im Voraus gewarnt wird. Nicht nur einmal bei der
+Haushalts** – welcher Pegel gelesen wird, der Energieplan, die Kontakte für
+das Lebenszeichen, wie weit im Voraus gewarnt wird. Nicht nur einmal bei der
 Einrichtung, sondern laufend: Wer ändert, hat recht, und der spätere Wert
-gewinnt. Was *dieses Gerät* betrifft – helles oder dunkles Bild, Sprache,
+gewinnt. Die eigenen Orte der Karte bleiben auf dem Gerät. Das Ergebnis der
+Starkregenprüfung und der Ort für das Tageslicht gehen nur in einen
+verschlüsselten Ordner, wie Notfallkarten und Fotos. Was *dieses Gerät* betrifft – helles oder dunkles Bild, Sprache,
 Benachrichtigungen – reist weiterhin nur einmal mit. Sonst würde der Rechner
 dunkel, weil jemand im Zug das Telefon umgestellt hat.
 

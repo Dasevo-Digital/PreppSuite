@@ -3094,7 +3094,8 @@ liest, gehört dem Haushalt. Ob dieser Bildschirm dunkel ist, ob dieses
 Gerät benachrichtigt und ob es aus einem Archiv zeichnet, das es
 vielleicht gar nicht hat, gehört ihm nicht — sonst würde der Rechner
 dunkel, weil jemand im Zug das Telefon umgestellt hat. Die reisen weiter
-**einmal**, bei der Einrichtung.
+**einmal**, bei der Einrichtung. Und was genau sagt, wo jemand ist, reist
+nur durch einen versiegelten Ordner (`exactPlaceSettings`, #498).
 
 **Und manches reist gar nicht.** `CarriedWhen.deviceOnly` steht in der
 Liste nur, damit die eigene Datensicherung dieses Geräts es mitnimmt
@@ -5654,11 +5655,28 @@ kommt das erst mit dem Versiegeln an.
 **Die eigene Klartextdatei einer Fassung vor #428 wird einmal neu
 geschrieben** (#428). Alle ihre Zeilen waren sauber, nichts hätte das Gerät
 zum Schreiben gebracht, und die Karten lagen weiter in iCloud Drive.
-`_holdsHealthData` dekodiert die eigene Klartextdatei einmal je Länge und
-Hash (`_healthFree`) und erzwingt das Schreiben, solange sie
+`_holdsSealedOnly` dekodiert die eigene Klartextdatei einmal je Länge und
+Hash (`_nothingHeldBack`) und erzwingt das Schreiben, solange sie
 Gesundheitsdaten hält. Dateien nicht aktualisierter Geräte bleiben; Abhilfe
 ist Versiegeln und „Klartextdateien löschen“. Versionsverläufe der Cloud
 löscht beides nicht.
+
+**Genaue Orte gehen nur durch einen versiegelten Ordner** (#498). Das
+Ergebnis der Starkregen- und Hochwasserprüfung trägt Koordinaten und
+eingegebene Adresse, unterwegs den Aufenthaltsort, und ging mit den
+Einstellungen in jeden Ordner, während App und Datenschutzhinweis sagten, es
+bleibe auf dem Gerät. `exactPlaceSettings` (`carried_settings.dart`) nennt es
+und den Tageslicht-Ort. `_publishIfNeeded` nimmt sie in einem offenen Ordner
+mit `withoutExactPlaces` heraus, *vor* dem Fingerabdruck der Einstellungen,
+sonst schriebe jede neue Prüfung dieselbe Datei noch einmal. Der Eintrag
+fehlt dann ganz, auch als Löschung, und `mergeSettings` sieht nur, was da
+ist. Gelesen werden sie nur aus einer versiegelten Datei, und `_holdsSealedOnly`
+(vorher `_holdsHealthData`) schreibt die eigene Klartextdatei einer früheren
+Fassung einmal neu. Eine neue Einstellung mit `CarriedWhen.always` reist auch
+offen, wenn niemand anders entscheidet; `exact_places_folder_test.dart`
+verlangt für jede die Entscheidung. Die Lebenszeichen-Kontakte reisen
+bewusst weiter in jeden Ordner: Namen und Nummern, kein Ort, und kein Text
+sagt etwas anderes zu.
 
 **Ein offener Ordner ist für Gesundheitsdaten keine Kopie mehr** (#428).
 „Neu einrichten“ mit dem Ordner als einziger Kopie (#311) bringt aus ihm

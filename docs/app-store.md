@@ -259,14 +259,14 @@ Sinne Apples. Die Ausnahme ist Open Food Facts mit dem Dart-Paket
 | Ortssuche (Nominatim) | Suchtext | Suchverlauf | nein |
 | Schutzräume, Defibrillatoren, Notfallpunkte (Overpass, QLever, WWBOTA) | Suchgebiet um einen Rasterpunkt im Kilometerabstand | ungefährer Standort | nein |
 | Punkte zur Offline-Karte (QLever, Overpass) | Rahmen der Kartendatei, nicht der eigene Standort | – | nein |
-| **Starkregen und Hochwasser** (BKG; BfG; Landesämter in Bayern, Nordrhein-Westfalen, Niedersachsen), nur auf Knopfdruck | **genauer Punkt** (eigene Position oder gesuchte Adresse) und 16 Punkte im Umkreis | genauer Standort | nein, aber in der Datenschutzerklärung nachzutragen (Abschnitt 7) |
+| **Starkregen und Hochwasser** (BKG; BfG; Landesämter in Bayern, Nordrhein-Westfalen, Niedersachsen), nur auf Knopfdruck | **genauer Punkt** (eigene Position oder gesuchte Adresse) und 16 Punkte im Umkreis | genauer Standort | nein; steht in der Datenschutzerklärung (#425). Das Ergebnis bleibt auf den Geräten und geht nur verschlüsselt in einen gemeinsamen Ordner (#498) |
 | Online-Karte (OpenStreetMap, OpenFreeMap) | Kachelkoordinaten des Ausschnitts | – | nein |
 | Kartendownload (OpenFreeMap, MapTiler) | Gebiet; bei MapTiler der selbst eingetragene Schlüssel | – | nein |
 | Barcode-Suche (**Open Food Facts über das SDK `openfoodfacts`**) | Barcode, Sprache, App-Name; keine Kennung | Suchverlauf | **ja, angeben (Empfehlung)** |
 | Kiwix-Katalog und Archiv-Downloads | Sprache, Suchtext, gewählte Datei | Suchverlauf | nein |
 | Übersetzer-Modelle (Mozilla) | Sprachpaar | – | nein |
 | Erste-Hilfe-Videopaket | selbst eingetragene Adresse | – | nein |
-| Gemeinsamer Ordner (iCloud Drive, Nextcloud …) | Haushalt, verschlüsselt oder offen, in den eigenen Speicher der nutzenden Person; Notfallkarten und Medikamente in Gebrauch nur verschlüsselt (#428) | – | nein, weder Anbieter noch Partner haben Zugriff |
+| Gemeinsamer Ordner (iCloud Drive, Nextcloud …) | Haushalt, verschlüsselt oder offen, in den eigenen Speicher der nutzenden Person; Notfallkarten und Medikamente in Gebrauch nur verschlüsselt (#428), ebenso das Ergebnis der Starkregenprüfung und der Ort für das Tageslicht (#498) | – | nein, weder Anbieter noch Partner haben Zugriff |
 | Übertragung zwischen Geräten | Haushalt, verschlüsselt, nur im örtlichen Netz | – | nein |
 | Lebenszeichen per SMS | Text, auf Wunsch mit Position, über die Nachrichten-App | – | nein, die Person sendet selbst |
 | Fehlerprotokoll | bleibt auf dem Gerät; weitergeben nur von Hand über Teilen | – | nein |

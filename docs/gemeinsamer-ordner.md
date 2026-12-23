@@ -200,6 +200,31 @@ dort nicht zurück, und „Ersetzen“ beim Beitritt verwirft die eigenen Karten
 wie alle eigenen Zeilen, ohne dass die des anderen Haushalts kommen. Dafür
 gibt es die verschlüsselte Sicherung und die Übergabe.
 
+## Genaue Orte nur versiegelt (#498)
+
+Mit den Zeilen reisen auch Einstellungen des Haushalts, etwa Messstationen,
+Energieplan und die Kontakte für das Lebenszeichen. Zwei davon sagen genau,
+wo jemand ist, und gehen deshalb nur in einen **verschlüsselten** Ordner
+(`exactPlaceSettings` in `sharing/application/carried_settings.dart`):
+
+- **das Ergebnis der Prüfung auf Starkregen und Hochwasser** mit den
+  Koordinaten und der eingegebenen Adresse;
+- **der Ort für das Tageslicht**, Koordinaten und Name.
+
+Bis 3.1.0 gingen beide in jeden Ordner, während App und Datenschutzhinweise
+zur Starkregenprüfung sagten, das Ergebnis bleibe auf dem Gerät.
+
+- **Schreiben.** Die Gerätedatei in einem offenen Ordner lässt beide ganz
+  weg, auch eine Löschung. Weglassen ist keine Löschung: Zusammengeführt
+  wird nur, was in einer Datei steht. Ändert sich nur einer dieser Werte,
+  schreibt das Gerät die Datei nicht neu.
+- **Klartext von früher.** Hält die eigene Datei noch einen der beiden
+  Werte, schreibt der nächste Lauf sie ohne ihn neu.
+- **Lesen.** Aus einer Klartextdatei übernimmt ein Gerät sie nicht, auch
+  wenn eine ältere Fassung sie noch hineinschreibt.
+- **Versiegeln.** Der erste versiegelte Lauf trägt sie nach.
+- **Übergabe, QR-Kette und Sicherung** tragen sie wie bisher.
+
 ## Was nicht mitreist
 
 - **Fotos in einem offenen Ordner** (siehe oben) und der Pfad eines Fotos in
@@ -207,6 +232,10 @@ gibt es die verschlüsselte Sicherung und die Übergabe.
   gar keiner.
 - **Notfallkarten und Medikamente in Gebrauch in einem offenen Ordner**
   (siehe oben).
+- **Das Ergebnis der Starkregenprüfung und der Ort für das Tageslicht in
+  einem offenen Ordner** (siehe oben).
+- **Eigene Orte der Karte, nahe Notfallkontakte und der Krisenplan** in
+  jedem Ordner; sie bleiben auf dem Gerät.
 - **Warnungen.** Ein Zwischenspeicher, den jedes Gerät in Minuten selbst
   wieder füllt.
 - **Alles, was das Gerät über sich selbst weiß:** Region, Personenzahl,

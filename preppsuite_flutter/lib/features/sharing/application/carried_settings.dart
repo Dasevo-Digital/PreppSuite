@@ -99,6 +99,23 @@ const _privateSettings = {
   'daylightPlaceName',
 };
 
+/// Settings kept in step that say exactly where somebody is (#498).
+///
+/// They go into a sealed shared folder only, like the health data (#428):
+/// a folder in the clear lies wherever the household put it, and whoever
+/// hosts it can read it. The heavy rain check holds the coordinates and
+/// the address somebody typed in, or where the device was when it was
+/// asked on the way; the daylight page holds the same for one place. What
+/// a folder in the clear holds back is `withoutExactPlaces`. The handover,
+/// the QR chain and the backup carry them as before: they are encrypted,
+/// or go from one screen to one camera and are stored nowhere.
+const exactPlaceSettings = {
+  'heavyRainHazard.v1',
+  'daylightLatitude',
+  'daylightLongitude',
+  'daylightPlaceName',
+};
+
 /// Every setting that travels with a household, and what it holds.
 /// Deliberately absent: `warningCountryCode`, `warningRegionKey` and
 /// `warningExtraRegions`. Those three are not settings but a *copy* of the
@@ -116,7 +133,8 @@ const carriedSettings = <String, CarriedSetting>{
   'airQualityStation': (kind: CarriedKind.text, when: _always),
   'fireDangerStation': (kind: CarriedKind.text, when: _always),
 
-  // Where the sun rises here.
+  // Where the sun rises here. In step through a sealed folder only, see
+  // [exactPlaceSettings].
   'daylightLatitude': (kind: CarriedKind.decimal, when: _always),
   'daylightLongitude': (kind: CarriedKind.decimal, when: _always),
   'daylightPlaceName': (kind: CarriedKind.text, when: _always),
@@ -161,7 +179,8 @@ const carriedSettings = <String, CarriedSetting>{
   'checkInContacts.v1': (kind: CarriedKind.text, when: _always),
 
   // The heavy rain hazard at the household's address. The household is
-  // in one place, and the answer was asked for with a network.
+  // in one place, and the answer was asked for with a network. In step
+  // through a sealed folder only, see [exactPlaceSettings].
   'heavyRainHazard.v1': (kind: CarriedKind.text, when: _always),
 
   // The radio frequencies where the household lives (#267): typed in on

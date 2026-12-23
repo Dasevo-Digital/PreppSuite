@@ -2198,11 +2198,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get folderEncryptionOff =>
-      'Aus. Alles im Ordner ist für jeden lesbar, der ihn sehen kann – auch für deinen Anbieter. Deshalb reisen Fotos aus Vorrat und Hausratverzeichnis, Notfallkarten und Medikamente in Gebrauch nicht mit; jedes Gerät behält seine, bis der Ordner verschlüsselt ist.';
+      'Aus. Alles im Ordner ist für jeden lesbar, der ihn sehen kann – auch für deinen Anbieter. Deshalb reisen Fotos aus Vorrat und Hausratverzeichnis, Notfallkarten, Medikamente in Gebrauch, das Ergebnis der Prüfung auf Starkregen und Hochwasser und der Ort für das Tageslicht nicht mit; jedes Gerät behält seine, bis der Ordner verschlüsselt ist.';
 
   @override
   String get folderEncryptionOn =>
-      'An. Im Ordner liegen nur versiegelte Dateien. Fotos aus Vorrat und Hausratverzeichnis, Notfallkarten und Medikamente in Gebrauch reisen versiegelt mit.';
+      'An. Im Ordner liegen nur versiegelte Dateien. Fotos aus Vorrat und Hausratverzeichnis, Notfallkarten, Medikamente in Gebrauch, das Ergebnis der Prüfung auf Starkregen und Hochwasser und der Ort für das Tageslicht reisen versiegelt mit.';
 
   @override
   String folderEncryptionOnPlainLeft(int count) {
@@ -8727,7 +8727,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get heavyRainIntro =>
-      'Die Hinweiskarte Starkregengefahren des Bundesamts für Kartographie und Geodäsie zeigt, wo sich nach einem Wolkenbruch Wasser sammelt und wie schnell es fließt. Einmal mit Netz abgefragt, bleibt das Ergebnis auf dem Gerät.';
+      'Die Hinweiskarte Starkregengefahren des Bundesamts für Kartographie und Geodäsie zeigt, wo sich nach einem Wolkenbruch Wasser sammelt und wie schnell es fließt. Einmal mit Netz abgefragt, ist das Ergebnis danach auch ohne Netz da. In einen gemeinsamen Ordner kommt es nur, wenn dieser verschlüsselt ist.';
 
   @override
   String get heavyRainUseLocation => 'Meinen Standort verwenden';
