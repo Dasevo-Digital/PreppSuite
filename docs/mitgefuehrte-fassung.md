@@ -44,6 +44,8 @@ Alles, was die App für sich selbst schreibt:
 | `preppsuite.sqlite` | Haushalt, Vorräte, Checkliste, Budget, Notfallkarten |
 | `preppsuite-*.sqlite` | je Archiv ein Volltext-Index |
 | `einstellungen.json` | die Einstellungen |
+| `einstellungen.json.vorher` | ihre letzte gute Kopie |
+| `einstellungen.json.defekt-…` | eine beschädigte Fassung, falls es eine gab; höchstens drei |
 | `inventory_photos/` | Produktfotos |
 | `Archive/` | heruntergeladene Karten und Wissensarchive |
 | `webview2/` | Arbeitsdateien des Artikelfensters (nur Windows) |
@@ -145,6 +147,12 @@ Die Einstellungen werden daneben geschrieben und dann darübergelegt, nie
 in die Datei selbst. Wird der Datenträger mitten im Schreiben abgezogen
 — und so wird ein Stick üblicherweise abgezogen —, bleiben die vorherigen
 Einstellungen stehen statt einer halben Datei.
+
+Ist die Datei trotzdem einmal beschädigt, nimmt die App ihre letzte gute
+Kopie und legt die beschädigte beiseite. Lässt sie sich gerade nicht lesen,
+etwa weil ein Virenscanner sie festhält, startet die App nicht mit leeren
+Einstellungen: Sie sagt, dass der Ordner nicht erreichbar ist, und ändert
+darin nichts.
 
 Für die Datenbanken gilt das nicht in derselben Schärfe: SQLite ist
 robust gegen einen Absturz, aber nicht gegen einen Datenträger, der

@@ -10009,7 +10009,7 @@ abstract class AppLocalizations {
   /// No description provided for @portableChoiceMissingHint.
   ///
   /// In en, this message translates to:
-  /// **'Usually the disk is not plugged in. Plug it in and start the app again.'**
+  /// **'Usually the disk is not plugged in; less often its settings cannot be read right now. Plug it in and start the app again.'**
   String get portableChoiceMissingHint;
 
   /// No description provided for @portableUnsupported.

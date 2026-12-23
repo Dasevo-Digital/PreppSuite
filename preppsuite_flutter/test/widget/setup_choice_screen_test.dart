@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/core/portable_data.dart';
 import 'package:preppsuite_flutter/features/household/application/household_providers.dart';
 import 'package:preppsuite_flutter/features/household/presentation/setup_choice_screen.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
@@ -106,6 +109,27 @@ void main() {
     expect(find.text('Neuen Haushalt anlegen'), findsOneWidget);
     expect(find.text('Gemeinsamen Ordner wählen'), findsOneWidget);
     expect(find.text('Von einem anderen Gerät übernehmen'), findsOneWidget);
+  });
+
+  testWidgets('a data folder out of reach comes before the question (#496)', (
+    tester,
+  ) async {
+    // A folder of its own that names a place which is not there.
+    final workspace = Directory.systemTemp.createTempSync('setup');
+    addTearDown(() => workspace.deleteSync(recursive: true));
+    addTearDown(resetPortableData);
+    Directory('${workspace.path}/einstellungen.json').createSync();
+    await tester.runAsync(
+      () => startPortableData(
+        environment: {portableEnvironmentVariable: workspace.path},
+        installationDirectory: () async => workspace,
+      ),
+    );
+
+    await show(tester);
+
+    expect(find.text('Der gewählte Datenordner fehlt'), findsOneWidget);
+    expect(find.textContaining(workspace.path), findsOneWidget);
   });
 
   testWidgets('it says why two households cannot be merged later', (

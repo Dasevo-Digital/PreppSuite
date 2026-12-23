@@ -110,6 +110,12 @@ stehen bei den Releases auf GitHub.
   bleibt alles, wie es war, und die App nennt den Grund; bisher konnte
   danach ein leerer Haushalt erscheinen (#497).
 
+### Windows und Linux
+
+- Der mitgeführte Datenordner behält Haushalt und Einstellungen, wenn die
+  Einstellungsdatei beschädigt oder kurz nicht lesbar ist; bisher startete
+  die App dann leer und überschrieb sie (#496).
+
 ## 3.1.0 – 2026-12-15
 
 ### Übergabe zwischen Geräten

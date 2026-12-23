@@ -1677,7 +1677,7 @@
   "portableChoiceMissingTitle": "Falta la carpeta de datos elegida",
   "portableChoiceMissingBody": "Elegiste una vez una carpeta de datos y ahora no se puede acceder a ella. Hasta que vuelva, la app trabaja con los datos de este equipo: otro hogar. Lo que introduzcas ahora no estará en la carpeta que elegiste.",
   "portableChoiceMissingWhere": "Elegiste: {path}",
-  "portableChoiceMissingHint": "Normalmente el disco no está conectado. Conéctalo y vuelve a iniciar la app.",
+  "portableChoiceMissingHint": "Normalmente el disco no está conectado; con menos frecuencia, sus ajustes no se pueden leer en este momento. Conéctalo y vuelve a iniciar la app.",
   "portableUnsupported": "Una carpeta de datos que se lleva consigo solo es posible en ordenadores, no en teléfonos: allí el sistema decide dónde viven los datos de una app.",
   "articleReaderSimple": "Vista sencilla",
   "articleReaderWhy": "Esta página se muestra sin el componente de navegador del sistema: texto, títulos, listas, enlaces e imágenes. Faltan los scripts, las fórmulas compuestas y los estilos más finos.",

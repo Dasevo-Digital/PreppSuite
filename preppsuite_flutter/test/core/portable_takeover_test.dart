@@ -79,6 +79,14 @@ final _picture = Uint8List.fromList([
 ]);
 
 /// A carried folder's first start beside an installation (#392).
+/// What the settings are kept in: the file, its last good copy and the lock
+/// (#496).
+const _settingsFiles = [
+  '.einstellungen.json.sperre',
+  'einstellungen.json',
+  'einstellungen.json.vorher',
+];
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -203,7 +211,7 @@ void main() {
 
       // Nothing left over, and no journal beside the database.
       expect(namesIn(folder), [
-        'einstellungen.json',
+        ..._settingsFiles,
         'inventory_photos',
         'preppsuite.sqlite',
         'preppsuite_personal_documents.sqlite',
@@ -235,7 +243,7 @@ void main() {
       final outcome = await takeOver(settings: source.settings);
 
       expect(outcome, PortableTakeover.locked);
-      expect(namesIn(folder), ['einstellungen.json']);
+      expect(namesIn(folder), _settingsFiles);
       expect(await folderSettings(), {
         'flutter.portableTakeover.v1': 'locked',
       });
@@ -252,7 +260,7 @@ void main() {
         ),
         PortableTakeover.failed,
       );
-      expect(namesIn(folder), ['einstellungen.json']);
+      expect(namesIn(folder), _settingsFiles);
     }, skip: noCipher);
 
     test('with an upgrade cut off between its renames is not copied', () async {
@@ -322,7 +330,7 @@ void main() {
       );
 
       expect(outcome, PortableTakeover.failed);
-      expect(namesIn(folder), ['einstellungen.json']);
+      expect(namesIn(folder), _settingsFiles);
       expect(await folderSettings(), {
         'flutter.portableTakeover.v1': 'failed',
       });

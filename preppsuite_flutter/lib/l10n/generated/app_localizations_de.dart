@@ -6105,7 +6105,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get portableChoiceMissingHint =>
-      'Meistens ist der Datenträger nicht angeschlossen. Anschließen und die App neu starten.';
+      'Meistens ist der Datenträger nicht angeschlossen, seltener lassen sich seine Einstellungen gerade nicht lesen. Anschließen und die App neu starten.';
 
   @override
   String get portableUnsupported =>

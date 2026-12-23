@@ -9,6 +9,7 @@ import '../../../core/locale_provider.dart';
 import '../../../core/notification_service.dart';
 import '../../../core/notifications_provider.dart';
 import '../../../core/settings_arrival.dart';
+import '../../../core/settings_file_store.dart';
 import '../../../core/theme_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../model/household_profile.dart';
@@ -188,5 +189,12 @@ class ResetCard extends ConsumerWidget {
     }
     ref.invalidate(sharedFolderProvider);
     await ref.read(householdProfileProvider.notifier).clear();
+    // Settings that were set aside as damaged hold the same profile and the
+    // same plan (#496). After the last setting is gone.
+    try {
+      await forgetDamagedSettings();
+    } on Object {
+      // The folder went away with the stick. There is nothing left to do.
+    }
   }
 }

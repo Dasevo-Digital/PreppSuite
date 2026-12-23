@@ -6113,7 +6113,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get portableChoiceMissingHint =>
-      'Normalmente el disco no está conectado. Conéctalo y vuelve a iniciar la app.';
+      'Normalmente el disco no está conectado; con menos frecuencia, sus ajustes no se pueden leer en este momento. Conéctalo y vuelve a iniciar la app.';
 
   @override
   String get portableUnsupported =>

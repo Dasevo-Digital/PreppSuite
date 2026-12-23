@@ -6072,7 +6072,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get portableChoiceMissingHint =>
-      'Usually the disk is not plugged in. Plug it in and start the app again.';
+      'Usually the disk is not plugged in; less often its settings cannot be read right now. Plug it in and start the app again.';
 
   @override
   String get portableUnsupported =>

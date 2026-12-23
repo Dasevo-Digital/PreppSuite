@@ -67,7 +67,7 @@ void main() {
     expect(jsonDecode(file().readAsStringSync()), isEmpty);
   });
 
-  test('a damaged file loses the settings, not the app', () async {
+  test('a file with nothing to read in it does not stop the app', () async {
     file().writeAsStringSync('{ this is not json');
 
     final store = await PortablePreferencesStore.open(workspace);
@@ -88,12 +88,15 @@ void main() {
       await store.setValue('String', 'flutter.name', 'eins');
       await store.setValue('String', 'flutter.name', 'zwei');
 
-      final leftovers = workspace
-          .listSync()
-          .map((e) => e.uri.pathSegments.last)
-          .where((name) => name.isNotEmpty)
-          .toList();
-      expect(leftovers, [PortablePreferencesStore.fileName]);
+      final names = [
+        for (final entry in workspace.listSync()) entry.uri.pathSegments.last,
+      ]..sort();
+      // The settings, their last good copy, and the lock.
+      expect(names, [
+        '.einstellungen.json.sperre',
+        'einstellungen.json',
+        'einstellungen.json.vorher',
+      ]);
     },
   );
 
@@ -126,8 +129,9 @@ void main() {
   });
 
   test('taking values over says so when they could not be written', () async {
-    // An ordinary setting that is not saved costs nothing worth stopping
-    // for; a takeover that thinks it was saved lets go of its only copy.
+    // An ordinary setting that is not saved is not worth stopping for, and
+    // says so with `false`; a takeover that thinks it was saved lets go of
+    // its only copy.
     final store = PortablePreferencesStore(
       File('${workspace.path}/weg/${PortablePreferencesStore.fileName}'),
     );
@@ -136,7 +140,9 @@ void main() {
       store.putAllAbsent({'flutter.days': 10}),
       throwsA(isA<FileSystemException>()),
     );
-    expect(await store.setValue('Int', 'flutter.days', 11), isTrue);
+    expect(await store.setValue('Int', 'flutter.days', 11), isFalse);
+    // The folder is not made anew where the stick used to be.
+    expect(Directory('${workspace.path}/weg').existsSync(), isFalse);
   });
 
   test(

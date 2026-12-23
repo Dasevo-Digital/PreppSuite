@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_database_providers.dart';
 import '../../../core/error_text.dart';
+import '../../../core/portable_data.dart';
 import '../../settings/application/backup_service.dart';
 import '../../settings/presentation/backup_flow.dart';
+import '../../settings/presentation/missing_data_folder_notice.dart';
 import '../../settings/presentation/passphrase_dialog.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
@@ -74,6 +76,13 @@ class _SetupChoiceScreenState extends ConsumerState<SetupChoiceScreen> {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
+                // Before the first question: with the data folder out of
+                // reach the household is not gone, and setting up another
+                // one is the wrong answer (#496).
+                if (portableLocation.missingChoice case final chosen?) ...[
+                  MissingDataFolderNotice(path: chosen),
+                  const SizedBox(height: 16),
+                ],
                 Text(l10n.setupChoiceIntro, style: theme.textTheme.bodyLarge),
                 const SizedBox(height: 24),
                 _Option(

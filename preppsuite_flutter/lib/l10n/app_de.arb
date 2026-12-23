@@ -2270,7 +2270,7 @@
       }
     }
   },
-  "portableChoiceMissingHint": "Meistens ist der Datenträger nicht angeschlossen. Anschließen und die App neu starten.",
+  "portableChoiceMissingHint": "Meistens ist der Datenträger nicht angeschlossen, seltener lassen sich seine Einstellungen gerade nicht lesen. Anschließen und die App neu starten.",
   "portableUnsupported": "Ein mitgeführter Datenordner ist nur auf Rechnern möglich, nicht auf Telefonen: Dort bestimmt das System, wo die Daten einer App liegen.",
   "articleReaderSimple": "Einfache Ansicht",
   "articleReaderWhy": "Diese Seite wird ohne Browser-Komponente des Systems dargestellt: Text, Überschriften, Listen, Links und Bilder. Skripte, Formelsatz und Feinheiten der Gestaltung fehlen.",

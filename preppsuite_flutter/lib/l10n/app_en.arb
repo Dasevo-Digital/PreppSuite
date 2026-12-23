@@ -3523,7 +3523,7 @@
       }
     }
   },
-  "portableChoiceMissingHint": "Usually the disk is not plugged in. Plug it in and start the app again.",
+  "portableChoiceMissingHint": "Usually the disk is not plugged in; less often its settings cannot be read right now. Plug it in and start the app again.",
   "portableUnsupported": "A carried data folder is possible on computers only, not on phones: there the system decides where an app's data lives.",
   "articleReaderSimple": "Simple view",
   "articleReaderWhy": "This page is shown without the system's browser component: text, headings, lists, links and pictures. Scripts, typeset formulas and finer styling are missing.",

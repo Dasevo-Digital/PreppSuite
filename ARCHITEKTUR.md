@@ -3445,6 +3445,41 @@ Geräte gehen sie nicht. Die Tageslicht-Koordinaten liest es als Zahl
 (`getDouble`), damit sie weiter als Zahl reisen (#342).
 
 
+### Die Einstellungsdatei: neben der Datenbank das Zweitwichtigste
+
+Im Profil steht die Kennung des Haushalts, und ohne sie ist jede Zeile der
+Datenbank unsichtbar. Im mitgeführten Ordner lag das alles in einer Datei
+ohne zweite Fassung, und bis 3.1.0 galt jeder Fehler beim Lesen als „leer“:
+ein Zeichen zu viel, ein Virenscanner, der die Datei gerade hielt, ein
+Start zwischen Schreiben und Umbenennen. Die nächste gespeicherte
+Einstellung schrieb dann die leere Fassung über den Haushalt (#496).
+
+`SettingsFileStore` (`lib/core/settings_file_store.dart`) hält sich an fünf
+Regeln:
+
+- **Daneben schreiben, flush, umbenennen** (`….neu`), danach dasselbe für
+  die letzte gute Kopie (`….vorher`). Nie beide zugleich.
+- **Nicht lesbar ist nicht leer.** Ein Lesefehler wird etwa anderthalb
+  Sekunden lang wiederholt und dann geworfen; `startPortableData` meldet
+  den Ordner als unerreichbar, mit demselben Hinweis wie bei einem
+  abgezogenen Stick. Geschrieben wird nie über eine Datei, die dieser Lauf
+  nicht gelesen hat.
+- **Beschädigt ist auch nicht leer.** Es gilt, in dieser Reihenfolge, eine
+  vollständige `….neu`, die letzte gute Kopie, sonst jeder Eintrag, der in
+  der Datei noch ganz ist. Lesen ändert nichts; erst der nächste
+  Schreibvorgang legt die beschädigte Datei als `….defekt-<Zeit>` beiseite,
+  höchstens drei davon.
+- **Ein Schreibvorgang trägt nur die eigenen Änderungen ein**, in das, was
+  gerade in der Datei steht, unter einer Sperre
+  (`.einstellungen.json.sperre`). Ein zweites Fenster verliert nichts, und
+  `reload()` sieht, was das andere schrieb.
+- **Ein gescheiterter Schreibvorgang meldet `false`.** Der Wert bleibt für
+  diesen Lauf im Speicher und geht mit dem nächsten mit.
+
+„Haushalt löschen“ entfernt am Ende auch, was beiseitegelegt wurde
+(`forgetDamagedSettings`): Darin steht dasselbe Profil.
+
+
 ### Sicherungsformat 2, und der Weg zurück
 
 Die Sicherung trug Datenbankzeilen und den Krisenplan. Nicht dabei waren
