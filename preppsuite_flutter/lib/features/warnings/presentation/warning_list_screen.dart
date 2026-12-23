@@ -331,6 +331,8 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
                 total: all.length,
                 onClear: _clearFilter,
               ),
+            if (outlook != null && sorted.length > _fewWarnings)
+              WeatherOutlookLink(card: outlook),
           ];
 
           // Columns rather than one stretched list: a warning tile at
@@ -365,6 +367,10 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
 }
 
 /// The page's gutter, for every block of the list.
+/// Up to this many warnings, the outlook under them is in sight or one
+/// swipe away. Past it, a line above the list leads there.
+const _fewWarnings = 3;
+
 /// Past this many the warning list stops laying itself out in columns.
 const _mostWarningsInColumns = 40;
 

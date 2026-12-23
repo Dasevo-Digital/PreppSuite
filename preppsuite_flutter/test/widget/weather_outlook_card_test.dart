@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:preppsuite_flutter/core/feature_activity.dart';
+import 'package:preppsuite_flutter/features/checklists/application/checklist_providers.dart';
 import 'package:preppsuite_flutter/features/translator/application/translator_providers.dart';
 import 'package:preppsuite_flutter/features/translator/presentation/translator_screen.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_providers.dart';
@@ -15,6 +16,7 @@ import 'package:preppsuite_flutter/features/warnings/application/weather_outlook
 import 'package:preppsuite_flutter/features/warnings/presentation/warning_list_screen.dart';
 import 'package:preppsuite_flutter/features/warnings/presentation/weather_outlook_card.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
+import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -43,6 +45,20 @@ class _Dwd {
   });
 }
 
+Warning _warning(int number, DateTime at) => Warning(
+  source: 'nina_dwd',
+  externalId: 'w$number',
+  countryCode: 'DE',
+  regionKey: '110000000000',
+  severity: 'moderate',
+  eventType: 'STURM',
+  headline: 'Warnung $number',
+  effective: at,
+  sent: at,
+  updatedAt: at,
+  notified: false,
+);
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -58,6 +74,7 @@ void main() {
     Locale locale = const Locale('de'),
     bool translator = true,
     bool active = true,
+    int warnings = 0,
   }) async {
     tester.view.physicalSize = const Size(420, 3000);
     tester.view.devicePixelRatio = 1;
@@ -66,8 +83,18 @@ void main() {
       ProviderScope(
         overrides: [
           warningSyncControllerProvider.overrideWith2(FakeWarningSync.new),
-          allWarningsProvider.overrideWith((ref) => Stream.value(const [])),
+          allWarningsProvider.overrideWith(
+            (ref) => Stream.value([
+              for (var i = 0; i < warnings; i++) _warning(i, at ?? now),
+            ]),
+          ),
           activeWarningsProvider.overrideWith((ref) => Stream.value(const [])),
+          checklistTemplatesProvider('household-1').overrideWith(
+            (ref) => Stream.value(const <ChecklistTemplate>[]),
+          ),
+          allChecklistItemsProvider(
+            'household-1',
+          ).overrideWith((ref) => Stream.value([])),
           translatorAvailableProvider.overrideWithValue(translator),
           translatorCatalogueProvider.overrideWith(
             (ref) async => throw const FormatException('no network here'),
@@ -263,6 +290,29 @@ void main() {
     expect(actions, lessThan(400));
     expect(find.text('Innerhalb von 24–48 Stunden'), findsOneWidget);
     expect(find.text('Mehrere Tage vorher'), findsOneWidget);
+  });
+
+  testWidgets('above a long list of warnings a line leads to it, and not '
+      'above a short one', (tester) async {
+    final link = find.byType(WeatherOutlookLink);
+    await show(tester, _Dwd({'Berlin': 'severe'}), warnings: 3);
+    expect(link, findsNothing);
+    expect(find.byType(WeatherOutlookCard), findsOneWidget);
+    await close(tester);
+
+    await show(tester, _Dwd({'Berlin': 'severe'}), warnings: 60);
+    expect(
+      tester.getTopLeft(link).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Warnung ').first).dy),
+    );
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(WeatherOutlookCard), findsOneWidget);
+    expect(find.textContaining('Vorhersage für Berlin'), findsOneWidget);
+    await close(tester);
+
+    await show(tester, _Dwd({}), country: 'AT', warnings: 60);
+    expect(link, findsNothing);
   });
 
   testWidgets('no card without a German region', (tester) async {

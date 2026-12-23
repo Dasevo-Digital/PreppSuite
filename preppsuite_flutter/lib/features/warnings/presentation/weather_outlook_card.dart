@@ -353,6 +353,43 @@ class _WeatherOutlookCardState extends ConsumerState<WeatherOutlookCard> {
   }
 }
 
+/// The way to the outlook from above a long list of warnings.
+///
+/// The card stands under the list, so that a forecast never pushes a
+/// warning down. On the day of a storm that is below dozens of them --
+/// 81 for one household in Niedersachsen on 23 December 2026 -- and that
+/// is the day it matters. One line, and only then.
+class WeatherOutlookLink extends StatelessWidget {
+  const WeatherOutlookLink({super.key, required this.card});
+
+  final Widget card;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        icon: const Icon(Icons.wb_cloudy_outlined),
+        label: Text(l10n.weatherOutlookTitle),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              appBar: AppBar(title: Text(l10n.weatherOutlookTitle)),
+              body: SafeArea(
+                child: ListView(
+                  padding: const EdgeInsets.all(AppSpace.lg),
+                  children: [card],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// That the text is old, where it cannot be read past.
 class _Notice extends StatelessWidget {
   const _Notice(this.text);

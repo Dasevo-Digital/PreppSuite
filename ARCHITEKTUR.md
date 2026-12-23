@@ -788,7 +788,10 @@ expects up to 48 hours ahead (`WARND1`) and for the two days after
 on that tab that comes days before a warning, so it may not look like one:
 no colour, no level read out of the words, no notification, and the word
 forecast under the title. What it leads to is the action cards for 24 to 48
-hours and several days (`PreparednessHubScreen.actionsFirst`).
+hours and several days (`PreparednessHubScreen.actionsFirst`). It stands
+under the list so that a forecast never pushes a warning down; above a list
+of more than three, one line (`WeatherOutlookLink`) leads to it, because on
+the day of a storm the card is dozens of warnings further down.
 
 *Areas.* The state comes from the followed regions
 (`outlookAreasFor`), the own one first. Bayern is two files and nothing in
