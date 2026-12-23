@@ -9238,6 +9238,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vom Kartendienst des Landes kam keine verwertbare Antwort.';
 
   @override
+  String get riverFloodNoState =>
+      'Das Bundesland ließ sich gerade nicht ermitteln, deshalb fehlt die Hochwasserkarte. Bitte später erneut abfragen.';
+
+  @override
   String get riverFloodOutdated =>
       'Die gespeicherte Auskunft ist nicht mehr verlässlich.';
 

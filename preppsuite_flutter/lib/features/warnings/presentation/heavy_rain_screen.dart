@@ -167,12 +167,21 @@ class _HeavyRainScreenState extends ConsumerState<HeavyRainScreen>
     final l10n = AppLocalizations.of(context)!;
     // The state first: two of them have no layer, and a neighbour's layer
     // answers "dry" well past its border. A lookup that fails is not a
-    // reason to stop -- the samples still say what they say.
+    // reason to stop -- the state may be known from the last time, and
+    // water in the samples is water without it.
+    final last = switch (_hazard) {
+      final kept?
+          when kept.latitude == latitude && kept.longitude == longitude =>
+        kept,
+      _ => null,
+    };
     GermanState? state;
+    var stateUnknown = false;
     try {
       state = await _geolocation.stateAt(latitude, longitude);
     } on Object {
-      state = null;
+      state = germanStateByName(last?.stateName ?? '');
+      stateUnknown = state == null;
     }
     final stateName = state?.nameDe;
     final stateCode = state?.bbkCode;
@@ -183,7 +192,11 @@ class _HeavyRainScreenState extends ConsumerState<HeavyRainScreen>
     Map<HeavyRainScenario, HeavyRainScenarioResult> results = const {};
     if (covered) {
       try {
-        results = await _client.check(latitude, longitude);
+        results = await _client.check(
+          latitude,
+          longitude,
+          stateCode: stateCode,
+        );
       } on Object {
         if (!mounted) return;
         setState(() => _offline = true);
@@ -194,27 +207,28 @@ class _HeavyRainScreenState extends ConsumerState<HeavyRainScreen>
 
     // The river map is a second source, not a condition: one that does
     // not answer costs its own card, not the heavy rain one (#124).
+    // Which map to ask is the state's to say; without it there is no
+    // answer, rather than "this state has none".
     RiverFloodResult? river;
     try {
-      river = await _river.check(latitude, longitude, stateCode: stateCode);
+      river = stateUnknown
+          ? null
+          : await _river.check(latitude, longitude, stateCode: stateCode);
     } on Object {
       river = null;
     }
     // Nor does it cost what it said about this very place before, under
     // the date it said it. The national map is known to lose a scenario
     // for weeks (#261).
-    final before = switch (_hazard) {
-      final kept?
-          when kept.latitude == latitude && kept.longitude == longitude =>
-        kept.river?.at(kept.checkedAt),
-      _ => null,
-    };
+    final before = last?.river?.at(last.checkedAt);
     final keepsBefore =
         before != null &&
         (river == null ||
             river.unanswered.any(before.classes.containsKey) &&
                 before.classes.length > river.classes.length);
-    if (river == null || keepsBefore) _say(l10n.riverFloodFailed);
+    if (river == null || keepsBefore) {
+      _say(stateUnknown ? l10n.riverFloodNoState : l10n.riverFloodFailed);
+    }
     if (keepsBefore) river = before;
 
     final hazard = HeavyRainHazard(
@@ -466,7 +480,11 @@ class _RainCard extends StatelessWidget {
       for (final scenario in HeavyRainScenario.values)
         ?hazard.results[scenario]?.depthClass,
     ];
-    final worst = classes.isEmpty ? null : classes.reduce(math.max);
+    // What both come to, and only where both have said something: the
+    // Saarland is mapped for the more frequent one alone.
+    final worst = classes.length < HeavyRainScenario.values.length
+        ? null
+        : classes.reduce(math.max);
     return _HazardCard(
       title: l10n.heavyRainSectionTitle,
       verdict: switch (worst) {

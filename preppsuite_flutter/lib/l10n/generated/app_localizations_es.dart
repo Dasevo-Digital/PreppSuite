@@ -9268,6 +9268,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El servicio de mapas del estado federado no ha dado una respuesta utilizable.';
 
   @override
+  String get riverFloodNoState =>
+      'No se ha podido determinar el estado federado, por eso falta el mapa de crecidas. Vuelve a consultar más tarde.';
+
+  @override
   String get riverFloodOutdated => 'La respuesta guardada ya no es fiable.';
 
   @override

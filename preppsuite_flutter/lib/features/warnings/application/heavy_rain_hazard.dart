@@ -143,6 +143,7 @@ class HeavyRainHazard {
       (river?.anyWater ?? false);
 
   Map<String, Object?> toJson() => {
+    'reading': _reading,
     'latitude': latitude,
     'longitude': longitude,
     'placeName': placeName,
@@ -155,6 +156,11 @@ class HeavyRainHazard {
     'river': river?.toJson(),
   };
 
+  /// Which reading of the map wrote a kept answer. 2 is the one that takes
+  /// "hardly any water" from the state's own layer alone (#489); before
+  /// it, the field was missing.
+  static const _reading = 2;
+
   static HeavyRainHazard? fromJson(Object? json) {
     if (json is! Map) return null;
     final latitude = (json['latitude'] as num?)?.toDouble();
@@ -164,11 +170,27 @@ class HeavyRainHazard {
       return null;
     }
     final results = json['results'];
+    final stateName = json['stateName'] as String?;
+    final reading = json['reading'];
+    // Kept by a version that took a neighbour's zero for this place's:
+    // where the state has no such layer, or nobody knew which state it is,
+    // that zero was nobody's word for here.
+    bool neighbours(HeavyRainScenario scenario) =>
+        (reading is! int || reading < _reading) &&
+        (stateName == null ||
+            stateName == 'Saarland' && scenario == HeavyRainScenario.extreme);
+    HeavyRainScenarioResult result(HeavyRainScenario scenario, Object? kept) {
+      final value = HeavyRainScenarioResult.fromJson(kept);
+      return value.depthClass == 0 && neighbours(scenario)
+          ? const HeavyRainScenarioResult()
+          : value;
+    }
+
     return HeavyRainHazard(
       latitude: latitude,
       longitude: longitude,
       placeName: json['placeName'] as String?,
-      stateName: json['stateName'] as String?,
+      stateName: stateName,
       checkedAt: checkedAt,
       covered: json['covered'] != false,
       river: RiverFloodResult.fromJson(json['river']),
@@ -176,9 +198,7 @@ class HeavyRainHazard {
         if (results is Map)
           for (final scenario in HeavyRainScenario.values)
             if (results[scenario.name] != null)
-              scenario: HeavyRainScenarioResult.fromJson(
-                results[scenario.name],
-              ),
+              scenario: result(scenario, results[scenario.name]),
       },
     );
   }
@@ -207,14 +227,25 @@ class HeavyRainClient {
   ];
 
   /// The deepest water and fastest flow within [hazardRadiusMetres] of the
-  /// point, per scenario. Throws when the service cannot be reached at
-  /// all; a single sample that fails is left out.
+  /// point, per scenario.
+  ///
+  /// Water counts whichever state's layer shows it. "Hardly any" counts
+  /// only from the layer of [stateCode] (#489): the neighbours' layers
+  /// answer 0 tens of kilometres past their border, so a building in
+  /// Braunschweig was dry by Sachsen-Anhalt's word, and all of the
+  /// Saarland, which has no layer for the extreme rain, by
+  /// Rheinland-Pfalz's. A scenario without a word from its own state has no
+  /// value, and so has every dry one where the state is not known.
+  ///
+  /// Throws when the service gives no answer that can be read, or leaves
+  /// a point open that could be the wet one.
   Future<Map<HeavyRainScenario, HeavyRainScenarioResult>> check(
     double latitude,
-    double longitude,
-  ) async {
+    double longitude, {
+    String? stateCode,
+  }) async {
     final points = samplePoints(latitude, longitude);
-    final answers = <String?>[];
+    final answers = <List<HeavyRainReading>?>[];
     // A few at a time: seventeen requests to a public service is fine,
     // seventeen at once is impolite.
     for (var i = 0; i < points.length; i += 4) {
@@ -228,18 +259,29 @@ class HeavyRainClient {
     if (answers.every((answer) => answer == null)) {
       throw http.ClientException('no answer from the BKG map service');
     }
+    // One lost on the way is asked once more.
+    for (final (index, (lat, lon)) in points.indexed) {
+      answers[index] ??= await _sample(lat, lon);
+    }
 
     final depth = <HeavyRainScenario, double>{};
     final velocity = <HeavyRainScenario, double>{};
-    for (final answer in answers.whereType<String>()) {
-      for (final reading in parseFeatureInfo(answer)) {
-        final scenario = reading.scenario;
-        final target = reading.isDepth ? depth : velocity;
-        final previous = target[scenario];
-        if (previous == null || reading.value > previous) {
-          target[scenario] = reading.value;
-        }
+    for (final reading in answers.nonNulls.expand((answer) => answer)) {
+      final water =
+          reading.value >=
+          (reading.isDepth
+              ? heavyRainDepthBoundsCm.first
+              : heavyRainVelocityBounds.first);
+      if (!water && reading.state != stateCode?.toLowerCase()) continue;
+      final target = reading.isDepth ? depth : velocity;
+      final previous = target[reading.scenario];
+      if (previous == null || reading.value > previous) {
+        target[reading.scenario] = reading.value;
       }
+    }
+    if (answers.contains(null) &&
+        depth.values.every((value) => value < heavyRainDepthBoundsCm.first)) {
+      throw http.ClientException('no full answer from the BKG map service');
     }
     return {
       for (final scenario in HeavyRainScenario.values)
@@ -250,7 +292,12 @@ class HeavyRainClient {
     };
   }
 
-  Future<String?> _sample(double latitude, double longitude) async {
+  /// What the map says at one point, or null where it did not answer or
+  /// not so that this can read it.
+  Future<List<HeavyRainReading>?> _sample(
+    double latitude,
+    double longitude,
+  ) async {
     // A box a few metres across with the point in the middle pixel: the
     // service answers for a pixel, not for a coordinate.
     const half = 0.00003;
@@ -279,7 +326,9 @@ class HeavyRainClient {
           .get(uri)
           .timeout(const Duration(seconds: 20));
       if (response.statusCode != 200) return null;
-      return utf8.decode(response.bodyBytes, allowMalformed: true);
+      return parseFeatureInfo(
+        utf8.decode(response.bodyBytes, allowMalformed: true),
+      );
     } on Object {
       return null;
     }
@@ -303,6 +352,8 @@ List<(double, double)> samplePoints(double latitude, double longitude) {
 }
 
 typedef HeavyRainReading = ({
+  /// Whose layer it is, as the service writes it: `ni`, `st`.
+  String state,
   HeavyRainScenario scenario,
   bool isDepth,
   double value,
@@ -313,29 +364,47 @@ typedef HeavyRainReading = ({
 /// The service names each state's layer --
 /// `starkregen:ni_tiefe_extrem` -- and gives one line `Tiefe = 31.0` or
 /// `Geschwindigkeit = 0.4` under it. `-9999` is "no value here", which is
-/// what a building answers, and is left out.
-List<HeavyRainReading> parseFeatureInfo(String text) {
+/// what a building answers, and is left out. A place without any layer
+/// answers "no features were found".
+///
+/// Null for a text that is neither: a maintenance page or an exception
+/// sent with status 200, or layers and values under names this does not
+/// know. That is not a place without a value (#489).
+List<HeavyRainReading>? parseFeatureInfo(String text) {
+  if (text.trim() == 'no features were found') return const [];
   final readings = <HeavyRainReading>[];
+  var understood = false;
+  String? state;
   HeavyRainScenario? scenario;
   bool? isDepth;
-  final layer = RegExp(r"starkregen:[a-z]{2}_(tiefe|geschw)_(agw|extrem)'");
+  final layer = RegExp(r"starkregen:([a-z]{2})_(tiefe|geschw)_(agw|extrem)'");
   final value = RegExp(r'^(Tiefe|Geschwindigkeit) = (-?[0-9.]+)');
   for (final line in const LineSplitter().convert(text)) {
     final named = layer.firstMatch(line);
     if (named != null) {
-      isDepth = named.group(1) == 'tiefe';
-      scenario = named.group(2) == 'agw'
+      state = named.group(1);
+      isDepth = named.group(2) == 'tiefe';
+      scenario = named.group(3) == 'agw'
           ? HeavyRainScenario.exceptional
           : HeavyRainScenario.extreme;
       continue;
     }
     final found = value.firstMatch(line.trim());
-    if (found == null || scenario == null || isDepth == null) continue;
+    if (found == null || state == null || scenario == null || isDepth == null) {
+      continue;
+    }
     final number = double.tryParse(found.group(2)!);
-    if (number == null || number < 0) continue;
-    readings.add((scenario: scenario, isDepth: isDepth, value: number));
+    if (number == null) continue;
+    understood = true;
+    if (number < 0) continue;
+    readings.add((
+      state: state,
+      scenario: scenario,
+      isDepth: isDepth,
+      value: number,
+    ));
   }
-  return readings;
+  return understood ? readings : null;
 }
 
 /// Keeps the last answer. Encrypted: it is the household's address.

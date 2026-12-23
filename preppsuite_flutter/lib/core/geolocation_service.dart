@@ -299,7 +299,14 @@ class GeolocationService {
           headers: {'User-Agent': currentAppUserAgent()},
         )
         .timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) return null;
+    // Not null, which is "outside Germany": a lookup that failed knows
+    // nothing about where this is (#489).
+    if (response.statusCode != 200) {
+      throw http.ClientException(
+        'State lookup failed (${response.statusCode})',
+        uri,
+      );
+    }
 
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map) return null;

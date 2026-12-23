@@ -3818,6 +3818,7 @@
   "riverFloodLimits": "Hochwassergefahrenkarten nach der EU-Hochwasserrichtlinie, Wassertiefe im Umkreis von 25 m. Bereiche hinter Deichen und Schutzanlagen sind nicht oder nur grob erfasst. Sturmfluten an der Küste sind nicht enthalten.",
   "riverFloodSource": "Quelle: NLWKN, Hochwassergefahrenkarten (HWRM-RL, 2. Zyklus)",
   "riverFloodFailed": "Vom Kartendienst des Landes kam keine verwertbare Antwort.",
+  "riverFloodNoState": "Das Bundesland ließ sich gerade nicht ermitteln, deshalb fehlt die Hochwasserkarte. Bitte später erneut abfragen.",
   "riverFloodOutdated": "Die gespeicherte Auskunft ist nicht mehr verlässlich.",
   "riverFloodOutdatedBody": "Der Kartendienst des Landes hat sein Format geändert. Die App hat das bei der Abfrage vom {date} möglicherweise als „nicht überflutet“ gelesen, auch wo die Karte Wasser zeigt. Bitte mit Netz erneut abfragen.",
   "riverFloodCheckedAt": "Hochwasserkarte abgefragt am {date}.",

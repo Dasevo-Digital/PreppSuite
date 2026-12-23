@@ -15079,6 +15079,12 @@ abstract class AppLocalizations {
   /// **'The state\'s map service gave no usable answer.'**
   String get riverFloodFailed;
 
+  /// No description provided for @riverFloodNoState.
+  ///
+  /// In en, this message translates to:
+  /// **'The state could not be determined just now, so the flood map is missing. Please check again later.'**
+  String get riverFloodNoState;
+
   /// No description provided for @riverFloodOutdated.
   ///
   /// In en, this message translates to:

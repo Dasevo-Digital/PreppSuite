@@ -67,6 +67,9 @@ stehen bei den Releases auf GitHub.
   Wassertiefen; „nicht überflutet“ steht nur noch da, wo die Karte das
   ausdrücklich sagt, und gespeicherte Ergebnisse von vorher werden neu
   abgefragt (#489).
+- „Unter 10 cm“ steht bei Starkregen nur noch, wenn die Karte des eigenen
+  Bundeslands das sagt; bisher galt dafür auch die Null der Nachbarkarte, im
+  Saarland beim extremen Starkregen überall (#489).
 
 ## 3.1.0 – 2026-12-15
 

@@ -1849,11 +1849,16 @@ tree; the test suite deliberately targets that layer rather than the UI.
   colours included. Three things that cost a measurement to learn: the
   cell under a building answers `-9999`, so the screen samples seventeen
   points out to 25 m and reports the deepest water; a neighbouring
-  state's layer answers `0` well past its border, so values are maxed
-  across states and never read from one; and Baden-Württemberg and
-  Bayern have no layer at all, so a point there is "not covered", never
-  "dry" — the state comes from the same two-decimal Nominatim lookup as
-  the warning region. The map leaves out sewers and infiltration; the
+  state's layer answers `0` well past its border, so water counts from
+  any layer and "hardly any" only from the state's own (#489: the
+  Saarland has no layer for the extreme rain and was dry in it by
+  Rheinland-Pfalz's zero, Saarbrücken with 37 cm in the milder one); and
+  Baden-Württemberg and Bayern have no layer at all, so a point there is
+  "not covered", never "dry" — the state comes from the same two-decimal
+  Nominatim lookup as the warning region. A lookup that fails is not
+  "outside Germany": the state of the last check at the place stands in,
+  and without one only water is said. A text that is neither values nor
+  "no features were found" is an error, not a place without a value. The map leaves out sewers and infiltration; the
   screen says so. The answer is kept in `PrivatePreferences`: it is the
   household's address.
 - **River floods for all sixteen Länder** (#124, #148). The

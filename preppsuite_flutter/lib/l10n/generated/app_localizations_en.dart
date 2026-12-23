@@ -9196,6 +9196,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The state\'s map service gave no usable answer.';
 
   @override
+  String get riverFloodNoState =>
+      'The state could not be determined just now, so the flood map is missing. Please check again later.';
+
+  @override
   String get riverFloodOutdated => 'The saved answer is no longer reliable.';
 
   @override

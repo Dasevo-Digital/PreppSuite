@@ -2534,6 +2534,7 @@
   "riverFloodLimits": "Mapas de peligro de inundación según la Directiva europea, profundidad del agua en un radio de 25 m. Las zonas tras diques y defensas no se incluyen o solo de forma aproximada. Las marejadas ciclónicas en la costa no están incluidas.",
   "riverFloodSource": "Fuente: NLWKN, mapas de peligro de inundación (Directiva de inundaciones, 2.º ciclo)",
   "riverFloodFailed": "El servicio de mapas del estado federado no ha dado una respuesta utilizable.",
+  "riverFloodNoState": "No se ha podido determinar el estado federado, por eso falta el mapa de crecidas. Vuelve a consultar más tarde.",
   "riverFloodOutdated": "La respuesta guardada ya no es fiable.",
   "riverFloodOutdatedBody": "El servicio de mapas del estado federado ha cambiado su formato. En la consulta del {date} la aplicación pudo leerlo como «sin inundación», incluso donde el mapa muestra agua. Vuelve a consultar con conexión.",
   "riverFloodCheckedAt": "Mapa de crecidas consultado el {date}.",

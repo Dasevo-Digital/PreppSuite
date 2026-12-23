@@ -5325,6 +5325,7 @@
   "riverFloodLimits": "Flood hazard maps under the EU Floods Directive, water depth within 25 m. Areas behind dikes and flood defences are not covered or only roughly estimated. Storm surges on the coast are not included.",
   "riverFloodSource": "Source: NLWKN, flood hazard maps (Floods Directive, 2nd cycle)",
   "riverFloodFailed": "The state's map service gave no usable answer.",
+  "riverFloodNoState": "The state could not be determined just now, so the flood map is missing. Please check again later.",
   "riverFloodOutdated": "The saved answer is no longer reliable.",
   "riverFloodOutdatedBody": "The state’s map service changed its format. For the check on {date} the app may have read that as “not flooded”, even where the map shows water. Please check again with a connection.",
   "@riverFloodOutdatedBody": {

@@ -167,6 +167,32 @@ void main() {
     );
   });
 
+  testWidgets('one kind of rain mapped is not "both cases" (#489)', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      HeavyRainHazard(
+        latitude: 49.233,
+        longitude: 6.98,
+        placeName: 'Saarbrücken',
+        stateName: 'Saarland',
+        checkedAt: DateTime(2026, 12, 23),
+        covered: true,
+        results: const {
+          HeavyRainScenario.exceptional: HeavyRainScenarioResult(maxDepthCm: 6),
+          HeavyRainScenario.extreme: HeavyRainScenarioResult(),
+        },
+      ),
+    );
+    expect(find.textContaining('In beiden Fällen'), findsNothing);
+    expect(find.text('Wassertiefe: unter 10 cm'), findsOneWidget);
+    expect(
+      find.text('Für diese Stelle enthält die Karte keinen Wert.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a state without data is not called dry', (tester) async {
     await show(
       tester,
@@ -438,6 +464,56 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2 bis 4 m Wasser'), findsNWidgets(2));
     });
+  });
+
+  testWidgets('without the state there is no "not in yet" for the river', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final client = MockClient(
+      (request) async => switch (request.url) {
+        Uri(host: 'nominatim.openstreetmap.org', path: '/search') =>
+          http.Response('[{"lat":"49.974","lon":"9.145"}]', 200),
+        // The state lookup is refused.
+        Uri(host: 'nominatim.openstreetmap.org') => http.Response('', 429),
+        // Aschaffenburg, by the word of Hessen's layer.
+        Uri(host: 'sgx.geodatenzentrum.de') => http.Response(
+          "Results for FeatureType 'https://bkg.bund.de/starkregen:"
+          "he_tiefe_agw':\nTiefe = 0.0\n",
+          200,
+        ),
+        _ => fail('no river map to ask: ${request.url}'),
+      },
+    );
+    final geolocation = GeolocationService(httpClient: client);
+    addTearDown(geolocation.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HeavyRainScreen(
+            client: HeavyRainClient(httpClient: client),
+            riverClient: RiverFloodClient(httpClient: client),
+            geolocation: geolocation,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Adresse eingeben'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Hauptstraße 1');
+    await tester.tap(find.text('Abfragen'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('unter 10 cm'), findsNothing);
+    expect(find.textContaining('noch nicht eingebunden'), findsNothing);
+    expect(find.textContaining('Bundesland ließ sich'), findsOneWidget);
   });
 
   group('checked again at the same place', () {
