@@ -50,6 +50,16 @@ jobs:
         working-directory: preppsuite_flutter
         run: flutter build linux --release
 
+      # Packed and looked at elsewhere (#515): up to 3.2.0 a library in
+      # the bundle was only found in the build tree of the machine that
+      # had built it, and the app started on that machine alone.
+      - name: Das Paket muss ohne den Bauordner auskommen
+        run: |
+          mkdir -p paket/PreppSuite-x64
+          cp -a preppsuite_flutter/build/linux/x64/release/bundle paket/PreppSuite-x64/bundle
+          tar czf paket.tar.gz -C paket PreppSuite-x64
+          python3 tool/linux_package_check.py paket.tar.gz --loader
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: preppsuite-linux-x64

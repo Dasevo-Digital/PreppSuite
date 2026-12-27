@@ -38,6 +38,12 @@ stehen bei den Releases auf GitHub.
   Warnmeldungen an die Bevölkerung (VMA) von Krisinformation.se und können
   ihr Län wählen (#531).
 
+### Linux
+
+- PreppSuite startet jetzt auch auf anderen Rechnern als dem, auf dem das
+  Paket gebaut wurde; bisher fand das Programm dort eine mitgelieferte
+  Bibliothek nicht und endete sofort (#515).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen

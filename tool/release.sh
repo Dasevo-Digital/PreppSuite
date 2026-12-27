@@ -54,7 +54,9 @@
 # build starts first and runs while the Mac builds macOS and Android and
 # runs the device check in the iPhone simulator. Linux and Windows each
 # run the start test (integration_test/app_start_test.dart) after their
-# build, and a release whose start test did not pass is not published. The Windows build needs
+# build, and a release whose start test did not pass is not published.
+# Linux also starts the packed archive with its sources out of reach
+# (tool/linux_package_check.py, #515). The Windows build needs
 # the translator DLL the Linux machine cross-compiles, so it comes last.
 set -euo pipefail
 
@@ -201,7 +203,8 @@ linux_alive() {
 linux_state() {
   ssh "$linux" "f=~/$remote_linux/build.log
     if [ ! -f \$f ]; then echo none
-    elif grep -qx ALLES-FERTIG \$f && grep -q 'STARTTEST: BESTANDEN' \$f; then echo passed
+    elif grep -qx ALLES-FERTIG \$f && grep -q 'STARTTEST: BESTANDEN' \$f &&
+      grep -qx 'PAKET-START: BESTANDEN' \$f; then echo passed
     elif grep -qx -e ALLES-FERTIG -e LINUX-FEHLGESCHLAGEN \$f; then echo failed
     elif pgrep -f '$linux_run_pattern' >/dev/null; then echo running
     else echo failed; fi"
@@ -355,11 +358,16 @@ ssh "$linux" "grep -q ALLES-FERTIG ~/$remote_linux/build.log" ||
   fail "Linux-Build nicht fertig, siehe ~/$remote_linux/build.log"
 ssh "$linux" "grep -q 'STARTTEST: BESTANDEN' ~/$remote_linux/build.log" ||
   fail "Starttest unter Linux nicht bestanden, siehe ~/$remote_linux/build.log; --resume startet Linux neu"
+# The packed archive as well, away from its sources (#515).
+ssh "$linux" "grep -qx 'PAKET-START: BESTANDEN' ~/$remote_linux/build.log" ||
+  fail "Das gepackte Linux-Archiv ist nicht gestartet, siehe ~/$remote_linux/build.log; --resume startet Linux neu"
 ssh "$linux" "grep -q 'lib/libpdfium.so' ~/$remote_linux/inhalt.txt" ||
   fail "Linux-Paket ohne PDFium"
 ssh "$linux" "grep -q 'lib/libpreppsuite_translate.so' ~/$remote_linux/inhalt.txt" ||
   fail "Linux-Paket ohne Übersetzer-Bibliothek, siehe ~/$remote_linux/translate-linux.log"
 scp -q "$linux:$remote_linux/PreppSuite-$version-linux-x64.tar.gz" "$out/"
+python3 "$ROOT/tool/linux_package_check.py" "$out/PreppSuite-$version-linux-x64.tar.gz" ||
+  fail "Linux-Paket startet nur auf dem Rechner, der es gebaut hat"
 scp -q "$linux:$remote_linux/src/preppsuite_flutter/native/translate/build/preppsuite_translate.dll" \
   "$log/preppsuite_translate.dll" ||
   fail "Übersetzer-DLL fehlt, siehe ~/$remote_linux/translate-win.log"

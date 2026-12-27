@@ -71,6 +71,21 @@ so that user has to be signed in to the desktop -- no virtual display is
 installed. On TestWindows it runs over ssh without a desktop. Measured
 2026-10-09: five of five on the simulator, Linux and Windows.
 
+**The Linux package is checked as it was packed, away from its sources**
+(#515). A library in `lib/` finds its neighbours through `$ORIGIN` and
+nothing else; `linux/CMakeLists.txt` sets that before the plugins are
+added, because Flutter copies what they build as files and CMake then
+leaves the build tree's path in them. Up to 3.2.0
+`libzstandard_linux_plugin.so` looked for `libzstandard_linux.so` in the
+build machine's home folder, the package started there and nowhere else,
+and the start test, which runs from the sources, stayed green.
+`tool/linux_package_check.py` unpacks the archive in a folder of its own,
+refuses any absolute or empty search path and any library the package has
+but does not find, asks the system's loader the same (`--loader`), and
+starts the program until its window is there while the sources and the
+home folder are out of its reach (`--start --hide`). `tool/release.sh`
+goes on only with `PAKET-START: BESTANDEN` as well.
+
 **`zstandard_ios` and `zstandard_macos` are patched copies in
 `third_party/`** (#100). Version 1.5.0 of both deleted its synced zstd
 sources at the end of every build, so every second incremental build —

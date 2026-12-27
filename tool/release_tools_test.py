@@ -6,6 +6,9 @@ machine: draft first, released only once every listed file is read back
 intact, a stopped run continued, a public release left alone. And the
 watchdog of tool/release_device_check.py with commands that hang. Run by
 tool/pre_release_check.sh; needs no network and no simulator.
+
+And the looks into the finished packages, on small ones made here: does the
+Linux archive stand on its own (#515).
 """
 
 import contextlib
@@ -15,7 +18,12 @@ import io
 import json
 import os
 import re
+import shutil
+import signal
+import struct
+import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -25,7 +33,9 @@ from pathlib import Path
 
 # No __pycache__ under tool/: release.sh wants the tree clean.
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+TOOL = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOL))
+import linux_package_check  # noqa: E402
 import release_device_check  # noqa: E402
 import release_publish  # noqa: E402
 
@@ -245,6 +255,165 @@ class DeviceCheckWatchdogTest(unittest.TestCase):
                + release_device_check._HUNG + "\n")
         results = release_device_check.summarise(log)
         self.assertEqual(results["a_test.dart: (hing, vom Wächter abgebrochen)"], "FEHLER")
+
+
+def elf(needed=(), runpath=None, interpreter=None):
+    """A 64-bit ELF file with just what the loader reads of it."""
+    strings, at = b"\0", {}
+    for text in [*needed, *([runpath] if runpath is not None else [])]:
+        at[text] = len(strings)
+        strings += text.encode() + b"\0"
+    dynamic = [(1, at[n]) for n in needed]
+    if runpath is not None:
+        dynamic.append((29, at[runpath]))
+    # Header, three segments, dynamic section, strings, interpreter.
+    start = 64 + 3 * 56
+    length = 16 * (len(dynamic) + 2)
+    dynamic += [(5, 0x1000 + start + length), (0, 0)]
+    path = (interpreter or "/lib/ld.so").encode() + b"\0"
+    end = start + length + len(strings)
+    size = end + len(path)
+    segment = lambda kind, offset, length: struct.pack(  # noqa: E731
+        "<IIQQQQQQ", kind, 5, offset, 0x1000 + offset, 0, length, length, 8)
+    return (b"\x7fELF\x02\x01\x01" + bytes(9)
+            + struct.pack("<HHIQQQIHHHHHH", 3, 62, 1, 0, 64, 0, 0, 64, 56, 3, 0, 0, 0)
+            + segment(1, 0, size) + segment(2, start, length)
+            + segment(3, end, len(path))
+            + b"".join(struct.pack("<qQ", *entry) for entry in dynamic)
+            + strings + path)
+
+
+class LinuxPackageTest(unittest.TestCase):
+    """tool/linux_package_check.py, without a Linux machine (#515)."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name).resolve()
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def bundle(self, plugin_runpath="$ORIGIN", with_neighbour=True):
+        bundle = self.root / "PreppSuite-x64" / "bundle"
+        shutil.rmtree(bundle, ignore_errors=True)
+        (bundle / "lib").mkdir(parents=True)
+        (bundle / "PreppSuite").write_bytes(elf(["libplugin.so", "libgtk.so"], "$ORIGIN/lib"))
+        (bundle / "lib/libplugin.so").write_bytes(
+            elf(["libzstd_like.so", "libc.so.6"], plugin_runpath))
+        if with_neighbour:
+            (bundle / "lib/libzstd_like.so").write_bytes(elf(["libc.so.6"]))
+        (bundle / "lib/data.json").write_text("{}")
+        return bundle
+
+    def test_a_package_that_stands_on_its_own_passes(self):
+        self.assertEqual(linux_package_check.check_search_paths(self.bundle()), [])
+
+    def test_the_path_of_the_build_tree_is_refused_without_being_named(self):
+        problems = linux_package_check.check_search_paths(
+            self.bundle("/home/builder/src/zstd_build"))
+        self.assertEqual(len(problems), 2)
+        self.assertIn("absolut", problems[0])
+        self.assertIn("findet libzstd_like.so aus dem Paket nicht", problems[1])
+        self.assertNotIn("builder", "".join(problems))
+
+    def test_a_path_beside_the_right_one_is_refused_as_well(self):
+        problems = linux_package_check.check_search_paths(
+            self.bundle("$ORIGIN:/home/builder/src"))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("absolut", problems[0])
+
+    def test_an_empty_entry_and_a_way_out_are_refused(self):
+        for runpath, said in (("$ORIGIN:", "leerer Eintrag"), ("", "leerer Eintrag"),
+                              ("$ORIGIN:lib", "nicht $ORIGIN"),
+                              ("$ORIGIN:$ORIGIN/../../..", "hinaus")):
+            with self.subTest(runpath):
+                problems = linux_package_check.check_search_paths(self.bundle(runpath))
+                self.assertIn(said, "".join(problems))
+
+    def test_a_library_without_a_search_path_does_not_find_its_neighbour(self):
+        problems = linux_package_check.check_search_paths(self.bundle(None))
+        self.assertEqual(
+            problems, ["lib/libplugin.so: findet libzstd_like.so aus dem Paket nicht"])
+
+    def test_the_loaders_word_counts_for_the_packages_libraries_only(self):
+        bundle = self.bundle()
+        own = {"libzstd_like.so", "libplugin.so"}
+        problems = linux_package_check.loader_problems("PreppSuite", "\n".join([
+            f"\tlibplugin.so => {bundle}/lib/libplugin.so (0x00007fff)",
+            "\tlibzstd_like.so => not found",
+            "\tlibgtk-3.so.0 => not found",
+            "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ffe)",
+        ]), bundle, own)
+        self.assertEqual(problems, ["PreppSuite: der Lader findet libzstd_like.so nicht"])
+        problems = linux_package_check.loader_problems("PreppSuite", "\n".join([
+            "\tlibplugin.so => /home/builder/src/libplugin.so (0x00007fff)",
+            "/x/libplugin.so: /lib/libm.so.6: version `GLIBC_2.99' not found "
+            "(required by /x/libplugin.so)",
+        ]), bundle, own)
+        self.assertEqual(len(problems), 2)
+        self.assertIn("von außerhalb des Pakets", problems[0])
+        self.assertIn("GLIBC_2.99", problems[1])
+
+    def test_a_library_a_running_app_took_from_elsewhere_is_named(self):
+        bundle = self.bundle()
+        maps = (f"7f00-7f01 r-xp 00000000 08:01 1    {bundle}/lib/libplugin.so\n"
+                "7f02-7f03 r-xp 00000000 08:01 2    /home/builder/src/libzstd_like.so\n"
+                "7f04-7f05 rw-p 00000000 00:00 0 \n"
+                "7f06-7f07 r-xp 00000000 08:01 3    /usr/lib/libc.so.6\n")
+        self.assertEqual(linux_package_check.foreign_libraries(
+            maps, bundle, {"libplugin.so", "libzstd_like.so"}), ["libzstd_like.so"])
+
+    def test_the_archive_is_taken_as_it_is_uploaded(self):
+        for runpath, code in (("$ORIGIN", 0), ("/home/builder/src", 1)):
+            self.bundle(runpath)
+            archive = self.root / "PreppSuite-9.9.9-linux-x64.tar.gz"
+            with tarfile.open(archive, "w:gz") as tar:
+                tar.add(self.root / "PreppSuite-x64", "PreppSuite-x64")
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                self.assertEqual(linux_package_check.main([str(archive)]), code)
+            self.assertIn("BESTANDEN" if code == 0 else "FEHLGESCHLAGEN", said.getvalue())
+
+    def test_the_covered_program_can_write_to_tmp_and_sees_its_package(self):
+        # GTK ended the app while it loaded an icon: /tmp was read-only.
+        command = linux_package_check.covering(
+            "/tmp/work/bundle/PreppSuite", "/tmp/work", "/home/x", [self.root])
+        covers = [command[i + 1] for i, word in enumerate(command) if word == "--tmpfs"]
+        self.assertEqual(covers, ["/tmp", "/home/x", str(self.root)])
+        last = max(i for i, word in enumerate(command) if word == "--tmpfs")
+        self.assertGreater(command.index("--bind"), last)
+        self.assertEqual(command[-1], "/tmp/work/bundle/PreppSuite")
+
+    def test_the_sources_are_back_however_the_start_ends(self):
+        sources = self.root / "src"
+        sources.mkdir()
+        (sources / "file").write_text("x")
+        with linux_package_check.OutOfTheWay([sources]):
+            self.assertFalse(sources.exists())
+        self.assertEqual((sources / "file").read_text(), "x")
+        with self.assertRaises(RuntimeError):
+            with linux_package_check.OutOfTheWay([sources]):
+                raise RuntimeError
+        self.assertEqual((sources / "file").read_text(), "x")
+        # Stopped from outside, as ssh or a restart of the run does it.
+        run = subprocess.Popen([sys.executable, "-B", "-c", (
+            "import sys, time; sys.path.insert(0, sys.argv[1])\n"
+            "import linux_package_check as check\n"
+            "with check.OutOfTheWay([sys.argv[2]]):\n"
+            "    print('weg', flush=True); time.sleep(60)")
+            , str(TOOL), str(sources)], stdout=subprocess.PIPE)
+        self.assertEqual(run.stdout.readline(), b"weg\n")
+        self.assertFalse(sources.exists())
+        run.send_signal(signal.SIGTERM)
+        run.wait(30)
+        run.stdout.close()
+        self.assertEqual((sources / "file").read_text(), "x")
+
+    def test_the_build_gives_every_plugin_the_path_before_it_is_added(self):
+        cmake = (TOOL.parent / "preppsuite_flutter/linux/CMakeLists.txt").read_text()
+        plugins = cmake.index("\ninclude(flutter/generated_plugins.cmake)")
+        for line in ('\nset(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)',
+                     '\nset(CMAKE_INSTALL_RPATH "$ORIGIN")'):
+            self.assertIn(line, cmake[:plugins])
 
 
 if __name__ == "__main__":

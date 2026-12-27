@@ -75,6 +75,20 @@ set_target_properties(${BINARY_NAME}
 )
 
 
+# Where a library in lib/ looks for its neighbours: beside itself (#515).
+#
+# The `$ORIGIN/lib` at the top belongs to the program and counts only for
+# what the program itself needs. What the plugins build is copied into
+# lib/ as a file, by the loop below and not by install(TARGETS), so CMake
+# never replaces the search path it gave the library for the build tree:
+# up to 3.2.0 libzstandard_linux_plugin.so looked for libzstandard_linux.so
+# under the build machine's home folder, and the app started there and
+# nowhere else. Set before the plugins are added, each target takes both
+# with it from the start. tool/linux_package_check.py looks at the packed
+# archive.
+set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
+set(CMAKE_INSTALL_RPATH "$ORIGIN")
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
@@ -111,21 +125,22 @@ foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
     COMPONENT Runtime)
 endforeach(bundled_library)
 
-# The zstandard plugin builds libzstandard_linux.so and links its plugin
-# against it, but declares its bundled libraries as an empty list — so
-# Flutter never copies it into the bundle, and the app fails to start
-# anywhere but the build tree it was compiled in. The failure is a loader
-# error before any Dart runs, and it is invisible until the bundle is
-# moved, which is to say until it is shipped.
-#
-# The same plugin gets this right on Windows. Carried here until Linux
-# does too.
 # The runner loads this at startup to set the window icon; see
 # set_window_icon() in my_application.cc.
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/runner/resources/app_icon.png"
   DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
+# The zstandard plugin builds libzstandard_linux.so and links its plugin
+# against it, but declares its bundled libraries as an empty list — so
+# Flutter never copies it into the bundle, and the app fails to start
+# anywhere but the build tree it was compiled in. The failure is a loader
+# error before any Dart runs, and it is invisible until the bundle is
+# moved, which is to say until it is shipped. Being there is half of it:
+# it is found through the search path set above the plugins (#515).
+#
+# The same plugin gets this right on Windows. Carried here until Linux
+# does too.
 install(FILES "$<TARGET_FILE:zstandard_linux>"
   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)

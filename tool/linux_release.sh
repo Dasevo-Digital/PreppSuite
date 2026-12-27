@@ -69,6 +69,14 @@ if grep -q 'kernel_blob.bin' "$work/inhalt.txt"; then
   echo "PAKET: enthält einen Debug-Kernel (kernel_blob.bin)"
   exit 1
 fi
+# The archive itself, unpacked somewhere else (#515): up to 3.2.0 a
+# library in it looked for its neighbour under this machine's build tree,
+# and the app started here and nowhere else. Stops the run.
+package_check() {
+  python3 "$work/src/tool/linux_package_check.py" \
+    "$work/PreppSuite-$version-linux-x64.tar.gz" "$@"
+}
+package_check --loader
 
 # The start test (#142): the package's native libraries, loaded for real
 # in a running app. It needs a display; the build machine's own desktop
@@ -77,6 +85,13 @@ fi
 # not run, which the caller treats as a failure.
 cd "$work/src/preppsuite_flutter"
 runtime="/run/user/$(id -u)"
+# And before it the packed program, on the same desktop, with the sources
+# and the whole home folder out of its reach (#515): the start test runs
+# from the sources, where every library is found whatever the package says.
+if [ -S "$runtime/wayland-0" ]; then
+  XDG_RUNTIME_DIR="$runtime" WAYLAND_DISPLAY=wayland-0 \
+    package_check --start --hide "$work/src"
+fi
 # The app reads the desktop keyring before its first frame (it takes over
 # the former identity's entry), and a locked keyring answers with an
 # unlock dialog on that desktop -- the test then hangs without a word.

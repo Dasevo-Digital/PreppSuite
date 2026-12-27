@@ -229,7 +229,10 @@ Linux und Windows lassen nach ihrem Build den Starttest
 Verschlüsselung, PDFium, Zstandard und den Übersetzer wirklich lädt und die
 Notfallhilfe zeichnet; ohne „STARTTEST: BESTANDEN“ von beiden bricht das
 Skript ab. Unter Linux braucht das eine angemeldete Desktop-Sitzung des
-Build-Benutzers. Zum Schluss prüft es PDFium in allen sechs Paketen gegen die
+Build-Benutzers. Außerdem startet dort das gepackte Archiv selbst, an einem
+anderen Ort ausgepackt und ohne Zugriff auf die Quellen
+(`tool/linux_package_check.py`, #515); ohne „PAKET-START: BESTANDEN“ geht es
+nicht weiter. Zum Schluss prüft das Skript PDFium in allen Paketen gegen die
 Attestation und schreibt `SHA256SUMS.txt`.
 
 Die Maschinen und das Ziel zum Hochladen stehen nicht im Skript, sondern in
