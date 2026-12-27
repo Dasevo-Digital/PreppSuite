@@ -377,7 +377,13 @@ while IFS= read -r -d '' nested; do
   [ "$nested_authority" = "$app_authority" ] ||
     fail "$(basename "$nested") ist mit ${nested_authority:-nichts} signiert, nicht mit $app_authority"
 done < <(find "$packed/Contents/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0)
-# And no path of this machine's home folder in what goes up (#518).
+# And no path of this machine's home folder in what the App Store hands on
+# (#518). Symbolication/ lies beside the app in the package, not in it: the
+# symbols for crash reports (uploadSymbols), which name every source file by
+# its full path. They stay with Apple, are installed on no Mac, and go up
+# beside the iPhone app the same way. Everything else is checked.
+rm -rf "$work/pkg/Symbolication"
+[ -d "$packed" ] || fail "PreppSuite.app lag unter Symbolication"
 python3 "$ROOT/tool/package_path_check.py" "$work/pkg" ||
   fail "das Paket nennt den Benutzerordner dieses Rechners"
 echo "Installer-Signatur, Store-Signatur (auch Frameworks), Sandbox, Profil, Ressourcen ohne eigene Signatur: in Ordnung ($(du -h "$pkg" | cut -f1))"

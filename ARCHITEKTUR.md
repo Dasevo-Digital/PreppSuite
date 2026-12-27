@@ -113,7 +113,10 @@ empty, and `tool/macos_sign.sh` strips the debug references before it
 signs; the dSYM beside the build keeps them. `tool/package_path_check.py`
 reads the raw bytes of every file, unpacked, and `release.sh`,
 `ios_testflight.sh` and `macos_appstore.sh` stop on a hit before anything
-goes up. An exception belongs in its `ALLOWED`, with the reason.
+goes up. An exception belongs in its `ALLOWED`, with the reason. The
+symbols for crash reports (`Symbolication/` in the Mac store package) are
+not looked at: they name sources by their full path, go to Apple alone and
+are installed nowhere.
 
 **`zstandard_ios` and `zstandard_macos` are patched copies in
 `third_party/`** (#100). Version 1.5.0 of both deleted its synced zstd
