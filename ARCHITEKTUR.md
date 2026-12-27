@@ -4810,6 +4810,27 @@ Aufrufer. Auch verworfene Statusantworten und der 416-Abschluss abonnieren und
 beenden den Body, damit der native Transport seine Verbindung freigibt.
 Ein Abbruch beendet bereits das Warten auf Header oder eine Wiederholung.
 
+Ein Wissensarchiv bekommt seinen Namen erst, wenn es zur SHA-256 von Kiwix
+passt (#520). Die Bytes schickt ein Spiegel, die Länge nennt er selbst; die
+Summe kommt deshalb nur von Kiwix' eigenem Server: aus `<Adresse>.sha256`,
+ersatzweise aus der `digest`-Kopfzeile auf der Umleitung, und nie von einer
+Adresse hinter ihr. Gefragt wird vor dem ersten Byte und, wenn der Server
+nicht erreichbar war, noch einmal am Ende. `GrowingFileDigest` rechnet in
+einem eigenen Isolate und liest dafür die wachsende Datei, statt die Bytes
+gereicht zu bekommen: Beim Fortsetzen holt es den vorhandenen Teil nach,
+während der Rest ankommt, der Rückstand liegt auf der Platte statt im
+Speicher, und geprüft wird, was geschrieben wurde. Vor dem Löschen,
+Neubeginnen oder Umbenennen der Teildatei muss es sie schließen (Windows).
+Passt die Summe nicht, wird die Teildatei gelöscht, sonst fände der nächste
+Versuch sie vollständig vor. Nennt Kiwix keine Summe, wird das Archiv
+übernommen und trägt `matchedChecksum: false`; die Kachel sagt es.
+Übersetzer, Texterkennung und Videopakete kennen ihre Summe vorher und
+vergleichen selbst.
+
+Der Downloader folgt Umleitungen selbst, Schritt für Schritt, und lehnt eine
+von https auf http ab; `dart:io` folgt ihr ohne ein Wort (#520). Das gilt für
+jede Quelle.
+
 ### Aus der Durchsicht vom 5. November (#286–#296)
 
 **Ein abgebrochener Durchlauf baut keinen Index fertig** (#286). Wird das

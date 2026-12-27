@@ -15,6 +15,7 @@ class ArchiveDownloadRequest {
     required this.fileName,
     required this.label,
     this.estimatedLength,
+    this.sha256Url,
     this.replace = false,
   });
 
@@ -51,6 +52,10 @@ class ArchiveDownloadRequest {
   /// Roughly how big, for the confirmation dialog and the progress bar.
   /// Catalogues round this up, so nothing is ever checked against it.
   final int? estimatedLength;
+
+  /// Where the file's publisher states its checksum, if it does; see
+  /// [ArchiveDownloader.download].
+  final Uri? sha256Url;
 }
 
 /// The one download in flight, if any.
@@ -105,6 +110,8 @@ class ArchiveDownloadController extends Notifier<ArchiveDownloadState> {
   DateTime? _startedAt;
   int? _startedFrom;
 
+  Future<void> Function()? _again;
+
   @override
   ArchiveDownloadState build() {
     ref.onDispose(() => _subscription?.cancel());
@@ -138,6 +145,8 @@ class ArchiveDownloadController extends Notifier<ArchiveDownloadState> {
     Future<void> Function(Ref ref, String path)? onReplacing,
   }) async {
     if (state.isRunning) return;
+    _again = () =>
+        start(request, onFinished: onFinished, onReplacing: onReplacing);
 
     // `Uri.pathSegments` decodes `%2F`, so a catalogue entry ending in
     // `..%2F..%2Fx` arrives here as `../../x`. Joined onto the folder,
@@ -173,6 +182,7 @@ class ArchiveDownloadController extends Notifier<ArchiveDownloadState> {
           url: request.url,
           targetPath: target,
           estimatedLength: request.estimatedLength,
+          sha256Url: request.sha256Url,
           beforeReplace: onReplacing == null
               ? null
               : () => onReplacing(ref, target),
@@ -196,9 +206,11 @@ class ArchiveDownloadController extends Notifier<ArchiveDownloadState> {
           onError: (Object error) {
             state = ArchiveDownloadState(request: request, error: error);
           },
+          // An error ends this download, and its end must not be heard any
+          // more: it comes later than the error, and by then the state can
+          // be that of the next one, which it declared finished (#520).
+          cancelOnError: true,
           onDone: () async {
-            // An error already ended this download; onDone still runs.
-            if (state.error != null) return;
             state = ArchiveDownloadState(
               request: request,
               progress: state.progress,
@@ -247,6 +259,11 @@ class ArchiveDownloadController extends Notifier<ArchiveDownloadState> {
     await _subscription?.cancel();
     _subscription = null;
     state = const ArchiveDownloadState();
+  }
+
+  /// The download that just failed, once more, as it was asked for.
+  Future<void> again() async {
+    if (state.error != null) await _again?.call();
   }
 
   /// Clears a finished or failed download so the banner goes away.

@@ -253,6 +253,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Download ist abgebrochen. Ein neuer Versuch setzt dort fort, wo er stehen geblieben ist.';
 
   @override
+  String get errorDownloadChecksum =>
+      'Die geladene Datei passt nicht zur Prüfsumme des Anbieters, ist also beschädigt oder verändert. Die App hat sie verworfen.';
+
+  @override
+  String get errorDownloadInsecureRedirect =>
+      'Der Server wollte den Download an eine unverschlüsselte Adresse weiterleiten. Von dort lädt die App nichts. Versuch es später noch einmal.';
+
+  @override
   String get errorServiceUnavailable =>
       'Der Dienst hat nicht geantwortet. Das liegt nicht an dir – später noch einmal versuchen.';
 
@@ -3224,6 +3232,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String downloadCheckingLabel(String name) {
+    return 'Prüft $name';
+  }
+
+  @override
   String get downloadCancelAction => 'Abbrechen';
 
   @override
@@ -3237,12 +3250,20 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String downloadFinishedUncheckedLabel(String name) {
+    return '$name ist fertig geladen. Der Anbieter nannte keine Prüfsumme, deshalb ist die Datei nicht geprüft.';
+  }
+
+  @override
   String downloadNotOpenedLabel(String name, String reason) {
     return '$name ist geladen, lässt sich aber nicht öffnen: $reason';
   }
 
   @override
   String get downloadRetryAction => 'Erneut versuchen';
+
+  @override
+  String get downloadAgainAction => 'Neu laden';
 
   @override
   String get downloadDismissAction => 'Ausblenden';
@@ -4535,6 +4556,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String knowledgeArchiveStats(int articles, String size) {
     return '$articles Einträge · ungefähr $size';
   }
+
+  @override
+  String get knowledgeArchiveUnchecked =>
+      'Nicht geprüft: Kiwix nannte beim Laden keine Prüfsumme.';
 
   @override
   String knowledgeTotalSize(String size) {

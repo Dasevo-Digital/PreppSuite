@@ -196,6 +196,33 @@ class KnowledgeController extends AsyncNotifier<KnowledgeState> {
     return _switchTo(library, entry);
   }
 
+  /// Keeps with the archive at [location] whether it matched the checksum
+  /// Kiwix states for it, or had none to match (#520).
+  Future<void> noteChecksum(String location, {required bool matched}) async {
+    final current = state.value;
+    if (current == null) return;
+    final entry = _entryAt(current.library, location);
+    if (entry == null || entry.matchedChecksum == matched) return;
+
+    final library = [
+      for (final archive in current.library)
+        archive.id == entry.id
+            ? archive.copyWith(matchedChecksum: matched)
+            : archive,
+    ];
+    await _store.save(library, selectedId: current.selectedId);
+    state = AsyncData(
+      KnowledgeState(
+        library: library,
+        selectedId: current.selectedId,
+        archive: current.archive,
+        server: current.server,
+        title: current.title,
+        problem: current.problem,
+      ),
+    );
+  }
+
   /// Opens an archive that is already in the library.
   Future<KnowledgeProblem?> select(String id) async {
     final current = state.value ?? const KnowledgeState();

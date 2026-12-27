@@ -57,6 +57,12 @@ stehen bei den Releases auf GitHub.
   Größe auspackt, wird abgelehnt, statt den Arbeitsspeicher zu füllen und
   die App zu beenden (#512).
 
+### Wissen
+
+- Ein heruntergeladenes Wissensarchiv wird mit der Prüfsumme von Kiwix
+  verglichen; passt es nicht, übernimmt die App es nicht und bietet „Neu
+  laden“ an (#520).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen

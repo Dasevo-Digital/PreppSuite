@@ -49,6 +49,10 @@ class KiwixEntry {
 
   final Uri downloadUrl;
 
+  /// Where Kiwix states the SHA-256 of the file: on its own server, while
+  /// the file itself comes from one of its mirrors (#520).
+  Uri get sha256Url => downloadUrl.replace(path: '${downloadUrl.path}.sha256');
+
   /// Path of the cover image on the library host, or null.
   final String? illustrationPath;
 

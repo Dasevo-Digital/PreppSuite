@@ -16,6 +16,10 @@ class _FixedDownload extends ArchiveDownloadController {
   _FixedDownload(this.fixed);
 
   final ArchiveDownloadState fixed;
+  var askedAgain = 0;
+
+  @override
+  Future<void> again() async => askedAgain++;
 
   @override
   ArchiveDownloadState build() => fixed;
@@ -75,6 +79,78 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('ist fertig geladen'), findsNothing);
+  });
+
+  testWidgets('a file that does not match its checksum can be fetched again '
+      'from here (#520)', (tester) async {
+    useLargeText(tester);
+    await show(
+      tester,
+      ArchiveDownloadState(
+        request: request,
+        error: const DownloadException(
+          'the file does not match its checksum',
+          problem: DownloadProblem.checksum,
+        ),
+      ),
+    );
+
+    expect(
+      find.textContaining(
+        'Wikipedia (Deutsch): Die geladene Datei passt nicht zur Prüfsumme',
+      ),
+      findsOneWidget,
+    );
+    // It is gone, so nothing goes on where it stopped.
+    expect(find.textContaining('setzt dort fort'), findsNothing);
+    await tester.tap(find.text('Neu laden'));
+    expect(
+      (ProviderScope.containerOf(
+        tester.element(find.byType(DownloadBanner)),
+      ).read(archiveDownloadProvider.notifier) as _FixedDownload).askedAgain,
+      1,
+    );
+    await expectAccessible(tester);
+  });
+
+  testWidgets('a file without a checksum is not passed off as checked '
+      '(#520)', (tester) async {
+    await show(
+      tester,
+      ArchiveDownloadState(
+        request: request,
+        progress: const DownloadProgress(
+          received: 4,
+          total: 4,
+          matchedChecksum: false,
+        ),
+        finishedPath: '/tmp/wikipedia_de_all_nopic.zim',
+      ),
+    );
+
+    expect(
+      find.text(
+        'Wikipedia (Deutsch) ist fertig geladen. Der Anbieter nannte keine '
+        'Prüfsumme, deshalb ist die Datei nicht geprüft.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('while the file is compared, the banner says that and how far '
+      '(#520)', (tester) async {
+    await show(
+      tester,
+      ArchiveDownloadState(
+        request: request,
+        progress: const DownloadProgress(received: 4, total: 4, checked: 1),
+      ),
+    );
+
+    expect(find.text('Prüft Wikipedia (Deutsch)'), findsOneWidget);
+    expect(find.text('25 %'), findsOneWidget);
+    expect(find.textContaining('Lädt'), findsNothing);
+    expect(find.text('Abbrechen'), findsOneWidget);
   });
 
   testWidgets('nothing in flight shows nothing at all', (tester) async {

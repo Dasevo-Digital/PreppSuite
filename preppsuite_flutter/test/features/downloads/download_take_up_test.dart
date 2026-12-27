@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -110,6 +111,72 @@ void main() {
         reason: 'the banner must not say the download simply finished',
       );
     });
+  });
+
+  test('a download that did not match its checksum is asked for again as it '
+      'was (#520)', () async {
+    SharedPreferences.setMockInitialValues({});
+    final folder = await Directory.systemTemp.createTemp('preppsuite-again');
+    addTearDown(() => folder.delete(recursive: true));
+    await const DownloadFolder().use(folder.path);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    // Real sockets rather than the binding's answer of 400 to everything.
+    HttpOverrides.global = null;
+
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    var served = 'vertauscht';
+    server.listen((request) {
+      request.response.write(
+        request.uri.path.endsWith('.sha256')
+            // Of "klexikon!!".
+            ? '9b9939c96635e36140be154ddff01519'
+                  '32fbdca1bd6a9eabf4250e8dc173e9ea  a.zim'
+            : served,
+      );
+      unawaited(request.response.close());
+    });
+
+    final taken = <String>[];
+    final notifier = container.read(archiveDownloadProvider.notifier);
+    Future<ArchiveDownloadState> settled() async {
+      while (container.read(archiveDownloadProvider).isRunning) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      return container.read(archiveDownloadProvider);
+    }
+
+    await notifier.start(
+      ArchiveDownloadRequest(
+        url: Uri.parse('http://127.0.0.1:${server.port}/a.zim'),
+        sha256Url: Uri.parse('http://127.0.0.1:${server.port}/a.zim.sha256'),
+        fileName: 'a.zim',
+        label: 'Klexikon',
+      ),
+      onFinished: (downloadRef, path, label) async {
+        taken.add(label);
+        return null;
+      },
+    );
+    expect(
+      (await settled()).error,
+      isA<DownloadException>().having(
+        (e) => e.problem,
+        'problem',
+        DownloadProblem.checksum,
+      ),
+    );
+    expect(taken, isEmpty);
+    expect(folder.listSync(), isEmpty);
+
+    served = 'klexikon!!';
+    await notifier.again();
+    final state = await settled();
+    expect(state.error, isNull);
+    expect(state.progress?.matchedChecksum, isTrue);
+    await pumpEventQueue();
+    expect(taken, ['Klexikon']);
   });
 
   // A catalogue is somebody else's server, and the file name comes out of

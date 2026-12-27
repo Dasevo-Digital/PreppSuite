@@ -63,6 +63,8 @@ void main() {
         'wikipedia_de_all_maxi_2026-01.zim',
       );
       expect(first.fileName, 'wikipedia_de_all_maxi_2026-01.zim');
+      // Stated by Kiwix itself, not by the mirror with the file (#520).
+      expect(first.sha256Url.toString(), '${first.downloadUrl}.sha256');
     });
 
     // Every entry carries <author><name> and <publisher><name> as well as

@@ -935,7 +935,16 @@ class _ArchiveTile extends StatelessWidget {
                         ),
                     ],
                   ),
-                  if (archive.description != null)
+                  // In place of the description: a tile has the height it
+                  // has, and which archive this is the title says.
+                  if (archive.matchedChecksum == false)
+                    Text(
+                      l10n.knowledgeArchiveUnchecked,
+                      style: theme.textTheme.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    )
+                  else if (archive.description != null)
                     Text(
                       archive.description!,
                       style: theme.textTheme.bodySmall,

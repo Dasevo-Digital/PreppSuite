@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/progress_text.dart';
 import '../../../core/error_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../application/archive_downloader.dart';
 import '../application/byte_size.dart';
 import '../application/download_providers.dart';
 import '../application/download_rate.dart';
@@ -25,6 +26,41 @@ class DownloadBanner extends ConsumerWidget {
 
     final request = state.request;
     if (request == null) return const SizedBox.shrink();
+
+    // Gone from the disk, so there is one thing to do, and it is here
+    // (#520). Whatever else stops a download leaves a part to go on from.
+    if (state.error case DownloadException(problem: DownloadProblem.checksum)) {
+      return _Frame(
+        announce: true,
+        colour: theme.colorScheme.errorContainer,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 8),
+              child: Text(
+                '${request.label}: ${describeError(l10n, state.error!)}',
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+            Wrap(
+              children: [
+                TextButton(
+                  onPressed: () =>
+                      ref.read(archiveDownloadProvider.notifier).again(),
+                  child: Text(l10n.downloadAgainAction),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      ref.read(archiveDownloadProvider.notifier).dismiss(),
+                  child: Text(l10n.downloadDismissAction),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
 
     if (state.error != null) {
       return _Frame(
@@ -61,9 +97,11 @@ class DownloadBanner extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                problem == null
-                    ? l10n.downloadFinishedLabel(request.label)
-                    : l10n.downloadNotOpenedLabel(request.label, problem),
+                problem != null
+                    ? l10n.downloadNotOpenedLabel(request.label, problem)
+                    : state.progress?.matchedChecksum == false
+                    ? l10n.downloadFinishedUncheckedLabel(request.label)
+                    : l10n.downloadFinishedLabel(request.label),
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -79,6 +117,9 @@ class DownloadBanner extends ConsumerWidget {
 
     final progress = state.progress;
     final fraction = progress?.fraction;
+    // All of it is here and is being compared with its checksum. No speed
+    // and no amount: nothing is arriving any more.
+    final checking = progress?.checked != null;
 
     // What is worth knowing while a 52 GB archive comes down, in the
     // order somebody wants it: how far along, how fast, and when it will
@@ -89,12 +130,12 @@ class DownloadBanner extends ConsumerWidget {
       // that is not currently moving.
       if (progress?.resuming ?? false) l10n.downloadResumingLabel,
       if (fraction != null) l10n.progressPercent((fraction * 100).round()),
-      if (progress != null && progress.total != null)
+      if (progress != null && progress.total != null && !checking)
         l10n.downloadOfSize(
           formatByteSize(progress.received),
           formatByteSize(progress.total!),
         ),
-      if (!(progress?.resuming ?? false)) ...[
+      if (!(progress?.resuming ?? false) && !checking) ...[
         ?state.rate?.formatted,
         ?_remaining(l10n, state.rate?.remaining),
       ],
@@ -109,7 +150,9 @@ class DownloadBanner extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.downloadRunningLabel(request.label),
+                  checking
+                      ? l10n.downloadCheckingLabel(request.label)
+                      : l10n.downloadRunningLabel(request.label),
                   style: theme.textTheme.bodyMedium,
                   overflow: TextOverflow.ellipsis,
                 ),

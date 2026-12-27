@@ -140,6 +140,8 @@
   "errorArchiveUnreadable": "The archive could not be read. The file may have moved, or the disk it is on is not attached.",
   "errorFileUnreadable": "The file could not be reached.",
   "errorDownloadFailed": "The download stopped. Starting it again picks up where it left off.",
+  "errorDownloadChecksum": "The downloaded file does not match its publisher's checksum, so it is damaged or altered. The app has discarded it.",
+  "errorDownloadInsecureRedirect": "The server wanted to send the download on to an unencrypted address. The app does not download from there. Try again later.",
   "errorServiceUnavailable": "The service did not answer. That is not on you — try again later.",
   "errorDatabase": "The app's database reported a problem. Restarting usually clears it.",
   "errorDiskFull": "The disk is full. Free up some space and try again.",
@@ -1816,6 +1818,14 @@
       }
     }
   },
+  "downloadCheckingLabel": "Checking {name}",
+  "@downloadCheckingLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "downloadCancelAction": "Cancel",
   "downloadFailedLabel": "Download stopped: {error}",
   "@downloadFailedLabel": {
@@ -1827,6 +1837,14 @@
   },
   "downloadFinishedLabel": "{name} has finished downloading.",
   "@downloadFinishedLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadFinishedUncheckedLabel": "{name} has finished downloading. Its publisher stated no checksum, so the file has not been checked.",
+  "@downloadFinishedUncheckedLabel": {
     "placeholders": {
       "name": {
         "type": "String"
@@ -1845,6 +1863,7 @@
     }
   },
   "downloadRetryAction": "Try again",
+  "downloadAgainAction": "Download again",
   "downloadDismissAction": "Dismiss",
   "downloadOfSize": "{done} of {total}",
   "@downloadOfSize": {
@@ -2644,6 +2663,7 @@
       }
     }
   },
+  "knowledgeArchiveUnchecked": "Not checked: Kiwix stated no checksum when it was downloaded.",
   "knowledgeTotalSize": "Total size: approximately {size}",
   "@knowledgeTotalSize": {
     "placeholders": {

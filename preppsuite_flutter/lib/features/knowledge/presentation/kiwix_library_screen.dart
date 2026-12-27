@@ -209,6 +209,7 @@ class _KiwixLibraryScreenState extends ConsumerState<KiwixLibraryScreen> {
             fileName: entry.fileName,
             label: entry.title,
             estimatedLength: entry.size,
+            sha256Url: entry.sha256Url,
             // Asked for again: fetched, not the copy on disk reopened.
             replace: again,
           ),
@@ -235,18 +236,26 @@ class _KiwixLibraryScreenState extends ConsumerState<KiwixLibraryScreen> {
             // still building — which would save this archive over every
             // other one.
             await downloadRef.read(knowledgeProvider.future);
-            final problem = await downloadRef
-                .read(knowledgeProvider.notifier)
-                .useArchive(
-                  location: remembered?.value ?? path,
-                  label: remembered?.label ?? label,
-                  fileName: entry.fileName,
-                );
+            final knowledge = downloadRef.read(knowledgeProvider.notifier);
+            final location = remembered?.value ?? path;
+            final problem = await knowledge.useArchive(
+              location: location,
+              label: remembered?.label ?? label,
+              fileName: entry.fileName,
+            );
 
             if (problem != null) {
               return switch (problem) {
                 KnowledgeProblem.unreadable => l10n.knowledgeErrorUnreadable,
               };
+            }
+            // Null for a file that was in the folder already.
+            final matched = downloadRef
+                .read(archiveDownloadProvider)
+                .progress
+                ?.matchedChecksum;
+            if (matched != null) {
+              await knowledge.noteChecksum(location, matched: matched);
             }
 
             // Back to the encyclopedia, where the archive now is: the

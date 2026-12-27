@@ -221,6 +221,24 @@ void main() {
     );
   });
 
+  testWidgets('an archive Kiwix stated no checksum for says so, also at '
+      'twice the font size (#520)', (tester) async {
+    useLargeText(tester);
+    await openSheet(
+      tester,
+      KnowledgeState(
+        library: [
+          _ifixit.copyWith(matchedChecksum: false),
+          _older,
+        ],
+        selectedId: 'a',
+      ),
+    );
+
+    expect(find.textContaining('Nicht geprüft'), findsOneWidget);
+    expect(find.textContaining('weltweite Gemeinschaft'), findsNothing);
+  });
+
   testWidgets('removing one archive leaves the sheet open', (tester) async {
     // It used to close on every delete, so clearing out three archives
     // meant reopening the sheet three times — and the count at the top

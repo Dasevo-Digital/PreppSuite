@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
 import '../../../core/platform_storage.dart';
 import '../../../core/http_client.dart';
+import 'growing_file_digest.dart';
 
 /// How far a download has got.
 class DownloadProgress {
@@ -13,6 +15,8 @@ class DownloadProgress {
     required this.received,
     required this.total,
     this.resuming = false,
+    this.checked,
+    this.matchedChecksum,
   });
 
   /// Bytes on disk, including anything a resumed download found there.
@@ -31,18 +35,43 @@ class DownloadProgress {
   /// than as a mirror having a bad moment.
   final bool resuming;
 
+  /// How much of the finished file has been compared with its checksum so
+  /// far, while that is still going on; null otherwise. Most of it was done
+  /// while the bytes arrived, but what a resumed download found on disk is
+  /// read again, and that is minutes for tens of gigabytes.
+  final int? checked;
+
+  /// With the last report of a download that asked for a checksum: true
+  /// when the file is the one its publisher describes, false when the
+  /// publisher named no checksum and nothing could be compared. Null
+  /// before that, and where none was asked for.
+  final bool? matchedChecksum;
+
   double? get fraction {
     final size = total;
     if (size == null || size <= 0) return null;
-    return (received / size).clamp(0.0, 1.0);
+    return ((checked ?? received) / size).clamp(0.0, 1.0);
   }
+}
+
+/// The reasons a download ends that are worth their own words.
+enum DownloadProblem {
+  /// All of it arrived, and it is not the file its publisher describes. It
+  /// is gone from the disk, so there is nothing to pick up from (#520).
+  checksum,
+
+  /// A server reached over https sent the download on to an address
+  /// without it.
+  insecureRedirect,
 }
 
 /// A download that stopped without finishing.
 class DownloadException implements Exception {
-  const DownloadException(this.message, {this.retryable = false});
+  const DownloadException(this.message, {this.retryable = false, this.problem});
 
   final String message;
+
+  final DownloadProblem? problem;
 
   /// Whether trying again from where it stopped could work.
   ///
@@ -143,15 +172,26 @@ class ArchiveDownloader {
   /// downloaded again is usually the one open in the reader: every attempt
   /// fetched the last byte and then failed on the rename. The caller
   /// closes it there.
+  ///
+  /// [sha256Url] is where the publisher states the file's SHA-256, on the
+  /// server [url] is on: the bytes usually come from a mirror, which
+  /// states the length it likes. Asked before the first byte, worked out
+  /// while the file is written ([GrowingFileDigest]), and a file that does
+  /// not match never gets its name (#520). A publisher that names none is
+  /// no reason to refuse the file; [DownloadProgress.matchedChecksum] says
+  /// which it was. Callers that know the checksum beforehand leave this
+  /// out and compare it themselves.
   Stream<DownloadProgress> download({
     required Uri url,
     required String targetPath,
     int? estimatedLength,
+    Uri? sha256Url,
     Future<void> Function()? beforeReplace,
   }) {
     // Each subscription owns its transport lifetime. Cancel is available
     // while headers or a retry delay are pending, not just at the next yield.
     final client = _providedClient ?? TimeoutClient();
+    final checksum = sha256Url == null ? null : _Checksum(url, sha256Url);
     final abort = Completer<void>();
     StreamSubscription<DownloadProgress>? subscription;
     void stop() {
@@ -169,21 +209,24 @@ class ArchiveDownloader {
               url: url,
               targetPath: targetPath,
               estimatedLength: estimatedLength,
+              checksum: checksum,
               beforeReplace: beforeReplace,
             ).listen(
               controller.add,
               onError: controller.addError,
-              onDone: () {
+              onDone: () async {
                 stop();
-                unawaited(controller.close());
+                await checksum?.close();
+                await controller.close();
               },
             );
       },
       onPause: () => subscription?.pause(),
       onResume: () => subscription?.resume(),
-      onCancel: () {
+      onCancel: () async {
         stop();
-        return subscription?.cancel();
+        await subscription?.cancel();
+        await checksum?.close();
       },
     );
     return controller.stream;
@@ -195,6 +238,7 @@ class ArchiveDownloader {
     required Uri url,
     required String targetPath,
     int? estimatedLength,
+    _Checksum? checksum,
     Future<void> Function()? beforeReplace,
   }) async* {
     final partial = File('$targetPath$partialSuffix');
@@ -215,6 +259,7 @@ class ArchiveDownloader {
           url: url,
           targetPath: targetPath,
           estimatedLength: estimatedLength,
+          checksum: checksum,
           beforeReplace: beforeReplace,
         )) {
           last = progress;
@@ -269,6 +314,7 @@ class ArchiveDownloader {
     required Uri url,
     required String targetPath,
     int? estimatedLength,
+    _Checksum? checksum,
     Future<void> Function()? beforeReplace,
   }) async* {
     final target = File(targetPath);
@@ -286,17 +332,18 @@ class ArchiveDownloader {
         if (!attemptAbort.isCompleted) attemptAbort.complete();
       }),
     );
-    final request = http.AbortableRequest(
-      'GET',
-      url,
-      abortTrigger: attemptAbort.future,
-    );
-    if (received > 0) request.headers['range'] = 'bytes=$received-';
 
     http.StreamedResponse? response;
     var bodyListened = false;
     try {
-      response = await client.send(request);
+      await checksum?.ask(client, attemptAbort.future);
+      response = await _get(
+        client,
+        url,
+        abort: attemptAbort.future,
+        headers: {if (received > 0) 'range': 'bytes=$received-'},
+        onRedirect: checksum?.readRedirect,
+      );
 
       var append = true;
 
@@ -314,6 +361,7 @@ class ArchiveDownloader {
           final range = response.headers['content-range'];
           if (_startFromContentRange(range) != received ||
               (known != null && !known.matches(answered))) {
+            await checksum?.letGo();
             await _startOver(partial, identityFile);
             throw const DownloadException(
               'the file changed since the download began',
@@ -326,6 +374,7 @@ class ArchiveDownloader {
           // again. Starting over is the only correct reading of that.
           append = false;
           received = 0;
+          await checksum?.letGo();
           stated = response.contentLength;
           await answered.write(identityFile);
         case 416:
@@ -339,14 +388,30 @@ class ArchiveDownloader {
           if (whole != null &&
               await partial.length() == whole &&
               (known == null || known.matches(answered))) {
+            await for (final progress in _check(
+              checksum,
+              client,
+              partial,
+              identityFile,
+              whole,
+              attemptAbort,
+            )) {
+              yield progress;
+            }
+            if (attemptAbort.isCompleted) return;
             await _moveInto(partial, targetPath, beforeReplace);
             await _forget(identityFile);
             // This attempt wrote nothing and marked nothing; a partial file
             // from before #408 may never have been marked either.
             await _excludeFromBackup(targetPath);
-            yield DownloadProgress(received: whole, total: whole);
+            yield DownloadProgress(
+              received: whole,
+              total: whole,
+              matchedChecksum: checksum?.isKnown,
+            );
             return;
           }
+          await checksum?.letGo();
           await _startOver(partial, identityFile);
           throw const DownloadException('the partial file does not match');
         default:
@@ -377,11 +442,13 @@ class ArchiveDownloader {
       var reported = DateTime.now();
       try {
         yield DownloadProgress(received: received, total: total);
+        await checksum?.follow(partial.path, received);
 
         bodyListened = true;
         await for (final chunk in response.stream) {
           await file.writeFrom(chunk);
           received += chunk.length;
+          checksum?.written(received);
 
           final now = DateTime.now();
           if (now.difference(reported) >= _reportEvery) {
@@ -407,13 +474,28 @@ class ArchiveDownloader {
         );
       }
 
+      await for (final progress in _check(
+        checksum,
+        client,
+        partial,
+        identityFile,
+        onDisk,
+        attemptAbort,
+      )) {
+        yield progress;
+      }
+      if (attemptAbort.isCompleted) return;
       await _moveInto(partial, targetPath, beforeReplace);
       await _forget(identityFile);
       // Again under the final name. The flag is an extended attribute and
       // survives a rename on the same volume, but this is the state that
       // has to be right, and it costs one call.
       await _excludeFromBackup(targetPath);
-      yield DownloadProgress(received: onDisk, total: onDisk);
+      yield DownloadProgress(
+        received: onDisk,
+        total: onDisk,
+        matchedChecksum: checksum?.isKnown,
+      );
     } finally {
       // Status rejection and the 416 shortcut never enter the body loop.
       // Listen before aborting so IOClient can cancel the native response;
@@ -429,6 +511,50 @@ class ArchiveDownloader {
         attemptAbort.complete();
       }
     }
+  }
+
+  /// Compares the whole [partial], [length] bytes long, with its checksum,
+  /// and reports how far it has got while that takes. A file that does not
+  /// match is deleted: kept, the next attempt would find it complete.
+  Stream<DownloadProgress> _check(
+    _Checksum? checksum,
+    http.Client client,
+    File partial,
+    File identityFile,
+    int length,
+    Completer<void> abort,
+  ) async* {
+    if (checksum == null) return;
+    // Once more where the publisher could not be reached before.
+    await checksum.ask(client, abort.future);
+    if (!checksum.isKnown || abort.isCompleted) return;
+
+    final matches = checksum.matches(partial.path, length);
+    var over = false;
+    final end = Future.any<void>([matches.then((_) {}), abort.future]).then(
+      (_) => over = true,
+      onError: (Object _) => over = true,
+    );
+    while (!over) {
+      final pause = Completer<void>();
+      final timer = Timer(_reportEvery, pause.complete);
+      await Future.any<void>([end, pause.future]);
+      timer.cancel();
+      if (over) break;
+      yield DownloadProgress(
+        received: length,
+        total: length,
+        checked: checksum.compared,
+      );
+    }
+    if (abort.isCompleted || await matches) return;
+
+    await checksum.letGo();
+    await _startOver(partial, identityFile);
+    throw const DownloadException(
+      'the file does not match its checksum',
+      problem: DownloadProblem.checksum,
+    );
   }
 
   /// Gives the finished [partial] its final name, letting the caller
@@ -471,6 +597,187 @@ class ArchiveDownloader {
     if (slash < 0) return null;
     return int.tryParse(header.substring(slash + 1).trim());
   }
+}
+
+/// Asks for [url] and follows where the server sends it, one step at a
+/// time.
+///
+/// `dart:io` follows by itself, also from https to an address without it,
+/// and says nothing of the steps in between. [onRedirect] sees each one
+/// before it is taken and may throw to stop there.
+Future<http.StreamedResponse> _get(
+  http.Client client,
+  Uri url, {
+  required Future<void> abort,
+  Map<String, String> headers = const {},
+  void Function(Uri from, Map<String, String> answer, Uri to)? onRedirect,
+}) async {
+  var at = url;
+  for (var steps = 0; ; steps++) {
+    final request = http.AbortableRequest('GET', at, abortTrigger: abort)
+      ..followRedirects = false
+      ..headers.addAll(headers);
+    final response = await client.send(request);
+    final location = response.headers['location'];
+    if (location == null ||
+        !const {301, 302, 303, 307, 308}.contains(response.statusCode)) {
+      return response;
+    }
+    await _discard(response);
+    if (steps == 5) throw const DownloadException('too many redirects');
+
+    final to = Uri.tryParse(location);
+    if (to == null) throw const DownloadException('a redirect to nowhere');
+    final next = at.resolveUri(to);
+    if (at.isScheme('https') && !next.isScheme('https')) {
+      throw const DownloadException(
+        'a redirect from https to an address without it',
+        problem: DownloadProblem.insecureRedirect,
+      );
+    }
+    onRedirect?.call(at, response.headers, next);
+    at = next;
+  }
+}
+
+/// Lets go of an answer whose body is of no interest.
+Future<void> _discard(http.StreamedResponse response) =>
+    response.stream.listen((_) {}, onError: (Object _) {}).cancel();
+
+/// What a file has to add up to, as its publisher states it, and whether
+/// it does (#520).
+class _Checksum {
+  _Checksum(this._fileUrl, this._url);
+
+  final Uri _fileUrl;
+  final Uri _url;
+
+  /// In lower-case hex.
+  String? _expected;
+
+  /// The publisher has answered, with a checksum or without one.
+  var _answered = false;
+
+  GrowingFileDigest? _digest;
+  var _told = 0;
+
+  bool get isKnown => _expected != null;
+
+  /// How far the file has been read for the comparison.
+  int get compared => _digest?.hashed ?? 0;
+
+  /// Asks the publisher, unless it has answered already.
+  ///
+  /// Nothing that goes wrong here stops the download, and only an answer
+  /// counts as one: a server that cannot be reached is asked again.
+  Future<void> ask(http.Client client, Future<void> abort) async {
+    if (_answered || isKnown) return;
+    final stop = Completer<void>();
+    void end() {
+      if (!stop.isCompleted) stop.complete();
+    }
+
+    final timer = Timer(const Duration(seconds: 15), end);
+    unawaited(abort.then((_) => end()));
+    try {
+      final response = await _get(
+        client,
+        _url,
+        abort: stop.future,
+        // A checksum from a mirror says nothing about what the mirror
+        // sends.
+        onRedirect: (_, _, to) {
+          if (!_isPublisher(to)) throw const _NotThePublisher();
+        },
+      );
+      final status = response.statusCode;
+      if (status != 200) {
+        await _discard(response);
+        _answered = status >= 400 && status < 500 && status != 429;
+        return;
+      }
+      final bytes = BytesBuilder(copy: false);
+      await for (final chunk in response.stream) {
+        bytes.add(chunk);
+        // One line of a hundred characters. An error page is longer.
+        if (bytes.length > 4096) break;
+      }
+      _answered = true;
+      _expected = _hexLine
+          .firstMatch(latin1.decode(bytes.takeBytes()))
+          ?.group(1)
+          ?.toLowerCase();
+    } on _NotThePublisher {
+      _answered = true;
+    } on Object {
+      // Not reached. Asked again with the next attempt.
+    } finally {
+      timer.cancel();
+    }
+  }
+
+  /// `<digest>  <file name>`, as `sha256sum` writes it.
+  static final _hexLine = RegExp(r'^\s*([0-9a-fA-F]{64})(?:\s|$)');
+
+  /// Kiwix names the digest on the redirect to a mirror as well, which
+  /// does where the file of its own cannot be had.
+  void readRedirect(Uri from, Map<String, String> answer, Uri to) {
+    if (isKnown || !_isPublisher(from)) return;
+    final stated = _digestHeader.firstMatch(answer['digest'] ?? '')?.group(1);
+    if (stated == null) return;
+    _expected = [
+      for (final byte in base64Decode(stated))
+        byte.toRadixString(16).padLeft(2, '0'),
+    ].join();
+  }
+
+  static final _digestHeader = RegExp(
+    r'(?:^|,)\s*SHA-256=([A-Za-z0-9+/]{43}=)',
+    caseSensitive: false,
+  );
+
+  /// The server the file was asked for from, or one under its name:
+  /// `download.kiwix.org` hands over to `lb.download.kiwix.org`.
+  bool _isPublisher(Uri url) =>
+      url.scheme == _fileUrl.scheme &&
+      url.port == _fileUrl.port &&
+      (url.host == _fileUrl.host || url.host.endsWith('.${_fileUrl.host}'));
+
+  /// Starts on the first [length] bytes of the file at [path], and on
+  /// what is [written] from now on. Without a checksum to compare with
+  /// there is nothing to work out.
+  Future<void> follow(String path, int length) async {
+    if (!isKnown) return;
+    final digest = _digest ??= await GrowingFileDigest.start(path);
+    _told = length;
+    digest.grownTo(length);
+  }
+
+  void written(int length) {
+    // A chunk is a few kilobytes, and a message for each would cost more
+    // than reading them does.
+    if (length - _told < 1024 * 1024) return;
+    _told = length;
+    _digest?.grownTo(length);
+  }
+
+  /// Whether the whole file, [length] bytes of it, is the one described.
+  Future<bool> matches(String path, int length) async {
+    final digest = _digest ??= await GrowingFileDigest.start(path);
+    return await digest.finish(length) == _expected;
+  }
+
+  /// Before the partial file is deleted or begun again.
+  Future<void> letGo() async {
+    _told = 0;
+    await _digest?.restart();
+  }
+
+  Future<void> close() async => _digest?.close();
+}
+
+class _NotThePublisher implements Exception {
+  const _NotThePublisher();
 }
 
 /// Which file a partial download is part of: what the server said about

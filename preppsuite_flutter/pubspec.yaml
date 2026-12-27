@@ -184,6 +184,11 @@ dependencies:
   # pulls it in too, but a transitive dependency cannot be imported.
   timezone: ^0.11.0
   cryptography: ^2.9.0
+  # SHA-256 over a downloading archive, tens of gigabytes of it (#520): half
+  # as fast again as the one in `cryptography` (205 against 145 MB/s on a
+  # Mac), which every other checksum in the app goes on using. In the tree
+  # anyway, through a dozen packages.
+  crypto: ^3.0.7
   # The beat for chest compressions. A metronome is the one thing this
   # app can do during a resuscitation that a printed card cannot, so it
   # has to make a sound that is actually audible -- Flutter's own

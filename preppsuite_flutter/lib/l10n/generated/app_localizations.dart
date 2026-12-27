@@ -502,6 +502,18 @@ abstract class AppLocalizations {
   /// **'The download stopped. Starting it again picks up where it left off.'**
   String get errorDownloadFailed;
 
+  /// No description provided for @errorDownloadChecksum.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file does not match its publisher\'s checksum, so it is damaged or altered. The app has discarded it.'**
+  String get errorDownloadChecksum;
+
+  /// No description provided for @errorDownloadInsecureRedirect.
+  ///
+  /// In en, this message translates to:
+  /// **'The server wanted to send the download on to an unencrypted address. The app does not download from there. Try again later.'**
+  String get errorDownloadInsecureRedirect;
+
   /// No description provided for @errorServiceUnavailable.
   ///
   /// In en, this message translates to:
@@ -5314,6 +5326,12 @@ abstract class AppLocalizations {
   /// **'Downloading {name}'**
   String downloadRunningLabel(String name);
 
+  /// No description provided for @downloadCheckingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking {name}'**
+  String downloadCheckingLabel(String name);
+
   /// No description provided for @downloadCancelAction.
   ///
   /// In en, this message translates to:
@@ -5332,6 +5350,12 @@ abstract class AppLocalizations {
   /// **'{name} has finished downloading.'**
   String downloadFinishedLabel(String name);
 
+  /// No description provided for @downloadFinishedUncheckedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has finished downloading. Its publisher stated no checksum, so the file has not been checked.'**
+  String downloadFinishedUncheckedLabel(String name);
+
   /// No description provided for @downloadNotOpenedLabel.
   ///
   /// In en, this message translates to:
@@ -5343,6 +5367,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get downloadRetryAction;
+
+  /// No description provided for @downloadAgainAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download again'**
+  String get downloadAgainAction;
 
   /// No description provided for @downloadDismissAction.
   ///
@@ -7419,6 +7449,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{articles} entries · approximately {size}'**
   String knowledgeArchiveStats(int articles, String size);
+
+  /// No description provided for @knowledgeArchiveUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked: Kiwix stated no checksum when it was downloaded.'**
+  String get knowledgeArchiveUnchecked;
 
   /// No description provided for @knowledgeTotalSize.
   ///

@@ -126,6 +126,44 @@ void main() {
     );
   });
 
+  test('what came of the checksum is kept with the archive (#520)', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await load(container);
+
+    final notifier = container.read(knowledgeProvider.notifier);
+    final path = writeArchive('Wikibooks', 'wikibooks.zim');
+    await notifier.useArchive(location: path, label: 'Wikibooks');
+    bool? noted() => container
+        .read(knowledgeProvider)
+        .requireValue
+        .library
+        .single
+        .matchedChecksum;
+    expect(noted(), isNull, reason: 'nothing is claimed of a file picked');
+
+    final open = container.read(knowledgeProvider).requireValue.archive;
+    await notifier.noteChecksum(path, matched: false);
+    expect(noted(), isFalse);
+    expect(
+      container.read(knowledgeProvider).requireValue.archive,
+      same(open),
+      reason: 'the open archive stays open',
+    );
+    final stored = await const ZimStore().library();
+    expect(stored.archives.single.matchedChecksum, isFalse);
+    expect(
+      stored.archives.single.relocated('/elsewhere').matchedChecksum,
+      isFalse,
+    );
+
+    // Downloaded again, with a checksum this time.
+    await notifier.noteChecksum(path, matched: true);
+    expect(noted(), isTrue);
+    await notifier.noteChecksum('/not/in/the/library.zim', matched: false);
+    expect(noted(), isTrue);
+  });
+
   test('the open archive chosen again is not opened anew (#407)', () async {
     // Choosing the same file again, or a backup that finds an identical
     // copy in place, reopened it -- and closed the reader a running index

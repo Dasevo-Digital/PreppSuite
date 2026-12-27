@@ -13,7 +13,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:sqlite3/common.dart' show SqliteException;
 
 import '../features/downloads/application/archive_downloader.dart'
-    show DownloadException;
+    show DownloadException, DownloadProblem;
 import '../features/downloads/application/byte_size.dart';
 import '../features/knowledge/application/kiwix_catalogue.dart'
     show KiwixCatalogueException;
@@ -89,6 +89,10 @@ String describeError(AppLocalizations l10n, Object error) {
       l10n.errorDiskFull,
     FileSystemException() => l10n.errorFileUnreadable,
 
+    DownloadException(problem: DownloadProblem.checksum) =>
+      l10n.errorDownloadChecksum,
+    DownloadException(problem: DownloadProblem.insecureRedirect) =>
+      l10n.errorDownloadInsecureRedirect,
     DownloadException() => l10n.errorDownloadFailed,
 
     // A map download larger than its provider allows (#427): which limit,

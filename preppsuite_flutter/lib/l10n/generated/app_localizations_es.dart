@@ -250,6 +250,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'La descarga se ha detenido. Si la vuelves a iniciar, continúa donde se quedó.';
 
   @override
+  String get errorDownloadChecksum =>
+      'El archivo descargado no coincide con la suma de verificación del proveedor, así que está dañado o modificado. La app lo ha descartado.';
+
+  @override
+  String get errorDownloadInsecureRedirect =>
+      'El servidor quería desviar la descarga a una dirección sin cifrar. La app no descarga nada de ahí. Inténtalo más tarde.';
+
+  @override
   String get errorServiceUnavailable =>
       'El servicio no ha respondido. No es culpa tuya: inténtalo más tarde.';
 
@@ -3223,6 +3231,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String downloadCheckingLabel(String name) {
+    return 'Comprobando $name';
+  }
+
+  @override
   String get downloadCancelAction => 'Cancelar';
 
   @override
@@ -3236,12 +3249,20 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String downloadFinishedUncheckedLabel(String name) {
+    return '$name se ha terminado de descargar. El proveedor no indicó ninguna suma de verificación, así que el archivo no se ha comprobado.';
+  }
+
+  @override
   String downloadNotOpenedLabel(String name, String reason) {
     return '$name se ha descargado, pero no se puede abrir: $reason';
   }
 
   @override
   String get downloadRetryAction => 'Volver a intentarlo';
+
+  @override
+  String get downloadAgainAction => 'Descargar de nuevo';
 
   @override
   String get downloadDismissAction => 'Descartar';
@@ -4535,6 +4556,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String knowledgeArchiveStats(int articles, String size) {
     return '$articles entradas · unos $size';
   }
+
+  @override
+  String get knowledgeArchiveUnchecked =>
+      'Sin comprobar: Kiwix no indicó ninguna suma de verificación al descargarlo.';
 
   @override
   String knowledgeTotalSize(String size) {

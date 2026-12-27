@@ -131,6 +131,8 @@
   "errorArchiveUnreadable": "Das Archiv ließ sich nicht lesen. Vielleicht wurde die Datei verschoben, oder der Datenträger ist nicht angeschlossen.",
   "errorFileUnreadable": "Auf die Datei war kein Zugriff möglich.",
   "errorDownloadFailed": "Der Download ist abgebrochen. Ein neuer Versuch setzt dort fort, wo er stehen geblieben ist.",
+  "errorDownloadChecksum": "Die geladene Datei passt nicht zur Prüfsumme des Anbieters, ist also beschädigt oder verändert. Die App hat sie verworfen.",
+  "errorDownloadInsecureRedirect": "Der Server wollte den Download an eine unverschlüsselte Adresse weiterleiten. Von dort lädt die App nichts. Versuch es später noch einmal.",
   "errorServiceUnavailable": "Der Dienst hat nicht geantwortet. Das liegt nicht an dir – später noch einmal versuchen.",
   "errorDatabase": "Die Datenbank der App hat einen Fehler gemeldet. Ein Neustart hilft meistens.",
   "errorDiskFull": "Auf dem Datenträger ist kein Platz mehr. Schaffe Platz und versuche es erneut.",
@@ -1042,11 +1044,14 @@
   "downloadFolderReset": "Zurücksetzen",
   "downloadResumingLabel": "Verbindung unterbrochen – wird fortgesetzt …",
   "downloadRunningLabel": "Lädt {name}",
+  "downloadCheckingLabel": "Prüft {name}",
   "downloadCancelAction": "Abbrechen",
   "downloadFailedLabel": "Download abgebrochen: {error}",
   "downloadFinishedLabel": "{name} ist fertig geladen.",
+  "downloadFinishedUncheckedLabel": "{name} ist fertig geladen. Der Anbieter nannte keine Prüfsumme, deshalb ist die Datei nicht geprüft.",
   "downloadNotOpenedLabel": "{name} ist geladen, lässt sich aber nicht öffnen: {reason}",
   "downloadRetryAction": "Erneut versuchen",
+  "downloadAgainAction": "Neu laden",
   "downloadDismissAction": "Ausblenden",
   "downloadOfSize": "{done} von {total}",
   "progressPercent": "{percent} %",
@@ -1471,6 +1476,7 @@
       }
     }
   },
+  "knowledgeArchiveUnchecked": "Nicht geprüft: Kiwix nannte beim Laden keine Prüfsumme.",
   "knowledgeTotalSize": "Gesamtgröße: ungefähr {size}",
   "@knowledgeTotalSize": {
     "placeholders": {

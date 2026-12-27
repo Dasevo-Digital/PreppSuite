@@ -41,13 +41,16 @@ void main() {
       addTearDown(() => directory.delete(recursive: true));
       final target = '${directory.path}/${entry.fileName}';
 
-      await ArchiveDownloader()
+      final last = await ArchiveDownloader()
           .download(
             url: entry.downloadUrl,
             targetPath: target,
             estimatedLength: entry.size,
+            sha256Url: entry.sha256Url,
           )
-          .drain<void>();
+          .last;
+      // Kiwix states one for every archive, and the mirror's file is it.
+      expect(last.matchedChecksum, isTrue);
 
       final onDisk = await File(target).length();
       stdout.writeln('on disk: ${formatByteSize(onDisk)} ($onDisk bytes)');

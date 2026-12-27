@@ -248,6 +248,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The download stopped. Starting it again picks up where it left off.';
 
   @override
+  String get errorDownloadChecksum =>
+      'The downloaded file does not match its publisher\'s checksum, so it is damaged or altered. The app has discarded it.';
+
+  @override
+  String get errorDownloadInsecureRedirect =>
+      'The server wanted to send the download on to an unencrypted address. The app does not download from there. Try again later.';
+
+  @override
   String get errorServiceUnavailable =>
       'The service did not answer. That is not on you — try again later.';
 
@@ -3206,6 +3214,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String downloadCheckingLabel(String name) {
+    return 'Checking $name';
+  }
+
+  @override
   String get downloadCancelAction => 'Cancel';
 
   @override
@@ -3219,12 +3232,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String downloadFinishedUncheckedLabel(String name) {
+    return '$name has finished downloading. Its publisher stated no checksum, so the file has not been checked.';
+  }
+
+  @override
   String downloadNotOpenedLabel(String name, String reason) {
     return '$name has downloaded, but cannot be opened: $reason';
   }
 
   @override
   String get downloadRetryAction => 'Try again';
+
+  @override
+  String get downloadAgainAction => 'Download again';
 
   @override
   String get downloadDismissAction => 'Dismiss';
@@ -4510,6 +4531,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String knowledgeArchiveStats(int articles, String size) {
     return '$articles entries · approximately $size';
   }
+
+  @override
+  String get knowledgeArchiveUnchecked =>
+      'Not checked: Kiwix stated no checksum when it was downloaded.';
 
   @override
   String knowledgeTotalSize(String size) {

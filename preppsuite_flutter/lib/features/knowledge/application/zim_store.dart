@@ -41,6 +41,7 @@ class StoredArchive {
     this.description,
     this.cover,
     this.fileName,
+    this.matchedChecksum,
   });
 
   /// Stable for the life of the entry. Names this archive's index file, so
@@ -89,6 +90,11 @@ class StoredArchive {
   /// tells the library which build of an archive is already here.
   final String? fileName;
 
+  /// Whether the file was compared with the checksum Kiwix states when it
+  /// came down (#520): true when it is that file, false when Kiwix stated
+  /// none. Null for one added by hand or downloaded before this was done.
+  final bool? matchedChecksum;
+
   /// The same entry, found at [location] now.
   ///
   /// Everything else stays, the name and the file name included: the
@@ -106,6 +112,7 @@ class StoredArchive {
     description: description,
     cover: cover,
     fileName: fileName,
+    matchedChecksum: matchedChecksum,
   );
 
   /// Whether everything the archive says about itself is stored here.
@@ -119,6 +126,7 @@ class StoredArchive {
     String? name,
     String? description,
     Uint8List? cover,
+    bool? matchedChecksum,
   }) => StoredArchive(
     id: id,
     location: location,
@@ -130,6 +138,7 @@ class StoredArchive {
     description: description ?? this.description,
     cover: cover ?? this.cover,
     fileName: fileName,
+    matchedChecksum: matchedChecksum ?? this.matchedChecksum,
   );
 
   Map<String, Object?> toJson() => {
@@ -146,6 +155,7 @@ class StoredArchive {
     'description': description,
     if (cover != null) 'cover': base64Encode(cover!),
     if (fileName != null) 'fileName': fileName,
+    if (matchedChecksum != null) 'matchedChecksum': matchedChecksum,
   };
 
   static StoredArchive? fromJson(Object? json) {
@@ -184,6 +194,9 @@ class StoredArchive {
       description: text(json['description']),
       cover: cover,
       fileName: text(json['fileName']),
+      matchedChecksum: json['matchedChecksum'] is bool
+          ? json['matchedChecksum'] as bool
+          : null,
     );
   }
 }

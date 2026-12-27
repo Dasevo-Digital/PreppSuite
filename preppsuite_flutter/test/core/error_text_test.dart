@@ -47,6 +47,14 @@ void main() {
       ): (l) =>
           l.errorDiskFull,
       const DownloadException('got 3 of 9 bytes'): (l) => l.errorDownloadFailed,
+      // Not "goes on where it stopped": the file is gone (#520).
+      const DownloadException('sum', problem: DownloadProblem.checksum): (l) =>
+          l.errorDownloadChecksum,
+      const DownloadException(
+        'http',
+        problem: DownloadProblem.insecureRedirect,
+      ): (l) =>
+          l.errorDownloadInsecureRedirect,
       DriftWrappedException(
         message: 'insert',
         cause: 'disk image is malformed',

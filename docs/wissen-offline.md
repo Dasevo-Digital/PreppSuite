@@ -28,6 +28,15 @@ von 6 940 898 Byte nennt der Katalog 6 941 696. Die App prüft deshalb
 gegen die Länge, die der Server beim Abruf selbst nennt, und behandelt die
 Katalogzahl nur als Anzeige.
 
+Die Datei selbst kommt von einem Spiegelserver. Ob es die richtige ist, prüft
+die App an der SHA-256-Prüfsumme, die sie vorher vom Server von Kiwix holt.
+Passt sie nicht, wird die Datei verworfen und lässt sich mit „Neu laden“ noch
+einmal holen. Nennt Kiwix keine Prüfsumme, wird das Archiv übernommen und in
+der Bibliothek als nicht geprüft gekennzeichnet. Gerechnet wird schon während
+des Ladens; nach einer Unterbrechung liest die App den vorhandenen Teil dabei
+einmal nach, was bei sehr großen Archiven am Ende noch einige Minuten dauern
+kann.
+
 Von Hand geht es weiterhin: die Sammlung steht auf
 <https://library.kiwix.org> und im
 [Download-Verzeichnis](https://download.kiwix.org/zim/). Für den Zweck
