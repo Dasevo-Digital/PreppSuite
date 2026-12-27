@@ -61,6 +61,28 @@ final class StorageBridge: NSObject {
   /// into, instead of every write having to cross this channel.
   private var heldScopes: [String: URL] = [:]
 
+  /// Held while `openFiles` or `heldScopes` is read or changed, and never
+  /// while a file is touched: both are used from the main thread and from
+  /// `opening` (#523).
+  private let stateLock = NSLock()
+
+  private func locked<T>(_ body: () -> T) -> T {
+    stateLock.lock()
+    defer { stateLock.unlock() }
+    return body()
+  }
+
+  /// Where a bookmark is resolved for `resolvePath`, `openFile` and
+  /// `mount` (#523). Not on the main thread, because the answer can depend
+  /// on a drive that is switched off, and not on `fileReads` either, where
+  /// one such drive would hold up the tiles and the shared folder.
+  /// Concurrent for the same reason: each call waits for its own drive.
+  private let opening = DispatchQueue(label: "preppsuite.opening", attributes: .concurrent)
+
+  /// The answers waiting for the same drive to be connected, by uri. Main
+  /// thread only.
+  private var mounting: [String: [FlutterResult]] = [:]
+
   /// File work happens here rather than on the main thread, one call after
   /// another in the order Dart made them. A map being panned asks for tiles
   /// continuously, and file I/O in the middle of that is what turns smooth
@@ -76,6 +98,14 @@ final class StorageBridge: NSObject {
   /// they were asked for, as they did on the main thread.
   private func onFileQueue(_ result: @escaping FlutterResult, _ work: @escaping () -> Any?) {
     fileReads.async {
+      let value = work()
+      DispatchQueue.main.async { result(value) }
+    }
+  }
+
+  /// Runs [work] on `opening` and answers on the main thread.
+  private func whileOpening(_ result: @escaping FlutterResult, _ work: @escaping () -> Any?) {
+    opening.async {
       let value = work()
       DispatchQueue.main.async { result(value) }
     }
@@ -126,12 +156,16 @@ final class StorageBridge: NSObject {
     case "pickFile":
       pick(folder: false, message: arguments["dialogTitle"] as? String, result)
     case "resolvePath":
-      result(resolvePath(arguments["uri"] as? String ?? ""))
+      whileOpening(result) { self.resolvePath(arguments["uri"] as? String ?? "") }
+    case "mount":
+      mount(arguments["uri"] as? String ?? "", result)
     case "remember":
       remember(path: arguments["path"] as? String ?? "", result)
     case "openFile":
-      result(openFile(arguments["uri"] as? String ?? "",
-        token: arguments["fileToken"] as? String))
+      whileOpening(result) {
+        self.openFile(arguments["uri"] as? String ?? "",
+          token: arguments["fileToken"] as? String)
+      }
     case "readRange":
       readRange(
         arguments["fileToken"] as? String ?? arguments["uri"] as? String ?? "",
@@ -261,17 +295,29 @@ final class StorageBridge: NSObject {
 
   // MARK: - Bookmarks
 
-  private func resolve(_ uri: String) -> URL? {
+  private func bookmark(_ uri: String) -> Data? {
     guard uri.hasPrefix(Self.scheme) else { return nil }
-    let identifier = String(uri.dropFirst(Self.scheme.count))
-
     let store = UserDefaults.standard.dictionary(forKey: Self.bookmarksKey) as? [String: Data] ?? [:]
-    guard let data = store[identifier] else { return nil }
+    return store[String(uri.dropFirst(Self.scheme.count))]
+  }
+
+  /// The URL behind [uri], or nil when it does not resolve.
+  ///
+  /// Without [connecting], a file on a drive that is not connected does
+  /// not resolve (#523). Left to itself, macOS connects the drive first:
+  /// measured with a share whose server did not answer, that took longer
+  /// than 80 seconds, and with one that asks for a login as long as the
+  /// dialog stayed open. With both options below the same call failed
+  /// after 4 ms. `.withoutUI` alone did not help.
+  private func resolve(_ uri: String, connecting: Bool = false) -> URL? {
+    guard let data = bookmark(uri) else { return nil }
+    let identifier = String(uri.dropFirst(Self.scheme.count))
 
     var stale = false
     guard let url = try? URL(
       resolvingBookmarkData: data,
-      options: .withSecurityScope,
+      options: connecting
+        ? .withSecurityScope : [.withSecurityScope, .withoutMounting, .withoutUI],
       relativeTo: nil,
       bookmarkDataIsStale: &stale
     ) else { return nil }
@@ -293,6 +339,50 @@ final class StorageBridge: NSObject {
     return url
   }
 
+  /// Why [uri] did not resolve, for Dart: an error of its own when the
+  /// drive it is on is not connected, and [otherwise] for everything else.
+  /// The first passes, and nothing must be forgotten or replaced over it.
+  /// The bookmark itself names the drive, without being resolved.
+  private func unresolved(_ uri: String, otherwise: Any?) -> Any? {
+    guard let data = bookmark(uri),
+          let volume = URL.resourceValues(forKeys: [.volumeURLKey], fromBookmarkData: data)?.volume,
+          let mounted = FileManager.default.mountedVolumeURLs(
+            includingResourceValuesForKeys: nil, options: []),
+          !mounted.contains(where: { $0.path == volume.path })
+    else { return otherwise }
+    return FlutterError(
+      code: "volume-away", message: "The drive the file is on is not connected.", details: nil)
+  }
+
+  /// Connects the drive [uri] is on, asking for a login where it needs
+  /// one, and answers whether the file is there afterwards.
+  ///
+  /// Only for something the person at the Mac has just asked for: this may
+  /// take minutes and open a dialog. A second request for the same file
+  /// waits for the first.
+  private func mount(_ uri: String, _ result: @escaping FlutterResult) {
+    if mounting[uri] != nil {
+      mounting[uri]?.append(result)
+      return
+    }
+    mounting[uri] = [result]
+    opening.async {
+      let url = self.resolve(uri, connecting: true)
+      if url != nil { self.releaseLostScope(uri) }
+      DispatchQueue.main.async {
+        for waiting in self.mounting.removeValue(forKey: uri) ?? [] { waiting(url != nil) }
+      }
+    }
+  }
+
+  /// Lets go of a scope whose file has gone: it was opened on the drive
+  /// as it was connected before, and would keep answering with that path.
+  private func releaseLostScope(_ uri: String) {
+    guard let held = locked({ heldScopes[uri] }),
+          !FileManager.default.fileExists(atPath: held.path) else { return }
+    locked { heldScopes.removeValue(forKey: uri) }?.stopAccessingSecurityScopedResource()
+  }
+
   /// Runs [body] with the security scope held, or returns nil when the
   /// bookmark no longer resolves — which happens when the folder is
   /// deleted, or the volume it sits on is not mounted.
@@ -309,12 +399,19 @@ final class StorageBridge: NSObject {
   /// Deliberately never released: the folder is wanted for as long as the
   /// app runs, and macOS caps the number of open scopes far above the
   /// handful this app has.
-  private func resolvePath(_ uri: String) -> String? {
-    if let held = heldScopes[uri] { return held.path }
-    guard let url = resolve(uri) else { return nil }
+  private func resolvePath(_ uri: String) -> Any? {
+    if let held = locked({ heldScopes[uri] }) { return held.path }
+    guard let url = resolve(uri) else { return unresolved(uri, otherwise: nil) }
     guard url.startAccessingSecurityScopedResource() else { return nil }
-    heldScopes[uri] = url
-    return url.path
+    // Another call may have been faster. Its scope stays, ours goes.
+    let faster = locked { () -> URL? in
+      if let held = heldScopes[uri] { return held }
+      heldScopes[uri] = url
+      return nil
+    }
+    guard let held = faster else { return url.path }
+    url.stopAccessingSecurityScopedResource()
+    return held.path
   }
 
   // MARK: - Folder operations
@@ -515,11 +612,11 @@ final class StorageBridge: NSObject {
 
   // MARK: - Ranged reads, for the map and encyclopedia archives
 
-  private func openFile(_ uri: String, token: String? = nil) -> Bool {
+  private func openFile(_ uri: String, token: String? = nil) -> Any? {
     let key = token ?? uri
     closeFile(key)
 
-    guard let url = resolve(uri) else { return false }
+    guard let url = resolve(uri) else { return unresolved(uri, otherwise: false) }
     let scoped = url.startAccessingSecurityScopedResource()
     guard let handle = try? FileHandle(forReadingFrom: url) else {
       if scoped { url.stopAccessingSecurityScopedResource() }
@@ -527,7 +624,7 @@ final class StorageBridge: NSObject {
     }
     // The scope stays open until closeFile: it is what the descriptor
     // hangs on, and reacquiring it per read would cost more than the read.
-    openFiles[key] = OpenFile(url: url, handle: handle, scoped: scoped)
+    locked { openFiles[key] = OpenFile(url: url, handle: handle, scoped: scoped) }
     return true
   }
 
@@ -537,7 +634,7 @@ final class StorageBridge: NSObject {
     length: Int,
     _ result: @escaping FlutterResult
   ) {
-    guard let file = openFiles[uri] else {
+    guard let file = locked({ openFiles[uri] }) else {
       result(FlutterError(code: "not-open", message: "no open descriptor for \(uri)", details: nil))
       return
     }
@@ -568,7 +665,9 @@ final class StorageBridge: NSObject {
     }
   }
 
+  /// Closed on `fileReads`, after the reads already queued there.
   private func closeFile(_ uri: String) {
-    openFiles.removeValue(forKey: uri)?.close()
+    guard let file = locked({ openFiles.removeValue(forKey: uri) }) else { return }
+    fileReads.async { file.close() }
   }
 }

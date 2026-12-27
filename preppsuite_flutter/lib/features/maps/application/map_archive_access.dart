@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/platform_storage.dart';
@@ -97,10 +98,18 @@ class NativeByteRangeSource implements ByteRangeSource {
     // Two readers of the same URI own separate descriptors. In particular,
     // closing a readiness probe must not close the map already on screen.
     final token = const Uuid().v4();
-    final opened = await nativeStorageChannel.invokeMethod<bool>('openFile', {
-      'uri': uri,
-      'fileToken': token,
-    });
+    final bool? opened;
+    try {
+      opened = await nativeStorageChannel.invokeMethod<bool>('openFile', {
+        'uri': uri,
+        'fileToken': token,
+      });
+    } on PlatformException catch (error) {
+      if (error.code == StorageAwayException.code) {
+        throw const StorageAwayException();
+      }
+      rethrow;
+    }
     if (opened != true) {
       // The usual cause is a permission that did not survive: a
       // reinstall, the user revoking it in the system settings, or a

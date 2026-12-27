@@ -110,6 +110,9 @@ stehen bei den Releases auf GitHub.
 
 - Die Menüleiste erscheint in der Sprache der App, und „Einstellungen…“ (⌘,)
   öffnet die Einstellungen (#525).
+- Liegt eine Karte oder ein Archiv auf einem Netzlaufwerk, das gerade nicht
+  erreichbar ist, startet die App trotzdem sofort. Sie merkt sich die Datei
+  und verbindet das Laufwerk, wenn du es verlangst (#523).
 
 ## 3.2.0 – 2026-12-23
 

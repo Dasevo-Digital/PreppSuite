@@ -237,6 +237,8 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
     PageSource? source;
     var unreachable = false;
     try {
+      // Asked for by hand, like the reader (#523).
+      await connectStorage(document.location);
       final fingerprint = await documentFingerprint(document.location);
       source = await (widget.pageSource ?? PdfPageSource.open)(document);
       final text = await recognizeDocument(
@@ -634,6 +636,9 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
     setState(() {
       _documents = _store.updateIndex(document.id, status: 'indexing');
     });
+    // One document, asked for by hand (#523). A whole folder is not worth
+    // waiting for its drive once per file.
+    if (!quiet) await connectStorage(document.location);
     // Taken before the text is read, so it describes at worst an older
     // file than the one indexed -- which reports a change that is not
     // there rather than hiding one that is.

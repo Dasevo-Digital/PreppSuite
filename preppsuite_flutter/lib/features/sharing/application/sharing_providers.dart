@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show protected, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_database_providers.dart';
+import '../../../core/platform_storage.dart' show connectStorage;
 import '../../../model/household_profile.dart';
 import '../../household/application/household_providers.dart';
 import 'folder_crypto.dart';
@@ -343,6 +344,19 @@ class SharedFolderController extends AsyncNotifier<SharedFolderState> {
       return (_queued ??= Completer<void>()).future;
     }
     return _run(republish);
+  }
+
+  /// [syncNow] for somebody who has just asked for it: the drive the folder
+  /// is on is connected first (#523). The runs by themselves never do that.
+  Future<void> syncAsked() async {
+    final folder = await _store.location();
+    if (folder != null) {
+      _update((current) => current.copyWith(syncing: true));
+      await connectStorage(folder.value);
+      if (!ref.mounted) return;
+      _update((current) => current.copyWith(syncing: _running != null));
+    }
+    return syncNow();
   }
 
   Future<void> _run(bool republish) async {

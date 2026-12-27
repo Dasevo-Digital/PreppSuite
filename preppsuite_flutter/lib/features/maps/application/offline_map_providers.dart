@@ -13,6 +13,7 @@ import 'package:vector_tile_renderer/vector_tile_renderer.dart'
 import 'package:vector_tile_renderer/src/themes/light_theme.dart'
     show lightThemeData;
 
+import '../../../core/platform_storage.dart';
 import 'dark_map_style.dart';
 import 'map_label_language.dart';
 import 'map_style_fingerprint.dart';
@@ -27,6 +28,10 @@ import 'vector_tile_disk_cache.dart';
 enum OfflineMapProblem {
   /// Missing, unreadable, or not a PMTiles archive at all.
   unreadable,
+
+  /// On a drive that is not connected (#523). The file is remembered, and
+  /// [OfflineMapController.reconnect] asks for the drive.
+  away,
 
   /// A PMTiles archive of raster images rather than vector tiles. Readable,
   /// but not by this renderer.
@@ -144,6 +149,23 @@ class OfflineMapController extends AsyncNotifier<OfflineMapState> {
     return null;
   }
 
+  /// Connects the drive the map is on and opens it, because somebody asked
+  /// for it (#523). Answers whether the map is there.
+  Future<bool> reconnect() async {
+    final stored = await _store.archive();
+    if (stored == null || !await connectStorage(stored.location)) return false;
+    if (!ref.mounted) return false;
+    final opened = await _open(stored.location, stored.label);
+    if (!ref.mounted) {
+      await opened.archive?.close();
+      return false;
+    }
+    _closeCurrent();
+    _current = opened.archive;
+    state = AsyncData(opened);
+    return opened.isReady;
+  }
+
   /// Goes back to the online map. The file is left where it is — the app
   /// never owned it.
   Future<void> forget() async {
@@ -183,6 +205,8 @@ class OfflineMapController extends AsyncNotifier<OfflineMapState> {
         archive: archive,
         credit: mapCreditOf(await archive.metadata()),
       );
+    } on StorageAwayException {
+      return OfflineMapState(label: label, problem: OfflineMapProblem.away);
     } on Object {
       await archive?.close();
       return OfflineMapState(

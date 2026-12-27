@@ -22,6 +22,7 @@ import '../application/zim_store.dart';
 import '../application/recommended_archives.dart';
 import '../application/zim_archive.dart';
 import '../../downloads/presentation/download_banner.dart';
+import '../../downloads/presentation/storage_away_notice.dart';
 import 'article_reader_screen.dart';
 import 'article_screen.dart';
 import 'apollo_library_screen.dart';
@@ -1150,7 +1151,19 @@ class _EmptyState extends StatelessWidget {
               style: theme.textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
-            if (state.problem != null) ...[
+            if (state.problem == KnowledgeProblem.away) ...[
+              const SizedBox(height: 12),
+              Consumer(
+                builder: (context, ref, _) => StorageAwayNotice(
+                  onConnect: () async {
+                    final id = state.selectedId;
+                    if (id == null) return false;
+                    final controller = ref.read(knowledgeProvider.notifier);
+                    return await controller.select(id) == null;
+                  },
+                ),
+              ),
+            ] else if (state.problem != null) ...[
               const SizedBox(height: 12),
               Text(
                 l10n.knowledgeErrorUnreadable,

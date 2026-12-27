@@ -1454,8 +1454,8 @@ tree; the test suite deliberately targets that layer rather than the UI.
   `deviceFilePath` and friends in `sync_folder.dart` are the single
   definition of it. A few methods are one platform's own: `release` only
   on Android (#410; `releaseStorageGrant` calls it only for
-  `content://`), `excludeFromBackup` only on iOS, `resolvePath` and
-  `remember` only on macOS.
+  `content://`), `excludeFromBackup` only on iOS, `resolvePath`,
+  `remember` and `mount` only on macOS.
 - **The scheme in a stored location is what picks the reader.**
   `content://` is Android, `bookmark://` an iOS bookmark, anything else a
   path. Read from the value rather than from the running platform, because
@@ -6075,6 +6075,36 @@ geschrieben, hielt die App an. `write`, `list`, `delete` und
 ändern eine Auswahl auf dem Hauptthread und ein Ordneraufruf auf der Queue,
 deshalb hält jede Änderung `bookmarksLock`. `readRange` teilt sich die
 Queue: Während ein Abgleich schreibt, warten die Kacheln.
+
+**Ein Laufwerk verbindet die Mac-App nur, wenn jemand danach fragt** (#523).
+Ein Lesezeichen ohne weitere Angaben aufzulösen verbindet die Freigabe, auf
+der die Datei liegt, und das geschah auf dem Hauptthread und bei jedem Start,
+weil Karte und Archiv dort geöffnet werden. Gemessen mit einer eigenen
+WebDAV-Freigabe: Antwortet der Server nicht, dauert es länger als 80
+Sekunden, und bei abgeschaltetem Server steht der Anmeldedialog von macOS da.
+Mit `.withoutMounting` und `.withoutUI` kommt der Fehler nach wenigen
+Millisekunden; `.withoutUI` allein reicht nicht. Deshalb gilt:
+
+- `resolve` in `StorageBridge.swift` verbindet nie, außer in `mount`.
+  `resolvePath`, `openFile` und `mount` laufen auf der nebenläufigen Queue
+  `opening`: nicht auf dem Hauptthread und nicht auf `fileReads`, wo ein
+  einziges Laufwerk die Kacheln aufhielte. `openFiles` und `heldScopes`
+  ändert nur, wer `stateLock` hält, und niemand berührt dabei eine Datei.
+- Fehlt nur das Laufwerk, antwortet `openFile` `volume-away`, in Dart
+  `StorageAwayException`. Das heißt „gerade nicht da“ und nie „weg“: Karte
+  und Bibliothek melden `away` und behalten ihr Lesezeichen, und
+  `FileRelinker` sucht dafür keinen Ersatz. Vorher konnte er die Karte vom
+  Netzlaufwerk durch die einzige Kartendatei im Ladeordner ersetzen.
+- `connectStorage` ist der einzige Weg, ein Laufwerk zu verbinden, und gehört
+  hinter eine Handlung: „Laufwerk verbinden“ (`StorageAwayNotice`), ein
+  Archiv wählen, ein Dokument öffnen, einen Download oder eine Sicherung
+  beginnen, „Jetzt abgleichen“ (`syncAsked`). Start, Hintergrundlauf und der
+  Abgleich von selbst rufen es nicht auf; ein gemeinsamer Ordner auf einer
+  nicht verbundenen Freigabe ruht so lange. Gewartet wird höchstens 30
+  Sekunden.
+
+`tool/storage_bridge_check.py` prüft die native Hälfte an einem eigenen
+Festplattenabbild.
 
 **Ein iCloud-Platzhalter wird unter dem Namen seiner Datei gemeldet**
 (#398). Unter iOS und macOS bis 13 liegt eine nicht geladene Datei als

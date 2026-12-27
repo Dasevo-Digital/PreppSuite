@@ -102,6 +102,45 @@ let again = call("readRange", ["uri": fileURI, "fileToken": "reader-b", "offset"
 precondition(again?.data == Data("contents".utf8))
 _ = call("closeFile", ["uri": fileURI, "fileToken": "reader-b"])
 print("storage: legacy reader remains independent of leased readers")
+
+// A drive that is not connected (#523). A disk image is one macOS connects
+// again by itself while it resolves a bookmark, as it does with a share.
+func run(_ arguments: [String]) {
+  let process = Process()
+  process.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+  process.arguments = arguments
+  process.standardOutput = FileHandle.nullDevice
+  process.standardError = FileHandle.nullDevice
+  try! process.run()
+  process.waitUntilExit()
+  precondition(process.terminationStatus == 0, "hdiutil \(arguments[0]) failed")
+}
+let image = root.appendingPathComponent("drive.dmg").path
+let volumeName = "storage-check-\(ProcessInfo.processInfo.processIdentifier)"
+let volume = "/Volumes/\(volumeName)"
+run(["create", "-size", "8m", "-fs", "HFS+", "-volname", volumeName, image])
+run(["attach", "-nobrowse", image])
+defer { run(["detach", volume]) }
+try Data("map".utf8).write(to: URL(fileURLWithPath: volume + "/map.pmtiles"))
+guard let away = (call("remember", ["path": volume + "/map.pmtiles"]) as? [String: String])?["uri"]
+else { fatalError("bookmark on the image missing") }
+run(["detach", volume])
+for method in ["resolvePath", "openFile"] {
+  var answered = false
+  FlutterMethodChannel.handler!(FlutterMethodCall(method, ["uri": away])) { _ in answered = true }
+  precondition(!answered, "\(method) answers from a queue, not from the main thread")
+  precondition((call(method, ["uri": away]) as? FlutterError)?.code == "volume-away", method)
+}
+precondition(!FileManager.default.fileExists(atPath: volume), "nothing connected the drive")
+precondition(call("openFile", ["uri": "bookmark://missing-test-handle"]) as? Bool == false)
+print("storage: a drive that is away is said to be, and is not connected")
+precondition(call("mount", ["uri": away]) as? Bool == true)
+precondition(call("resolvePath", ["uri": away]) as? String == volume + "/map.pmtiles")
+precondition(call("openFile", ["uri": away, "fileToken": "again"]) as? Bool == true)
+let mapped = call("readRange", ["uri": away, "fileToken": "again", "offset": 0, "length": 3]) as? FlutterStandardTypedData
+precondition(mapped?.data == Data("map".utf8))
+_ = call("closeFile", ["uri": away, "fileToken": "again"])
+print("storage: asked to, it connects the drive and opens the file")
 withExtendedLifetime(bridge) {}
 '''
 

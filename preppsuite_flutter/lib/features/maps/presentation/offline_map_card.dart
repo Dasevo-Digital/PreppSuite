@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../downloads/application/kept_files.dart';
+import '../../downloads/presentation/storage_away_notice.dart';
 import '../../emergency_points/application/offline_nearby_points.dart';
 import '../../shelters/application/geo_bounds.dart' show GeoBoundingBox;
 import '../application/map_archive_access.dart';
@@ -81,7 +82,11 @@ class _Body extends ConsumerWidget {
               ),
               style: theme.textTheme.bodySmall,
             ),
-          if (state.problem != null)
+          if (state.problem == OfflineMapProblem.away)
+            StorageAwayNotice(
+              onConnect: ref.read(offlineMapProvider.notifier).reconnect,
+            )
+          else if (state.problem != null)
             Text(
               _explain(state.problem!),
               style: theme.textTheme.bodySmall?.copyWith(
@@ -150,6 +155,7 @@ class _Body extends ConsumerWidget {
 
   String _explain(OfflineMapProblem problem) => switch (problem) {
     OfflineMapProblem.unreadable => l10n.offlineMapErrorUnreadable,
+    OfflineMapProblem.away => l10n.storageAway,
     OfflineMapProblem.notVectorTiles => l10n.offlineMapErrorNotVector,
     OfflineMapProblem.unknownSchema => l10n.offlineMapErrorSchema,
   };

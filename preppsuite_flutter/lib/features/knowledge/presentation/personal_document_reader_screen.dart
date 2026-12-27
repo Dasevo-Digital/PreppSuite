@@ -83,7 +83,7 @@ class _PdfReaderState extends State<_PdfReader> {
   Future<({String? path, Uint8List? bytes})> _load() async {
     var location = widget.document.location;
     if (location.startsWith('bookmark://')) {
-      location = await resolveStoragePath(location) ?? location;
+      location = await resolveStoragePath(location, connect: true) ?? location;
     }
     if (!isNativeStorageHandle(location)) return (path: location, bytes: null);
     return (
@@ -165,7 +165,7 @@ class _TextReaderState extends State<_TextReader> {
     super.initState();
     _lastSaved = widget.document.readerOffset;
     _scroll.addListener(_saveIfNeeded);
-    _job = PersonalDocumentTextJob.start(widget.document);
+    _job = PersonalDocumentTextJob.start(widget.document, connect: true);
     _job.progress.listen((progress) {
       if (mounted) setState(() => _progress = progress);
     });

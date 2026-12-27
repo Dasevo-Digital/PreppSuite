@@ -43,7 +43,11 @@ class DownloadFolder {
   /// from another machine — falls back rather than failing, because the
   /// alternative is a download that cannot start and cannot be fixed from
   /// inside the app.
-  Future<Directory> current() async {
+  ///
+  /// [connect] asks for the drive the folder is on, for a download somebody
+  /// has just started (#523): otherwise a folder on a share that is merely
+  /// not connected yet would be passed over for the default one.
+  Future<Directory> current({bool connect = false}) async {
     final prefs = await SharedPreferences.getInstance();
 
     // The handle first, where there is one: on macOS the stored path is
@@ -53,7 +57,7 @@ class DownloadFolder {
     // it.
     final handle = prefs.getString(_handleKey);
     if (handle != null && handle.isNotEmpty) {
-      final resolved = await resolveStoragePath(handle);
+      final resolved = await resolveStoragePath(handle, connect: connect);
       if (resolved != null) {
         final directory = Directory(resolved);
         if (await directory.exists()) return directory;

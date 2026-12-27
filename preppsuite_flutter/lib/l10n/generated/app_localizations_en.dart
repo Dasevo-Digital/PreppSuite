@@ -3112,6 +3112,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The file cannot be read. A PMTiles version 3 archive is expected.';
 
   @override
+  String get storageAway =>
+      'The file is on a drive that is not connected right now. PreppSuite still remembers it.';
+
+  @override
+  String get storageConnectAction => 'Connect drive';
+
+  @override
+  String get storageConnectFailed =>
+      'The drive could not be connected. Is it switched on and on the network?';
+
+  @override
   String get offlineMapErrorNotVector =>
       'The archive holds finished image tiles rather than vector data. PreppSuite draws the map itself and needs vector tiles.';
 

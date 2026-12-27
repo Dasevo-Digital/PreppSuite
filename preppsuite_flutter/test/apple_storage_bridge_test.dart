@@ -86,4 +86,27 @@ void main() {
       expect(read, contains('files.fileExists(atPath: placeholder.path)'));
     });
   }
+
+  test('macos: a bookmark is resolved away from the main thread, and connects '
+      'a drive only when asked to (#523)', () {
+    final source = File('macos/Runner/StorageBridge.swift').readAsStringSync();
+    for (final method in ['resolvePath', 'openFile']) {
+      final start = source.indexOf('case "$method":');
+      final end = source.indexOf('\n    case ', start + 1);
+      expect(
+        source.substring(start, end),
+        contains('whileOpening(result)'),
+        reason: method,
+      );
+    }
+    expect(
+      source,
+      contains(
+        '.withSecurityScope : [.withSecurityScope, .withoutMounting, '
+        '.withoutUI]',
+      ),
+    );
+    // One place asks for the drive; everything else goes without.
+    expect('connecting: true'.allMatches(source), hasLength(1));
+  });
 }

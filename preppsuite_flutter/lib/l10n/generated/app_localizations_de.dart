@@ -3129,6 +3129,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Datei lässt sich nicht lesen. Erwartet wird ein PMTiles-Archiv der Version 3.';
 
   @override
+  String get storageAway =>
+      'Die Datei liegt auf einem Laufwerk, das gerade nicht verbunden ist. PreppSuite merkt sie sich weiter.';
+
+  @override
+  String get storageConnectAction => 'Laufwerk verbinden';
+
+  @override
+  String get storageConnectFailed =>
+      'Das Laufwerk ließ sich nicht verbinden. Ist es eingeschaltet und im Netz?';
+
+  @override
   String get offlineMapErrorNotVector =>
       'Das Archiv enthält fertige Bildkacheln statt Vektordaten. PreppSuite zeichnet die Karte selbst und braucht Vektorkacheln.';
 

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error_log.dart';
 import '../../../core/memory_pressure_listener.dart';
+import '../../../core/platform_storage.dart';
 import '../../maps/application/map_archive_access.dart' show openMapArchive;
 import 'knowledge_bookmark_store.dart';
 import 'knowledge_index_database.dart';
@@ -19,6 +20,10 @@ import 'zim_store.dart';
 enum KnowledgeProblem {
   /// Missing, unreadable, or not a ZIM archive at all.
   unreadable,
+
+  /// On a drive that is not connected (#523). It stays in the library, and
+  /// [KnowledgeController.select] asks for the drive.
+  away,
 }
 
 class KnowledgeState {
@@ -223,13 +228,23 @@ class KnowledgeController extends AsyncNotifier<KnowledgeState> {
     );
   }
 
-  /// Opens an archive that is already in the library.
+  /// Opens an archive that is already in the library, because somebody
+  /// chose it: the drive it is on is connected for that (#523).
   Future<KnowledgeProblem?> select(String id) async {
     final current = state.value ?? const KnowledgeState();
     if (id == current.selectedId && current.isReady) return null;
 
     for (final entry in current.library) {
-      if (entry.id == id) return _switchTo(current.library, entry);
+      if (entry.id != id) continue;
+      if (!isNativeStorageHandle(entry.location)) {
+        return _switchTo(current.library, entry);
+      }
+      await connectStorage(entry.location);
+      if (!ref.mounted) return null;
+      // Connecting may take a while; the library may have changed.
+      final now = state.value ?? const KnowledgeState();
+      if (!now.library.any((archive) => archive.id == id)) return null;
+      return _switchTo(now.library, entry);
     }
     return null;
   }
@@ -523,6 +538,12 @@ class KnowledgeController extends AsyncNotifier<KnowledgeState> {
         archive: archive,
         server: server,
         title: enrichedEntry.title,
+      );
+    } on StorageAwayException {
+      return KnowledgeState(
+        library: library,
+        selectedId: entry.id,
+        problem: KnowledgeProblem.away,
       );
     } on Object {
       await server?.close();

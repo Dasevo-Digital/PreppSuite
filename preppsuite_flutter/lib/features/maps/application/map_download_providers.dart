@@ -83,7 +83,7 @@ class MapDownloadController extends Notifier<MapDownloadState> {
   }) async {
     if (state.running) return;
 
-    final folder = await const DownloadFolder().current();
+    final folder = await _folderForRun();
     final stamp = DateTime.now()
         .toIso8601String()
         .replaceAll(RegExp(r'[:.]'), '-')
@@ -108,7 +108,7 @@ class MapDownloadController extends Notifier<MapDownloadState> {
     if (state.running) return;
     await _run(
       session: session,
-      folder: await const DownloadFolder().current(),
+      folder: await _folderForRun(),
       resume: true,
     );
   }
@@ -120,6 +120,19 @@ class MapDownloadController extends Notifier<MapDownloadState> {
     await const MapDownloadSessionStore().clear(folder);
     ref.invalidate(unfinishedDownloadProvider);
     state = const MapDownloadState();
+  }
+
+  /// The folder for a run somebody has just started. Running from here on:
+  /// connecting the drive it is on can take a while (#523), and a second
+  /// tap must not begin a second run.
+  Future<Directory> _folderForRun() async {
+    state = const MapDownloadState(running: true);
+    try {
+      return await const DownloadFolder().current(connect: true);
+    } on Object {
+      state = const MapDownloadState();
+      rethrow;
+    }
   }
 
   Future<void> _run({

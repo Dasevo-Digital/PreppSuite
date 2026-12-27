@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/error_text.dart';
 import '../../../core/feel.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../downloads/presentation/storage_away_notice.dart';
 import '../application/map_source_preference.dart';
 import '../application/offline_map_providers.dart';
 import 'base_map_layer.dart';
@@ -29,18 +30,23 @@ class MapSourceBar extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              offline && archive != null
-                  ? l10n.mapSourceOfflineDetail(
-                      state!.label!,
-                      archive.header.minZoom,
-                      archive.header.maxZoom,
-                    )
-                  : archive == null
-                  ? l10n.mapSourceNoArchive
-                  : l10n.mapSourceOnlineDetail,
-              style: theme.textTheme.bodySmall,
-            ),
+            if (state?.problem == OfflineMapProblem.away)
+              StorageAwayNotice(
+                onConnect: ref.read(offlineMapProvider.notifier).reconnect,
+              )
+            else
+              Text(
+                offline && archive != null
+                    ? l10n.mapSourceOfflineDetail(
+                        state!.label!,
+                        archive.header.minZoom,
+                        archive.header.maxZoom,
+                      )
+                    : archive == null
+                    ? l10n.mapSourceNoArchive
+                    : l10n.mapSourceOnlineDetail,
+                style: theme.textTheme.bodySmall,
+              ),
             const SizedBox(height: 8),
             SegmentedButton<MapSourcePreference>(
               showSelectedIcon: false,

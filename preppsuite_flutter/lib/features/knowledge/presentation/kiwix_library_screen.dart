@@ -247,6 +247,7 @@ class _KiwixLibraryScreenState extends ConsumerState<KiwixLibraryScreen> {
             if (problem != null) {
               return switch (problem) {
                 KnowledgeProblem.unreadable => l10n.knowledgeErrorUnreadable,
+                KnowledgeProblem.away => l10n.storageAway,
               };
             }
             // Null for a file that was in the folder already.

@@ -1,3 +1,4 @@
+import 'dart:async' show TimeoutException;
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -134,8 +135,15 @@ bool get usesStorageBookmarks {
 /// the volume not mounted — and on the platforms that have no such thing.
 /// The scope stays open for the life of the process, which is what makes
 /// the returned path keep working after this call.
-Future<String?> resolveStoragePath(String handle) async {
+///
+/// Never connects a drive by itself (#523). [connect] does, first; see
+/// [connectStorage] for when that is allowed.
+Future<String?> resolveStoragePath(
+  String handle, {
+  bool connect = false,
+}) async {
   if (!usesStorageBookmarks || !isNativeStorageHandle(handle)) return null;
+  if (connect) await connectStorage(handle);
   try {
     return await nativeStorageChannel.invokeMethod<String>('resolvePath', {
       'uri': handle,
@@ -144,6 +152,57 @@ Future<String?> resolveStoragePath(String handle) async {
     return null;
   } on MissingPluginException {
     return null;
+  }
+}
+
+/// A remembered file is on a drive that is not connected right now (#523).
+///
+/// Not the same as a file that is gone or a permission that did not
+/// survive: a share comes back with the power, and what was remembered is
+/// still right. Nothing may be forgotten or replaced over it.
+class StorageAwayException implements Exception {
+  const StorageAwayException();
+
+  /// What `StorageBridge.swift` on macOS answers.
+  static const code = 'volume-away';
+
+  @override
+  String toString() => 'StorageAwayException';
+}
+
+/// How long somebody who asked for a drive waits for it.
+const connectStoragePatience = Duration(seconds: 30);
+
+/// Connects the drive [location] is on, where it is not connected, and
+/// answers whether the file can be reached afterwards.
+///
+/// **Only for what somebody has just asked for**, never at start and never
+/// in the background: macOS may open a login for the share, and with a
+/// server that is switched off it takes minutes to give up. Until #523
+/// that happened by itself, on the main thread, whenever a map or an
+/// archive on a share was opened -- at every start, with a frozen window
+/// until the server answered. Now a file on such a drive is away
+/// ([StorageAwayException]) until it is asked for here. The waiting ends
+/// after [patience]; macOS goes on trying in the background, which holds
+/// nothing up.
+///
+/// True without asking anywhere but on macOS, and for a plain path.
+Future<bool> connectStorage(
+  String location, {
+  Duration patience = connectStoragePatience,
+}) async {
+  if (!usesStorageBookmarks || !isNativeStorageHandle(location)) return true;
+  try {
+    return await nativeStorageChannel
+            .invokeMethod<bool>('mount', {'uri': location})
+            .timeout(patience) ??
+        false;
+  } on TimeoutException {
+    return false;
+  } on PlatformException {
+    return false;
+  } on MissingPluginException {
+    return false;
   }
 }
 

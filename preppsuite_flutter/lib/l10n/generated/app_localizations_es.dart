@@ -3128,6 +3128,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se puede leer el archivo. Se espera un archivo PMTiles versión 3.';
 
   @override
+  String get storageAway =>
+      'El archivo está en una unidad que ahora no está conectada. PreppSuite lo sigue recordando.';
+
+  @override
+  String get storageConnectAction => 'Conectar unidad';
+
+  @override
+  String get storageConnectFailed =>
+      'No se pudo conectar la unidad. ¿Está encendida y en la red?';
+
+  @override
   String get offlineMapErrorNotVector =>
       'El archivo contiene teselas de imagen ya terminadas en lugar de datos vectoriales. PreppSuite dibuja el mapa por sí misma y necesita teselas vectoriales.';
 

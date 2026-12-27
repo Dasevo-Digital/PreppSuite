@@ -112,7 +112,7 @@ class _Body extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: state.syncing
                     ? null
-                    : () => ref.read(sharedFolderProvider.notifier).syncNow(),
+                    : () => ref.read(sharedFolderProvider.notifier).syncAsked(),
                 icon: const Icon(Icons.sync),
                 label: Text(l10n.sharingSyncNowAction),
               ),

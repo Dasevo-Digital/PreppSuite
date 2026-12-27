@@ -162,20 +162,28 @@ class PersonalDocumentText {
 /// parser can be interrupted from outside, so ending the isolate is the
 /// only way to stop a parse that has started.
 class PersonalDocumentTextJob {
-  PersonalDocumentTextJob._(this.document, this.maxBytes, this.maxCharacters);
+  PersonalDocumentTextJob._(
+    this.document,
+    this.maxBytes,
+    this.maxCharacters,
+    this._connect,
+  );
 
   /// Starts reading [document]. [maxBytes] and [maxCharacters] default to
   /// this device's [personalDocumentByteLimit] and
-  /// [personalDocumentCharacterLimit].
+  /// [personalDocumentCharacterLimit]. [connect] is for the reader, where
+  /// somebody waits for this document; see [connectStorage].
   factory PersonalDocumentTextJob.start(
     PersonalDocument document, {
     int? maxBytes,
     int? maxCharacters,
+    bool connect = false,
   }) {
     final job = PersonalDocumentTextJob._(
       document,
       maxBytes ?? personalDocumentByteLimit(),
       maxCharacters ?? personalDocumentCharacterLimit(),
+      connect,
     );
     unawaited(job._run());
     return job;
@@ -184,6 +192,7 @@ class PersonalDocumentTextJob {
   final PersonalDocument document;
   final int maxBytes;
   final int maxCharacters;
+  final bool _connect;
 
   final _progress = StreamController<PersonalDocumentProgress>.broadcast();
   final _result = Completer<PersonalDocumentText>();
@@ -208,7 +217,8 @@ class PersonalDocumentTextJob {
     try {
       var location = document.location;
       if (location.startsWith('bookmark://')) {
-        location = await resolveStoragePath(location) ?? location;
+        location =
+            await resolveStoragePath(location, connect: _connect) ?? location;
       }
       if (_cancelled) return;
 

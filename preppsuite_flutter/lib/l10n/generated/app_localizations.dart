@@ -5182,6 +5182,24 @@ abstract class AppLocalizations {
   /// **'The file cannot be read. A PMTiles version 3 archive is expected.'**
   String get offlineMapErrorUnreadable;
 
+  /// No description provided for @storageAway.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is on a drive that is not connected right now. PreppSuite still remembers it.'**
+  String get storageAway;
+
+  /// No description provided for @storageConnectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect drive'**
+  String get storageConnectAction;
+
+  /// No description provided for @storageConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The drive could not be connected. Is it switched on and on the network?'**
+  String get storageConnectFailed;
+
   /// No description provided for @offlineMapErrorNotVector.
   ///
   /// In en, this message translates to:

@@ -161,7 +161,7 @@ class ArchiveDownloadController extends Notifier<ArchiveDownloadState> {
 
     state = ArchiveDownloadState(request: request);
 
-    final folder = await const DownloadFolder().current();
+    final folder = await const DownloadFolder().current(connect: true);
     final target = '${folder.path}${Platform.pathSeparator}${request.fileName}';
 
     // A file that is already here is not worth fetching again. It only

@@ -207,7 +207,7 @@ Future<List<BackupCandidate>> collectBackupFiles(
             'originalLocation': document.originalLocation,
           },
       },
-      () => openMapArchive(document.location),
+      () => _openAsked(document.location),
     );
   }
 
@@ -218,7 +218,7 @@ Future<List<BackupCandidate>> collectBackupFiles(
       map.label,
       await locationSize(map.location),
       const {},
-      () => openMapArchive(map.location),
+      () => _openAsked(map.location),
       encrypted: await mapIsPrivate(() => openMapArchive(map.location)),
     );
   }
@@ -233,10 +233,17 @@ Future<List<BackupCandidate>> collectBackupFiles(
         'title': ?archive.title,
         'selected': archive.id == library.selectedId,
       },
-      () => openMapArchive(archive.location),
+      () => _openAsked(archive.location),
     );
   }
   return candidates;
+}
+
+/// Opens a file for the backup somebody is making, and connects the drive
+/// it is on for that (#523): without it the file would be left out.
+Future<ByteRangeSource> _openAsked(String location) async {
+  await connectStorage(location);
+  return openMapArchive(location);
 }
 
 /// Whether the map [open] reads is sealed in a backup (#342): unless its

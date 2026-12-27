@@ -35,14 +35,16 @@ import 'download_folder.dart';
 /// looked for there -- by its name, and for an archive by its exact size
 /// -- and remembered anew. The archive keeps its id and with it its
 /// search index. What is not found is left exactly as it was: a disk that
-/// is not plugged in is not a reason to forget anything.
+/// is not plugged in is not a reason to forget anything. Where macOS says
+/// that it is only the disk that is missing, nothing is even looked for
+/// (#523): the one map file in the download folder may be another region's.
 class FileRelinker {
   FileRelinker({
     Future<List<Directory>> Function()? folders,
     Future<bool> Function(String location)? opens,
     Future<String> Function(String path, String label)? remember,
   }) : _folders = folders ?? _reachableFolders,
-       _opens = opens ?? _locationOpens,
+       _opens = opens ?? locationOpens,
        _remember = remember ?? _rememberPath;
 
   final Future<List<Directory>> Function() _folders;
@@ -235,7 +237,8 @@ Future<List<Directory>> _reachableFolders() async {
   return folders;
 }
 
-Future<bool> _locationOpens(String location) async {
+@visibleForTesting
+Future<bool> locationOpens(String location) async {
   try {
     final source = await openMapArchive(location);
     try {
@@ -243,6 +246,9 @@ Future<bool> _locationOpens(String location) async {
     } finally {
       await source.close();
     }
+  } on StorageAwayException {
+    // Its drive is not connected. The way to it is still the right one.
+    return true;
   } on Object {
     return false;
   }
