@@ -85,7 +85,8 @@ stehen bei den Releases auf GitHub.
 - Die Umgebung eines Treffpunkts oder eines anderen Orts lässt sich aus der
   Offlinekarte auf ein Blatt drucken oder als PDF sichern: in drei
   Maßstäben, mit nummerierten Orten, Maßstabsleiste und Nordpfeil, lesbar
-  auch in Schwarz-Weiß (#529).
+  auch in Schwarz-Weiß. Karten, die mit eigenem Schlüssel von MapTiler
+  geladen wurden, sind davon ausgenommen (#529).
 - Auf iPhone und Android zeigt ein Pfeil zum Treffpunkt und dreht sich mit
   dem Telefon, ebenso bei Defibrillatoren, Notbrunnen, Infopunkten und
   Schutzräumen. Er zeigt Luftlinie und nennt seine Genauigkeit; ist der
@@ -112,7 +113,9 @@ stehen bei den Releases auf GitHub.
   öffnet die Einstellungen (#525).
 - Liegt eine Karte oder ein Archiv auf einem Netzlaufwerk, das gerade nicht
   erreichbar ist, startet die App trotzdem sofort. Sie merkt sich die Datei
-  und verbindet das Laufwerk, wenn du es verlangst (#523).
+  und verbindet das Laufwerk, wenn du es verlangst. Das gilt auch für einen
+  gemeinsamen Ordner: Er wird abgeglichen, sobald das Laufwerk im Finder
+  verbunden ist oder du „Jetzt abgleichen“ wählst (#523).
 
 ### Dateien übernehmen
 
