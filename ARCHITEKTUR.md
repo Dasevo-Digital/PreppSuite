@@ -4381,6 +4381,36 @@ sonst gälte er noch im nächsten. Geplant werden höchstens neun auf einmal
 (`maxOutageDeviceNotices`), die nächsten zuerst, für jeden Ersatzakku auch
 dann, wenn niemand den Wechsel antippt.
 
+**Ein Wecker weiß nur, wann er klingelt** (#528). Der Knopf an einem
+eigenen Gerät stellt ihn für die Vorwarnung, danach für das Ende des
+laufenden Akkus. Der Text ist immer „PreppSuite: Zeit abgelaufen“ und
+nennt nie das Gerät: Es bleibt ein Wecker und wird keine Überwachung.
+`OutageAlarms` führt keine eigene Liste, sondern fragt das System und
+erkennt einen Wecker an seiner Zeit, auf die Minute abgerundet.
+`OutageReminderScheduler` nimmt jeden weg, dessen Zeit zu keinem Akku mehr
+passt, und alle, wenn der Strom wieder da ist; der Bildschirm sagt, dass
+einer entfernt wurde. Neu gestellt wird nie von selbst. Lässt sich die
+Geräteliste gerade nicht lesen (`loadReadable` liefert null), bleibt jeder
+Wecker stehen.
+
+- iOS und iPadOS ab 26: `AlarmBridge.swift` mit AlarmKit, schwach
+  gebunden, weil der Kern ab iOS 15 läuft. Nötig sind die Zustimmung, die
+  erst der Knopf erfragt, und `NSAlarmKitUsageDescription`, kein
+  Entitlement. Der Wecker hat nur einen Alarm und keinen Countdown: Für
+  einen Countdown verlangt Apple eine Darstellung in der
+  Widget-Erweiterung, sonst kann das System Wecker verwerfen, ohne zu
+  klingeln.
+  Ohne Zustimmung klingelt ein gestellter Wecker nicht, steht aber weiter
+  in der Liste des Systems (gemessen mit iOS 26.5). `OutageAlarms` fragt
+  deshalb nach beidem (`allowed` und `list`), und der Bildschirm nennt
+  einen solchen Wecker nicht gestellt.
+- Android: `ACTION_SET_ALARM` an die Wecker-App, mit `SET_ALARM` und einem
+  Eintrag unter `<queries>`. Die App erfährt nicht, was daraus wird, und
+  kann ihn nicht löschen; das steht vor dem Knopf. Übergeben werden nur
+  Stunde und Minute, deshalb gibt es den Knopf nur, wenn die nächste
+  solche Uhrzeit die richtige ist (`nextTimeOfDayIs`).
+- Mac, Windows und Linux: kein Knopf, der Rat in der Liste bleibt.
+
 ### Texterkennung: die Systeme lesen, die App zeichnet
 
 Ein gescanntes PDF wird seit #66 auf Wunsch Seite für Seite gelesen. Die

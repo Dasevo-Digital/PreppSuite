@@ -26,6 +26,7 @@
 		DC8BE2DDAF836451720D1666 /* StorageBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3250173848F97AAC926DAE1E /* StorageBridge.swift */; };
 		0161A2009E9A57C767BDD59E /* TextRecognitionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E33DF8E429553C61B82197D7 /* TextRecognitionBridge.swift */; };
 		414EDF5ECEA6D5CEA9D844D9 /* CompassBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E765709B06A5E7F34D1CFE9D /* CompassBridge.swift */; };
+		A1A2528000000000000000B1 /* AlarmBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A2528000000000000000F1 /* AlarmBridge.swift */; };
 		FE19496B89A4520A15D6383F /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1523A0BB27F1476B48006BF5 /* Pods_RunnerTests.framework */; };
 		PS0000000000000000000004 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = PS0000000000000000000003 /* InfoPlist.strings */; };
 		7F3A2C1E5D48409BAE12F380 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7F3A2C1E5D48409BAE12F379 /* PrivacyInfo.xcprivacy */; };
@@ -82,6 +83,7 @@
 		3250173848F97AAC926DAE1E /* StorageBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StorageBridge.swift; sourceTree = "<group>"; };
 		E33DF8E429553C61B82197D7 /* TextRecognitionBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TextRecognitionBridge.swift; sourceTree = "<group>"; };
 		E765709B06A5E7F34D1CFE9D /* CompassBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CompassBridge.swift; sourceTree = "<group>"; };
+		A1A2528000000000000000F1 /* AlarmBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlarmBridge.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
@@ -257,6 +259,7 @@
 				3250173848F97AAC926DAE1E /* StorageBridge.swift */,
 				E33DF8E429553C61B82197D7 /* TextRecognitionBridge.swift */,
 				E765709B06A5E7F34D1CFE9D /* CompassBridge.swift */,
+				A1A2528000000000000000F1 /* AlarmBridge.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -555,6 +558,7 @@
 				DC8BE2DDAF836451720D1666 /* StorageBridge.swift in Sources */,
 				0161A2009E9A57C767BDD59E /* TextRecognitionBridge.swift in Sources */,
 				414EDF5ECEA6D5CEA9D844D9 /* CompassBridge.swift in Sources */,
+				A1A2528000000000000000B1 /* AlarmBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

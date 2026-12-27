@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/private_preferences.dart';
 import 'outage_store.dart';
 
@@ -236,6 +238,22 @@ class OutageDeviceStore {
       );
     } on Object {
       return const [];
+    }
+  }
+
+  /// As [load], but null for a list that is there and cannot be read now.
+  /// To [load] that is an empty one, which is right for a screen and wrong
+  /// for whoever takes something off because no device needs it (#528).
+  Future<List<OutageDevice>?> loadReadable() async {
+    try {
+      final raw = await const PrivatePreferences().getString(key);
+      if (raw == null) {
+        final prefs = await SharedPreferences.getInstance();
+        if (prefs.containsKey(key)) return null;
+      }
+      return decodeOutageDevices(raw);
+    } on Object {
+      return null;
     }
   }
 

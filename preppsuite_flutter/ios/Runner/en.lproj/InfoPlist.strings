@@ -1,3 +1,6 @@
+/* Why the app sets alarms (from iOS 26 on) */
+"NSAlarmKitUsageDescription" = "If you ask for it, PreppSuite sets an alarm for when the time you entered for a device of your own is up during a power cut.";
+
 /* Why the app needs the camera */
 "NSCameraUsageDescription" = "PreppSuite uses the camera to scan barcodes and QR codes, and to take photos of your supplies or of text for the translator.";
 

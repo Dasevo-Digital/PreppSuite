@@ -1,3 +1,6 @@
+/* Por qué la app pone alarmas (a partir de iOS 26) */
+"NSAlarmKitUsageDescription" = "Si lo pides, PreppSuite pone una alarma para cuando, durante un apagón, se acabe el tiempo que has indicado para un aparato propio.";
+
 /* Por qué la app necesita la cámara */
 "NSCameraUsageDescription" = "PreppSuite usa la cámara para escanear códigos de barras y códigos QR, y para fotografiar artículos de tus provisiones o un texto para el traductor.";
 

@@ -99,6 +99,35 @@ void main() {
     }
   });
 
+  test('the iPhone can set an alarm (#528)', () {
+    // "If the NSAlarmKitUsageDescription key is missing or its value is an
+    // empty string, apps can't schedule alarms with AlarmKit": nothing
+    // would say why.
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    expect(plist, contains('<key>NSAlarmKitUsageDescription</key>'));
+    for (final MapEntry(key: language, value: words) in {
+      'de': ['Wecker', 'Stromausfall'],
+      'en': ['alarm', 'power cut'],
+      'es': ['alarma', 'apagón'],
+    }.entries) {
+      final purpose = strings(
+        'ios/Runner/$language.lproj/InfoPlist.strings',
+      )['NSAlarmKitUsageDescription']!;
+      for (final word in words) {
+        expect(purpose, contains(word), reason: language);
+      }
+    }
+    // The bridge is in the app, and only where the system has AlarmKit.
+    expect(
+      File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(),
+      contains('/* AlarmBridge.swift in Sources */,'),
+    );
+    expect(
+      File('ios/Runner/AppDelegate.swift').readAsStringSync(),
+      contains('AlarmBridge.register('),
+    );
+  });
+
   test('the location text names every use of the position (#390)', () {
     // Since the position is measured precisely for the emergency call, the
     // check-in, the meeting point and the defibrillators, the text that

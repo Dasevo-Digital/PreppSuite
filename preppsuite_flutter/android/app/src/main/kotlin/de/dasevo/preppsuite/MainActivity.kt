@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.provider.AlarmClock
 import android.provider.DocumentsContract
 import android.provider.Settings
 import android.system.Os
@@ -37,6 +38,7 @@ class MainActivity : FlutterFragmentActivity() {
     private companion object {
         const val CHANNEL = "preppsuite/storage"
         const val NOTIFICATIONS_CHANNEL = "preppsuite/notifications"
+        const val ALARM_CHANNEL = "de.dasevo.preppsuite/alarm"
         const val PICK_FOLDER_REQUEST = 8451
         const val PICK_FILE_REQUEST = 8452
     }
@@ -90,6 +92,23 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ALARM_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "way" -> result.success(if (hasClockApp()) "clockApp" else "none")
+                    "set" ->
+                        result.success(
+                            if (
+                                handToClockApp(
+                                    hour = call.argument("hour")!!,
+                                    minute = call.argument("minute")!!,
+                                    title = call.argument("title")!!,
+                                )
+                            ) "done" else "failed",
+                        )
+                    else -> result.notImplemented()
+                }
+            }
         textRecognition =
             TextRecognition(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         compass = Compass(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
@@ -129,6 +148,30 @@ class MainActivity : FlutterFragmentActivity() {
             false
         }
     }
+
+    private fun hasClockApp(): Boolean =
+        Intent(AlarmClock.ACTION_SET_ALARM).resolveActivity(packageManager) != null
+
+    /**
+     * Hands a time of day to the clock app (#528).
+     *
+     * The clock app shows what became of it (`EXTRA_SKIP_UI` stays out):
+     * there is no answer the app could check, and no way for it to take
+     * the alarm back. [title] is shown on a locked screen and names
+     * neither a device nor what it is for.
+     */
+    private fun handToClockApp(hour: Int, minute: Int, title: String): Boolean =
+        try {
+            startActivity(
+                Intent(AlarmClock.ACTION_SET_ALARM)
+                    .putExtra(AlarmClock.EXTRA_HOUR, hour)
+                    .putExtra(AlarmClock.EXTRA_MINUTES, minute)
+                    .putExtra(AlarmClock.EXTRA_MESSAGE, title),
+            )
+            true
+        } catch (_: Exception) {
+            false
+        }
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {

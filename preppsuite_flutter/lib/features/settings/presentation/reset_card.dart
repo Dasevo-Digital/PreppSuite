@@ -14,6 +14,7 @@ import '../../../core/theme_provider.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../model/household_profile.dart';
 import '../../emergency_points/application/emergency_points.dart';
+import '../../energy/application/outage_alarms.dart';
 import '../../first_aid/application/defibrillators.dart';
 import '../../home/application/home_screen_widget.dart';
 import '../../home/application/nearby_emergency_contacts.dart';
@@ -190,6 +191,12 @@ class ResetCard extends ConsumerWidget {
       await NotificationService.instance.cancelAllReminders();
     } on Object {
       // No plugin in a test, and nothing a failure here could undo.
+    }
+    // Nor may an alarm wake anybody for it (#528).
+    try {
+      await OutageAlarms.instance.removeAll();
+    } on Object {
+      // As above.
     }
     ref.invalidate(sharedFolderProvider);
     await ref.read(householdProfileProvider.notifier).clear();

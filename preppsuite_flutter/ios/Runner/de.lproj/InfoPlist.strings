@@ -1,3 +1,6 @@
+/* Warum die App Wecker stellt (ab iOS 26) */
+"NSAlarmKitUsageDescription" = "PreppSuite stellt auf deinen Wunsch einen Wecker, wenn bei einem Stromausfall die Zeit abläuft, die du für ein eigenes Gerät eingetragen hast.";
+
 /* Warum die App die Kamera braucht */
 "NSCameraUsageDescription" = "PreppSuite verwendet die Kamera, um Barcodes und QR-Codes zu scannen und um Vorräte oder Text für den Übersetzer zu fotografieren.";
 

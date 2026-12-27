@@ -6727,6 +6727,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'The battery of a device of your own. Which one, and what has been agreed for then, is in the app.';
 
   @override
+  String outageDeviceAlarmSet(String time) {
+    return 'Set alarm for $time';
+  }
+
+  @override
+  String outageDeviceAlarmIsSet(String time) {
+    return 'Alarm set for $time';
+  }
+
+  @override
+  String get outageDeviceAlarmRemove => 'Remove alarm';
+
+  @override
+  String get outageDeviceAlarmTitle => 'PreppSuite: time is up';
+
+  @override
+  String get outageDeviceAlarmOurs =>
+      'An alarm also rings when the sound is off and during a Focus. It does not say which device is meant. When the power is back or the time changes, the app removes it as soon as it is open here.';
+
+  @override
+  String get outageDeviceAlarmClockApp =>
+      'The alarm is created in the clock app of this phone or tablet. After that PreppSuite can neither change nor delete it: when the power is back or the time changes, you have to do that there yourself. It is offered for the next 24 hours only.';
+
+  @override
+  String get outageDeviceAlarmTakenOff =>
+      'The time has changed, so the alarm has been removed. Set it again if you need it.';
+
+  @override
+  String get outageDeviceAlarmNotAllowed =>
+      'PreppSuite is not allowed to set alarms here. Allow it in the settings, or set the alarm in the Clock app.';
+
+  @override
+  String get outageDeviceAlarmFailed =>
+      'The alarm could not be set. Set it in the Clock app.';
+
+  @override
   String get outageChangeStart => 'Different time';
 
   @override

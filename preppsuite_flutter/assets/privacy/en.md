@@ -93,6 +93,7 @@ The German authorities' services are in Germany, those of the two official regis
 - **Photos**: attach a picture to a supply item or a possession, or translate the text on a photo.
 - **Local network**: "Transfer without a network".
 - **Notifications**: warnings and reminders, for example of expiry dates, deadlines and backups. All notifications are created on the device; there are no push messages through a server.
+- **Alarms**, only if you ask for one: the blackout clock can set an alarm for a device of your own. On iPhone and iPad (iOS 26 or later) the system sets it and asks for permission first. On Android the device's clock app is given only the time and a text that does not name the device.
 - **Face ID, Touch ID or fingerprint**: unlock the app lock, if you switch that on. The app only learns whether the system recognised the person.
 - **Background app refresh** on iOS and **start after reboot** on Android: fetch warnings in the background and schedule reminders again after a restart.
 

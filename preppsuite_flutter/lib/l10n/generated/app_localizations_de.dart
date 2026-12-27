@@ -6760,6 +6760,42 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Akku eines eigenen Geräts. Welches gemeint ist und was dann vereinbart ist, steht in der App.';
 
   @override
+  String outageDeviceAlarmSet(String time) {
+    return 'Wecker auf $time stellen';
+  }
+
+  @override
+  String outageDeviceAlarmIsSet(String time) {
+    return 'Wecker gestellt auf $time';
+  }
+
+  @override
+  String get outageDeviceAlarmRemove => 'Wecker entfernen';
+
+  @override
+  String get outageDeviceAlarmTitle => 'PreppSuite: Zeit abgelaufen';
+
+  @override
+  String get outageDeviceAlarmOurs =>
+      'Ein Wecker klingelt auch bei Stummschaltung und in einem Fokus. Welches Gerät gemeint ist, steht nicht darin. Endet der Ausfall oder ändert sich die Zeit, entfernt die App ihn, sobald sie hier offen ist.';
+
+  @override
+  String get outageDeviceAlarmClockApp =>
+      'Der Wecker entsteht in der Wecker-App dieses Telefons oder Tablets. Danach kann PreppSuite ihn weder ändern noch löschen: Endet der Ausfall oder ändert sich die Zeit, musst du das dort selbst tun. Angeboten wird er nur für die nächsten 24 Stunden.';
+
+  @override
+  String get outageDeviceAlarmTakenOff =>
+      'Die Zeit hat sich geändert, deshalb ist der Wecker entfernt. Stell ihn neu, wenn du ihn brauchst.';
+
+  @override
+  String get outageDeviceAlarmNotAllowed =>
+      'PreppSuite darf hier keine Wecker stellen. Erlaube es in den Einstellungen oder stell ihn in der Uhr-App.';
+
+  @override
+  String get outageDeviceAlarmFailed =>
+      'Der Wecker ließ sich nicht stellen. Stell ihn in der Uhr-App.';
+
+  @override
   String get outageChangeStart => 'Anderer Zeitpunkt';
 
   @override

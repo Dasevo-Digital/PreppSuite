@@ -93,6 +93,7 @@ Los servicios de las autoridades alemanas están en Alemania; los de los dos reg
 - **Fotos**: asignar una imagen a un artículo de provisiones o a un enser, o traducir el texto de una foto.
 - **Red local**: «Transferir sin red».
 - **Notificaciones**: avisos y recordatorios, por ejemplo de fechas de caducidad, plazos y copias de seguridad. Todas las notificaciones se generan en el dispositivo; no hay mensajes push a través de un servidor.
+- **Alarmas**, solo si lo pides: el reloj del apagón puede poner una alarma para un aparato propio. En iPhone y iPad (desde iOS 26) la pone el sistema, que antes pide permiso. En Android, la app de reloj del dispositivo recibe solo la hora y un texto que no nombra el aparato.
 - **Face ID, Touch ID o huella dactilar**: desbloquear el bloqueo de la app, si lo activas. La app solo sabe si el sistema ha reconocido a la persona.
 - **Actualización en segundo plano** en iOS e **inicio tras reiniciar** en Android: consultar avisos en segundo plano y volver a programar los recordatorios tras un reinicio.
 

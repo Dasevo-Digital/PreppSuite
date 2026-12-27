@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>PreppSuite entsperrt die App-Sperre auf Wunsch mit Face ID statt mit der Passphrase.</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>PreppSuite stellt auf deinen Wunsch einen Wecker, wenn bei einem Stromausfall die Zeit abläuft, die du für ein eigenes Gerät eingetragen hast.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>PreppSuite verwendet die Kamera, um Barcodes und QR-Codes zu scannen und um Vorräte oder Text für den Übersetzer zu fotografieren.</string>
 	<key>NSLocalNetworkUsageDescription</key>

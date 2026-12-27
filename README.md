@@ -558,7 +558,9 @@ App (nicht unter Linux, das keine Mitteilungen vorausplanen kann).
 Darunter lassen sich eigene Geräte mit Akku eintragen: Laufzeit laut
 Anleitung, Ersatzakkus, was dann und wen man anruft. Die App rechnet nur
 die Uhrzeit aus und überwacht nichts; die Liste bleibt auf dem Gerät und
-in seiner Sicherung.
+in seiner Sicherung. Auf iPhone und iPad ab iOS 26 stellt ein Knopf dafür
+einen Wecker, der auch bei Stummschaltung klingelt; unter Android übergibt
+er die Uhrzeit an die Wecker-App.
 
 **Medikamente.** Dieselbe Reichweitenrechnung wie bei Vorräten und
 Brennstoff: Bestand geteilt durch Tagesverbrauch, mit dem, was zuerst

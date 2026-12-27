@@ -27,6 +27,8 @@ import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../features/energy/fake_alarm_channel.dart';
+
 /// The two resets in the settings, and what each leaves behind (#247).
 void main() {
   const profile = HouseholdProfile(
@@ -88,6 +90,22 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Zurücksetzen'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('deleting the household leaves no alarm that would ring for '
+      'it (#528)', (tester) async {
+    final system = FakeAlarmChannel();
+    system.alarms['a'] = DateTime.utc(2026, 12, 24, 2, 40);
+    await show(tester);
+    await reset(tester, 'Haushalt und lokale Daten löschen');
+    // It comes last, behind files and plugins that answer in real time.
+    for (var i = 0; i < 50 && system.alarms.isNotEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    expect(system.alarms, isEmpty);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('deleting the household takes what it kept beside the '
       'database, and leaves how the device is set up', (tester) async {

@@ -6772,6 +6772,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'La batería de un aparato propio. Cuál es y lo acordado para entonces está en la app.';
 
   @override
+  String outageDeviceAlarmSet(String time) {
+    return 'Poner alarma: $time';
+  }
+
+  @override
+  String outageDeviceAlarmIsSet(String time) {
+    return 'Alarma puesta: $time';
+  }
+
+  @override
+  String get outageDeviceAlarmRemove => 'Quitar alarma';
+
+  @override
+  String get outageDeviceAlarmTitle => 'PreppSuite: tiempo agotado';
+
+  @override
+  String get outageDeviceAlarmOurs =>
+      'Una alarma suena también en silencio y con un modo de concentración activo. No dice de qué aparato se trata. Si termina el apagón o cambia la hora, la app la quita en cuanto esté abierta aquí.';
+
+  @override
+  String get outageDeviceAlarmClockApp =>
+      'La alarma se crea en la app de reloj de este teléfono o tableta. Después PreppSuite no puede cambiarla ni borrarla: si termina el apagón o cambia la hora, tienes que hacerlo tú allí. Solo se ofrece para las próximas 24 horas.';
+
+  @override
+  String get outageDeviceAlarmTakenOff =>
+      'La hora ha cambiado y por eso se ha quitado la alarma. Ponla de nuevo si la necesitas.';
+
+  @override
+  String get outageDeviceAlarmNotAllowed =>
+      'PreppSuite no puede poner alarmas aquí. Permítelo en los ajustes o ponla en la app Reloj.';
+
+  @override
+  String get outageDeviceAlarmFailed =>
+      'No se ha podido poner la alarma. Ponla en la app Reloj.';
+
+  @override
   String get outageChangeStart => 'Otra hora';
 
   @override

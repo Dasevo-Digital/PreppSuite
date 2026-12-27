@@ -9,14 +9,15 @@ import '../../../core/notification_service.dart';
 import '../../../core/notifications_provider.dart';
 import '../../../core/settings_arrival.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../application/outage_alarms.dart';
 import '../application/outage_devices.dart';
 import '../application/outage_food_safety.dart';
 import '../application/outage_steps.dart';
 import '../application/outage_store.dart';
 import 'outage_screen.dart';
 
-/// Announces what the blackout clock counts down to (#444). Draws
-/// nothing.
+/// Announces what the blackout clock counts down to (#444), and takes off
+/// the alarms that no longer fit it (#528). Draws nothing.
 ///
 /// In the shell and not on the clock's own screen: a blackout is started
 /// and ended on any of the household's devices, and one that arrives here
@@ -73,6 +74,7 @@ class _OutageReminderSchedulerState
   /// One at a time: "off" and "on again" in quick succession would
   /// otherwise cancel each other's notifications.
   Future<void> _follow() async {
+    unawaited(_followAlarms());
     if (_running) {
       _again = true;
       return;
@@ -91,6 +93,17 @@ class _OutageReminderSchedulerState
       ErrorLog.instance.record(error, stack, context: 'outage notices');
     } finally {
       _running = false;
+    }
+  }
+
+  /// Beside the notifications and not before them: an alarm was asked for
+  /// by hand and rings whether or not those are switched on, and what goes
+  /// wrong with one must not cost the other.
+  static Future<void> _followAlarms() async {
+    try {
+      await OutageAlarms.instance.follow();
+    } on Object catch (error, stack) {
+      ErrorLog.instance.record(error, stack, context: 'outage alarms');
     }
   }
 

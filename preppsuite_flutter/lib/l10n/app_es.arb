@@ -2045,6 +2045,29 @@
     }
   },
   "outageDeviceNoticeBody": "La batería de un aparato propio. Cuál es y lo acordado para entonces está en la app.",
+  "outageDeviceAlarmSet": "Poner alarma: {time}",
+  "@outageDeviceAlarmSet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceAlarmIsSet": "Alarma puesta: {time}",
+  "@outageDeviceAlarmIsSet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outageDeviceAlarmRemove": "Quitar alarma",
+  "outageDeviceAlarmTitle": "PreppSuite: tiempo agotado",
+  "outageDeviceAlarmOurs": "Una alarma suena también en silencio y con un modo de concentración activo. No dice de qué aparato se trata. Si termina el apagón o cambia la hora, la app la quita en cuanto esté abierta aquí.",
+  "outageDeviceAlarmClockApp": "La alarma se crea en la app de reloj de este teléfono o tableta. Después PreppSuite no puede cambiarla ni borrarla: si termina el apagón o cambia la hora, tienes que hacerlo tú allí. Solo se ofrece para las próximas 24 horas.",
+  "outageDeviceAlarmTakenOff": "La hora ha cambiado y por eso se ha quitado la alarma. Ponla de nuevo si la necesitas.",
+  "outageDeviceAlarmNotAllowed": "PreppSuite no puede poner alarmas aquí. Permítelo en los ajustes o ponla en la app Reloj.",
+  "outageDeviceAlarmFailed": "No se ha podido poner la alarma. Ponla en la app Reloj.",
   "outageChangeStart": "Otra hora",
   "outageStartQuestion": "¿Desde cuándo no hay luz?",
   "outageStartInFuture": "Ese momento aún no ha llegado. No se ha cambiado nada.",

@@ -111,6 +111,7 @@ Die Dienste der deutschen Behörden stehen in Deutschland, die der beiden amtlic
 - **Fotos**: einem Vorratsartikel oder dem Hausrat ein Bild zuordnen oder den Text auf einem Foto übersetzen.
 - **Lokales Netzwerk**: „Ohne Netz übertragen“.
 - **Mitteilungen**: Warnungen und Erinnerungen, etwa an Ablaufdaten, Fristen und Sicherungen. Alle Mitteilungen entstehen auf dem Gerät; es gibt keine Push-Nachrichten über einen Server.
+- **Wecker**, nur auf Wunsch: Die Stromausfall-Uhr kann für ein eigenes Gerät einen Wecker stellen. Auf iPhone und iPad (ab iOS 26) stellt ihn das System und fragt vorher um Erlaubnis. Unter Android erhält die Wecker-App des Geräts nur die Uhrzeit und einen Text ohne Gerätename.
 - **Face ID, Touch ID oder Fingerabdruck**: die App-Sperre entsperren, wenn man das einschaltet. Die App sieht dabei nur, ob das System die Person erkannt hat.
 - **Hintergrundaktualisierung** unter iOS und **Start nach dem Neustart** unter Android: Warnungen im Hintergrund abrufen und Erinnerungen nach einem Neustart wieder einplanen.
 

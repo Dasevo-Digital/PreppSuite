@@ -31,4 +31,18 @@ void main() {
     expect(manifest, contains('android.intent.action.MY_PACKAGE_REPLACED'));
     expect(manifest, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
   });
+
+  test('a clock app can be found and handed an alarm (#528)', () {
+    // Without the first Android refuses the hand-over, without the second
+    // no clock app is seen and the button never appears.
+    expect(
+      manifest,
+      contains(
+        '<uses-permission '
+        'android:name="com.android.alarm.permission.SET_ALARM"/>',
+      ),
+    );
+    final queries = manifest.substring(manifest.indexOf('<queries>'));
+    expect(queries, contains('android.intent.action.SET_ALARM'));
+  });
 }

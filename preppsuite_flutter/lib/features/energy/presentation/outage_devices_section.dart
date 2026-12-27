@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/phone_call.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../application/outage_alarms.dart';
 import '../application/outage_devices.dart';
 import '../application/outage_store.dart';
 import 'outage_device_form_screen.dart';
@@ -12,7 +15,7 @@ import 'outage_screen.dart';
 /// A list of times and of what was agreed, for whatever somebody writes
 /// down. What it is not stands above it every time: the app watches
 /// nothing, and an end worked out from a manual is not a measurement.
-class OutageDevicesSection extends StatelessWidget {
+class OutageDevicesSection extends StatefulWidget {
   const OutageDevicesSection({
     super.key,
     required this.devices,
@@ -26,6 +29,32 @@ class OutageDevicesSection extends StatelessWidget {
   final OutageClock? clock;
   final DateTime now;
 
+  @override
+  State<OutageDevicesSection> createState() => _OutageDevicesSectionState();
+}
+
+class _OutageDevicesSectionState extends State<OutageDevicesSection> {
+  static final _alarms = OutageAlarms.instance;
+
+  /// Alarms can be allowed or forbidden in the system's settings, and a
+  /// clock app installed, while this screen is open behind them (#528).
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_alarms.refresh());
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(_alarms.refresh()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   static void _edit(BuildContext context, [OutageDevice? existing]) =>
       Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -34,10 +63,15 @@ class OutageDevicesSection extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _alarms, builder: _list);
+
+  Widget _list(BuildContext context, Widget? _) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final clock = this.clock;
+    final devices = widget.devices;
+    final clock = widget.clock;
+    final now = widget.now;
     final ahead = clock == null
         ? 0
         : outageDeviceNotices(devices, clock, now: now).length;
@@ -52,11 +86,32 @@ class OutageDevicesSection extends StatelessWidget {
         else ...[
           Text(l10n.outageDevicesLimits),
           const SizedBox(height: 12),
+          if (clock != null) ...[
+            if (_alarms.takenOff) ...[
+              Text(
+                l10n.outageDeviceAlarmTakenOff,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (_alarms.silenced) ...[
+              Text(
+                l10n.outageDeviceAlarmNotAllowed,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (_alarmHint(l10n) case final hint?) ...[
+              Text(hint),
+              const SizedBox(height: 12),
+            ],
+          ],
           for (final device in devices)
             _DeviceCard(
               device: device,
               run: clock == null ? null : OutageDeviceRun(device, clock),
               now: now,
+              alarms: _alarms,
               onEdit: () => _edit(context, device),
             ),
           if (ahead > maxOutageDeviceNotices) ...[
@@ -74,6 +129,14 @@ class OutageDevicesSection extends StatelessWidget {
       ],
     );
   }
+
+  /// What becomes of an alarm, said before the button rather than after:
+  /// one in Android's clock app is the household's to delete.
+  static String? _alarmHint(AppLocalizations l10n) => switch (_alarms.way) {
+    OutageAlarmWay.none => null,
+    OutageAlarmWay.ours => l10n.outageDeviceAlarmOurs,
+    OutageAlarmWay.clockApp => l10n.outageDeviceAlarmClockApp,
+  };
 }
 
 class _DeviceCard extends StatelessWidget {
@@ -81,12 +144,14 @@ class _DeviceCard extends StatelessWidget {
     required this.device,
     required this.run,
     required this.now,
+    required this.alarms,
     required this.onEdit,
   });
 
   final OutageDevice device;
   final OutageDeviceRun? run;
   final DateTime now;
+  final OutageAlarms alarms;
   final VoidCallback onEdit;
 
   static const _store = OutageDeviceStore();
@@ -147,6 +212,68 @@ class _DeviceCard extends StatelessWidget {
   }
 
   static const _anyFill = OutageClockStore.unansweredFill;
+
+  Future<void> _setAlarm(BuildContext context, DateTime at) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final answer = await alarms.set(at, title: l10n.outageDeviceAlarmTitle);
+    if (answer == OutageAlarmAnswer.done) return;
+    final notAllowed = answer == OutageAlarmAnswer.notAllowed;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            notAllowed
+                ? l10n.outageDeviceAlarmNotAllowed
+                : l10n.outageDeviceAlarmFailed,
+          ),
+          action: notAllowed
+              ? SnackBarAction(
+                  label: l10n.operationsOpenSettings,
+                  onPressed: () => unawaited(alarms.openSettings()),
+                )
+              : null,
+        ),
+      );
+  }
+
+  /// The alarms set for this battery, and a button for the next moment
+  /// that has none: the word ahead first, then the end.
+  List<Widget> _alarmRows(
+    BuildContext context,
+    OutageDeviceRun run,
+    String Function(DateTime at) time,
+  ) {
+    if (alarms.way == OutageAlarmWay.none) return const [];
+    final l10n = AppLocalizations.of(context)!;
+    final ahead = outageAlarmTimes(run).where((at) => at.isAfter(now)).toList();
+    final next = ahead.firstOrNull;
+    return [
+      for (final at in ahead)
+        if (alarms.isSetFor(at))
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              const Icon(Icons.alarm_on),
+              Text(l10n.outageDeviceAlarmIsSet(time(at))),
+              TextButton(
+                onPressed: () => unawaited(alarms.remove(at)),
+                child: Text(l10n.outageDeviceAlarmRemove),
+              ),
+            ],
+          ),
+      if (next != null &&
+          !alarms.isSetFor(next) &&
+          (alarms.way == OutageAlarmWay.ours || nextTimeOfDayIs(next, now)))
+        OutlinedButton.icon(
+          onPressed: () => _setAlarm(context, next),
+          icon: const Icon(Icons.alarm_add),
+          label: Text(l10n.outageDeviceAlarmSet(time(next))),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +362,11 @@ class _DeviceCard extends StatelessWidget {
                   ),
                 ],
               ),
+            if (run != null)
+              for (final row in _alarmRows(context, run, time)) ...[
+                const SizedBox(height: 8),
+                row,
+              ],
             if (run != null || phone.isNotEmpty) ...[
               const SizedBox(height: 8),
               Wrap(

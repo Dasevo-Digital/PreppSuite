@@ -11,6 +11,9 @@
     <!-- What brings the reminders back after a restart (#331). WorkManager
          happens to ask for it too, but that is its own reason. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Handing a time to the clock app (#528). Granted at installation:
+         the household sees the alarm in that app and deletes it there. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
     <!-- geolocator does not declare these itself, unlike most plugins: the
          app has to ask. Without them the shelter map and the region lookup
          fail silently on Android. Coarse is listed alongside fine so the
@@ -102,6 +105,11 @@
              device cannot speak on every device that can. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- Nor would a clock app be found (#528), and the button for an
+             alarm would never be offered. -->
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM"/>
         </intent>
     </queries>
 </manifest>

@@ -11020,6 +11020,60 @@ abstract class AppLocalizations {
   /// **'The battery of a device of your own. Which one, and what has been agreed for then, is in the app.'**
   String get outageDeviceNoticeBody;
 
+  /// No description provided for @outageDeviceAlarmSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set alarm for {time}'**
+  String outageDeviceAlarmSet(String time);
+
+  /// No description provided for @outageDeviceAlarmIsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm set for {time}'**
+  String outageDeviceAlarmIsSet(String time);
+
+  /// No description provided for @outageDeviceAlarmRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove alarm'**
+  String get outageDeviceAlarmRemove;
+
+  /// No description provided for @outageDeviceAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PreppSuite: time is up'**
+  String get outageDeviceAlarmTitle;
+
+  /// No description provided for @outageDeviceAlarmOurs.
+  ///
+  /// In en, this message translates to:
+  /// **'An alarm also rings when the sound is off and during a Focus. It does not say which device is meant. When the power is back or the time changes, the app removes it as soon as it is open here.'**
+  String get outageDeviceAlarmOurs;
+
+  /// No description provided for @outageDeviceAlarmClockApp.
+  ///
+  /// In en, this message translates to:
+  /// **'The alarm is created in the clock app of this phone or tablet. After that PreppSuite can neither change nor delete it: when the power is back or the time changes, you have to do that there yourself. It is offered for the next 24 hours only.'**
+  String get outageDeviceAlarmClockApp;
+
+  /// No description provided for @outageDeviceAlarmTakenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The time has changed, so the alarm has been removed. Set it again if you need it.'**
+  String get outageDeviceAlarmTakenOff;
+
+  /// No description provided for @outageDeviceAlarmNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'PreppSuite is not allowed to set alarms here. Allow it in the settings, or set the alarm in the Clock app.'**
+  String get outageDeviceAlarmNotAllowed;
+
+  /// No description provided for @outageDeviceAlarmFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The alarm could not be set. Set it in the Clock app.'**
+  String get outageDeviceAlarmFailed;
+
   /// No description provided for @outageChangeStart.
   ///
   /// In en, this message translates to:

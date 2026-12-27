@@ -14,6 +14,8 @@ import 'package:preppsuite_flutter/features/energy/presentation/outage_reminder_
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../features/energy/fake_alarm_channel.dart';
+
 /// The notifications of a running blackout (#444).
 void main() {
   const store = OutageClockStore();
@@ -301,6 +303,48 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('an alarm goes with the blackout and with its time, also '
+      'where notifications are switched off (#528)', (tester) async {
+    final system = FakeAlarmChannel();
+    SharedPreferences.setMockInitialValues({'notificationsEnabled': false});
+    await const OutageDeviceStore().put(
+      const OutageDevice(
+        id: 'g1',
+        label: 'Kasten im Flur',
+        runtime: Duration(hours: 8),
+      ),
+    );
+    await store.save(
+      OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+    );
+    final end = now.add(const Duration(hours: 8));
+    system.alarms['a'] = end;
+    await start(tester);
+    expect(system.alarms.values, [end], reason: 'a start of the app');
+
+    // Ended on another device, and heard of here with the folder.
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('outageStartedAt');
+    announceSettingsArrival();
+    await settle(tester);
+    expect(system.alarms, isEmpty);
+
+    await store.save(
+      OutageClock(startedAt: now, freezerFill: FreezerFill.half),
+    );
+    await settle(tester);
+    system.alarms['b'] = end;
+    await store.save(
+      OutageClock(
+        startedAt: now.subtract(const Duration(minutes: 30)),
+        freezerFill: FreezerFill.half,
+      ),
+    );
+    await settle(tester);
+    expect(system.alarms, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   group('the household\'s own devices (#488)', () {
     const devices = OutageDeviceStore();

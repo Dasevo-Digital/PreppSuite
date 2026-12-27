@@ -100,6 +100,12 @@ stehen bei den Releases auf GitHub.
   installiert ist: bei Erste Hilfe, bei Warnungen und bei den Notfall-Sätzen
   (#519).
 
+### Mitteilungen
+
+- Die Stromausfall-Uhr stellt für ein eigenes Gerät auf Wunsch einen echten
+  Wecker: auf iPhone und iPad ab iOS 26 klingelt er auch bei Stummschaltung
+  und in einem Fokus, unter Android übernimmt ihn die Wecker-App (#528).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen
