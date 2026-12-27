@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.3.0 – 2026-12-27
+
 ### Warnungen
 
 - Eine Trinkwasser-Warnung führt nur noch zur Liste „Abkochgebot“, wenn sie
