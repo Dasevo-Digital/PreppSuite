@@ -151,6 +151,52 @@
   "navInventory": "Inventory",
   "navHousehold": "Household",
   "navSettings": "Settings",
+  "menuAbout": "About {app}",
+  "@menuAbout": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSettings": "Settings…",
+  "menuServices": "Services",
+  "menuHide": "Hide {app}",
+  "@menuHide": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuHideOthers": "Hide Others",
+  "menuShowAll": "Show All",
+  "menuQuit": "Quit {app}",
+  "@menuQuit": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuEdit": "Edit",
+  "menuUndo": "Undo",
+  "menuRedo": "Redo",
+  "menuCut": "Cut",
+  "menuCopy": "Copy",
+  "menuPaste": "Paste",
+  "menuSelectAll": "Select All",
+  "menuSpeech": "Speech",
+  "menuStartSpeaking": "Start Speaking",
+  "menuStopSpeaking": "Stop Speaking",
+  "menuView": "View",
+  "menuEnterFullScreen": "Enter Full Screen",
+  "menuExitFullScreen": "Exit Full Screen",
+  "menuWindow": "Window",
+  "menuMinimize": "Minimize",
+  "menuZoom": "Zoom",
+  "menuBringAllToFront": "Bring All to Front",
+  "menuHelp": "Help",
   "navShelters": "Shelters",
   "inventoryTitle": "Inventory",
   "inventoryEmpty": "No items yet. Tap + to add your first one.",

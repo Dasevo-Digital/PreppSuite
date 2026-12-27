@@ -36,6 +36,9 @@ class _ProtectedNavigationState extends State<ProtectedNavigation> {
     final gate = widget.gate;
     final closed = gate != null;
     if (!closed) _opened = true;
+    // Behind an outer gate that is closed, this one being open is not
+    // enough.
+    final open = !closed && ProtectedSurface.isOpen(context);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -45,7 +48,10 @@ class _ProtectedNavigationState extends State<ProtectedNavigation> {
             excluding: closed,
             child: TickerMode(
               enabled: !closed,
-              child: _opened ? widget.child : const SizedBox.shrink(),
+              child: ProtectedSurface._(
+                open: open,
+                child: _opened ? widget.child : const SizedBox.shrink(),
+              ),
             ),
           ),
         ),
@@ -71,4 +77,30 @@ class _ProtectedNavigationState extends State<ProtectedNavigation> {
       ],
     );
   }
+}
+
+/// Tells what lies behind the gates whether they are open.
+///
+/// Routes survive a relock, and so does everything mounted in them. What
+/// is asked for from outside the window, by the menu bar or by a file
+/// handed to the app, must wait for this rather than run behind the lock.
+class ProtectedSurface extends InheritedWidget {
+  const ProtectedSurface._({required this.open, required super.child});
+
+  @visibleForTesting
+  const ProtectedSurface.test({
+    super.key,
+    required this.open,
+    required super.child,
+  });
+
+  final bool open;
+
+  /// True without any gate above: nothing is protected there.
+  static bool isOpen(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ProtectedSurface>()?.open ??
+      true;
+
+  @override
+  bool updateShouldNotify(ProtectedSurface oldWidget) => open != oldWidget.open;
 }

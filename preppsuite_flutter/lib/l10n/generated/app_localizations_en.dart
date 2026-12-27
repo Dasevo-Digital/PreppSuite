@@ -289,6 +289,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
+  String menuAbout(String app) {
+    return 'About $app';
+  }
+
+  @override
+  String get menuSettings => 'Settings…';
+
+  @override
+  String get menuServices => 'Services';
+
+  @override
+  String menuHide(String app) {
+    return 'Hide $app';
+  }
+
+  @override
+  String get menuHideOthers => 'Hide Others';
+
+  @override
+  String get menuShowAll => 'Show All';
+
+  @override
+  String menuQuit(String app) {
+    return 'Quit $app';
+  }
+
+  @override
+  String get menuEdit => 'Edit';
+
+  @override
+  String get menuUndo => 'Undo';
+
+  @override
+  String get menuRedo => 'Redo';
+
+  @override
+  String get menuCut => 'Cut';
+
+  @override
+  String get menuCopy => 'Copy';
+
+  @override
+  String get menuPaste => 'Paste';
+
+  @override
+  String get menuSelectAll => 'Select All';
+
+  @override
+  String get menuSpeech => 'Speech';
+
+  @override
+  String get menuStartSpeaking => 'Start Speaking';
+
+  @override
+  String get menuStopSpeaking => 'Stop Speaking';
+
+  @override
+  String get menuView => 'View';
+
+  @override
+  String get menuEnterFullScreen => 'Enter Full Screen';
+
+  @override
+  String get menuExitFullScreen => 'Exit Full Screen';
+
+  @override
+  String get menuWindow => 'Window';
+
+  @override
+  String get menuMinimize => 'Minimize';
+
+  @override
+  String get menuZoom => 'Zoom';
+
+  @override
+  String get menuBringAllToFront => 'Bring All to Front';
+
+  @override
+  String get menuHelp => 'Help';
+
+  @override
   String get navShelters => 'Shelters';
 
   @override

@@ -16,6 +16,9 @@ class MainFlutterWindow: NSWindow {
   /// Held for the same reason: reading scanned pages (#66).
   private var textRecognition: TextRecognitionBridge?
 
+  /// Held for the same reason: the menu bar (#525).
+  private var appMenu: AppMenu?
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
@@ -28,6 +31,10 @@ class MainFlutterWindow: NSWindow {
     )
     textRecognition = TextRecognitionBridge.register(
       with: flutterViewController.registrar(forPlugin: "TextRecognitionBridge").messenger
+    )
+    appMenu = AppMenu.register(
+      with: flutterViewController.registrar(forPlugin: "AppMenu").messenger,
+      window: self
     )
 
     super.awakeFromNib()

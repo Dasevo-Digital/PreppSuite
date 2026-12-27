@@ -291,6 +291,87 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navSettings => 'Ajustes';
 
   @override
+  String menuAbout(String app) {
+    return 'Acerca de $app';
+  }
+
+  @override
+  String get menuSettings => 'Ajustes…';
+
+  @override
+  String get menuServices => 'Servicios';
+
+  @override
+  String menuHide(String app) {
+    return 'Ocultar $app';
+  }
+
+  @override
+  String get menuHideOthers => 'Ocultar otros';
+
+  @override
+  String get menuShowAll => 'Mostrar todo';
+
+  @override
+  String menuQuit(String app) {
+    return 'Salir de $app';
+  }
+
+  @override
+  String get menuEdit => 'Edición';
+
+  @override
+  String get menuUndo => 'Deshacer';
+
+  @override
+  String get menuRedo => 'Rehacer';
+
+  @override
+  String get menuCut => 'Cortar';
+
+  @override
+  String get menuCopy => 'Copiar';
+
+  @override
+  String get menuPaste => 'Pegar';
+
+  @override
+  String get menuSelectAll => 'Seleccionar todo';
+
+  @override
+  String get menuSpeech => 'Locución';
+
+  @override
+  String get menuStartSpeaking => 'Iniciar locución';
+
+  @override
+  String get menuStopSpeaking => 'Detener locución';
+
+  @override
+  String get menuView => 'Visualización';
+
+  @override
+  String get menuEnterFullScreen => 'Usar pantalla completa';
+
+  @override
+  String get menuExitFullScreen => 'Salir de pantalla completa';
+
+  @override
+  String get menuWindow => 'Ventana';
+
+  @override
+  String get menuMinimize => 'Minimizar';
+
+  @override
+  String get menuZoom => 'Zoom';
+
+  @override
+  String get menuBringAllToFront => 'Traer todo al frente';
+
+  @override
+  String get menuHelp => 'Ayuda';
+
+  @override
   String get navShelters => 'Refugios';
 
   @override

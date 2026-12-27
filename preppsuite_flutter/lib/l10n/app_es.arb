@@ -105,6 +105,52 @@
   "navInventory": "Provisiones",
   "navHousehold": "Hogar",
   "navSettings": "Ajustes",
+  "menuAbout": "Acerca de {app}",
+  "@menuAbout": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSettings": "Ajustes…",
+  "menuServices": "Servicios",
+  "menuHide": "Ocultar {app}",
+  "@menuHide": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuHideOthers": "Ocultar otros",
+  "menuShowAll": "Mostrar todo",
+  "menuQuit": "Salir de {app}",
+  "@menuQuit": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuEdit": "Edición",
+  "menuUndo": "Deshacer",
+  "menuRedo": "Rehacer",
+  "menuCut": "Cortar",
+  "menuCopy": "Copiar",
+  "menuPaste": "Pegar",
+  "menuSelectAll": "Seleccionar todo",
+  "menuSpeech": "Locución",
+  "menuStartSpeaking": "Iniciar locución",
+  "menuStopSpeaking": "Detener locución",
+  "menuView": "Visualización",
+  "menuEnterFullScreen": "Usar pantalla completa",
+  "menuExitFullScreen": "Salir de pantalla completa",
+  "menuWindow": "Ventana",
+  "menuMinimize": "Minimizar",
+  "menuZoom": "Zoom",
+  "menuBringAllToFront": "Traer todo al frente",
+  "menuHelp": "Ayuda",
   "navShelters": "Refugios",
   "inventoryTitle": "Provisiones",
   "inventoryEmpty": "Aún no hay artículos. Toca + para añadir el primero.",

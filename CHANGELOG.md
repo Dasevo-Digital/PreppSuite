@@ -106,6 +106,11 @@ stehen bei den Releases auf GitHub.
   Wecker: auf iPhone und iPad ab iOS 26 klingelt er auch bei Stummschaltung
   und in einem Fokus, unter Android übernimmt ihn die Wecker-App (#528).
 
+### Mac
+
+- Die Menüleiste erscheint in der Sprache der App, und „Einstellungen…“ (⌘,)
+  öffnet die Einstellungen (#525).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen

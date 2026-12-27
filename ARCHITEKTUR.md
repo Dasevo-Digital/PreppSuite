@@ -6095,6 +6095,28 @@ Spanisch gab es nur im Widget, und macOS hatte keine `InfoPlist.strings`.
 `Info.plist` in jeder Sprache: Ein neuer Berechtigungstext gehört in alle
 drei `InfoPlist.strings`.
 
+**Die Menüleiste der Mac-App spricht die Sprache der App** (#525). Sie war
+die englische Vorlage, „Preferences…“ ohne Funktion. Die Einträge stehen in
+`MainMenu.xib`, jeder mit einem `identifier`, der zugleich der Schlüssel
+seines Titels in den ARB-Dateien ist (`menu…`); `MacMenuTitles` schickt die
+Titel über `preppsuite/menu`, `AppMenu.swift` setzt sie ein und merkt sie
+sich für die Zeit, bis Dart läuft. Ein lokalisiertes XIB folgte der Sprache
+des Systems, nicht der in den Einstellungen. Dabei gilt:
+
+- Kein `PlatformMenuBar`: Es ersetzt das ganze Menü durch Einträge, die nur
+  Dart melden, und Kopieren wäre in der Artikelansicht (WKWebView) und in
+  Dateidialogen tot.
+- Bearbeiten-Befehle gehen an Dart, wenn Flutter den Fokus hat, und lösen
+  dort den Intent des Tastenkürzels aus, sonst an den First Responder. Nicht
+  beides an den First Responder: Unter Flutter ist das eine versteckte
+  `NSTextView` mit einer Kopie des Feldtextes, auch dem eines verdeckten
+  Kennworts.
+- „Einstellungen…“ (⌘,) ist nur aktiv, solange `ProtectedSurface.isOpen`
+  wahr ist, also kein Tor geschlossen ist. Was von außerhalb des Fensters
+  ausgelöst wird und im geschützten Teil etwas öffnet, fragt diese Stelle.
+- Diktat, Emoji, Fensteranordnung und den Inhalt von „Dienste“ fügt macOS
+  selbst in der Sprache des Systems hinzu.
+
 **„Geräte im lokalen Netz“ gibt es unter iOS nicht** (#462). Die Suche
 sendet und hört UDP-Broadcasts an 255.255.255.255:46381. Seit iOS 14 darf
 eine App das über eigene Sockets nur mit dem Entitlement

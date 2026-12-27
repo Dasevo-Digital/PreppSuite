@@ -11,6 +11,7 @@ import 'core/app_lock_gate.dart';
 import 'core/crisis_mode_provider.dart';
 import 'core/local_data_gate.dart';
 import 'core/locale_provider.dart';
+import 'core/mac_menu_bar.dart';
 import 'core/selectable_everywhere.dart';
 import 'core/theme_provider.dart';
 import 'features/household/presentation/household_gate.dart';
@@ -116,15 +117,17 @@ class _PreppSuiteAppState extends ConsumerState<PreppSuiteApp>
             child: SelectableEverywhere(child: child!),
           ),
         );
-        return !crisisMode
-            ? surface
-            : MediaQuery(
-                data: media.copyWith(
-                  textScaler: crisisTextScaler(media.textScaler),
-                  disableAnimations: true,
+        return MacMenuTitles(
+          child: !crisisMode
+              ? surface
+              : MediaQuery(
+                  data: media.copyWith(
+                    textScaler: crisisTextScaler(media.textScaler),
+                    disableAnimations: true,
+                  ),
+                  child: surface,
                 ),
-                child: surface,
-              );
+        );
       },
       home: const HouseholdGate(),
     );

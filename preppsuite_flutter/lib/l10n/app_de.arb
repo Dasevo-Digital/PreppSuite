@@ -142,6 +142,52 @@
   "navInventory": "Vorrat",
   "navHousehold": "Haushalt",
   "navSettings": "Einstellungen",
+  "menuAbout": "Über {app}",
+  "@menuAbout": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSettings": "Einstellungen…",
+  "menuServices": "Dienste",
+  "menuHide": "{app} ausblenden",
+  "@menuHide": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuHideOthers": "Andere ausblenden",
+  "menuShowAll": "Alle einblenden",
+  "menuQuit": "{app} beenden",
+  "@menuQuit": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "menuEdit": "Bearbeiten",
+  "menuUndo": "Widerrufen",
+  "menuRedo": "Wiederholen",
+  "menuCut": "Ausschneiden",
+  "menuCopy": "Kopieren",
+  "menuPaste": "Einsetzen",
+  "menuSelectAll": "Alles auswählen",
+  "menuSpeech": "Sprachausgabe",
+  "menuStartSpeaking": "Sprachausgabe starten",
+  "menuStopSpeaking": "Sprachausgabe stoppen",
+  "menuView": "Darstellung",
+  "menuEnterFullScreen": "Vollbildmodus",
+  "menuExitFullScreen": "Vollbildmodus aus",
+  "menuWindow": "Fenster",
+  "menuMinimize": "Minimieren",
+  "menuZoom": "Zoomen",
+  "menuBringAllToFront": "Alle nach vorne bringen",
+  "menuHelp": "Hilfe",
   "navShelters": "Schutzräume",
   "inventoryTitle": "Vorrat",
   "inventoryEmpty": "Noch keine Vorräte erfasst. Tippe auf +, um den ersten Eintrag anzulegen.",

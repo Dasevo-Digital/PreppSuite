@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../search/presentation/app_search_screen.dart';
 import '../../../core/feature_activity.dart';
+import '../../../core/mac_menu_bar.dart';
 import '../../../model/household_profile.dart';
 import '../../checklists/presentation/checklist_list_screen.dart';
 import '../../household/presentation/household_overview_screen.dart';
@@ -164,6 +165,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               screenFor: (destination) =>
                   _pushedScreenFor(destination, householdId),
             ),
+            // Draws nothing; "Settings…" in the Mac's menu bar (#525).
+            MacMenuSettings(onOpen: () => _openSettings(householdId)),
             // Draws nothing; Germany's warning day, for households there.
             WarningDayScheduler(countryCode: widget.profile.countryCode),
             // Draws nothing; takes the defibrillators and emergency points
@@ -199,6 +202,23 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           ? null
           : _bar(l10n, slots),
     );
+  }
+
+  /// The settings page [_openSettings] put above the others.
+  Route<void>? _settingsPage;
+
+  /// Opens the settings from the menu bar: the tab, or a page of its own
+  /// above whatever is open, which may be a form with an edit in it. ⌘, a
+  /// second time adds no second page.
+  void _openSettings(String householdId) {
+    final navigator = Navigator.of(context);
+    if (!navigator.canPop()) return _select(ShellDestination.settings);
+    if (_settingsPage?.isActive ?? false) return;
+    final page = MaterialPageRoute<void>(
+      builder: (_) => _pushedScreenFor(ShellDestination.settings, householdId),
+    );
+    _settingsPage = page;
+    unawaited(navigator.push(page));
   }
 
   /// A tab's screen as a page of its own above whatever is open (#382).
