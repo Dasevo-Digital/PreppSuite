@@ -117,6 +117,80 @@ void main() {
     );
   }, skip: _skip);
 
+  // Sealed again it is another value, and where the settings are one file
+  // each of the three was a write of all of it, every quarter of an hour
+  // (#514).
+  test('the same regions again are not written again', () async {
+    const store = WarningRegionStore();
+    const keys = [
+      'warningCountryCode',
+      'warningRegionKey',
+      'warningExtraRegions',
+    ];
+    Future<List<String?>> stored() async {
+      final prefs = await SharedPreferences.getInstance();
+      return [for (final key in keys) prefs.getString(key)];
+    }
+
+    WarningRegionFilter filter({
+      String? region = '053340000000',
+      String? label = 'Oma',
+    }) => WarningRegionFilter(
+      countryCode: 'DE',
+      ownRegionKey: region,
+      extraRegions: [
+        WarningRegion(
+          kind: WarningRegionKind.kreis,
+          value: '09162',
+          label: label,
+        ),
+      ],
+    );
+
+    await store.save(filter());
+    final first = await stored();
+    expect(first, everyElement(isNotNull));
+    await store.save(filter());
+    expect(await stored(), first);
+
+    // Another region is written, and so is another name for a place, which
+    // the filter's own `==` leaves out.
+    await store.save(filter(region: '03101'));
+    expect(await stored(), isNot(first));
+    expect((await store.load())!.ownRegionKey, '03101');
+    await store.save(filter(region: '03101', label: 'Tante'));
+    expect((await store.load())!.extraRegions.single.label, 'Tante');
+
+    // And no region is a change like any other, then nothing again.
+    await store.save(filter(region: null));
+    expect((await store.load())!.ownRegionKey, isNull);
+    final without = await stored();
+    await store.save(filter(region: ''));
+    expect(await stored(), without);
+  }, skip: _skip);
+
+  test('regions that cannot be opened are written anew', () async {
+    const store = WarningRegionStore();
+    const filter = WarningRegionFilter(
+      countryCode: 'DE',
+      ownRegionKey: '03101',
+    );
+    await store.save(filter);
+
+    final prefs = await SharedPreferences.getInstance();
+    final sealed = prefs.getString('warningRegionKey')!;
+    await prefs.setString(
+      'warningRegionKey',
+      await encryptForFolder('03101', FolderKey.decode(_aKey)!),
+    );
+    expect((await store.load())!.ownRegionKey, isNull);
+
+    await store.save(filter);
+
+    expect((await store.load())!.ownRegionKey, '03101');
+    expect(prefs.getString('warningRegionKey'), isNot(sealed));
+  }, skip: _skip);
+
   test('the places they marked', () async {
     await const PersonalPlaceStore().save([
       PersonalPlace(

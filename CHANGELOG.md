@@ -31,6 +31,9 @@ stehen bei den Releases auf GitHub.
 - Außerhalb Deutschlands steht jetzt „Keine Wetterwarnung“ statt „Keine
   amtliche Warnung“, weil die App dort nur Wetterwarnungen abruft; die
   Warnungsliste nennt dazu den amtlichen Warndienst des Landes (#524).
+- Der erste Warnabruf nach dem Start hält die Übersicht nicht mehr kurz an,
+  und unter Windows und Linux schreibt nicht mehr jeder Abruf die
+  Einstellungsdatei neu (#514).
 
 ## 3.2.0 – 2026-12-23
 

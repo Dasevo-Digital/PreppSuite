@@ -1,3 +1,6 @@
+import 'dart:isolate';
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 
 /// Where a DWD warning area sits, as far as it can be pinned down.
@@ -67,12 +70,27 @@ class DwdAreas {
   /// poller runs every fifteen minutes.
   static Future<DwdAreas>? _loading;
 
-  static Future<DwdAreas> load() =>
-      _loading ??= rootBundle.loadString(assetPath).then(parse);
+  /// Parsed on an isolate of its own (#514). The first poll after the
+  /// start runs while the overview appears, and the table held the screen
+  /// up for 27 ms on a Mac, for more on a telephone. All of it goes there,
+  /// the bare place names too: left for later they would be worked out in
+  /// the middle of a poll after all, because the DWD ends its lists with
+  /// "und 38 weitere", which no full name matches.
+  static Future<DwdAreas> load() => _loading ??= _read();
+
+  static Future<DwdAreas> _read() async {
+    final text = await rootBundle.loadString(assetPath);
+    return Isolate.run(() => parse(text));
+  }
+
+  /// How often this isolate has parsed a table itself.
+  @visibleForTesting
+  static int parsedHere = 0;
 
   /// Takes the text rather than reading it, so the parsing can be tested
   /// without a bundle underneath it.
   static DwdAreas parse(String text) {
+    parsedHere++;
     final byName = <String, DwdArea>{};
     final statesByName = <String, Set<String>>{};
     final statesByCore = <String, Set<String>>{};
@@ -184,6 +202,9 @@ class DwdAreas {
   /// and "Rhein-Pfalz-Kreis" survive intact -- there the word is part of
   /// the name, and stripping it would make two different districts look
   /// like the same place.
+  ///
+  /// Runs once per line of the table, so the expressions are built once
+  /// and only asked where there is something for them to do (#514).
   static String areaNameCore(String name) {
     var value = name.trim().toLowerCase();
 
@@ -191,23 +212,32 @@ class DwdAreas {
     while (stripped) {
       stripped = false;
       for (final prefix in _namePrefixes) {
-        if (value == prefix) {
-          value = '';
-          stripped = true;
-          break;
-        }
-        if (value.startsWith('$prefix ')) {
-          value = value.substring(prefix.length).trim();
-          stripped = true;
-          break;
-        }
+        if (!value.startsWith(prefix)) continue;
+        if (value.length == prefix.length) return '';
+        if (value.codeUnitAt(prefix.length) != 0x20) continue;
+        value = value.substring(prefix.length).trim();
+        stripped = true;
+        break;
       }
     }
 
-    return value
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .replaceAll(RegExp(r'^[.\-\s]+|[.\-\s]+$'), '');
+    if (value.contains(_unevenSpace)) value = value.replaceAll(_spaces, ' ');
+    // Trimmed already, so only a dot or a dash can be left at an end.
+    return value.startsWith('.') ||
+            value.startsWith('-') ||
+            value.endsWith('.') ||
+            value.endsWith('-')
+        ? value.replaceAll(_loose, '')
+        : value;
   }
+
+  static final _spaces = RegExp(r'\s+');
+
+  /// White space other than a single blank.
+  static final _unevenSpace = RegExp(r'\s\s|[^\S ]');
+
+  /// Dots, dashes and blanks at either end.
+  static final _loose = RegExp(r'^[.\-\s]+|[.\-\s]+$');
 
   /// Longest first, so "landkreis" is never shortened to "kreis" with a
   /// stray "land" left in front of the name.

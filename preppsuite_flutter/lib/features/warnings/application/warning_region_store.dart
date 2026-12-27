@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show listEquals;
+
 import '../../../core/private_preferences.dart';
 import 'warning_region_filter.dart';
 
@@ -23,7 +25,13 @@ class WarningRegionStore {
   Future<bool> isConfigured() =>
       const PrivatePreferences().containsKey(_countryKey);
 
+  /// Writes nothing when [filter] is what is stored already (#514). The
+  /// poll calls this every quarter of an hour, and a value sealed again is
+  /// a new value to whatever keeps it: on Windows, on Linux and in a
+  /// carried folder each of the three meant writing the whole settings
+  /// file and its copy to the disk.
   Future<void> save(WarningRegionFilter filter) async {
+    if (await _holds(filter)) return;
     const store = PrivatePreferences();
     await store.setString(_countryKey, filter.countryCode);
 
@@ -34,9 +42,26 @@ class WarningRegionStore {
       await store.setString(_regionKey, region);
     }
 
-    await store.setStringList(_extraRegionsKey, [
-      for (final extra in filter.extraRegions) extra.encode(),
-    ]);
+    await store.setStringList(_extraRegionsKey, _encoded(filter));
+  }
+
+  static List<String> _encoded(WarningRegionFilter filter) => [
+    for (final extra in filter.extraRegions) extra.encode(),
+  ];
+
+  /// Whether exactly [filter] is stored. As written, not by the filter's
+  /// own `==`: that leaves out what a place is called, and a renamed one
+  /// has to reach the store too. A value that cannot be opened is not
+  /// [filter], and is written anew.
+  Future<bool> _holds(WarningRegionFilter filter) async {
+    const store = PrivatePreferences();
+    return await store.getString(_countryKey) == filter.countryCode &&
+        (await store.getString(_regionKey) ?? '') ==
+            (filter.ownRegionKey ?? '') &&
+        listEquals(
+          await store.getStringList(_extraRegionsKey),
+          _encoded(filter),
+        );
   }
 
   /// The stored filter, or null if the app has never known a household.

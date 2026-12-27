@@ -5195,6 +5195,17 @@ zwei Länder, bleibt die Warnung wie bisher ohne Ort. Dass die Zuordnung nichts
 versteckt, sichern die Dashboards des eigenen und der gefolgten Kreise, die
 jeder Abruf einzeln fragt.
 
+**Die Gebietstabelle wird abseits der Oberfläche gelesen, die Region nur bei
+Änderung geschrieben** (#514). `DwdAreas.load` liest die 373 KB in einem
+eigenen Isolate, samt den gekürzten Namen: Erst bei Bedarf gerechnet, fielen
+sie doch wieder mitten in den Abruf, weil die Listen des DWD auf „und 38
+weitere“ enden, was kein voller Name trifft. `WarningRegionStore.save` läuft
+bei jedem Abruf und tut nichts, wenn schon genau das gespeichert ist; neu
+versiegelt gälte jeder Wert als geändert, und unter Windows und Linux sowie im
+mitgenommenen Ordner schreibt das je Wert die ganze Einstellungsdatei samt
+Kopie. Verglichen wird, was geschrieben würde, nicht der Filter: Dessen `==`
+übergeht die Bezeichnung eines Orts.
+
 **Eine MeteoAlarm-Meldung ist eine Zeile je Gebiet** (#395). Eine
 DWD-Meldung nennt im Feed oft Dutzende Gebiete unter einer Kennung, und nach
 der Kennung allein gespeichert gewann der letzte Eintrag. Die Zeile heißt

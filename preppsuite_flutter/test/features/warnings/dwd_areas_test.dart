@@ -26,6 +26,22 @@ Insel Borkum;;NI
 Alb-Donau-Kreis und Stadt Ulm;;BW
 ''');
 
+  // 27 ms on a Mac, in the frames in which the overview appears (#514).
+  test(
+    'the table in the bundle is not parsed on the calling isolate',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final before = DwdAreas.parsedHere;
+
+      final table = await DwdAreas.load();
+
+      expect(DwdAreas.parsedHere, before);
+      expect(table.regionKeyFor('Kreis Lörrach'), '08336');
+      // The bare names came along, for "Gemeinde Böllen … und 38 weitere".
+      expect(table.stateForAreaNames('LKr. Alzey-Worms'), 'RP');
+    },
+  );
+
   group('resolving a name', () {
     test('a district gives its key', () {
       expect(areas.regionKeyFor('Kreis Ahrweiler'), '07131');
