@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Directory;
 
 import 'package:desktop_webview_window/desktop_webview_window.dart';
 import 'package:flutter/foundation.dart';
@@ -130,7 +131,9 @@ Future<bool> openArticleWindow({
     final window = await WebviewWindow.create(
       configuration: CreateConfiguration(
         title: title,
-        userDataFolderWindows: await _windowsUserDataFolder(),
+        userDataFolderWindows: defaultTargetPlatform == TargetPlatform.windows
+            ? (await articleWindowFolder()).path
+            : '',
       ),
     );
     // The same rule the embedded panel enforces: an archive may contain
@@ -165,7 +168,8 @@ Future<bool> openArticleWindow({
 /// It defaults to a folder beside the executable, which is `Program Files`
 /// for anything actually installed — and not writable. The failure would
 /// only ever show up on an installed copy, never on a developer's.
-Future<String> _windowsUserDataFolder() async {
-  if (defaultTargetPlatform != TargetPlatform.windows) return '';
-  return p.join((await appSupportDirectory()).path, 'webview2');
-}
+///
+/// Holds a history of what was read, so it is emptied; see
+/// `article_traces.dart`.
+Future<Directory> articleWindowFolder() async =>
+    Directory(p.join((await appSupportDirectory()).path, 'webview2'));

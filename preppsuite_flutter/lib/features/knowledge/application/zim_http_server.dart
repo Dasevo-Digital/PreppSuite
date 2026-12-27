@@ -58,6 +58,17 @@ class ZimHttpServer {
         'Content-Security-Policy',
         _contentSecurityPolicy,
       );
+      // The engine kept what it may on disk, past the end of the app, and
+      // with it which articles were read (#521). It gained nothing there:
+      // the next start has another port and so other addresses.
+      //
+      // For pictures and stylesheets as well, whose names say as much. What
+      // the page on display uses, the engine holds in memory regardless: a
+      // picture shown 300 times is asked for once, and "back" asks for none.
+      // Only what two articles share is asked for again by the second, which
+      // over loopback was not to be seen in the time it took (measured in
+      // WebKit and Chromium, 300 pictures a page).
+      request.response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
       try {
         await _respond(request);
       } on Object {
@@ -111,9 +122,6 @@ class ZimHttpServer {
     request.response
       ..headers.contentType = _contentTypeOf(_archive.mimeTypeOf(entry))
       ..headers.contentLength = bytes.length
-      // Nothing here ever changes while the app is open, and the engine
-      // asks for the same stylesheet on every page.
-      ..headers.set(HttpHeaders.cacheControlHeader, 'max-age=3600')
       ..add(bytes);
   }
 

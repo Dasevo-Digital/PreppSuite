@@ -157,6 +157,26 @@ void main() {
     },
   );
 
+  test('nothing that is served may be kept (#521)', () async {
+    // The engine wrote every page it was allowed to keep to its disk
+    // cache, and what somebody read stayed there. Pictures and a missing
+    // page say it by their names just the same.
+    for (final path in [
+      '/C/Trinkwasser',
+      '/C/Karte.png',
+      '/C/Rechenschieber',
+      '/',
+    ]) {
+      final response = await get(path);
+      expect(
+        response.headers[HttpHeaders.cacheControlHeader],
+        ['no-store'],
+        reason: path,
+      );
+      await response.drain<void>();
+    }
+  });
+
   test('a 404 carries the policy too', () async {
     // Not pedantry: an archive can hand the engine a URL that misses, and
     // the error page is a document like any other.

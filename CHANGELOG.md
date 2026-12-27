@@ -62,6 +62,10 @@ stehen bei den Releases auf GitHub.
 - Ein heruntergeladenes Wissensarchiv wird mit der Prüfsumme von Kiwix
   verglichen; passt es nicht, übernimmt die App es nicht und bietet „Neu
   laden“ an (#520).
+- Welche Artikel gelesen wurden, bleibt nicht mehr im Speicher der
+  Browser-Komponente liegen; was frühere Fassungen dort abgelegt haben, wird
+  nach dem Update und mit „Haushalt und lokale Daten löschen“ entfernt
+  (#521).
 
 ## 3.2.0 – 2026-12-23
 

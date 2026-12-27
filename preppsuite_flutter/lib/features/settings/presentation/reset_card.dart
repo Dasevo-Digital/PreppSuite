@@ -21,6 +21,7 @@ import '../../household/application/household_providers.dart';
 import '../../household/application/lock_screen_card_file.dart';
 import '../../inventory/application/inventory_photo_service.dart';
 import '../../inventory/application/photo_content_index.dart';
+import '../../knowledge/application/article_traces.dart';
 import '../../knowledge/application/personal_document_index.dart';
 import '../../knowledge/application/personal_document_store.dart';
 import '../../maps/application/map_source_preference.dart';
@@ -154,6 +155,8 @@ class ResetCard extends ConsumerWidget {
     // Left behind, a household set up here afterwards found all of it.
     await forgetHouseholdSettings();
     await const PersonalDocumentStore().clear();
+    // Which articles were read, in the browser engine's own files (#521).
+    await ref.read(articleTracesProvider).clear();
     // Where shelters were looked for, to the square kilometre (#255).
     await const ShelterCache().clear();
     // The same goes for the last searches for help nearby (#336).

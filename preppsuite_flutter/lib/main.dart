@@ -16,6 +16,8 @@ import 'core/third_party_licenses.dart';
 import 'features/downloads/application/relink_files.dart';
 import 'features/inventory/application/inventory_photo_service.dart';
 import 'features/inventory/application/open_food_facts_service.dart';
+import 'features/knowledge/application/article_traces.dart';
+import 'features/knowledge/application/article_viewer.dart';
 import 'features/maps/application/dropped_tile_work.dart';
 import 'core/app_user_agent.dart';
 import 'core/error_log.dart';
@@ -135,11 +137,23 @@ void main(List<String> args) async {
   );
   OpenFoodFactsService.configure();
 
+  // What the browser engine kept of the articles read in it (#521). On
+  // Windows here, while no article window can have its files open.
+  const traces = ArticleTraces();
+  if (articleViewer == ArticleViewer.window) await traces.clearLeftOver();
+
   runApp(
     const ProviderScope(
       child: ClosesDatabasesOnExit(child: PreppSuiteApp()),
     ),
   );
+
+  // Everywhere else once, and behind the first frame: emptying the engine
+  // means starting it.
+  if (articleViewer == ArticleViewer.panel) {
+    await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+    await traces.clearLeftOver();
+  }
 }
 
 Future<void> _sealStoredPhotos() async {

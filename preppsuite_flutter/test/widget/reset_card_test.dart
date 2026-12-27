@@ -13,6 +13,8 @@ import 'package:preppsuite_flutter/features/inventory/application/charge_reminde
 import 'package:preppsuite_flutter/features/inventory/application/expiry_reminder_planner.dart';
 import 'package:preppsuite_flutter/features/inventory/application/expiry_reminder_provider.dart';
 import 'package:preppsuite_flutter/features/inventory/application/photo_content_index.dart';
+import 'package:preppsuite_flutter/features/knowledge/application/article_traces.dart';
+import 'package:preppsuite_flutter/features/knowledge/application/article_viewer.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/personal_document_store.dart';
 import 'package:preppsuite_flutter/features/maps/application/personal_place.dart';
 import 'package:preppsuite_flutter/features/preparedness/application/preparedness_hub_store.dart';
@@ -34,12 +36,22 @@ void main() {
   );
   late AppDatabase db;
   late ProviderContainer container;
+  var enginesEmptied = 0;
 
   setUp(() {
+    enginesEmptied = 0;
     SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        articleTracesProvider.overrideWithValue(
+          ArticleTraces(
+            viewer: ArticleViewer.panel,
+            emptyEngine: () async => enginesEmptied++,
+          ),
+        ),
+      ],
     );
   });
   tearDown(() async {
@@ -128,6 +140,8 @@ void main() {
       ),
       isEmpty,
     );
+    // Which articles were read, in the browser engine's files (#521).
+    expect(enginesEmptied, 1);
     // Which state the weather outlook was for (#484).
     expect((await const WeatherOutlookStore().load()).chosen, isNull);
 

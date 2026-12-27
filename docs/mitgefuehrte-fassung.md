@@ -48,7 +48,7 @@ Alles, was die App für sich selbst schreibt:
 | `einstellungen.json.defekt-…` | eine beschädigte Fassung, falls es eine gab; höchstens drei |
 | `inventory_photos/` | Produktfotos |
 | `Archive/` | heruntergeladene Karten und Wissensarchive |
-| `webview2/` | Arbeitsdateien des Artikelfensters (nur Windows) |
+| `webview2/` | Arbeitsdateien des Artikelfensters (nur Windows); werden bei jedem Start gelöscht |
 
 Die Einstellungen sind eine eigene Ablage und keine des Betriebssystems.
 Das musste so sein: Unter macOS liegen Einstellungen in `NSUserDefaults`,

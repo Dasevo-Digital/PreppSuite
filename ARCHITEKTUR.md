@@ -4831,6 +4831,21 @@ Der Downloader folgt Umleitungen selbst, Schritt für Schritt, und lehnt eine
 von https auf http ab; `dart:io` folgt ihr ohne ein Wort (#520). Das gilt für
 jede Quelle.
 
+**Welche Artikel gelesen wurden, bleibt nicht liegen** (#521). Ein Archiv ist
+öffentlich, das Gelesene nicht. `ZimHttpServer` schickt jede Antwort mit
+`no-store`, auch Bilder und 404, denn deren Namen sagen dasselbe. Mit dem
+früheren `max-age` lag der Artikel im Festplattenspeicher der Browser-
+Komponente, ohne Nutzen: Jeder Start hat einen neuen Port und damit andere
+Adressen. Was eine Seite gerade zeigt, hält die Komponente trotzdem im
+Arbeitsspeicher. `ArticleTraces` leert sie einmal nach dem Update
+(`articleTracesCleared`) und mit dem Haushalt. WebView2 schreibt unabhängig
+davon einen Verlauf, deshalb geht der Ordner `webview2` bei jedem Start, bevor
+ein Fenster aufgehen kann. Er wird erst umbenannt und dann gelöscht: Windows
+verweigert das Umbenennen, solange eine Datei darin offen ist, und ein
+benutzter Ordner bleibt so ganz. `native_article_traces_test` sucht den
+Artikel nach dem Lesen in den Dateien der Komponente. Speicher, den Skripte
+eines Archivs in IndexedDB anlegen, leert das Paket unter iOS und macOS nicht.
+
 ### Aus der Durchsicht vom 5. November (#286–#296)
 
 **Ein abgebrochener Durchlauf baut keinen Index fertig** (#286). Wird das
