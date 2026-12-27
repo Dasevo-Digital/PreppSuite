@@ -13,6 +13,13 @@
 # signs for the upstream release -- not from a download somebody happened
 # to make.
 #
+# Every PDFium in the package, not only the file with the expected name
+# (#513): 3.2.0 carried a second one from 2022 as libpdfium_printing.so and
+# pdfium_printing.dll, and this looked for libpdfium.so and pdfium.dll and
+# saw neither. PDFium is recognised by one of the fonts built into it, so a
+# renamed one is found, and one linked into another library as well. Each
+# has to be the build in the table.
+#
 # Usage:
 #   tool/pdfium_provenance.sh <paket> [<paket> ...]
 #   tool/pdfium_provenance.sh --help
@@ -28,8 +35,8 @@ usage() {
   cat <<'TEXT'
 tool/pdfium_provenance.sh <paket> [<paket> ...]
 
-Prueft die PDFium-Bibliothek in einem gebauten Paket gegen die Werte in
-tool/pdfium_provenance.txt.
+Prueft jede PDFium-Bibliothek in einem gebauten Paket gegen die Werte in
+tool/pdfium_provenance.txt, auch eine unter anderem Namen.
 
 Die Tabelle nach einem Wechsel von pdfium_dart neu erzeugen:
 
@@ -90,9 +97,9 @@ check_library() {
   want="$(hash_for "$platform")" || { bad "keine Zeile fuer $platform in der Tabelle"; return; }
   got="$(sha256 "$file")"
   if [ "$got" = "$want" ]; then
-    report "$platform: PDFium stimmt mit der Attestation ueberein"
+    report "$platform: PDFium stimmt mit der Attestation ueberein ($(basename "$file"))"
   else
-    bad "$platform: PDFium WEICHT AB"
+    bad "$platform: PDFium WEICHT AB ($(basename "$file"))"
     bad "  erwartet $want"
     bad "  gefunden $got"
   fi
@@ -116,6 +123,45 @@ check_macos_framework() {
   done
 }
 
+# Every file below a folder that has PDFium in it. The mark is the name of a
+# font PDFium carries inside itself, in every build so far and nowhere else
+# in the packages: the names of its functions are no use, since the app and
+# the printing plugin carry those to call them. A file that is called
+# pdfium and is a library counts as well, so an upstream that drops the
+# font does not turn this into a check that finds nothing.
+readonly MARK='Chrom Serif OT'
+find_pdfium() {
+  {
+    LC_ALL=C grep -rlaF -- "$MARK" "$1"
+    find "$1" -type f \( -iname '*pdfium*.so*' -o -iname '*pdfium*.dll' \
+      -o -iname '*pdfium*.dylib' \)
+  } 2>/dev/null | sort -u
+}
+
+# Checks every PDFium of an unpacked package against one platform's row.
+check_every_library() {
+  local room="$1" platform="$2" expected="$3" file found=0
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    [ "$(basename "$file")" = "$expected" ] && found=1
+    check_library "$file" "$platform"
+  done < <(find_pdfium "$room")
+  [ "$found" = 1 ] || bad "kein $expected im Paket"
+}
+
+# The Mac bundle has one, in its framework; any other is an unknown one.
+check_app() {
+  local app="$1" binary file
+  binary="$app/Contents/Frameworks/PDFium.framework/Versions/A/PDFium"
+  check_macos_framework "$binary"
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    # -ef: the framework's file is called pdfium there, and the disk may
+    # or may not tell the two apart.
+    [ "$file" -ef "$binary" ] || bad "macOS: ein weiteres PDFium in ${file#"$app"/}"
+  done < <(find_pdfium "$app")
+}
+
 workspace="$(mktemp -d)"
 # chmod davor: aus einem Windows-Zip kommen Verzeichnisse ohne Schreibrecht,
 # und `rm -rf` kommt dann nicht hinein.
@@ -130,19 +176,17 @@ check_package() {
 
   case "$package" in
     *.app)
-      check_macos_framework "$package/Contents/Frameworks/PDFium.framework/Versions/A/PDFium"
+      check_app "$package"
       ;;
     *macos*.zip)
       ditto -x -k "$package" "$room" || { bad "liess sich nicht auspacken"; return; }
       local app; app="$(find "$room" -maxdepth 2 -name '*.app' -type d | head -1)"
       [ -n "$app" ] || { bad "kein .app im Paket"; return; }
-      check_macos_framework "$app/Contents/Frameworks/PDFium.framework/Versions/A/PDFium"
+      check_app "$app"
       ;;
     *linux*.tar.gz)
       tar xzf "$package" -C "$room" || { bad "liess sich nicht auspacken"; return; }
-      local so; so="$(find "$room" -name 'libpdfium.so' | head -1)"
-      [ -n "$so" ] || { bad "kein libpdfium.so im Paket"; return; }
-      check_library "$so" linux-x64
+      check_every_library "$room" linux-x64 libpdfium.so
       ;;
     *windows*.zip)
       # Nicht am Rueckgabewert gemessen: PowerShells Compress-Archive
@@ -150,24 +194,28 @@ check_package() {
       # endet -- ausgepackt hat es trotzdem. Was zaehlt, ist ob die Datei
       # danach da ist.
       unzip -q -o "$package" -d "$room" >/dev/null 2>&1
-      local dll; dll="$(find "$room" -iname 'pdfium.dll' | head -1)"
-      [ -n "$dll" ] || { bad "keine pdfium.dll im Paket"; return; }
-      check_library "$dll" windows-x64
+      # Zwei: die der App und dieselbe noch einmal fuer den Druck.
+      check_every_library "$room" windows-x64 pdfium.dll
       ;;
     *.apk)
-      unzip -q -o "$package" 'lib/*/libpdfium.so' -d "$room" 2>/dev/null
-      local found=0 so abi platform
-      while IFS= read -r so; do
-        [ -n "$so" ] || continue
-        found=1
-        abi="$(basename "$(dirname "$so")")"
+      unzip -q -o "$package" -d "$room" 2>/dev/null
+      local found=0 folder abi platform
+      for folder in "$room"/lib/*/; do
+        [ -d "$folder" ] || continue
+        abi="$(basename "$folder")"
         case "$abi" in
           arm64-v8a)   platform=android-arm64 ;;
           armeabi-v7a) platform=android-arm ;;
           *)           bad "unbekannte Architektur $abi"; continue ;;
         esac
-        check_library "$so" "$platform"
-      done < <(find "$room" -name 'libpdfium.so')
+        found=1
+        check_every_library "$folder" "$platform" libpdfium.so
+      done
+      # Auch ausserhalb von lib/, wo keines hingehoert.
+      mv "$room/lib" "$room.lib" 2>/dev/null
+      while IFS= read -r folder; do
+        [ -n "$folder" ] && bad "ein PDFium ausserhalb von lib/: ${folder#"$room"/}"
+      done < <(find_pdfium "$room")
       [ "$found" = 1 ] || bad "kein libpdfium.so in der APK"
       ;;
     *)

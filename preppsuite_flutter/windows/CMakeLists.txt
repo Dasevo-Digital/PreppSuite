@@ -53,6 +53,11 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 add_subdirectory("runner")
 
 
+# The PDFium printing prints through, as pdfium_printing.dll: the app's own
+# release rather than the plugin's from 2022 (#513).
+include("${CMAKE_CURRENT_SOURCE_DIR}/../native/printing_pdfium.cmake")
+preppsuite_printing_pdfium("${FLUTTER_TARGET_PLATFORM}")
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)

@@ -270,9 +270,10 @@ weiterzubauen und erst im Starttest zu scheitern (#280). Danach genügt
 bleiben, ein gescheiterter Linux-Lauf startet auf frischen Quellen neu,
 ein laufender oder bestandener wird abgewartet.
 
-Unter Windows lädt zusätzlich das CMake des printing-Plugins PDFium von
-GitHub. Scheitert das, bleibt CMake vor der Stelle stehen, an der
-Flutter das Installationsziel auf den Release-Ordner setzt, und der Cache
+Unter Linux und Windows lädt zusätzlich CMake das PDFium für das
+printing-Plugin von GitHub (siehe „Woher PDFium kommt“). Scheitert das unter
+Windows, bleibt CMake vor der Stelle stehen, an der Flutter das
+Installationsziel auf den Release-Ordner setzt, und der Cache
 behält den Standard `C:\Program Files\preppsuite_flutter`. Ein zweiter
 Versuch im selben Ordner meldete bei 2.9.1 Erfolg und legte nur die
 `PreppSuite.exe` ab. `tool/windows_build.ps1` löscht deshalb vor jedem
@@ -314,7 +315,17 @@ Bytes müssen sich also unterscheiden. Eine Mach-O-UUID überlebt das
 Signieren, deshalb wird dort sie verglichen — je eine pro Architektur,
 denn das Framework ist universell.
 
-Nach einem Wechsel von `pdfium_dart` gehört die Tabelle neu erzeugt;
+Geprüft wird jedes PDFium im Paket, auch eines unter anderem Namen (#513).
+`printing` bringt unter Linux und Windows ein eigenes mit, damit es sich
+keinen globalen Zustand mit dem von `pdfrx` teilt: Stand 5200 von 2022, und
+3.2.0 hat es so ausgeliefert. `preppsuite_flutter/native/printing_pdfium.cmake`
+gibt dem Plugin stattdessen das Archiv aus derselben Tabelle, geprüft gegen
+dessen SHA-256. Windows druckt darüber und trägt es deshalb ein zweites Mal,
+als `pdfium_printing.dll`. Unter Linux bräuchte es nur `Printing.raster`,
+das die App nicht benutzt; dort liegt keines im Paket.
+
+Nach einem Wechsel von `pdfium_dart` gehört die Tabelle neu erzeugt, die
+Zeile `linux-arm64` für den Bau im Container eingeschlossen;
 `tool/pdfium_provenance.sh --help` sagt, wie.
 
 ## Stand

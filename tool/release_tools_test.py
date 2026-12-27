@@ -8,7 +8,8 @@ watchdog of tool/release_device_check.py with commands that hang. Run by
 tool/pre_release_check.sh; needs no network and no simulator.
 
 And the looks into the finished packages, on small ones made here: does the
-Linux archive stand on its own (#515).
+Linux archive stand on its own (#515), is every PDFium in it the checked
+one (#513).
 """
 
 import contextlib
@@ -29,6 +30,7 @@ import threading
 import time
 import unittest
 import urllib.parse
+import zipfile
 from pathlib import Path
 
 # No __pycache__ under tool/: release.sh wants the tree clean.
@@ -414,6 +416,81 @@ class LinuxPackageTest(unittest.TestCase):
         for line in ('\nset(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)',
                      '\nset(CMAKE_INSTALL_RPATH "$ORIGIN")'):
             self.assertIn(line, cmake[:plugins])
+
+
+@unittest.skipIf(sys.platform == "win32", "needs bash")
+class PdfiumProvenanceTest(unittest.TestCase):
+    """tool/pdfium_provenance.sh sees every PDFium in a package (#513)."""
+
+    GOOD = b"\x7fELF" + b"FPDF_InitLibrary\0Chrom Serif OT\0" * 40
+    OLD = b"\x7fELF" + b"FPDF_InitLibrary\0 2022 Chrom Serif OT\0"
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        (self.root / "tool").mkdir()
+        shutil.copy(TOOL / "pdfium_provenance.sh", self.root / "tool")
+        good = hashlib.sha256(self.GOOD).hexdigest()
+        (self.root / "tool/pdfium_provenance.txt").write_text(
+            "release\tchromium/1\n" + "".join(
+                f"lib\t{platform}\ta.tgz\t0\tlib\t{good}\n"
+                for platform in ("linux-x64", "windows-x64", "android-arm64")))
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def check(self, name, files):
+        package = self.root / name
+        if name.endswith(".tar.gz"):
+            with tarfile.open(package, "w:gz") as tar:
+                for path, data in files.items():
+                    entry = tarfile.TarInfo(path)
+                    entry.size = len(data)
+                    tar.addfile(entry, io.BytesIO(data))
+        else:
+            with zipfile.ZipFile(package, "w") as archive:
+                for path, data in files.items():
+                    archive.writestr(path, data)
+        run = subprocess.run(
+            ["bash", str(self.root / "tool/pdfium_provenance.sh"), str(package)],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+        return run.returncode, run.stdout
+
+    # The app names PDFium's functions without containing it.
+    APP = {"x/lib/libapp.so": b"\x7fELF FPDF_InitLibrary pdfium"}
+
+    def test_the_checked_one_alone_passes(self):
+        code, said = self.check("a-linux-x64.tar.gz", {
+            **self.APP, "x/lib/libpdfium.so": self.GOOD})
+        self.assertEqual((code, said.count("stimmt")), (0, 1), said)
+
+    def test_a_second_one_is_found_under_any_name(self):
+        for name in ("libpdfium_printing.so", "libplugin.so", "plugin.bin"):
+            with self.subTest(name):
+                code, said = self.check("a-linux-x64.tar.gz", {
+                    **self.APP, "x/lib/libpdfium.so": self.GOOD, f"x/lib/{name}": self.OLD})
+                self.assertEqual(code, 1, said)
+                self.assertIn(f"WEICHT AB ({name})", said)
+
+    def test_windows_prints_through_a_copy_of_the_same_one(self):
+        code, said = self.check("a-windows-x64.zip", {
+            "pdfium.dll": self.GOOD, "pdfium_printing.dll": self.GOOD})
+        self.assertEqual((code, said.count("stimmt")), (0, 2), said)
+        code, said = self.check("a-windows-x64.zip", {
+            "pdfium.dll": self.GOOD, "pdfium_printing.dll": self.OLD})
+        self.assertEqual(code, 1, said)
+
+    def test_a_package_without_the_expected_one_is_refused(self):
+        code, _ = self.check("a-linux-x64.tar.gz", self.APP)
+        self.assertEqual(code, 1)
+
+    def test_an_apk_is_searched_outside_its_libraries_too(self):
+        good = {"lib/arm64-v8a/libpdfium.so": self.GOOD}
+        code, said = self.check("a.apk", good)
+        self.assertEqual((code, said.count("stimmt")), (0, 1), said)
+        for extra in ("lib/arm64-v8a/libother.so", "assets/blob"):
+            code, said = self.check("a.apk", {**good, extra: self.OLD})
+            self.assertEqual(code, 1, said)
 
 
 if __name__ == "__main__":

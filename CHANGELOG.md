@@ -44,6 +44,12 @@ stehen bei den Releases auf GitHub.
   Paket gebaut wurde; bisher fand das Programm dort eine mitgelieferte
   Bibliothek nicht und endete sofort (#515).
 
+### Sicherheit
+
+- Unter Windows druckt PreppSuite jetzt mit derselben geprüften
+  PDF-Bibliothek, mit der es PDFs anzeigt; die zweite von 2022 liegt weder
+  dem Windows- noch dem Linux-Paket mehr bei (#513).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen

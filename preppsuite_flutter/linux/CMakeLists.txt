@@ -89,9 +89,20 @@ set_target_properties(${BINARY_NAME}
 set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
 set(CMAKE_INSTALL_RPATH "$ORIGIN")
 
+# The PDFium printing is built against: the app's own release (#513).
+include("${CMAKE_CURRENT_SOURCE_DIR}/../native/printing_pdfium.cmake")
+preppsuite_printing_pdfium("${FLUTTER_TARGET_PLATFORM}")
+
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
+
+# But no second copy of it in the package. Under Linux printing loads
+# libpdfium_printing.so for `Printing.raster` alone, which the app does
+# not use -- pdfrx draws its pages, GTK prints -- and
+# test/printing_pdfium_test.dart keeps it that way. Windows prints through
+# its copy and keeps it.
+list(FILTER PLUGIN_BUNDLED_LIBRARIES EXCLUDE REGEX "/libpdfium_printing\\.so$")
 
 
 # === Installation ===

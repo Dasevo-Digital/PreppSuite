@@ -86,6 +86,15 @@ starts the program until its window is there while the sources and the
 home folder are out of its reach (`--start --hide`). `tool/release.sh`
 goes on only with `PAKET-START: BESTANDEN` as well.
 
+**One PDFium, and no other** (#513). `printing` brings its own to Linux and
+Windows, from 2022; `native/printing_pdfium.cmake` gives it the release in
+`tool/pdfium_provenance.txt` instead, the one pdfrx uses. Windows prints
+through its copy (`pdfium_printing.dll`). The Linux package leaves it out,
+because only `Printing.raster` would load it: **neither `Printing.raster`
+nor `PdfPreview` may be used in the app**, pdfrx draws pages.
+`tool/pdfium_provenance.sh` finds every PDFium in a package by what is
+inside it, whatever it is called.
+
 **`zstandard_ios` and `zstandard_macos` are patched copies in
 `third_party/`** (#100). Version 1.5.0 of both deleted its synced zstd
 sources at the end of every build, so every second incremental build —

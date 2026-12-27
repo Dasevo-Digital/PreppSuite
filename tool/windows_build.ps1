@@ -19,8 +19,9 @@ if (-not (Test-Path native\translate\build\preppsuite_translate.dll)) { throw 'p
 flutter pub get
 if ($LASTEXITCODE -ne 0) { throw 'pub get fehlgeschlagen' }
 # The sqlite3 build hook downloads its library from GitHub, which drops
-# connections from this network now and then (#227), and so does the
-# printing plugin's CMake step for PDFium. Three tries, a minute apart.
+# connections from this network now and then (#227), and so does the CMake
+# step that fetches printing's PDFium (native/printing_pdfium.cmake).
+# Three tries, a minute apart.
 #
 # Each on a fresh build folder. When the PDFium download failed, CMake
 # stopped before Flutter's CMakeLists moved the install prefix from
@@ -39,6 +40,10 @@ foreach ($attempt in 1..3) {
 $release = 'build\windows\x64\runner\Release'
 Write-Output "== Dateien: $((Get-ChildItem $release -Recurse -File).Count) =="
 if (-not (Test-Path (Join-Path $release 'preppsuite_translate.dll'))) { throw 'preppsuite_translate.dll nicht im Paket' }
+# Printing goes through a PDFium of its own, the same build as the app's
+# (#513). Without the file the app would start and never print.
+if (-not (Test-Path (Join-Path $release 'pdfium_printing.dll'))) { throw 'pdfium_printing.dll nicht im Paket' }
+if ((Get-FileHash (Join-Path $release 'pdfium_printing.dll')).Hash -ne (Get-FileHash (Join-Path $release 'pdfium.dll')).Hash) { throw 'pdfium_printing.dll ist nicht das PDFium der App' }
 
 # The start test (#142): the package's native libraries, loaded for real
 # in a running app. Works over ssh without a signed-in desktop.

@@ -17,6 +17,11 @@
 # compared there -- one per architecture, because the framework is
 # universal.
 #
+# The desktop builds read this table too: the `printing` plugin wants a
+# PDFium of its own, and preppsuite_flutter/native/printing_pdfium.cmake
+# fetches it the archive named here, by its checksum (#513). linux-arm64 is
+# here for that alone; no package is made for it.
+#
 # Refreshing this after a pdfium_dart bump: read `_pdfiumRelease` out of
 # the package's `hook/build.dart`, fetch that release's attestation, and
 # redo the table. tool/pdfium_provenance.sh --help says how.
@@ -25,6 +30,7 @@ release	chromium/7811
 
 # platform	archive	archive-sha256	member	library-sha256
 lib	linux-x64	pdfium-linux-x64.tgz	e76e0a37aefb843d56f04657475ce612157021b1ebc53d801f2fbfcc537ccf64	lib/libpdfium.so	d106072a29b3689a5d6739948f98a97fe3ec82f5a1c309dc44e86f6c549fb44e
+lib	linux-arm64	pdfium-linux-arm64.tgz	1682079aae24d73fcfb4f1ae115dd7b661780ad31ad43c8804da2d518dc546e8	lib/libpdfium.so	f2cd46ddeb297a54082aac22eb23f21030bdd9cee4ac513a341e07dd9c51bcc7
 lib	windows-x64	pdfium-win-x64.tgz	2e7af12674ac3716cb0e20369bb9fb269ceadfa2f0b0597097a520e6834175a0	bin/pdfium.dll	019b6ee6e54e5508002e43c5199b00f6caca26d32dd23c7bb229ff6855cd5394
 lib	android-arm64	pdfium-android-arm64.tgz	f51539cadeb5135534305b8bdf8685ce2fbe9991dbbc5b35f553108411b9ed14	lib/libpdfium.so	ef8c440d29e2a0820a65554487d23020bd88756ee2d6aad8f8fb59bab3b2eb14
 lib	android-arm	pdfium-android-arm.tgz	bb9250eefb33343f56f27f7e60c81ab3236d932c40e21557bf02ca4c276eb832	lib/libpdfium.so	3d67be8a7f8a4f77e5a91530fbab69e0b27a8f4f4db5d4a0df512fbfaf40bd27

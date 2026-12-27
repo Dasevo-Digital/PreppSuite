@@ -397,12 +397,17 @@ fi
 # --- Checks on the finished packages --------------------------------------
 step "PDFium-Herkunft"
 chmod 644 "$out"/*
+pdfium_ok=true
 "$ROOT/tool/pdfium_provenance.sh" "$out"/PreppSuite-"$version"-* \
-  > "$log/pdfium.log" 2>&1 || true
-grep "stimmt" "$log/pdfium.log" || true
-# Six: the universal Mac package once per architecture, Windows, Linux
-# and both APKs. Four without the two remote machines.
-expected_pdfium=6
+  > "$log/pdfium.log" 2>&1 || pdfium_ok=false
+grep -E "stimmt|WEICHT|weiteres|kein" "$log/pdfium.log" || true
+# Its word first: it names every PDFium in the packages, and one more than
+# the counted ones is none it knows (#513).
+$pdfium_ok || fail "Ein Paket trägt ein anderes PDFium, siehe $log/pdfium.log"
+# Seven: the universal Mac package once per architecture, Windows twice --
+# the app's and the same build again for printing --, Linux and both APKs.
+# Four without the two remote machines.
+expected_pdfium=7
 $skip_remote && expected_pdfium=4
 [ "$(grep -c "stimmt" "$log/pdfium.log")" -eq "$expected_pdfium" ] ||
   fail "PDFium nicht in allen Paketen bestätigt"
