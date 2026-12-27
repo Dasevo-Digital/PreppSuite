@@ -4913,6 +4913,7 @@
   "paperMapTitle": "Umgebungskarte drucken",
   "paperMapIntro": "Ein Blatt mit der Karte rund um einen Ort, falls kein Gerät mehr läuft. Es entsteht auf diesem Gerät aus der Offlinekarte.",
   "paperMapNoMap": "Das Blatt entsteht aus der Offlinekarte, und auf diesem Gerät ist noch keine.",
+  "paperMapNotPrintable": "Die Offlinekarte auf diesem Gerät stammt von MapTiler. Das Drucken ist dort nur in bezahlten Tarifen enthalten, deshalb druckt die App sie nicht. Mit einer Karte von OpenFreeMap geht es: Wähle beim Herunterladen OpenFreeMap als Quelle.",
   "paperMapCentre": "Mitte des Blatts",
   "paperMapCentreMissing": "Wähle zuerst einen Ort für die Mitte.",
   "paperMapPick": "Auf der Karte wählen",

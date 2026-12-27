@@ -238,8 +238,10 @@ class _PaperMapScreenState extends ConsumerState<PaperMapScreen> {
         child: switch (map) {
           AsyncValue(:final value?) when places != null =>
             value.archive == null
-                ? _withoutMap(l10n)
-                : _form(l10n, value, value.archive!, places),
+                ? _withoutMap(l10n, l10n.paperMapNoMap)
+                : mayBePrinted(value.credit)
+                ? _form(l10n, value, value.archive!, places)
+                : _withoutMap(l10n, l10n.paperMapNotPrintable),
           AsyncValue(:final error?) => Center(
             child: Text(describeError(l10n, error)),
           ),
@@ -260,12 +262,13 @@ class _PaperMapScreenState extends ConsumerState<PaperMapScreen> {
     ),
   );
 
-  Widget _withoutMap(AppLocalizations l10n) => ListView(
+  /// Why there is no sheet, and where to get a map that makes one.
+  Widget _withoutMap(AppLocalizations l10n, String reason) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
       Text(l10n.paperMapIntro),
       const SizedBox(height: 16),
-      _Notice(icon: Icons.map_outlined, text: l10n.paperMapNoMap),
+      _Notice(icon: Icons.map_outlined, text: reason),
       const SizedBox(height: 8),
       _downloadButton(l10n),
     ],

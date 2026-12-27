@@ -3376,6 +3376,7 @@
   "paperMapTitle": "Imprimir un mapa de los alrededores",
   "paperMapIntro": "Una hoja con el mapa alrededor de un lugar, por si ya no funciona ningún dispositivo. Se crea en este dispositivo a partir del mapa sin conexión.",
   "paperMapNoMap": "La hoja se crea a partir del mapa sin conexión, y en este dispositivo todavía no hay ninguno.",
+  "paperMapNotPrintable": "El mapa sin conexión de este dispositivo es de MapTiler. Allí, imprimir solo está incluido en los planes de pago, por eso la aplicación no lo imprime. Con un mapa de OpenFreeMap sí es posible: elige OpenFreeMap como fuente al descargarlo.",
   "paperMapCentre": "Centro de la hoja",
   "paperMapCentreMissing": "Elige primero un lugar para el centro.",
   "paperMapPick": "Elegir en el mapa",

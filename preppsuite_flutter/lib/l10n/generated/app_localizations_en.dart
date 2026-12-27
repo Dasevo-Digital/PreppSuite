@@ -11634,6 +11634,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The sheet is made from the offline map, and there is none on this device yet.';
 
   @override
+  String get paperMapNotPrintable =>
+      'The offline map on this device comes from MapTiler. Printing is only part of its paid plans, so the app does not print it. It works with a map from OpenFreeMap: choose OpenFreeMap as the source when downloading.';
+
+  @override
   String get paperMapCentre => 'Centre of the sheet';
 
   @override

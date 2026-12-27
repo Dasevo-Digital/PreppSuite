@@ -18871,6 +18871,12 @@ abstract class AppLocalizations {
   /// **'The sheet is made from the offline map, and there is none on this device yet.'**
   String get paperMapNoMap;
 
+  /// No description provided for @paperMapNotPrintable.
+  ///
+  /// In en, this message translates to:
+  /// **'The offline map on this device comes from MapTiler. Printing is only part of its paid plans, so the app does not print it. It works with a map from OpenFreeMap: choose OpenFreeMap as the source when downloading.'**
+  String get paperMapNotPrintable;
+
   /// No description provided for @paperMapCentre.
   ///
   /// In en, this message translates to:

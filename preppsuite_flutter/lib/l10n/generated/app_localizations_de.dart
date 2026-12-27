@@ -11687,6 +11687,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Blatt entsteht aus der Offlinekarte, und auf diesem Gerät ist noch keine.';
 
   @override
+  String get paperMapNotPrintable =>
+      'Die Offlinekarte auf diesem Gerät stammt von MapTiler. Das Drucken ist dort nur in bezahlten Tarifen enthalten, deshalb druckt die App sie nicht. Mit einer Karte von OpenFreeMap geht es: Wähle beim Herunterladen OpenFreeMap als Quelle.';
+
+  @override
   String get paperMapCentre => 'Mitte des Blatts';
 
   @override

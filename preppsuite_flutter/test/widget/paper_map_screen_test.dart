@@ -86,6 +86,7 @@ void main() {
     LatLng? centre,
     List<PersonalPlace> places = const [_near, _own, _faraway],
     double textScale = 1,
+    MapCredit credit = MapCredit.openFreeMap,
   }) async {
     PmTilesArchive? archive;
     if (withMap) {
@@ -119,7 +120,7 @@ void main() {
                   : OfflineMapState(
                       label: 'Hannover',
                       archive: archive,
-                      credit: MapCredit.openFreeMap,
+                      credit: credit,
                     ),
             ),
           ),
@@ -165,6 +166,17 @@ void main() {
     await show(tester, withMap: false);
 
     expect(find.textContaining('auf diesem Gerät ist noch keine'), findsOne);
+    expect(find.text('Karte herunterladen'), findsOne);
+    expect(find.text('Drucken oder als PDF sichern'), findsNothing);
+  });
+
+  testWidgets('a map from MapTiler is not printed, and it says why', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await show(tester, credit: MapCredit.mapTiler);
+
+    expect(find.textContaining('nur in bezahlten Tarifen'), findsOne);
     expect(find.text('Karte herunterladen'), findsOne);
     expect(find.text('Drucken oder als PDF sichern'), findsNothing);
   });

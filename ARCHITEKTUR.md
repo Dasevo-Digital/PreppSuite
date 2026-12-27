@@ -2928,6 +2928,10 @@ Auf dem Blatt steht die Quellenangabe des Archivs und dazu
 Link folgen kann. Ein eigener Ort kommt nur darauf, wenn er angekreuzt ist;
 der Name des Druckauftrags nennt keinen.
 
+Eine Karte, die mit eigenem Schlüssel von MapTiler geladen wurde, druckt die
+App nicht (`mayBePrinted`): MapTiler führt das Drucken nur in den bezahlten
+Tarifen auf, und welcher Tarif zu einem Schlüssel gehört, sieht die App nicht.
+
 ### Checklisten haben zwei Achsen, nicht eine
 
 Eine Liste hat eine Kategorie (Wasser, Energie, Naturgefahren) *und* eine

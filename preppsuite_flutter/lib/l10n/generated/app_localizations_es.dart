@@ -11723,6 +11723,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La hoja se crea a partir del mapa sin conexión, y en este dispositivo todavía no hay ninguno.';
 
   @override
+  String get paperMapNotPrintable =>
+      'El mapa sin conexión de este dispositivo es de MapTiler. Allí, imprimir solo está incluido en los planes de pago, por eso la aplicación no lo imprime. Con un mapa de OpenFreeMap sí es posible: elige OpenFreeMap como fuente al descargarlo.';
+
+  @override
   String get paperMapCentre => 'Centro de la hoja';
 
   @override

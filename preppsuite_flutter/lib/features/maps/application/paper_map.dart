@@ -14,6 +14,16 @@ import 'dart:math' as math;
 import 'package:latlong2/latlong.dart';
 
 import '../../shelters/application/geo_bounds.dart';
+import 'offline_map_providers.dart' show MapCredit;
+
+/// Whether a map with this [credit] may go on paper.
+///
+/// MapTiler's plan table lists printing for paid plans only, and the app
+/// cannot see which plan a key belongs to (read on 27 December 2026:
+/// maptiler.com/cloud/pricing, and section 5.3 of maptiler.com/terms/cloud).
+/// OpenFreeMap and a map somebody built from OpenStreetMap ask for the
+/// credit on the sheet and nothing more.
+bool mayBePrinted(MapCredit credit) => credit != MapCredit.mapTiler;
 
 /// The scales offered. Three, of the kind printed maps have: a sheet for
 /// the way on foot, one for the part of town or the village, one for the
