@@ -13,6 +13,13 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Warnungen
+
+- Eine Trinkwasser-Warnung führt nur noch zur Liste „Abkochgebot“, wenn sie
+  das Abkochen wirklich verlangt – nicht mehr, wenn Abkochen laut Warnung
+  wirkungslos ist oder das Wasser Blei, Nitrat oder andere Stoffe enthält
+  (#516).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen

@@ -3848,14 +3848,20 @@ das nicht passt, ist auf diesem Bildschirm schlechter als keines.
 „Sturmflut" steht deshalb bei Hochwasser und nicht bei Sturm, obwohl das
 Wort mit „Sturm" anfängt: was hereinkommt, ist Wasser.
 
-**Zum Abkochgebot führt nur ein Satz, der das Abkochen verlangt** (#485).
-Die Liste sagt, wofür abgekochtes Wasser gut ist, und wäre unter einer
-Warnung vor Chemie gefährlich. `isBoilWaterNotice` liest deshalb Titel,
-Beschreibung und Anweisung und irrt zum Nein: Entwarnung, „nicht
-verwenden“, Chemie oder „Abkochen hilft nicht“ schließen sie aus. Steht ein
-Rohrbruch im Titel, muss das Abkochen angeordnet sein; geprüft, möglich
-oder aufgehoben reicht nicht. Wer die Muster erweitert, ergänzt zuerst einen Satz in
-`drinking_water_warning_test`. Eine Kochzeit nennt die App in der Liste
+**Zum Abkochgebot führt nur ein Satz, der das Abkochen verlangt** (#485,
+#516). Die Liste sagt, wofür abgekochtes Wasser gut ist, und wäre unter
+einer Warnung vor Chemie, Blei oder Nitrat gefährlich. `isBoilWaterNotice`
+liest deshalb Titel, Beschreibung und Anweisung und irrt zum Nein. Es zählt
+nur eine Aufforderung aus der Liste `_orders` („Abkochgebot“, „ist
+abzukochen“, „nur abgekocht“, „kochen Sie … ab“ und die englischen); ein
+Satz, der das Abkochen bloß nennt, zählt nicht, auch ohne „nicht“: „Abkochen
+ist wirkungslos“ hat in 3.2.0 die Liste geöffnet. Und ein einziger Satz
+dagegen genügt, auch unter dem Titel „Abkochgebot“: nicht trinken oder nicht
+verwenden, ein Stoff, der beim Kochen im Wasser bleibt, ein aufgehobenes
+Gebot, oder ein „nicht“ beim Abkochen, das keins der wenigen bekannten
+harmlosen ist („zum Duschen nicht nötig“). Andere Sprachen als Deutsch und
+Englisch ergeben Nein. Wer die Muster erweitert, ergänzt zuerst einen Satz
+in `drinking_water_warning_test`. Eine Kochzeit nennt die App in der Liste
 nicht, die steht in der Warnung.
 
 

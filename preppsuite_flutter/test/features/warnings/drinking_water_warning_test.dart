@@ -186,6 +186,221 @@ void main() {
       }
     });
 
+    // #516: a sentence that names boiling is not one that asks for it. The
+    // first four opened the list in 3.2.0.
+    const neverBoil = [
+      'Das Leitungswasser darf nicht getrunken werden. Abkochen ist '
+          'wirkungslos.',
+      'Das Wasser ist mit Blei belastet und darf nicht getrunken werden. '
+          'Von einem Abkochen wird abgeraten.',
+      'Leitungswasser nicht für Säuglingsnahrung verwenden. Durch Abkochen '
+          'steigt der Nitratgehalt weiter an.',
+      'Das Leitungswasser darf weder getrunken noch abgekocht werden.',
+      // The same in other words.
+      'Es ist zwecklos, das Wasser abzukochen.',
+      'Es ist sinnlos das Leitungswasser abzukochen.',
+      'Bitte beachten Sie: Durch das Abkochen steigt die Konzentration.',
+      'Vermeiden Sie es, das Wasser abzukochen.',
+      'Verzichten Sie bitte darauf, das Wasser abzukochen.',
+      'Wir raten davon ab, das Leitungswasser abzukochen.',
+      'Das Gesundheitsamt rät vom Abkochen ab.',
+      'Statt Wasser abzukochen, holen Sie bitte welches am Tankwagen.',
+      'Bitte trinken Sie auch abgekochtes Leitungswasser keinesfalls.',
+      'Abgekochtes Wasser darf nicht für Säuglinge verwendet werden.',
+      'Trinken Sie nur Flaschenwasser, abgekochtes Wasser ist ebenso '
+          'belastet.',
+      'Leitungswasser ist nicht zum Verzehr geeignet, auch abgekocht nicht.',
+      'Das Leitungswasser darf nicht getrunken werden.',
+      'Das Wasser darf nicht als Trinkwasser oder zur Zubereitung von '
+          'Speisen verwendet werden.',
+      'Das Wasser ist auch nach dem Abkochen gesundheitsschädlich.',
+      'Es besteht ein Trinkverbot. Bitte nutzen Sie den Tankwagen.',
+      'Das Leitungswasser ist ungenießbar.',
+      'Leitungswasser derzeit nur zur Toilettenspülung nutzen.',
+      // The BBK's own sentences for water that is not to be drunk at all,
+      // from its list of instructions (BBK-ISC-067 to 069).
+      'Trinken Sie kein Leitungswasser.',
+      'Trinken Sie nur Mineralwasser aus der Flasche.',
+      'Vermeiden Sie jeden Hautkontakt mit Leitungswasser. Stellen Sie die '
+          'Wasserzufuhr zu Ihrem Haus ab.',
+      // Against germs, and not against this.
+      'Abkochen tötet Keime ab, gegen das Nitrat hilft es nicht. Bitte '
+          'Wasser abkochen.',
+      'Bitte kochen Sie das Wasser ab. Der Nitratwert ist überschritten, '
+          'für Säuglinge ist es ungeeignet.',
+      'Das Wasser enthält Arsen. Leitungswasser nur abgekocht trinken.',
+      'Uran im Trinkwasser. Leitungswasser nur abgekocht trinken.',
+      'Schwermetalle im Trinkwasser. Leitungswasser nur abgekocht trinken.',
+      'Die Bleibelastung ist hoch. Leitungswasser nur abgekocht trinken.',
+      'Öl im Wassernetz. Leitungswasser nur abgekocht trinken.',
+      // English.
+      'Boiling the water is ineffective.',
+      'Please note that boiling the water increases the nitrate level.',
+      'Do not boil the water.',
+      'Don’t drink the tap water. Boiling won’t make the water safe.',
+      'The tap water must not be used. Boiling does not remove lead.',
+      'It is pointless to boil the water.',
+      'Use bottled water instead of boiling tap water.',
+      'Do not drink the water until the boil water notice is lifted.',
+      'Tap water contains lead. Boil the water before drinking.',
+    ];
+
+    test('never where boiling is named and not asked for (#516)', () {
+      for (final sentence in neverBoil) {
+        for (final title in [
+          'Trinkwasserverunreinigung',
+          'Contaminated drinking water',
+          // Not even under the title: the message says what it is worth.
+          'Abkochgebot',
+          'Boil water notice',
+        ]) {
+          expect(
+            isBoilWaterNotice(message(title, sentence)),
+            isFalse,
+            reason: '$title: $sentence',
+          );
+          expect(
+            isBoilWaterNotice(message(title, null, sentence)),
+            isFalse,
+            reason: '$title, as instruction: $sentence',
+          );
+        }
+      }
+    });
+
+    test('nor where nobody asks for anything (#516)', () {
+      for (final sentence in [
+        'Abkochen ist möglich.',
+        'Sie können das Leitungswasser abkochen.',
+        'Es ist möglich, das Wasser abzukochen.',
+        'Viele möchten ihr Wasser jetzt abkochen.',
+        'Fragen zum Abkochen beantwortet das Gesundheitsamt.',
+        'Wer abgekochtes Wasser getrunken hat, muss nichts tun.',
+        'Nur wer das Wasser abgekocht getrunken hat, sollte zum Arzt.',
+        'Kochen Sie mit abgepacktem Wasser, Kanister gibt es ab 14 Uhr.',
+        'Zum Kochen holen Sie bitte Wasser am Hydranten ab.',
+        'Das Wasser musste bis gestern abgekocht werden, das ist vorbei.',
+        'Es wird geprüft, ob das Wasser abgekocht werden muss.',
+        'Ein Abkochgebot ist möglich.',
+        'You can boil the water.',
+        'If you boil the water, it tastes better.',
+        'A boil water notice is possible.',
+      ]) {
+        expect(
+          isBoilWaterNotice(message('Trinkwasserverunreinigung', sentence)),
+          isFalse,
+          reason: sentence,
+        );
+      }
+    });
+
+    test('nor in a language it does not read (#516)', () {
+      // MeteoAlarm hands an event through as its service wrote it, and the
+      // BBK's first block stands in where a German one is missing. What is
+      // not understood is no order, whichever of the two it says.
+      for (final sentence in [
+        'Hierva el agua antes de beberla.',
+        'No hierva el agua: hervir no elimina los nitratos.',
+        "Faites bouillir l'eau avant de la boire.",
+        "Faire bouillir l'eau ne sert à rien.",
+        'Kook het water voor gebruik.',
+        'Het water koken helpt niet.',
+        'Koka vattnet.',
+        'Far bollire l’acqua.',
+      ]) {
+        expect(
+          isBoilWaterNotice(message('Contaminated drinking water', sentence)),
+          isFalse,
+          reason: sentence,
+        );
+      }
+    });
+
+    test('is one in every usual way of asking for it (#516)', () {
+      for (final sentence in [
+        // The BBK's own sentence (BBK-ISC-066).
+        'Kochen Sie das Wasser ab, bevor Sie es zum Trinken oder in der '
+            'Küche verwenden.',
+        'Leitungswasser nicht unabgekocht trinken.',
+        'Das Leitungswasser darf nur abgekocht verwendet werden.',
+        'Das Wasser darf nicht getrunken werden, bevor es abgekocht wurde.',
+        'Trinken Sie das Wasser nicht, ohne es vorher abzukochen.',
+        'Leitungswasser nicht direkt trinken, sondern vorher abkochen.',
+        'Unabgekochtes Wasser darf nicht getrunken werden.',
+        'Nicht abgekochtes Wasser darf nicht getrunken werden.',
+        'Bitte das Leitungswasser vor dem Trinken abkochen.',
+        'Leitungswasser vor Gebrauch abkochen',
+        'Das Trinkwasser muss vor dem Trinken, Kochen und Zähneputzen '
+            'abgekocht werden.',
+        'Das Wasser sollte abgekocht werden.',
+        'Das Gesundheitsamt empfiehlt, das Wasser abzukochen.',
+        'Das Gesundheitsamt rät, das Leitungswasser ab sofort abzukochen.',
+        'Zum Schutz vor gefährlichen Keimen bitte das Wasser abkochen.',
+        'Die Bevölkerung wird gebeten, das Leitungswasser abzukochen.',
+        'Bis auf Weiteres ist ein Abkochen des Wassers erforderlich.',
+        'Verwenden Sie zum Zähneputzen abgekochtes Wasser.',
+        'Trinken Sie Leitungswasser ausschließlich im abgekochten Zustand.',
+        'Kochen Sie das Wasser mind. 3 Minuten sprudelnd ab.',
+        'Kochen Sie das Leitungswasser bis zur Entwarnung ab.',
+        'Wegen erhöhter Keimzahlen ist das Leitungswasser abzukochen.',
+        'Kocht das Leitungswasser vor dem Trinken ab.',
+        // What stands beside the order in a real notice, and is none
+        // against boiling.
+        'Leitungswasser nur abgekocht trinken. Zum Duschen muss es nicht '
+            'abgekocht werden.',
+        'Bitte Wasser abkochen. Für die Toilettenspülung ist ein Abkochen '
+            'nicht erforderlich.',
+        'Bitte Wasser abkochen. Abgekochtes Wasser nicht länger als einen '
+            'Tag aufbewahren.',
+        'Bitte Wasser abkochen. Kinder sollen beim Baden kein Wasser '
+            'schlucken oder trinken.',
+        'Bitte Wasser abkochen. Verwenden Sie das Leitungswasser nicht für '
+            'Aquarien und nicht für die Heimdialyse.',
+        'Bitte Wasser abkochen. Es kann sonst ohne Einschränkungen genutzt '
+            'werden.',
+        'Bitte Wasser abkochen. Das Gebot bleibt bestehen.',
+        'Bitte Wasser abkochen. Es besteht keine Gesundheitsgefahr, wenn '
+            'das Wasser abgekocht wird.',
+        'In Süd gilt ein Abkochgebot. Das Abkochgebot gilt nicht für Nord.',
+        // English.
+        'Boil your water before drinking it.',
+        'Please boil all tap water for at least one minute.',
+        'Residents are advised to boil their water.',
+        'Tap water must be boiled before use.',
+        'Only use boiled water for drinking.',
+        'Use bottled or boiled water for brushing your teeth.',
+        'Do not drink tap water unless it has been boiled.',
+        'A boil water advisory is in effect.',
+        'Boil your water. Bacteria in it can lead to illness.',
+      ]) {
+        expect(
+          isBoilWaterNotice(message('Trinkwasserverunreinigung', sentence)),
+          isTrue,
+          reason: sentence,
+        );
+      }
+    });
+
+    test('and not once the message lifts it, whatever the title (#516)', () {
+      for (final sentence in [
+        'Das Abkochgebot ist aufgehoben.',
+        'Das Abkochgebot wurde am Freitag beendet.',
+        'Ab sofort entfällt das Abkochgebot.',
+        'Das Wasser muss nicht mehr abgekocht werden.',
+        // Two sentences to whoever splits at every full stop.
+        'Das Abkochgebot wird zum 1. Januar aufgehoben.',
+        'The boil water notice has been lifted.',
+        'Boil water notice cancelled.',
+        'You no longer need to boil your water.',
+      ]) {
+        expect(
+          isBoilWaterNotice(message('Abkochgebot Musterdorf', sentence)),
+          isFalse,
+          reason: sentence,
+        );
+      }
+    });
+
     test('is one after a pipe burst too, where boiling is asked for', () {
       // A common reason for a notice: dirt gets in where the pipe is open.
       for (final notice in [
