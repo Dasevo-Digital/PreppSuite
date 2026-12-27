@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/zim_archive.dart';
 import 'package:preppsuite_flutter/features/maps/application/pmtiles_archive.dart'
-    show FileByteRangeSource;
+    show ByteRangeSource, FileByteRangeSource;
 
 import 'zim_fixture.dart';
 
@@ -332,6 +333,51 @@ void main() {
     );
   });
 
+  group('an entry whose strings do not end', () {
+    // The first entry's pointer is turned to the end of the file, where
+    // [filler] bytes without a zero among them follow.
+    Future<(ZimArchive, _MeasuringSource)> endless(
+      int filler, {
+      List<int> tail = const [],
+    }) async {
+      final file = File(writeZim(workspace, wikipediaish()));
+      final bytes = file.readAsBytesSync();
+      final view = ByteData.sublistView(bytes);
+      final pointers = view.getUint64(32, Endian.little);
+      view.setUint64(pointers, bytes.length, Endian.little);
+      file.writeAsBytesSync([
+        ...bytes,
+        // An ordinary entry in `C`, blob 0 of cluster 0.
+        ...[0, 0, 0, 0x43],
+        ...List.filled(12, 0),
+        ...List.filled(filler, 0x61),
+        ...tail,
+      ]);
+      final source = _MeasuringSource(await FileByteRangeSource.open(file));
+      final archive = await ZimArchive.open(source);
+      addTearDown(archive.close);
+      source.largest = 0;
+      return (archive, source);
+    }
+
+    test('is refused without reading the rest of the file (#327)', () async {
+      final (archive, source) = await endless(4 * 1024 * 1024);
+      await expectLater(archive.entryAt(0), throwsA(isA<ZimException>()));
+      expect(source.largest, 512 * 1024);
+      await expectLater(archive.entriesAt(0, 1), throwsA(isA<ZimException>()));
+      expect(source.largest, 512 * 1024);
+      // The others are not affected.
+      expect((await archive.entryAt(1)).url, isNotEmpty);
+    });
+
+    test('a very long address is still read', () async {
+      final (archive, _) = await endless(300 * 1024, tail: [0, 0x41, 0]);
+      final entry = await archive.entryAt(0);
+      expect(entry.url, hasLength(300 * 1024));
+      expect(entry.title, 'A');
+    });
+  });
+
   group('walking the directory in blocks', () {
     // Long enough titles that the directory spans several of the reader's
     // 64 KiB windows, so moving the window is part of what is tested.
@@ -386,4 +432,21 @@ void main() {
       expect(await archive.entriesAt(total, 10), isEmpty);
     });
   });
+}
+
+/// Notes the largest read asked of it.
+class _MeasuringSource implements ByteRangeSource {
+  _MeasuringSource(this._inner);
+
+  final ByteRangeSource _inner;
+  var largest = 0;
+
+  @override
+  Future<Uint8List> read(int offset, int length) {
+    if (length > largest) largest = length;
+    return _inner.read(offset, length);
+  }
+
+  @override
+  Future<void> close() => _inner.close();
 }

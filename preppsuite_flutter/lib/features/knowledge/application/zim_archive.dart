@@ -476,9 +476,13 @@ class ZimArchive {
 
   /// Reads a directory entry, whose strings have no length and simply end
   /// at a zero byte — so the read is speculative and grows if it has to.
+  ///
+  /// Up to [_maxEntryBytes] and no further. In an archive without a zero
+  /// byte behind the entry the window went on growing to the whole rest of
+  /// the file, gigabytes in memory for one title.
   Future<ZimEntry> _readEntry(int index, int offset) async {
     var window = 512;
-    while (true) {
+    while (window <= _maxEntryBytes) {
       final bytes = await _source.read(offset, window);
       final entry = _parseEntry(index, bytes);
       if (entry != null) return entry;
@@ -487,7 +491,13 @@ class ZimArchive {
       }
       window *= 4;
     }
+    throw ZimException('entry $index is longer than $_maxEntryBytes bytes');
   }
+
+  /// Half a megabyte for an address and a title: far more than either ever
+  /// needs, even in an archive of a website whose addresses carry whole
+  /// queries. The last of the windows [_readEntry] tries.
+  static const _maxEntryBytes = 512 * 1024;
 
   /// Returns null when [bytes] stops before both strings are complete.
   static ZimEntry? _parseEntry(int index, Uint8List bytes) {

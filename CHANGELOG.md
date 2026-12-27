@@ -66,6 +66,9 @@ stehen bei den Releases auf GitHub.
   Browser-Komponente liegen; was frühere Fassungen dort abgelegt haben, wird
   nach dem Update und mit „Haushalt und lokale Daten löschen“ entfernt
   (#521).
+- Ein beschädigtes oder präpariertes Wissensarchiv kann die App nicht mehr
+  dazu bringen, für einen einzelnen Titel den Rest der Datei in den
+  Arbeitsspeicher zu lesen (#327).
 
 ## 3.2.0 – 2026-12-23
 
