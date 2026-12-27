@@ -18811,6 +18811,36 @@ abstract class AppLocalizations {
   /// **'Show on the map'**
   String get meetingPlaceOnMap;
 
+  /// No description provided for @wayStraightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'As the crow flies, not a route.'**
+  String get wayStraightLine;
+
+  /// No description provided for @wayCompassAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'The arrow is accurate to about {degrees}°.'**
+  String wayCompassAccuracy(int degrees);
+
+  /// No description provided for @wayCompassInaccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'The compass is too inaccurate for an arrow right now. Keep away from cars and metal and move the phone in a figure of eight.'**
+  String get wayCompassInaccurate;
+
+  /// No description provided for @wayCompassMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no compass, so there is no arrow.'**
+  String get wayCompassMissing;
+
+  /// No description provided for @wayTooClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position is only accurate to about {metres} m. This close to the destination an arrow would mislead.'**
+  String wayTooClose(int metres);
+
   /// No description provided for @placePickerHint.
   ///
   /// In en, this message translates to:

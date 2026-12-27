@@ -11648,6 +11648,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get meetingPlaceOnMap => 'Auf der Karte zeigen';
 
   @override
+  String get wayStraightLine => 'Luftlinie, kein Weg.';
+
+  @override
+  String wayCompassAccuracy(int degrees) {
+    return 'Der Pfeil ist auf etwa $degrees° genau.';
+  }
+
+  @override
+  String get wayCompassInaccurate =>
+      'Der Kompass ist gerade zu ungenau für einen Pfeil. Halte Abstand zu Autos und Metall und bewege das Telefon in einer liegenden Acht.';
+
+  @override
+  String get wayCompassMissing =>
+      'Dieses Gerät hat keinen Kompass, deshalb gibt es keinen Pfeil.';
+
+  @override
+  String wayTooClose(int metres) {
+    return 'Dein Standort ist nur auf etwa $metres m genau. So nah am Ziel würde ein Pfeil in die Irre führen.';
+  }
+
+  @override
   String get placePickerHint =>
       'Tippe auf die Karte, um den Punkt zu setzen. „Mein Standort“ setzt ihn dorthin, wo du bist.';
 

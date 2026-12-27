@@ -42,6 +42,15 @@ double distanceMeters(LatLng from, LatLng to) {
 /// The initial bearing of the great circle, which over the distances this
 /// screen deals with is the same as "point that way and walk".
 CompassPoint bearingFrom(LatLng from, LatLng to) {
+  // Each point owns 45 degrees, centred on itself — so north runs from
+  // 337.5 through 22.5, which the offset before the division handles.
+  final index = (((bearingDegrees(from, to) + 22.5) % 360) ~/ 45).toInt();
+  return CompassPoint.values[index];
+}
+
+/// The same direction in degrees from true north, clockwise: what an arrow
+/// is turned by (#532).
+double bearingDegrees(LatLng from, LatLng to) {
   final lat1 = _radians(from.latitude);
   final lat2 = _radians(to.latitude);
   final dLon = _radians(to.longitude - from.longitude);
@@ -50,12 +59,7 @@ CompassPoint bearingFrom(LatLng from, LatLng to) {
   final x =
       math.cos(lat1) * math.sin(lat2) -
       math.sin(lat1) * math.cos(lat2) * math.cos(dLon);
-  final degrees = (math.atan2(y, x) * 180 / math.pi + 360) % 360;
-
-  // Each point owns 45 degrees, centred on itself — so north runs from
-  // 337.5 through 22.5, which the offset before the division handles.
-  final index = (((degrees + 22.5) % 360) ~/ 45).toInt();
-  return CompassPoint.values[index];
+  return (math.atan2(y, x) * 180 / math.pi + 360) % 360;
 }
 
 double _radians(double degrees) => degrees * math.pi / 180;

@@ -11684,6 +11684,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get meetingPlaceOnMap => 'Mostrar en el mapa';
 
   @override
+  String get wayStraightLine => 'En línea recta, no es una ruta.';
+
+  @override
+  String wayCompassAccuracy(int degrees) {
+    return 'La flecha tiene una precisión de unos $degrees°.';
+  }
+
+  @override
+  String get wayCompassInaccurate =>
+      'Ahora mismo la brújula es demasiado imprecisa para mostrar una flecha. Aléjate de coches y metal y mueve el teléfono dibujando un ocho.';
+
+  @override
+  String get wayCompassMissing =>
+      'Este dispositivo no tiene brújula, así que no hay flecha.';
+
+  @override
+  String wayTooClose(int metres) {
+    return 'Tu ubicación solo tiene una precisión de unos $metres m. Tan cerca del destino, una flecha confundiría.';
+  }
+
+  @override
   String get placePickerHint =>
       'Toca el mapa para marcar el punto. «Mi ubicación» lo pone donde estás.';
 

@@ -123,6 +123,31 @@ class GeolocationService {
     );
   }
 
+  /// The position as it changes, for as long as somebody listens: an arrow
+  /// drawn from where somebody stood three hundred metres ago points the
+  /// wrong way (#532). Asks for nothing -- [getCurrentFix] has to have
+  /// succeeded before -- and falls silent rather than failing when the
+  /// receiver does.
+  Stream<ReadablePosition> followFix() =>
+      Geolocator.getPositionStream(
+            locationSettings:
+                !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+                ? AndroidSettings(
+                    accuracy: LocationAccuracy.high,
+                    forceLocationManager: true,
+                  )
+                : const LocationSettings(accuracy: LocationAccuracy.high),
+          )
+          .handleError((Object _) {})
+          .map(
+            (position) => ReadablePosition(
+              latitude: position.latitude,
+              longitude: position.longitude,
+              accuracyMetres: position.accuracy,
+              takenAt: position.timestamp,
+            ),
+          );
+
   /// Whether the system gives this app only an approximate position:
   /// "Genauer Standort" switched off for it on iOS, the approximate
   /// choice in Android's permission dialog. No precise request gets past

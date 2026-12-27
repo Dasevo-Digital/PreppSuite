@@ -86,6 +86,10 @@ stehen bei den Releases auf GitHub.
   Offlinekarte auf ein Blatt drucken oder als PDF sichern: in drei
   Maßstäben, mit nummerierten Orten, Maßstabsleiste und Nordpfeil, lesbar
   auch in Schwarz-Weiß (#529).
+- Auf iPhone und Android zeigt ein Pfeil zum Treffpunkt und dreht sich mit
+  dem Telefon, ebenso bei Defibrillatoren, Notbrunnen, Infopunkten und
+  Schutzräumen. Er zeigt Luftlinie und nennt seine Genauigkeit; ist der
+  Kompass zu ungenau, bleibt es bei Entfernung und Himmelsrichtung (#532).
 
 ## 3.2.0 – 2026-12-23
 

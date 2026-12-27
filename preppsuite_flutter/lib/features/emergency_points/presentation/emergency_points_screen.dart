@@ -5,12 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/compass.dart';
 import '../../../core/error_text.dart';
 import '../../../core/geolocation_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../maps/application/readable_position.dart';
+import '../../maps/presentation/way_dialog.dart';
 import '../../first_aid/application/defibrillators.dart'
     show compassOctant, distanceMetres;
 import '../../../core/error_log.dart';
@@ -41,6 +44,7 @@ class EmergencyPointsScreen extends ConsumerStatefulWidget {
     super.key,
     this.client,
     this.geolocation,
+    this.compass = const CompassService(),
     this.store = const EmergencyPointStore(),
     this.offlinePoints = const OfflineNearbyPointStore(),
   });
@@ -48,6 +52,7 @@ class EmergencyPointsScreen extends ConsumerStatefulWidget {
   /// Injectable for tests.
   final EmergencyPointClient? client;
   final GeolocationService? geolocation;
+  final CompassService compass;
   final EmergencyPointStore store;
 
   /// The points kept with the offline map (#366).
@@ -541,11 +546,23 @@ class _EmergencyPointsScreenState extends ConsumerState<EmergencyPointsScreen> {
           ].join('\n'),
         ),
         isThreeLine: true,
-        trailing: IconButton(
-          tooltip: l10n.aedOpenMap,
-          icon: const Icon(Icons.map_outlined),
-          onPressed: () =>
-              _openMap(official.latitude, official.longitude, label),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (mayHaveCompass)
+              WayButton(
+                label: label,
+                target: LatLng(official.latitude, official.longitude),
+                geolocation: widget.geolocation,
+                compass: widget.compass,
+              ),
+            IconButton(
+              tooltip: l10n.aedOpenMap,
+              icon: const Icon(Icons.map_outlined),
+              onPressed: () =>
+                  _openMap(official.latitude, official.longitude, label),
+            ),
+          ],
         ),
       ),
     );
@@ -587,10 +604,22 @@ class _EmergencyPointsScreenState extends ConsumerState<EmergencyPointsScreen> {
         title: Text('$label · ${l10n.aedDistance(distance, direction)}'),
         subtitle: details.isEmpty ? null : Text(details.join('\n')),
         isThreeLine: details.length > 1,
-        trailing: IconButton(
-          tooltip: l10n.aedOpenMap,
-          icon: const Icon(Icons.map_outlined),
-          onPressed: () => _openMap(point.latitude, point.longitude, label),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (mayHaveCompass)
+              WayButton(
+                label: label,
+                target: LatLng(point.latitude, point.longitude),
+                geolocation: widget.geolocation,
+                compass: widget.compass,
+              ),
+            IconButton(
+              tooltip: l10n.aedOpenMap,
+              icon: const Icon(Icons.map_outlined),
+              onPressed: () => _openMap(point.latitude, point.longitude, label),
+            ),
+          ],
         ),
       ),
     );

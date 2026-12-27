@@ -2992,6 +2992,41 @@ bewegen, bekommt die frühere Bild-zu-Bild-Änderung, nicht eine kürzere
 Fassung dieser. Und es bleibt unter 250 ms; darüber liest sich eine
 Überblendung als langsame App, was das Gegenteil des Zwecks ist.
 
+Der Pfeil zum Ziel (#532) ist keine Animation, sondern ein Messwert: Er
+steht da, wohin der Sensor zeigt, ohne Übergang dazwischen. Mit weniger
+Bewegung geht er in Schritten von 15 Grad.
+
+### Ein Pfeil sagt, wie falsch er sein kann
+
+Der Pfeil im Wegdialog (`way_dialog.dart`, #532) zeigt vom eigenen Standort
+zum Ziel und dreht sich mit dem Telefon. Er gilt nur vom Gerät aus: Der
+Dialog misst selbst, auch wenn die Liste um eine Adresse gesucht wurde, und
+geht mit, solange er offen ist (`followFix`). Aus einer alten Messung gibt
+es keinen, und näher am Ziel als das Doppelte der Standortgenauigkeit auch
+nicht.
+
+Die Brücke ist eigener Code statt eines Pakets (`core/compass.dart`,
+`Compass.kt`, `CompassBridge.swift`), denn auf drei Dinge kommt es an:
+
+* **Rechtweisend Nord.** iOS liefert `trueHeading`, wenn es ungefähr weiß,
+  wo es ist; deshalb läuft dort daneben eine grobe Ortung. Android liefert
+  magnetisch Nord, die Missweisung rechnet `GeomagneticField` auf dem
+  Gerät dazu.
+* **Der gedrehte Bildschirm.** „Oben“ ist die obere Kante des Bildschirms,
+  nicht des Telefons. Aufrecht gehalten zeigt die Rückseite, flach die
+  Kante; `headingFromRotation` zählt beide zusammen, damit dazwischen
+  nichts springt.
+* **Die Genauigkeit.** iOS nennt sie. Android muss keine Schätzung
+  mitgeben (die Sensorfusion von AOSP gibt 0), dann zählt die Kalibrierung
+  des Magnetometers. Die sagt nichts über den Stahl daneben; deshalb gilt
+  dort nichts, wenn das gemessene Feld um mehr als ein Viertel vom Erdfeld
+  am Ort abweicht. Ab 35 Grad verschwindet der Pfeil, die Worte bleiben.
+
+Der Sensor läuft nur, solange der Pfeil zu sehen ist, und einer Vorlesehilfe
+wird das Drehen nicht gemeldet: Entfernung und Himmelsrichtung stehen
+darüber als Text. Mac, Windows und Linux haben keinen Kompass
+(`mayHaveCompass`).
+
 ### Wie die App aussieht, und was das kosten darf
 
 Das Aussehen steht an drei Stellen und nirgends sonst: Farben, Schrift und
@@ -4003,8 +4038,8 @@ Gerät bleibt, auf dem man sie gesetzt hat. Also sind die beiden Punkte
 zwei dieser Orte, mit festen Kennungen (`MeetingPoint.placeId`), über
 `MeetingPointPlaces`: auf der Karte zu sehen wie die anderen, per GPX zu
 exportieren wie sie, beim Speichern des Plans nach dessen Text benannt.
-Der Notfall-Tab rechnet daraus Entfernung und Richtung (`wayTo`, dieselbe
-Rechnung wie bei den Schutzräumen) aus dem GPS-Fix, ohne Netz; der
+Der Notfall-Tab rechnet daraus Entfernung und Richtung (`way_dialog.dart`,
+dieselbe Rechnung wie bei den Schutzräumen) aus dem GPS-Fix, ohne Netz; der
 gedruckte Plan nimmt die Koordinaten dieses Geräts mit. Wer die Punkte
 doch abgleichen will, braucht eine Schemaänderung samt der Regel für
 Snapshot-Schlüssel neuer Schemata, und vorher die Entscheidung, dass die

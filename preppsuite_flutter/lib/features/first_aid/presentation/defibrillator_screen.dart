@@ -4,13 +4,16 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/compass.dart';
 import '../../../core/error_log.dart';
 import '../../../core/error_text.dart';
 import '../../../core/geolocation_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../maps/application/readable_position.dart';
+import '../../maps/presentation/way_dialog.dart';
 import '../../shelters/application/overpass_shelter_client.dart'
     show OverpassException;
 import '../application/defibrillators.dart';
@@ -30,6 +33,7 @@ class DefibrillatorScreen extends StatefulWidget {
     super.key,
     this.client,
     this.geolocation,
+    this.compass = const CompassService(),
     this.store = const DefibrillatorStore(),
     this.offlinePoints = const OfflineNearbyPointStore(),
   });
@@ -37,6 +41,7 @@ class DefibrillatorScreen extends StatefulWidget {
   /// Injectable for tests.
   final DefibrillatorClient? client;
   final GeolocationService? geolocation;
+  final CompassService compass;
   final DefibrillatorStore store;
 
   /// The points kept with the offline map (#366).
@@ -441,10 +446,22 @@ class _DefibrillatorScreenState extends State<DefibrillatorScreen> {
         title: Text('$label · ${l10n.aedDistance(distance, direction)}'),
         subtitle: details.isEmpty ? null : Text(details.join('\n')),
         isThreeLine: details.length > 1,
-        trailing: IconButton(
-          tooltip: l10n.aedOpenMap,
-          icon: const Icon(Icons.map_outlined),
-          onPressed: () => _openMap(aed, label),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (mayHaveCompass)
+              WayButton(
+                label: label,
+                target: LatLng(aed.latitude, aed.longitude),
+                geolocation: widget.geolocation,
+                compass: widget.compass,
+              ),
+            IconButton(
+              tooltip: l10n.aedOpenMap,
+              icon: const Icon(Icons.map_outlined),
+              onPressed: () => _openMap(aed, label),
+            ),
+          ],
         ),
       ),
     );

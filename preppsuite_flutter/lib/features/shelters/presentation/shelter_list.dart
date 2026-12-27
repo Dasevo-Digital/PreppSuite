@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/compass.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../maps/presentation/way_dialog.dart';
 import '../application/shelter_bearing.dart';
 import '../application/shelter_classification.dart';
 import '../application/shelter_l10n.dart';
@@ -89,10 +91,20 @@ class ShelterList extends StatelessWidget {
                   l10n.shelterCapacity(count),
               ].join('\n'),
             ),
-            trailing: IconButton(
-              icon: const Icon(Icons.my_location),
-              tooltip: l10n.shelterShowOnMap(shelter.name),
-              onPressed: () => onShow(shelter),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (mayHaveCompass)
+                  WayButton(
+                    label: shelter.name,
+                    target: LatLng(shelter.lat, shelter.lon),
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.my_location),
+                  tooltip: l10n.shelterShowOnMap(shelter.name),
+                  onPressed: () => onShow(shelter),
+                ),
+              ],
             ),
             onTap: () => onShow(shelter),
           ),

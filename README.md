@@ -390,6 +390,13 @@ eigenen Orte auf diesem Gerät; der Text des Treffpunkts geht wie bisher
 mit dem Plan an den ganzen Haushalt. Ein anderes Gerät setzt den Punkt
 selbst oder liest ihn per GPX ein.
 
+**Pfeil zum Ziel.** Auf iPhone und Android steht bei Entfernung und
+Himmelsrichtung ein Pfeil, der auf den Treffpunkt zeigt und sich mit dem
+Telefon dreht, ohne Netz. Dasselbe gibt es in den Listen der
+Defibrillatoren, Notbrunnen, Infopunkte und Schutzräume. Er zeigt
+Luftlinie, keinen Weg, und sagt, auf wie viel Grad er genau ist. Ist der
+Kompass im Auto oder neben Stahl zu ungenau, bleibt es bei den Worten.
+
 **Umgebungskarte auf Papier.** Ein Blatt mit der Karte rund um einen
 Treffpunkt, einen eigenen Ort oder die Kartenmitte, in 1:10.000, 1:25.000
 oder 1:50.000: die gewählten Orte mit Nummer und Legende, Maßstabsleiste,

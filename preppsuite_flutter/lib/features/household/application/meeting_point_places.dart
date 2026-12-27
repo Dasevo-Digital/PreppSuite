@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../maps/application/personal_place.dart';
-import '../../shelters/application/shelter_bearing.dart';
 
 /// Where the household plan's two meeting points are, on this device
 /// (#204).
@@ -107,15 +106,3 @@ final meetingPointPlacesProvider =
     FutureProvider.autoDispose<Map<MeetingPoint, PersonalPlace>>(
       (ref) => ref.watch(meetingPointStoreProvider).load(),
     );
-
-/// How far and which way [place] is from [here].
-({double meters, CompassPoint direction}) wayTo(
-  LatLng here,
-  PersonalPlace place,
-) {
-  final there = LatLng(place.latitude, place.longitude);
-  return (
-    meters: distanceMeters(here, there),
-    direction: bearingFrom(here, there),
-  );
-}

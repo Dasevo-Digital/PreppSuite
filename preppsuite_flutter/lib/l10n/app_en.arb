@@ -6975,6 +6975,25 @@
   "meetingPlaceWay": "How far, which way",
   "meetingPlaceLocating": "Finding where you are …",
   "meetingPlaceOnMap": "Show on the map",
+  "wayStraightLine": "As the crow flies, not a route.",
+  "wayCompassAccuracy": "The arrow is accurate to about {degrees}°.",
+  "@wayCompassAccuracy": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "wayCompassInaccurate": "The compass is too inaccurate for an arrow right now. Keep away from cars and metal and move the phone in a figure of eight.",
+  "wayCompassMissing": "This device has no compass, so there is no arrow.",
+  "wayTooClose": "Your position is only accurate to about {metres} m. This close to the destination an arrow would mislead.",
+  "@wayTooClose": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
   "placePickerHint": "Tap the map to set the point. “My location” puts it where you are.",
   "placePickerUse": "Use this point",
   "paperMapTitle": "Print a map of the area",

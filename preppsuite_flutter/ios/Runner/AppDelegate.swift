@@ -44,6 +44,9 @@ import workmanager_apple
   /// Held for the same reason: reading scanned pages (#66).
   private var textRecognition: TextRecognitionBridge?
 
+  /// Which way the phone is turned (#532); held for the same reason.
+  private var compass: CompassBridge?
+
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
@@ -55,6 +58,9 @@ import workmanager_apple
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PreppSuiteTextRecognition") {
       textRecognition = TextRecognitionBridge.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PreppSuiteCompass") {
+      compass = CompassBridge.register(with: registrar.messenger())
     }
   }
 }

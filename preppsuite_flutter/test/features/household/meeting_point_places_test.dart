@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:preppsuite_flutter/features/household/application/meeting_point_places.dart';
 import 'package:preppsuite_flutter/features/maps/application/personal_place.dart';
-import 'package:preppsuite_flutter/features/shelters/application/shelter_bearing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The plan's meeting points, kept as two of the device's own places
@@ -80,21 +79,6 @@ void main() {
     expect((await const PersonalPlaceStore().load()).single.id, 'p1');
   });
 
-  test('the way there is a distance and one of eight directions', () {
-    // About 1.1 km due north of the starting point.
-    final way = wayTo(
-      const LatLng(52.26, 10.52),
-      const PersonalPlace(
-        id: 'x',
-        label: 'x',
-        latitude: 52.27,
-        longitude: 10.52,
-      ),
-    );
-
-    expect(way.meters, closeTo(1112, 5));
-    expect(way.direction, CompassPoint.north);
-  });
   test('two stores keep both simultaneous meeting point writes', () async {
     await Future.wait([
       const MeetingPointPlaces(PersonalPlaceStore())

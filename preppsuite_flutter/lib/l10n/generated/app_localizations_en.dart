@@ -11595,6 +11595,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meetingPlaceOnMap => 'Show on the map';
 
   @override
+  String get wayStraightLine => 'As the crow flies, not a route.';
+
+  @override
+  String wayCompassAccuracy(int degrees) {
+    return 'The arrow is accurate to about $degrees°.';
+  }
+
+  @override
+  String get wayCompassInaccurate =>
+      'The compass is too inaccurate for an arrow right now. Keep away from cars and metal and move the phone in a figure of eight.';
+
+  @override
+  String get wayCompassMissing =>
+      'This device has no compass, so there is no arrow.';
+
+  @override
+  String wayTooClose(int metres) {
+    return 'Your position is only accurate to about $metres m. This close to the destination an arrow would mislead.';
+  }
+
+  @override
   String get placePickerHint =>
       'Tap the map to set the point. “My location” puts it where you are.';
 

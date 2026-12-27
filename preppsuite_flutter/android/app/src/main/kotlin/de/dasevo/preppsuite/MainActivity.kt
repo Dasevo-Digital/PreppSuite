@@ -74,6 +74,9 @@ class MainActivity : FlutterFragmentActivity() {
     /** Reads scanned pages (#66); see TextRecognition. */
     private var textRecognition: TextRecognition? = null
 
+    /** Which way the phone is turned (#532); see Compass. */
+    private var compass: Compass? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -89,11 +92,14 @@ class MainActivity : FlutterFragmentActivity() {
             }
         textRecognition =
             TextRecognition(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        compass = Compass(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         textRecognition?.dispose()
         textRecognition = null
+        compass?.dispose()
+        compass = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
