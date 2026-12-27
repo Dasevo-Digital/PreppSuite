@@ -117,6 +117,7 @@ class WarningIngest {
           null => null,
         },
         messageType: warning.messageType,
+        eventCode: warning.eventCode,
         effective: _parseDateTime(warning.startDate) ?? DateTime.now().toUtc(),
         expires: null,
         sent: _parseDateTime(warning.startDate) ?? DateTime.now().toUtc(),
@@ -263,6 +264,7 @@ class WarningIngest {
     required String? polygonsJson,
     String? translationsJson,
     String? messageType,
+    String? eventCode,
     required DateTime effective,
     required DateTime? expires,
     required DateTime sent,
@@ -327,6 +329,9 @@ class WarningIngest {
       // And one stored before the type of its message was kept, so that a
       // translated title can say it ends the warning.
       final typed = existing.messageType == null && messageType != null;
+      // And one stored before the code of its event was kept, so that the
+      // steps for it are found (#526).
+      final coded = existing.eventCode == null && eventCode != null;
       // And one whose level was not given, which this app read as minor
       // until #308. Counted as moderate it may be announced now, as it
       // would have been had it come today.
@@ -337,6 +342,7 @@ class WarningIngest {
           !rereads &&
           !translates &&
           !typed &&
+          !coded &&
           !moves &&
           !fillsIn &&
           !revives &&
@@ -401,6 +407,7 @@ class WarningIngest {
         messageType: Value(
           messageType ?? (unchanged ? existing.messageType : null),
         ),
+        eventCode: Value(eventCode ?? (unchanged ? existing.eventCode : null)),
         effective: effective,
         expires: Value(expires),
         sent: sent,

@@ -580,4 +580,80 @@ const builtInChecklistsEn = <String, String>{
   '00000000-0000-4000-8000-000000002714':
       'Tell the neighbours; keep boiling until the health office lifts the '
       'order',
+  // Es brennt
+  '00000000-0000-4000-8000-000000000028': 'Fire in your own building',
+  '00000000-0000-4000-8000-000000002801':
+      'Only try to put it out while the fire is small and you are in no '
+      'danger – otherwise get out and shut the door to the room',
+  '00000000-0000-4000-8000-000000002802':
+      'Never use water on burning fat: put a lid on it and turn off the hob',
+  '00000000-0000-4000-8000-000000002803':
+      'Warn everybody in the home; help children, older and ill people out',
+  '00000000-0000-4000-8000-000000002804':
+      'Take keys and phone if they are within reach, and look for nothing else',
+  '00000000-0000-4000-8000-000000002805':
+      'Pull the doors shut behind you, but do not lock them',
+  '00000000-0000-4000-8000-000000002806':
+      'Leave by the stairs, never by the lift',
+  '00000000-0000-4000-8000-000000002807':
+      'Never flee through smoke, even a few breaths can kill. If you are '
+      'already in smoke, crawl out along the floor',
+  '00000000-0000-4000-8000-000000002808':
+      'Stairwell full of smoke: stay in the flat, shut its front door and '
+      'seal the gap with wet cloths',
+  '00000000-0000-4000-8000-000000002809':
+      'Then go to the room with a window that is furthest from the smoke, and '
+      'shut its door as well',
+  '00000000-0000-4000-8000-000000002810':
+      'Shout and wave at the window; do not jump until the fire brigade says '
+      'so',
+  '00000000-0000-4000-8000-000000002811':
+      'Call 112 as soon as you are safe: where it is, what is burning, who is '
+      'calling; wait for questions. Trapped: say which floor and which room',
+  '00000000-0000-4000-8000-000000002812':
+      'Outside, check that everybody is there. If somebody is missing, tell '
+      'the fire brigade and do not go back in yourself',
+  '00000000-0000-4000-8000-000000002813':
+      'Warn the neighbours and show the fire brigade the way from the street',
+  // Explosion oder Luftangriff
+  '00000000-0000-4000-8000-000000000029':
+      'Explosion or air raid: the safest room',
+  '00000000-0000-4000-8000-000000002901':
+      'Outdoors: into the nearest solid building, an underground car park or '
+      'an underground station',
+  '00000000-0000-4000-8000-000000002902':
+      'Indoors: into a room without windows, inside the building and with as '
+      'few outer walls as possible',
+  '00000000-0000-4000-8000-000000002903':
+      'As far down as possible; a basement without windows protects best',
+  '00000000-0000-4000-8000-000000002904':
+      'No basement: stairwell, hallway or bathroom inside the building, but '
+      'never the attic',
+  '00000000-0000-4000-8000-000000002905':
+      'Two walls between you and the outside: if the outer one breaks, the '
+      'second keeps off splinters and debris',
+  '00000000-0000-4000-8000-000000002906':
+      'Keep away from windows, glass, doors and open entrances',
+  '00000000-0000-4000-8000-000000002907': 'Do not use a lift',
+  '00000000-0000-4000-8000-000000002908':
+      'Follow the radio or a warning app and stay until the all-clear; phone '
+      'only in an emergency',
+  '00000000-0000-4000-8000-000000002909':
+      'Afterwards expect further explosions: touch nothing suspicious, walk '
+      'away and report where it is',
+  '00000000-0000-4000-8000-000000002910':
+      'Building damaged: leave by the stairs and help others as far as it '
+      'does not endanger you',
+  '00000000-0000-4000-8000-000000002911':
+      'Outside, get out of the dust and keep a distance from the damaged '
+      'building of at least half its former height',
+  '00000000-0000-4000-8000-000000002912':
+      'A smell of gas or a hissing sound: no flame, no lighter, get away at '
+      'once',
+  '00000000-0000-4000-8000-000000002913':
+      'Keep away from exposed power lines, above all where water is running '
+      'out',
+  '00000000-0000-4000-8000-000000002914':
+      'Injured people or a fire: call 112 if no emergency services are there '
+      'yet',
 };

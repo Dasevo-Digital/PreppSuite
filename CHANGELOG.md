@@ -19,6 +19,11 @@ stehen bei den Releases auf GitHub.
   das Abkochen wirklich verlangt – nicht mehr, wenn Abkochen laut Warnung
   wirkungslos ist oder das Wasser Blei, Nitrat oder andere Stoffe enthält
   (#516).
+- Unter Warnungen vor Rauch, Großbrand, Chemie, Stromausfall, Explosion oder
+  Luftangriff steht jetzt „Was jetzt zu tun ist“, auch wenn der Titel nur
+  „Feuerwehreinsatz“ lautet; dazu gibt es zwei neue Listen, „Es brennt:
+  Feuer im eigenen Haus“ und „Explosion oder Luftangriff: der sicherste
+  Raum“ (#526).
 
 ## 3.2.0 – 2026-12-23
 

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:preppsuite_flutter/features/checklists/application/built_in_templates.dart';
@@ -5,20 +8,141 @@ import 'package:preppsuite_flutter/features/checklists/application/hazard_respon
 import 'package:preppsuite_flutter/local_db/database.dart';
 
 void main() {
-  const flood = '00000000-0000-4000-8000-000000000020';
-  const storm = '00000000-0000-4000-8000-000000000021';
-  const heat = '00000000-0000-4000-8000-000000000012';
+  const flood = WarningSteps.flood;
+  const storm = WarningSteps.storm;
+  const heat = WarningSteps.heat;
+
+  Warning message(
+    String title, [
+    String? instruction,
+    String? code,
+    String? messageType,
+  ]) => Warning(
+    source: 'bbk',
+    externalId: 'w',
+    countryCode: 'DE',
+    severity: 'severe',
+    eventType: title,
+    headline: title,
+    instruction: instruction,
+    eventCode: code == null ? null : 'BBK-EVC-$code',
+    messageType: messageType,
+    effective: DateTime.utc(2026),
+    sent: DateTime.utc(2026),
+    updatedAt: DateTime.utc(2026),
+    notified: false,
+  );
 
   test('every list this points at actually exists', () {
     // A wrong id here is a button that opens nothing, and it would only
     // show itself on the day a warning arrives.
-    for (final id in [flood, storm, heat]) {
+    for (final steps in WarningSteps.values) {
+      if (steps == WarningSteps.release) continue;
       expect(
-        builtInTemplates.any((t) => t.clientId == id),
+        builtInTemplates.any((t) => t.clientId == steps.templateId),
         isTrue,
-        reason: '$id ist keine mitgelieferte Liste',
+        reason: '$steps ist keine mitgelieferte Liste',
       );
     }
+    expect(WarningSteps.release.templateId, isNull);
+  });
+
+  group('the official code of the event (#526)', () {
+    // The BBK's own list, 98 codes, read on 2026-12-27.
+    final official = (jsonDecode(
+      File('test/fixtures/bbk_event_codes.json').readAsStringSync(),
+    ) as Map<String, dynamic>).cast<String, String>();
+
+    WarningSteps? forCode(
+      String code, [
+      String title = 'Lage in Musterstadt',
+    ]) => stepsForWarning(message(title, null, code));
+
+    test('every one is decided about, and once', () {
+      expect(official, hasLength(98));
+      expect(
+        decidedEventCodes.map((code) => 'BBK-EVC-$code').toList()..sort(),
+        official.keys.toList()..sort(),
+      );
+    });
+
+    test('decides where the title says nothing', () {
+      // Live on 2026-12-27, the place changed.
+      expect(
+        forCode('010', 'Feuerwehreinsatz - Musterstadt, Hauptstraße'),
+        WarningSteps.release,
+      );
+      for (final (codes, steps) in [
+        (['034', '012', '014', '029', '051', '072'], WarningSteps.release),
+        (['020', '046', '097', '052', '098'], WarningSteps.explosion),
+        (['063'], WarningSteps.powerCut),
+        (['038', '065', '082'], flood),
+        (['064', '086'], storm),
+        (['037'], heat),
+      ]) {
+        for (final code in codes) {
+          expect(forCode(code), steps, reason: official['BBK-EVC-$code']);
+        }
+      }
+    });
+
+    test('and where the title would mislead', () {
+      expect(forCode('061', 'Sonnensturm'), isNull);
+      expect(stepsForEvent('Sonnensturm'), storm);
+      expect(forCode('060', 'Sirenentest nach dem Unwetter'), isNull);
+    });
+
+    test('a forest fire leads neither inside nor to "Es brennt"', () {
+      expect(forCode('077', 'Waldbrand im Bereich Musterstadt'), isNull);
+      expect(forCode('011', 'Hohe Waldbrandgefahr'), isNull);
+      expect(
+        WarningSteps.values.map((steps) => steps.templateId),
+        isNot(contains(fireTemplateId)),
+      );
+    });
+
+    test('one that names nothing leaves it to the words', () {
+      expect(forCode('999', 'Hochwasser an der Musterach'), flood);
+      expect(forCode('078', 'Amtliche Warnung'), isNull);
+      // And one newer than the list of this app.
+      expect(forCode('123', 'Schwere Sturmböen'), storm);
+    });
+
+    test('an all-clear offers nothing, whatever it is about', () {
+      // Live on 2026-12-27.
+      const title = 'Entwarnung: Großbrand (Stufe 1) - Stadt Osnabrück';
+      expect(stepsForWarning(message(title, null, '034', 'Cancel')), isNull);
+      for (final code in official.keys) {
+        expect(
+          stepsForWarning(
+            message('Hochwasser', null, code.split('-').last, 'Cancel'),
+          ),
+          isNull,
+          reason: official[code],
+        );
+      }
+      // By the title alone, for a source that does not say so otherwise.
+      expect(stepsForWarning(message(title, null, '034', 'Update')), isNull);
+      expect(stepsForWarning(message('Entwarnung Hochwasser')), isNull);
+      expect(stepsForWarning(message('Hochwasser: keine Entwarnung')), flood);
+    });
+
+    test('drinking water still leads to boiling only where it is ordered', () {
+      const title = 'Trinkwasserverunreinigung - Musterstadt';
+      expect(forCode('069', title), isNull);
+      expect(
+        forCode('069', 'Trinkwasser nach Hochwasser verunreinigt'),
+        isNull,
+      );
+      expect(
+        stepsForWarning(message(title, 'Bitte Wasser abkochen.', '069')),
+        WarningSteps.boilWater,
+      );
+      expect(
+        stepsForWarning(message('Hochwasser', 'Wasser abkochen.', '038')),
+        flood,
+      );
+    });
   });
 
   test('the wording the services actually use', () {
@@ -31,25 +155,25 @@ void main() {
       'Gewitter mit Starkregen und Hagel',
       'Schweres Gewitter',
     ]) {
-      expect(responseListFor(event), isNotNull, reason: event);
+      expect(stepsForEvent(event), isNotNull, reason: event);
     }
 
-    expect(responseListFor('Hochwasser'), flood);
-    expect(responseListFor('Überschwemmung'), flood);
-    expect(responseListFor('Ergiebiger Dauerregen'), flood);
-    expect(responseListFor('Hitzewarnung'), heat);
-    expect(responseListFor('Extreme Hitze'), heat);
+    expect(stepsForEvent('Hochwasser'), flood);
+    expect(stepsForEvent('Überschwemmung'), flood);
+    expect(stepsForEvent('Ergiebiger Dauerregen'), flood);
+    expect(stepsForEvent('Hitzewarnung'), heat);
+    expect(stepsForEvent('Extreme Hitze'), heat);
     // Begins with "Sturm" and is still a flood: what comes in is water.
-    expect(responseListFor('Sturmflut'), flood);
+    expect(stepsForEvent('Sturmflut'), flood);
   });
 
   test('umlauts survive the folding', () {
     // The keywords are stored folded. Spelled the German way they would
     // match nothing, and nothing is exactly what a missing suggestion
     // looks like.
-    expect(responseListFor('Böen'), storm);
-    expect(responseListFor('Dürre'), heat);
-    expect(responseListFor('ÜBERSCHWEMMUNG'), flood);
+    expect(stepsForEvent('Böen'), storm);
+    expect(stepsForEvent('Dürre'), heat);
+    expect(stepsForEvent('ÜBERSCHWEMMUNG'), flood);
   });
 
   test('says nothing rather than something that does not fit', () {
@@ -63,25 +187,11 @@ void main() {
       'Gefahrstoffaustritt',
       '',
     ]) {
-      expect(responseListFor(event), isNull, reason: event);
+      expect(stepsForEvent(event), isNull, reason: event);
     }
   });
 
   group('a boil water notice (#485)', () {
-    Warning message(String title, [String? instruction]) => Warning(
-      source: 'bbk',
-      externalId: 'w',
-      countryCode: 'DE',
-      severity: 'severe',
-      eventType: title,
-      headline: title,
-      instruction: instruction,
-      effective: DateTime.utc(2026),
-      sent: DateTime.utc(2026),
-      updatedAt: DateTime.utc(2026),
-      notified: false,
-    );
-
     test('leads to its list, and only to that', () {
       expect(
         builtInTemplates.any((t) => t.clientId == boilWaterTemplateId),
@@ -95,8 +205,8 @@ void main() {
         message('Rohrbruch', 'Bitte Leitungswasser abkochen.'),
       ]) {
         expect(
-          responseListForWarning(notice),
-          boilWaterTemplateId,
+          stepsForWarning(notice),
+          WarningSteps.boilWater,
           reason: notice.headline,
         );
       }
@@ -111,7 +221,7 @@ void main() {
         message('Abkochgebot', 'Chemikalie im Netz: Wasser nicht verwenden.'),
       ]) {
         expect(
-          responseListForWarning(notice),
+          stepsForWarning(notice),
           isNull,
           reason: notice.headline,
         );
@@ -120,10 +230,10 @@ void main() {
 
     test('a flood warning that asks for boiling is still about the flood', () {
       expect(
-        responseListForWarning(message('Hochwasser', 'Wasser abkochen.')),
+        stepsForWarning(message('Hochwasser', 'Wasser abkochen.')),
         flood,
       );
-      expect(responseListForWarning(message('Orkanböen')), storm);
+      expect(stepsForWarning(message('Orkanböen')), storm);
     });
   });
 }

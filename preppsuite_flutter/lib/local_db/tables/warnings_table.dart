@@ -44,6 +44,14 @@ class Warnings extends Table {
   /// rows stored before.
   TextColumn get messageType => text().nullable()();
 
+  /// The BBK's official code for the kind of event (schema 34, #526), as
+  /// `BBK-EVC-010`. What decides which steps the app offers: the title is
+  /// the sender's own, and "Feuerwehreinsatz" does not say that smoke is
+  /// in the air. Null where the message names none — every warning of the
+  /// DWD and the flood centres, and MeteoAlarm — and for rows stored
+  /// before.
+  TextColumn get eventCode => text().nullable()();
+
   DateTimeColumn get effective => dateTime()();
   DateTimeColumn get expires => dateTime().nullable()();
   DateTimeColumn get sent => dateTime()();

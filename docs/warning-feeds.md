@@ -181,6 +181,19 @@ aufklappbar (#357).
 `msgType` auf der Detailseite. Die deutsche Überschrift sagt es selbst, ein
 übersetzter Titel bekommt das Wort der App-Sprache davor.
 
+**Den Ereigniscode** (#526) trägt eine MoWaS-Meldung an drei Stellen:
+`transKeys.event` in `mapData.json`, `payload.data.transKeys.event` im
+Kreis-Dashboard und `info[].eventCode[]` mit dem Namen
+`profile:DE-BBK-EVENTCODE` auf der Detailseite. Am 27.12.2026 hatten ihn
+alle vier Meldungen, im August stand auch einmal `BBK-EVC-XXX` da; die App
+nimmt nur drei Ziffern. DWD und Hochwasserzentralen schicken keinen, und im
+`eventCode` der DWD-Detailseite stehen deren eigene Kürzel (`II`, `GROUP`).
+KATWARN, BIWAPP und Polizei hatten beim Abruf keine Meldung. Die amtliche
+Liste der 98 Codes mit Namen steht in
+`https://warnung.bund.de/api31/appdata/gsb/labels/de_labels.json`, eine
+Kopie für die Tests in `test/fixtures/bbk_event_codes.json`. Welcher Code zu
+welchen Schritten führt, steht in `hazard_response_lists.dart`.
+
 **Ein knapper Eintrag löscht keine Details** (#177). Der Kreis-Abruf läuft
 nach dem bundesweiten und schreibt die Zeile neu, um den Schlüssel vom Land
 auf den Kreis zu verengen. Bis 2.5.5 schrieb er dabei seine eigenen, leeren

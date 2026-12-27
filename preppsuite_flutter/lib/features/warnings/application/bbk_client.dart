@@ -29,6 +29,7 @@ class BbkRawWarning {
     this.polygons = const [],
     this.translations,
     this.messageType,
+    this.eventCode,
     this.references = const [],
   });
 
@@ -52,6 +53,12 @@ class BbkRawWarning {
   /// detail).
   final String? messageType;
 
+  /// The official code of the event, `BBK-EVC-010` (#526). In
+  /// `transKeys.event` of the map and the dashboard and in `eventCode` of
+  /// the detail; the DWD and the flood centres send none. See
+  /// [bbkEventCode].
+  final String? eventCode;
+
   /// The ids of the messages this one updates or cancels, from CAP's
   /// `references` in the detail (#395). Empty where the detail was not
   /// read or names none.
@@ -65,6 +72,7 @@ class BbkRawWarning {
     List<String> polygons = const [],
     Map<String, WarningTranslation> translations = const {},
     String? messageType,
+    String? eventCode,
     List<String> references = const [],
   }) => BbkRawWarning(
     id: id,
@@ -79,9 +87,25 @@ class BbkRawWarning {
     polygons: polygons,
     translations: translations,
     messageType: messageType ?? this.messageType,
+    eventCode: eventCode ?? this.eventCode,
     references: references,
   );
 }
+
+/// [value] where it is one of the BBK's event codes, else null.
+///
+/// The feed has carried `BBK-EVC-XXX` for a message nobody gave a code to,
+/// and the DWD writes codes of its own into the same field of its detail.
+/// Neither is a code to look anything up by.
+String? bbkEventCode(Object? value) =>
+    value is String && _eventCode.hasMatch(value.trim()) ? value.trim() : null;
+
+final _eventCode = RegExp(r'^BBK-EVC-\d{3}$');
+
+/// The code in `transKeys: {"event": …}`, as the map and the dashboard
+/// carry it.
+String? _transKeysEvent(Object? transKeys) =>
+    transKeys is Map ? bbkEventCode(transKeys['event']) : null;
 
 /// The message ids in a CAP `references`: a list of `sender,id,sent`,
 /// separated by spaces. Confirmed on the DWD's detail on 2026-11-26: the
@@ -341,6 +365,15 @@ class BbkClient {
           final String type => type,
           _ => null,
         },
+        eventCode: switch (selected['eventCode']) {
+          final List<dynamic> codes =>
+            codes
+                .whereType<Map>()
+                .map((code) => bbkEventCode(code['value']))
+                .nonNulls
+                .firstOrNull,
+          _ => null,
+        },
         references: switch (decoded['references']) {
           final String references => bbkReferencedIds(references),
           _ => const [],
@@ -371,6 +404,7 @@ class BbkClient {
       eventTitleDe: titleDe ?? headline ?? id,
       raw: entry,
       messageType: messageType,
+      eventCode: data is Map ? _transKeysEvent(data['transKeys']) : null,
     );
   }
 
@@ -416,6 +450,7 @@ class BbkClient {
       eventTitleDe: titleDe ?? id,
       raw: entry,
       messageType: _text(entry['type']),
+      eventCode: _transKeysEvent(entry['transKeys']),
     );
   }
 }

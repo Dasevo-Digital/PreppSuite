@@ -8097,6 +8097,17 @@ class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _eventCodeMeta = const VerificationMeta(
+    'eventCode',
+  );
+  @override
+  late final GeneratedColumn<String> eventCode = GeneratedColumn<String>(
+    'event_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _effectiveMeta = const VerificationMeta(
     'effective',
   );
@@ -8181,6 +8192,7 @@ class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
     polygonsJson,
     translationsJson,
     messageType,
+    eventCode,
     effective,
     expires,
     sent,
@@ -8320,6 +8332,12 @@ class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
         ),
       );
     }
+    if (data.containsKey('event_code')) {
+      context.handle(
+        _eventCodeMeta,
+        eventCode.isAcceptableOrUnknown(data['event_code']!, _eventCodeMeta),
+      );
+    }
     if (data.containsKey('effective')) {
       context.handle(
         _effectiveMeta,
@@ -8427,6 +8445,10 @@ class $WarningsTable extends Warnings with TableInfo<$WarningsTable, Warning> {
         DriftSqlType.string,
         data['${effectivePrefix}message_type'],
       ),
+      eventCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_code'],
+      ),
       effective: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}effective'],
@@ -8490,6 +8512,14 @@ class Warning extends DataClass implements Insertable<Warning> {
   /// translated title has to be told (#357). Null for MeteoAlarm and for
   /// rows stored before.
   final String? messageType;
+
+  /// The BBK's official code for the kind of event (schema 34, #526), as
+  /// `BBK-EVC-010`. What decides which steps the app offers: the title is
+  /// the sender's own, and "Feuerwehreinsatz" does not say that smoke is
+  /// in the air. Null where the message names none — every warning of the
+  /// DWD and the flood centres, and MeteoAlarm — and for rows stored
+  /// before.
+  final String? eventCode;
   final DateTime effective;
   final DateTime? expires;
   final DateTime sent;
@@ -8527,6 +8557,7 @@ class Warning extends DataClass implements Insertable<Warning> {
     this.polygonsJson,
     this.translationsJson,
     this.messageType,
+    this.eventCode,
     required this.effective,
     this.expires,
     required this.sent,
@@ -8566,6 +8597,9 @@ class Warning extends DataClass implements Insertable<Warning> {
     }
     if (!nullToAbsent || messageType != null) {
       map['message_type'] = Variable<String>(messageType);
+    }
+    if (!nullToAbsent || eventCode != null) {
+      map['event_code'] = Variable<String>(eventCode);
     }
     map['effective'] = Variable<DateTime>(effective);
     if (!nullToAbsent || expires != null) {
@@ -8612,6 +8646,9 @@ class Warning extends DataClass implements Insertable<Warning> {
       messageType: messageType == null && nullToAbsent
           ? const Value.absent()
           : Value(messageType),
+      eventCode: eventCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventCode),
       effective: Value(effective),
       expires: expires == null && nullToAbsent
           ? const Value.absent()
@@ -8645,6 +8682,7 @@ class Warning extends DataClass implements Insertable<Warning> {
       polygonsJson: serializer.fromJson<String?>(json['polygonsJson']),
       translationsJson: serializer.fromJson<String?>(json['translationsJson']),
       messageType: serializer.fromJson<String?>(json['messageType']),
+      eventCode: serializer.fromJson<String?>(json['eventCode']),
       effective: serializer.fromJson<DateTime>(json['effective']),
       expires: serializer.fromJson<DateTime?>(json['expires']),
       sent: serializer.fromJson<DateTime>(json['sent']),
@@ -8671,6 +8709,7 @@ class Warning extends DataClass implements Insertable<Warning> {
       'polygonsJson': serializer.toJson<String?>(polygonsJson),
       'translationsJson': serializer.toJson<String?>(translationsJson),
       'messageType': serializer.toJson<String?>(messageType),
+      'eventCode': serializer.toJson<String?>(eventCode),
       'effective': serializer.toJson<DateTime>(effective),
       'expires': serializer.toJson<DateTime?>(expires),
       'sent': serializer.toJson<DateTime>(sent),
@@ -8695,6 +8734,7 @@ class Warning extends DataClass implements Insertable<Warning> {
     Value<String?> polygonsJson = const Value.absent(),
     Value<String?> translationsJson = const Value.absent(),
     Value<String?> messageType = const Value.absent(),
+    Value<String?> eventCode = const Value.absent(),
     DateTime? effective,
     Value<DateTime?> expires = const Value.absent(),
     DateTime? sent,
@@ -8722,6 +8762,7 @@ class Warning extends DataClass implements Insertable<Warning> {
         ? translationsJson.value
         : this.translationsJson,
     messageType: messageType.present ? messageType.value : this.messageType,
+    eventCode: eventCode.present ? eventCode.value : this.eventCode,
     effective: effective ?? this.effective,
     expires: expires.present ? expires.value : this.expires,
     sent: sent ?? this.sent,
@@ -8763,6 +8804,7 @@ class Warning extends DataClass implements Insertable<Warning> {
       messageType: data.messageType.present
           ? data.messageType.value
           : this.messageType,
+      eventCode: data.eventCode.present ? data.eventCode.value : this.eventCode,
       effective: data.effective.present ? data.effective.value : this.effective,
       expires: data.expires.present ? data.expires.value : this.expires,
       sent: data.sent.present ? data.sent.value : this.sent,
@@ -8789,6 +8831,7 @@ class Warning extends DataClass implements Insertable<Warning> {
           ..write('polygonsJson: $polygonsJson, ')
           ..write('translationsJson: $translationsJson, ')
           ..write('messageType: $messageType, ')
+          ..write('eventCode: $eventCode, ')
           ..write('effective: $effective, ')
           ..write('expires: $expires, ')
           ..write('sent: $sent, ')
@@ -8800,7 +8843,7 @@ class Warning extends DataClass implements Insertable<Warning> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     source,
     externalId,
     countryCode,
@@ -8815,13 +8858,14 @@ class Warning extends DataClass implements Insertable<Warning> {
     polygonsJson,
     translationsJson,
     messageType,
+    eventCode,
     effective,
     expires,
     sent,
     updatedAt,
     notified,
     claimedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8840,6 +8884,7 @@ class Warning extends DataClass implements Insertable<Warning> {
           other.polygonsJson == this.polygonsJson &&
           other.translationsJson == this.translationsJson &&
           other.messageType == this.messageType &&
+          other.eventCode == this.eventCode &&
           other.effective == this.effective &&
           other.expires == this.expires &&
           other.sent == this.sent &&
@@ -8863,6 +8908,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
   final Value<String?> polygonsJson;
   final Value<String?> translationsJson;
   final Value<String?> messageType;
+  final Value<String?> eventCode;
   final Value<DateTime> effective;
   final Value<DateTime?> expires;
   final Value<DateTime> sent;
@@ -8885,6 +8931,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     this.polygonsJson = const Value.absent(),
     this.translationsJson = const Value.absent(),
     this.messageType = const Value.absent(),
+    this.eventCode = const Value.absent(),
     this.effective = const Value.absent(),
     this.expires = const Value.absent(),
     this.sent = const Value.absent(),
@@ -8908,6 +8955,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     this.polygonsJson = const Value.absent(),
     this.translationsJson = const Value.absent(),
     this.messageType = const Value.absent(),
+    this.eventCode = const Value.absent(),
     required DateTime effective,
     this.expires = const Value.absent(),
     required DateTime sent,
@@ -8939,6 +8987,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     Expression<String>? polygonsJson,
     Expression<String>? translationsJson,
     Expression<String>? messageType,
+    Expression<String>? eventCode,
     Expression<DateTime>? effective,
     Expression<DateTime>? expires,
     Expression<DateTime>? sent,
@@ -8962,6 +9011,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
       if (polygonsJson != null) 'polygons_json': polygonsJson,
       if (translationsJson != null) 'translations_json': translationsJson,
       if (messageType != null) 'message_type': messageType,
+      if (eventCode != null) 'event_code': eventCode,
       if (effective != null) 'effective': effective,
       if (expires != null) 'expires': expires,
       if (sent != null) 'sent': sent,
@@ -8987,6 +9037,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     Value<String?>? polygonsJson,
     Value<String?>? translationsJson,
     Value<String?>? messageType,
+    Value<String?>? eventCode,
     Value<DateTime>? effective,
     Value<DateTime?>? expires,
     Value<DateTime>? sent,
@@ -9010,6 +9061,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
       polygonsJson: polygonsJson ?? this.polygonsJson,
       translationsJson: translationsJson ?? this.translationsJson,
       messageType: messageType ?? this.messageType,
+      eventCode: eventCode ?? this.eventCode,
       effective: effective ?? this.effective,
       expires: expires ?? this.expires,
       sent: sent ?? this.sent,
@@ -9065,6 +9117,9 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
     if (messageType.present) {
       map['message_type'] = Variable<String>(messageType.value);
     }
+    if (eventCode.present) {
+      map['event_code'] = Variable<String>(eventCode.value);
+    }
     if (effective.present) {
       map['effective'] = Variable<DateTime>(effective.value);
     }
@@ -9106,6 +9161,7 @@ class WarningsCompanion extends UpdateCompanion<Warning> {
           ..write('polygonsJson: $polygonsJson, ')
           ..write('translationsJson: $translationsJson, ')
           ..write('messageType: $messageType, ')
+          ..write('eventCode: $eventCode, ')
           ..write('effective: $effective, ')
           ..write('expires: $expires, ')
           ..write('sent: $sent, ')

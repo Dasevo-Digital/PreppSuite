@@ -76,6 +76,14 @@ const heatingOutTemplateId = '00000000-0000-4000-8000-000000000026';
 /// (#485); see `isBoilWaterNotice`.
 const boilWaterTemplateId = '00000000-0000-4000-8000-000000000027';
 
+/// "Es brennt", for a fire in one's own house (#526). No warning leads
+/// there; see `hazard_response_lists.dart`.
+const fireTemplateId = '00000000-0000-4000-8000-000000000028';
+
+/// "Explosion oder Luftangriff", which warnings of an attack or of an
+/// explosion lead to (#526).
+const explosionTemplateId = '00000000-0000-4000-8000-000000000029';
+
 const builtInTemplates = [
   BuiltInTemplate(
     '00000000-0000-4000-8000-000000000001',
@@ -1375,6 +1383,159 @@ const builtInTemplates = [
         '00000000-0000-4000-8000-000000002714',
         'Nachbarn Bescheid sagen; weiter abkochen, bis das '
             'Gesundheitsamt das Gebot aufhebt',
+      ),
+    ],
+    kind: ChecklistKind.response,
+  ),
+  // Es brennt (#526): Feuer im eigenen Haus. Nach dem Ratgeber des BBK
+  // (Stand 11/2025, S. 24), der BBK-Seite „Was tun, wenn es brennt?“ und
+  // der Fachempfehlung „Verhalten im Brandfall“ von vfdb und DFV
+  // (November 2019), von dort die nassen Tücher am Türspalt; geprüft am
+  // 27.12.2026. Kein Ziel einer Warnung: Wer vor einem Brand in der
+  // Nachbarschaft gewarnt wird, soll drinbleiben und nicht hinaus.
+  BuiltInTemplate(
+    fireTemplateId,
+    'Es brennt: Feuer im eigenen Haus',
+    ChecklistCategory.safety,
+    [
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002801',
+        'Löschen nur, solange das Feuer klein ist und du dich nicht in Gefahr '
+            'bringst – sonst raus und die Tür zum Raum zu',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002802',
+        'Brennendes Fett nie mit Wasser löschen: Deckel drauf, Herd aus',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002803',
+        'Alle in der Wohnung warnen; Kindern, Älteren und Kranken hinaushelfen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002804',
+        'Schlüssel und Telefon mitnehmen, wenn sie griffbereit sind, sonst '
+            'nichts suchen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002805',
+        'Türen hinter dir zuziehen, aber nicht abschließen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002806',
+        'Über die Treppe hinaus, nie mit dem Aufzug',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002807',
+        'Nie durch Rauch fliehen, schon wenige Atemzüge können tödlich sein. '
+            'Bist du bereits im Rauch: am Boden hinauskriechen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002808',
+        'Treppenhaus verraucht: in der Wohnung bleiben, Wohnungstür zu, den '
+            'Türspalt mit nassen Tüchern abdichten',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002809',
+        'Dann in das Zimmer mit Fenster gehen, das am weitesten vom Rauch '
+            'entfernt ist, und auch dessen Tür schließen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002810',
+        'Am Fenster rufen und winken; nicht springen, bis die Feuerwehr es '
+            'sagt',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002811',
+        '112 anrufen, sobald du in Sicherheit bist: wo es ist, was brennt, '
+            'wer anruft; Rückfragen abwarten. Eingeschlossen: Stockwerk und '
+            'Zimmer nennen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002812',
+        'Draußen prüfen, ob alle da sind. Fehlt jemand: der Feuerwehr sagen, '
+            'nicht selbst zurückgehen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002813',
+        'Nachbarn warnen und die Feuerwehr an der Straße einweisen',
+      ),
+    ],
+    kind: ChecklistKind.response,
+  ),
+  // Explosion oder Luftangriff (#526). Nach https://www.bbk.bund.de/explosionen
+  // und dem Ratgeber des BBK (Stand 11/2025, S. 28 bis 31); geprüft am
+  // 27.12.2026. Tiefgarage und U-Bahn-Station sind hier richtig und bei
+  // Hochwasser oder Chemie falsch, deshalb eine eigene Liste neben „Schutz
+  // suchen“.
+  BuiltInTemplate(
+    explosionTemplateId,
+    'Explosion oder Luftangriff: der sicherste Raum',
+    ChecklistCategory.safety,
+    [
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002901',
+        'Draußen: ins nächste feste Gebäude, in eine Tiefgarage oder eine '
+            'U-Bahn-Station',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002902',
+        'Drinnen: in einen Raum ohne Fenster, innen im Haus und mit möglichst '
+            'wenigen Außenwänden',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002903',
+        'So weit unten wie möglich; am besten schützt ein Keller ohne Fenster',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002904',
+        'Kein Keller: Treppenhaus, Flur oder Bad im Innern, aber nie das '
+            'Dachgeschoss',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002905',
+        'Zwei Wände zwischen dir und draußen: Bricht die äußere, hält die '
+            'zweite Splitter und Trümmer ab',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002906',
+        'Abstand zu Fenstern, Glas, Türen und offenen Eingängen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002907',
+        'Keinen Aufzug benutzen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002908',
+        'Radio oder Warn-App verfolgen und bleiben, bis Entwarnung kommt; nur '
+            'im Notfall telefonieren',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002909',
+        'Danach mit weiteren Explosionen rechnen: nichts Verdächtiges '
+            'berühren, weggehen und den Fundort melden',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002910',
+        'Haus beschädigt: über die Treppe hinaus und anderen helfen, soweit '
+            'es dich nicht gefährdet',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002911',
+        'Draußen aus dem Staub gehen und Abstand zum beschädigten Haus '
+            'halten, mindestens die Hälfte seiner früheren Höhe',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002912',
+        'Gasgeruch oder ein Zischen: keine Flamme, kein Feuerzeug, sofort weg',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002913',
+        'Offene Stromleitungen meiden, vor allem, wo Wasser ausläuft',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000002914',
+        'Verletzte oder Feuer: 112 anrufen, wenn noch keine Einsatzkräfte da '
+            'sind',
       ),
     ],
     kind: ChecklistKind.response,

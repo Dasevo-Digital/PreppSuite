@@ -38,7 +38,7 @@ part 'database.g.dart';
 )
 class AppDatabase extends _$AppDatabase {
   /// Shown in the settings version information without opening the database.
-  static const currentSchemaVersion = 33;
+  static const currentSchemaVersion = 34;
 
   AppDatabase() : super(_openConnection()) {
     OpenDatabases.track(this);
@@ -725,6 +725,15 @@ class AppDatabase extends _$AppDatabase {
           'CREATE INDEX IF NOT EXISTS review_confirmations_household '
           'ON review_confirmations (household_id)',
         );
+      }
+      if (from < 34) {
+        // The official code of a warning's event (#526). Null for every
+        // row, and filled in by the next poll for those still in force.
+        if (!await _hasTable('warnings')) {
+          await m.createTable(warnings);
+        } else {
+          await _addColumnOnce(m, warnings, warnings.eventCode);
+        }
       }
     },
   );

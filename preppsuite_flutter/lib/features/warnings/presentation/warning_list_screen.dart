@@ -26,6 +26,7 @@ import 'warning_translation_sections.dart';
 import '../application/warning_polygon_codec.dart';
 import '../application/warning_relevance.dart';
 import '../application/warning_region_filter.dart';
+import 'hazard_release_screen.dart';
 import 'measurements_screen.dart';
 import 'warning_situation_map_screen.dart';
 import 'warning_day_notice.dart';
@@ -785,7 +786,7 @@ class _WarningDetails extends ConsumerWidget {
           if (!warning.isAllClear &&
               (isDrinkingWaterWarning(warning) || isBoilWaterNotice(warning)))
             _OwnWater(l10n: l10n),
-          _ResponseListButton(warning: warning, l10n: l10n),
+          _ResponseStepsButton(warning: warning, l10n: l10n),
           Text(
             l10n.warningDetailsOfflineHint,
             style: theme.textTheme.bodySmall,
@@ -1050,34 +1051,28 @@ class _OwnWater extends ConsumerWidget {
   }
 }
 
-/// The way from a warning to the list of what to do about it.
+/// The way from a warning to the steps for it: one of the household's
+/// lists, or the screen about a substance in the air (#526).
 ///
-/// Renders nothing at all when the event has no matching list — most
-/// warnings do not, and an offer that does not fit is worse than none on
-/// a screen somebody is reading in a hurry. See `hazard_response_lists`.
-class _ResponseListButton extends ConsumerWidget {
-  const _ResponseListButton({required this.warning, required this.l10n});
+/// Renders nothing at all when the app has none — most warnings have
+/// none, and an offer that does not fit is worse than none on a screen
+/// somebody is reading in a hurry. See `hazard_response_lists`.
+class _ResponseStepsButton extends ConsumerWidget {
+  const _ResponseStepsButton({required this.warning, required this.l10n});
 
   final Warning warning;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final clientId = responseListForWarning(warning);
-    if (clientId == null) return const SizedBox.shrink();
+    final steps = stepsForWarning(warning);
+    if (steps == null) return const SizedBox.shrink();
 
-    final profile = ref.watch(householdProfileProvider).value;
-    if (profile == null) return const SizedBox.shrink();
-
-    final templates =
-        ref.watch(checklistTemplatesProvider(profile.id)).value ?? const [];
-    final template = templates
-        .where((candidate) => candidate.clientId == clientId)
-        .firstOrNull;
-    // Absent on a household seeded before the list existed and not yet
-    // relaunched. Nothing to offer rather than a button that opens
-    // nothing.
-    if (template == null) return const SizedBox.shrink();
+    final screen = switch (steps.templateId) {
+      final templateId? => _list(ref, templateId),
+      null => const HazardReleaseScreen(),
+    };
+    if (screen == null) return const SizedBox.shrink();
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -1085,18 +1080,30 @@ class _ResponseListButton extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 4),
         child: FilledButton.tonalIcon(
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ChecklistDetailScreen(
-                template: template,
-                householdId: profile.id,
-              ),
-            ),
+            MaterialPageRoute<void>(builder: (_) => screen),
           ),
           icon: const Icon(Icons.checklist_rtl),
           label: Text(l10n.warningWhatToDoNow),
         ),
       ),
     );
+  }
+
+  /// The household's own copy of the list, or null.
+  ///
+  /// Absent on a household seeded before the list existed and not yet
+  /// relaunched, or deleted. Nothing to offer rather than a button that
+  /// opens nothing.
+  Widget? _list(WidgetRef ref, String templateId) {
+    final profile = ref.watch(householdProfileProvider).value;
+    if (profile == null) return null;
+    final template =
+        (ref.watch(checklistTemplatesProvider(profile.id)).value ?? const [])
+            .where((candidate) => candidate.clientId == templateId)
+            .firstOrNull;
+    return template == null
+        ? null
+        : ChecklistDetailScreen(template: template, householdId: profile.id);
   }
 }
 

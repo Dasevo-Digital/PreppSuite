@@ -625,4 +625,80 @@ const builtInChecklistsEs = <String, String>{
   '00000000-0000-4000-8000-000000002714':
       'Avisar a los vecinos; seguir hirviendo hasta que la autoridad '
       'sanitaria levante la orden',
+  // Es brennt
+  '00000000-0000-4000-8000-000000000028': 'Hay fuego en casa',
+  '00000000-0000-4000-8000-000000002801':
+      'Apagarlo solo mientras el fuego sea pequeño y no corras peligro; si '
+      'no, salir y cerrar la puerta de la habitación',
+  '00000000-0000-4000-8000-000000002802':
+      'Nunca echar agua a la grasa ardiendo: poner una tapa y apagar la cocina',
+  '00000000-0000-4000-8000-000000002803':
+      'Avisar a todos en la vivienda; ayudar a salir a niños, mayores y '
+      'enfermos',
+  '00000000-0000-4000-8000-000000002804':
+      'Coger las llaves y el teléfono si están a mano y no buscar nada más',
+  '00000000-0000-4000-8000-000000002805':
+      'Cerrar las puertas al salir, pero sin llave',
+  '00000000-0000-4000-8000-000000002806':
+      'Salir por la escalera, nunca en ascensor',
+  '00000000-0000-4000-8000-000000002807':
+      'Nunca huir a través del humo: unas pocas respiraciones pueden matar. '
+      'Si ya estás dentro del humo, sal a gatas, pegado al suelo',
+  '00000000-0000-4000-8000-000000002808':
+      'Escalera llena de humo: quedarse en la vivienda, cerrar la puerta de '
+      'entrada y tapar la rendija con paños mojados',
+  '00000000-0000-4000-8000-000000002809':
+      'Después, ir a la habitación con ventana más alejada del humo y cerrar '
+      'también su puerta',
+  '00000000-0000-4000-8000-000000002810':
+      'Gritar y hacer señas en la ventana; no saltar hasta que lo digan los '
+      'bomberos',
+  '00000000-0000-4000-8000-000000002811':
+      'Llamar al 112 en cuanto estés a salvo: dónde es, qué arde, quién '
+      'llama; esperar las preguntas. Si no puedes salir: decir el piso y la '
+      'habitación',
+  '00000000-0000-4000-8000-000000002812':
+      'Fuera, comprobar que están todos. Si falta alguien, decírselo a los '
+      'bomberos y no volver a entrar',
+  '00000000-0000-4000-8000-000000002813':
+      'Avisar a los vecinos e indicar el camino a los bomberos desde la calle',
+  // Explosion oder Luftangriff
+  '00000000-0000-4000-8000-000000000029':
+      'Explosión o ataque aéreo: la habitación más segura',
+  '00000000-0000-4000-8000-000000002901':
+      'En la calle: entrar en el edificio sólido más cercano, un aparcamiento '
+      'subterráneo o una estación de metro',
+  '00000000-0000-4000-8000-000000002902':
+      'Dentro: ir a una habitación sin ventanas, en el interior del '
+      'edificio y con el menor número posible de paredes exteriores',
+  '00000000-0000-4000-8000-000000002903':
+      'Lo más abajo posible; lo que mejor protege es un sótano sin ventanas',
+  '00000000-0000-4000-8000-000000002904':
+      'Sin sótano: escalera, pasillo o baño interiores, pero nunca el ático',
+  '00000000-0000-4000-8000-000000002905':
+      'Dos paredes entre tú y el exterior: si cede la de fuera, la segunda '
+      'frena esquirlas y escombros',
+  '00000000-0000-4000-8000-000000002906':
+      'Lejos de ventanas, cristales, puertas y entradas abiertas',
+  '00000000-0000-4000-8000-000000002907': 'No usar el ascensor',
+  '00000000-0000-4000-8000-000000002908':
+      'Seguir la radio o una aplicación de avisos y quedarse hasta el fin de '
+      'la alerta; llamar por teléfono solo en una emergencia',
+  '00000000-0000-4000-8000-000000002909':
+      'Después, contar con más explosiones: no tocar nada sospechoso, '
+      'alejarse e informar de dónde está',
+  '00000000-0000-4000-8000-000000002910':
+      'Edificio dañado: salir por la escalera y ayudar a otros mientras no '
+      'corras peligro',
+  '00000000-0000-4000-8000-000000002911':
+      'Fuera, salir del polvo y mantenerse lejos del edificio dañado, al '
+      'menos a la mitad de la altura que tenía',
+  '00000000-0000-4000-8000-000000002912':
+      'Olor a gas o un silbido: ninguna llama, ningún mechero, alejarse '
+      'enseguida',
+  '00000000-0000-4000-8000-000000002913':
+      'Evitar los cables eléctricos sueltos, sobre todo donde salga agua',
+  '00000000-0000-4000-8000-000000002914':
+      'Heridos o fuego: llamar al 112 si aún no han llegado los servicios de '
+      'emergencia',
 };

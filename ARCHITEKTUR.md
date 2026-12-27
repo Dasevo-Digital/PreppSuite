@@ -3829,20 +3829,42 @@ mit einer Aufforderung zum Neustart für nichts geendet hätte.
 
 ### Eine Warnung, die nirgendwohin führte
 
-`hazard_response_lists.dart` ordnet den Ereignistyp einer Warnung der
-Liste zu, die dazu gehört. Drei Dinge daran sind Absicht.
+`hazard_response_lists.dart` ordnet einer Warnung die Schritte zu, die die
+App dafür hat (`WarningSteps`): eine eingebaute Liste oder den Bildschirm
+„Gefahrstoff in der Luft“. Einiges daran ist Absicht.
 
-**Schlüsselwörter statt einer Tabelle.** Der Wortlaut gehört dem Dienst:
-der DWD allein sagt „Sturmböen", „Schwere Sturmböen", „Orkanartige Böen"
-und „Orkanböen" für dasselbe Wetter. Eine Tabelle wäre am Tag nach der
-nächsten Textänderung still falsch.
+**Zuerst der amtliche Ereigniscode** (#526, Schema 34). Das BBK schickt mit
+MoWaS-Meldungen einen Code wie `BBK-EVC-010` (Brandgase), der Titel gehört
+dem Absender: „Feuerwehreinsatz“ sagt nichts von Rauch, und ein
+„Sonnensturm“ ist kein Sturm. Jeder Code der amtlichen Liste steht deshalb
+genau einmal in der Datei, auch die ohne Schritte;
+`hazard_response_lists_test` vergleicht sie mit `bbk_event_codes.json`. Ein
+Code, der nichts benennt („Ohne Benennung“), und einer, den diese Fassung
+noch nicht kennt, überlassen es den Wörtern.
+
+**Feuer in der Nachbarschaft ist nicht „Es brennt“.** Die Liste „Es brennt“
+gilt dem eigenen Haus und sagt: raus. Vor Rauch und Großbrand warnen die
+Behörden mit: drinbleiben, Fenster zu. Keine Warnung führt deshalb zu ihr,
+und ein Waldbrand (077) führt nirgendwohin, weil er auch „weg hier“ heißen
+kann. Ebenso ein Bombenfund: Der ist eine Räumung, kein Grund für den
+innersten Raum.
+
+**Für den Rest Schlüsselwörter statt einer Tabelle.** DWD, Hochwasser und
+MeteoAlarm schicken keinen Code. Der Wortlaut gehört dem Dienst: der DWD
+allein sagt „Sturmböen", „Schwere Sturmböen", „Orkanartige Böen" und
+„Orkanböen" für dasselbe Wetter. Eine Tabelle wäre am Tag nach der nächsten
+Textänderung still falsch.
+
+**Eine Entwarnung bekommt keinen Knopf**, weder nach Code noch nach Wort.
+Erkannt wird sie an der Art der Meldung (`Cancel`) oder am Wort im Titel;
+für MeteoAlarm speichert die App die Art nicht.
 
 **Die Wörter stehen gefaltet da.** `foldForSearch` macht aus `ö` ein `o`,
 nicht `oe`. Ein Schlüsselwort in deutscher Schreibung träfe nie — und ein
 nicht getroffenes Schlüsselwort sieht genauso aus wie eine Warnung, zu der
 es keine Liste gibt.
 
-**Kein Treffer ist eine Antwort.** Glatteis, Nebel, ein Gefahrstoff: die
+**Kein Treffer ist eine Antwort.** Glatteis, Nebel, ein Erdrutsch: die
 Karte bietet nichts an, statt das Nächstbeste vorzuschlagen. Ein Angebot,
 das nicht passt, ist auf diesem Bildschirm schlechter als keines.
 „Sturmflut" steht deshalb bei Hochwasser und nicht bei Sturm, obwohl das
