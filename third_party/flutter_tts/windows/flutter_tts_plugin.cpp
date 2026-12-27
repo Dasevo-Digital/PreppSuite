@@ -48,7 +48,13 @@ namespace {
 		void getLanguages(flutter::EncodableList&);
 		void setLanguage(const std::string, FlutterResult&);
 		void addMplayer();
-		winrt::Windows::Foundation::IAsyncAction asyncSpeak(const std::string);
+		// PreppSuite patch (#519): vorher ein IAsyncAction, dessen Fehler
+		// niemand ansah, und ein Rueckruf auf dem Thread des Players.
+		winrt::fire_and_forget asyncSpeak(const std::string);
+		static winrt::fire_and_forget playerDone(FlutterTtsPlugin*,
+			std::weak_ptr<bool>, winrt::apartment_context, uint32_t, bool);
+		void finishSpeak(const bool);
+		static VoiceInformation voiceFor(const std::string&);
 		bool speaking();
 		bool paused();
 		// PreppSuite patch: `{ nullptr }` statt einer Aktivierung. Ein
@@ -60,7 +66,17 @@ namespace {
 		bool isPaused;
 		bool isSpeaking;
 		bool awaitSpeakCompletion;
+		// Die Antwort, auf die Dart noch wartet, oder leer. Nur ueber
+		// finishSpeak() beantworten: das leert sie auch.
 		FlutterResult speakResult;
+		// PreppSuite patch (#519): der wievielte Player spricht. stop() nimmt
+		// einen neuen; was noch zum alten gehoert -- ein Text, der gerade
+		// erst synthetisiert wird, ein Ende, das unterwegs ist -- erkennt
+		// daran, dass es nicht mehr gemeint ist.
+		uint32_t playerNumber = 0;
+		// Lebt so lange wie das Plugin. Wer spaeter zurueckkommt, sieht am
+		// weak_ptr nach, bevor er es anfasst.
+		std::shared_ptr<bool> alive = std::make_shared<bool>(true);
 	};
 
 	void FlutterTtsPlugin::RegisterWithRegistrar(
@@ -88,16 +104,56 @@ namespace {
 
 	void FlutterTtsPlugin::addMplayer() {
 		mPlayer = winrt::Windows::Media::Playback::MediaPlayer::MediaPlayer();
-		auto mEndedToken =
-			mPlayer.MediaEnded([=](Windows::Media::Playback::MediaPlayer const& sender,
-				Windows::Foundation::IInspectable const& args)
-				{
-				    methodChannel->InvokeMethod("speak.onComplete", NULL);
-				    if (awaitSpeakCompletion) {
-                        speakResult->Success(1);
-                    }
-					isSpeaking = false;
-				});
+		// PreppSuite patch (#519). Der Player ruft auf einem eigenen Thread
+		// zurueck, und ein Kanal darf nur auf dem des Fensters benutzt
+		// werden. Hier sind wir auf dem des Fensters; `window` ist der Weg
+		// dorthin zurueck. MediaFailed kommt an Stelle von MediaEnded, etwa
+		// ohne Audiogeraet: ohne den bekaeme `speak` nie eine Antwort.
+		winrt::apartment_context window;
+		std::weak_ptr<bool> owner = alive;
+		const uint32_t number = ++playerNumber;
+		mPlayer.MediaEnded(
+			[this, owner, window, number](Windows::Media::Playback::MediaPlayer const&,
+				Windows::Foundation::IInspectable const&)
+			{
+				playerDone(this, owner, window, number, true);
+			});
+		mPlayer.MediaFailed(
+			[this, owner, window, number](Windows::Media::Playback::MediaPlayer const&,
+				Windows::Media::Playback::MediaPlayerFailedEventArgs const&)
+			{
+				playerDone(this, owner, window, number, false);
+			});
+	}
+
+	// PreppSuite patch (#519). Statisch, mit allem als Kopie: bis der Thread
+	// des Fensters erreicht ist, kann es das Plugin nicht mehr geben.
+	winrt::fire_and_forget FlutterTtsPlugin::playerDone(FlutterTtsPlugin* plugin,
+		std::weak_ptr<bool> owner, winrt::apartment_context window,
+		uint32_t number, bool said) {
+		try {
+			// Zuerst weg vom Thread des Players: der naechste Schritt wartet
+			// auf das Fenster, und das kann gerade selbst in Close() auf den
+			// Player warten.
+			co_await winrt::resume_background();
+			co_await window;
+		}
+		catch (...) {
+			// Das Fenster gibt es nicht mehr. Dies ist der falsche Thread.
+			co_return;
+		}
+		if (owner.expired() || number != plugin->playerNumber) co_return;
+		if (said) methodChannel->InvokeMethod("speak.onComplete", NULL);
+		else methodChannel->InvokeMethod("speak.onError",
+			std::make_unique<flutter::EncodableValue>("playback failed"));
+		plugin->finishSpeak(said);
+	}
+
+	// PreppSuite patch (#519): beantwortet das wartende `speak`, genau einmal.
+	void FlutterTtsPlugin::finishSpeak(const bool said) {
+		isSpeaking = false;
+		FlutterResult waiting = std::move(speakResult);
+		if (waiting) waiting->Success(flutter::EncodableValue(said ? 1 : 0));
 	}
 
 	bool FlutterTtsPlugin::speaking() {
@@ -108,23 +164,46 @@ namespace {
 		return isPaused;
 	}
 
-	winrt::Windows::Foundation::IAsyncAction FlutterTtsPlugin::asyncSpeak(const std::string text) {
-		SpeechSynthesisStream speechStream{
-		  co_await synth.SynthesizeTextToStreamAsync(to_hstring(text))
-		};
-		winrt::param::hstring cType = L"Audio";
-		winrt::Windows::Media::Core::MediaSource source =
-			winrt::Windows::Media::Core::MediaSource::CreateFromStream(speechStream, cType);
-		mPlayer.Source(source);
-		mPlayer.Play();
+	winrt::fire_and_forget FlutterTtsPlugin::asyncSpeak(const std::string text) {
+		std::weak_ptr<bool> owner = alive;
+		const uint32_t number = playerNumber;
+		const DWORD windowThread = GetCurrentThreadId();
+		try {
+			SpeechSynthesisStream speechStream{
+			  co_await synth.SynthesizeTextToStreamAsync(to_hstring(text))
+			};
+			// PreppSuite patch (#519): inzwischen gestoppt, oder das Fenster
+			// ist zu. Ohne diese Zeile sprach die App nach dem Stopp los.
+			if (owner.expired() || number != playerNumber) co_return;
+			winrt::param::hstring cType = L"Audio";
+			winrt::Windows::Media::Core::MediaSource source =
+				winrt::Windows::Media::Core::MediaSource::CreateFromStream(speechStream, cType);
+			mPlayer.Source(source);
+			mPlayer.Play();
+			co_return;
+		}
+		catch (...) {
+			// Beantwortet wird unten.
+		}
+		// PreppSuite patch (#519). Der Fehler blieb bisher im IAsyncAction
+		// liegen, und auf `speak` kam nie eine Antwort. Auf einem fremden
+		// Thread landet man hier nur, wenn es den des Fensters nicht mehr
+		// gibt; dann ist auch niemand mehr da, der wartet.
+		if (GetCurrentThreadId() != windowThread) co_return;
+		if (owner.expired() || number != playerNumber) co_return;
+		methodChannel->InvokeMethod("speak.onError",
+			std::make_unique<flutter::EncodableValue>("synthesis failed"));
+		finishSpeak(false);
 	}
 
 	void FlutterTtsPlugin::speak(const std::string text, FlutterResult result) {
 		isSpeaking = true;
-		auto my_task{ asyncSpeak(text) };
 		methodChannel->InvokeMethod("speak.onStart", NULL);
+		// PreppSuite patch (#519): vor asyncSpeak, denn das kann sofort
+		// scheitern und antwortet dann selbst.
         if (awaitSpeakCompletion) speakResult = std::move(result);
         else result->Success(1);
+		asyncSpeak(text);
 	};
 
 	void FlutterTtsPlugin::pause() {
@@ -141,20 +220,64 @@ namespace {
 
 	void FlutterTtsPlugin::stop() {
 	    methodChannel->InvokeMethod("speak.onCancel", NULL);
-        if (awaitSpeakCompletion) {
-            speakResult->Success(1);
-        }
-
-		mPlayer.Close();
-		addMplayer();
-		isSpeaking = false;
+		// PreppSuite patch (#519). Die App ruft stop() vor jedem Vorlesen,
+		// also auch, wenn noch nie gesprochen wurde oder schon geantwortet
+		// ist: finishSpeak() antwortet nur, wo jemand wartet. Die Nummer
+		// zuerst, damit nichts vom alten Player mehr zaehlt.
+		playerNumber++;
 		isPaused = false;
+		finishSpeak(true);
+		try {
+			mPlayer.Close();
+			mPlayer = nullptr;
+			addMplayer();
+		}
+		catch (...) {
+			// Kein neuer Player, zum Beispiel weil das Audiogeraet weg ist:
+			// ab hier kann das Geraet nicht sprechen, wie nach einem
+			// gescheiterten Konstruktor.
+			mPlayer = nullptr;
+			ready = false;
+		}
 	}
 	void FlutterTtsPlugin::setVolume(const double newVolume) { synth.Options().AudioVolume(newVolume); }
 
 	void FlutterTtsPlugin::setPitch(const double newPitch) { synth.Options().AudioPitch(newPitch); }
 
-	void FlutterTtsPlugin::setRate(const double newRate) { synth.Options().SpeakingRate(newRate + 0.5); }
+	void FlutterTtsPlugin::setRate(const double newRate) {
+		// PreppSuite patch (#519): aeltere Windows-10-Fassungen kennen die
+		// Einstellung nicht. Dann eben in gewohntem Tempo.
+		try { synth.Options().SpeakingRate(newRate + 0.5); }
+		catch (...) {}
+	}
+
+	// PreppSuite patch (#519): die Stimme fuer `language`, oder leer. Zuerst
+	// genau diese Sprache, sonst dieselbe aus einem anderen Land: auf einem
+	// oesterreichischen Windows liest die Stimme fuer de-AT auch de-DE.
+	// `isLanguageAvailable` und `setLanguage` fragen beide hier, damit der
+	// Knopf nichts verspricht, was dann eine englische Stimme vorliest.
+	VoiceInformation FlutterTtsPlugin::voiceFor(const std::string& language) {
+		const auto lowered = [](std::string tag) {
+			for (char& c : tag) {
+				if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+			}
+			return tag;
+		};
+		const auto withoutCountry = [](const std::string& tag) {
+			return tag.substr(0, tag.find('-'));
+		};
+		const std::string wanted = lowered(language);
+		VoiceInformation related{ nullptr };
+		if (wanted.empty()) return related;
+		for (const auto& voice : SpeechSynthesizer::AllVoices()) {
+			const std::string spoken = lowered(to_string(voice.Language()));
+			if (spoken == wanted) return voice;
+			if (!related && withoutCountry(spoken) == withoutCountry(wanted)) {
+				related = voice;
+			}
+		}
+		return related;
+	}
 
 	void FlutterTtsPlugin::getVoices(flutter::EncodableList& voices) {
 		auto synthVoices = synth.AllVoices();
@@ -213,15 +336,19 @@ namespace {
 			});
 	}
 	void FlutterTtsPlugin::setLanguage(const std::string voiceLanguage, FlutterResult& result) {
+		// PreppSuite patch (#519): `found` galt, sobald es irgendeine Stimme
+		// gab, auch ohne eine fuer diese Sprache.
 		bool found = false;
-		auto voices = synth.AllVoices();
-		VoiceInformation newVoice = synth.Voice();
-		std::for_each(begin(voices), end(voices), [&voiceLanguage, &newVoice, &found](const VoiceInformation& voice)
-			{
-				if (to_string(voice.Language()) == voiceLanguage) newVoice = voice;
+		try {
+			const VoiceInformation voice = voiceFor(voiceLanguage);
+			if (voice) {
+				synth.Voice(voice);
 				found = true;
-			});
-		synth.Voice(newVoice);
+			}
+		}
+		catch (...) {
+			found = false;
+		}
 		if (found) result->Success(1);
 		else result->Success(0);
 	}
@@ -255,8 +382,11 @@ namespace {
 	}
 
 	FlutterTtsPlugin::~FlutterTtsPlugin() {
+		// PreppSuite patch (#519): was noch unterwegs ist, findet niemanden.
+		alive.reset();
 		// PreppSuite patch: eine leere Projektion hat nichts zu schliessen.
-		if (mPlayer) { mPlayer.Close(); }
+		try { if (mPlayer) { mPlayer.Close(); } }
+		catch (...) {}
 	}
 
 	void FlutterTtsPlugin::HandleMethodCall(
@@ -275,6 +405,19 @@ namespace {
 			std::ostringstream version_stream;
 			version_stream << "Windows UWP";
 			result->Success(flutter::EncodableValue(version_stream.str()));
+		}
+		// PreppSuite patch (#519): fehlte, und die Antwort "NotImplemented"
+		// las die Dart-Seite als "dieses Geraet kann nicht sprechen". Als
+		// bool, wie auf den anderen Plattformen: eine 1 ist in Dart nicht
+		// `true`.
+		else if (method_call.method_name().compare("isLanguageAvailable") == 0) {
+			bool available = false;
+			const flutter::EncodableValue arg = method_call.arguments()[0];
+			if (std::holds_alternative<std::string>(arg)) {
+				try { available = static_cast<bool>(voiceFor(std::get<std::string>(arg))); }
+				catch (...) { available = false; }
+			}
+			result->Success(flutter::EncodableValue(available));
 		}
 
 #else

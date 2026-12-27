@@ -27,7 +27,7 @@ Startmethode:
 Der Rechner hatte dabei zwei SAPI-Stimmen, darunter eine deutsche — eine
 fehlende Stimme war es also nicht.
 
-**Was geändert wurde.** Vier Stellen, alle im WinRT-Zweig von
+**Was geändert wurde.** Zuerst vier Stellen, alle im WinRT-Zweig von
 `windows/flutter_tts_plugin.cpp` und alle mit `PreppSuite patch`
 gekennzeichnet:
 
@@ -39,8 +39,9 @@ gekennzeichnet:
    sie gelungen ist.
 3. `HandleMethodCall` antwortet ohne Sprachausgabe mit `Success(0)` und
    kehrt zurück. Eine Wache am einzigen Eingang statt zwanzig weiter unten;
-   auf `isLanguageAvailable` liest die Dart-Seite das als „dieses Gerät
-   kann nicht sprechen", und die Vorlese-Schaltfläche bleibt weg.
+   auf `isLanguageAvailable` liest die Dart-Seite jede Antwort außer `true`
+   als „dieses Gerät kann nicht sprechen", und die Vorlese-Schaltfläche
+   bleibt weg.
 4. `RegisterWithRegistrar` fängt zusätzlich um die Erzeugung herum. Der
    Konstruktor fängt bereits selbst; dies ist die zweite Naht.
 
@@ -49,7 +50,38 @@ ist **nicht** angefasst. Er wird auf einem gewöhnlichen Windows nicht
 übersetzt. Er hat denselben Fehler in anderer Form: ein `throw` aus dem
 Konstruktor, wenn `CoInitializeEx` oder `CoCreateInstance` scheitert.
 
-**Beim Nachziehen.** Gibt es eine neuere Fassung, gehören diese vier
+**Seit #519 spricht Windows auch.** Hier stand, das Plugin beantworte
+`isLanguageAvailable`. Das stimmte nur für den Fall ohne Sprachausgabe
+(Stelle 3): Die Methode gab es unter Windows gar nicht, das Plugin
+antwortete `NotImplemented`, und der Knopf „Vorlesen“ erschien auf keinem
+Windows. Was hinter ihm lag, hatte deshalb auch nie jemand benutzt. Alle
+Stellen tragen `PreppSuite patch (#519)`:
+
+5. `isLanguageAvailable` antwortet mit einem `bool`, ob eine Stimme
+   installiert ist. `voiceFor` sucht sie: zuerst genau die Sprache, sonst
+   dieselbe aus einem anderen Land (de-AT für de-DE). `setLanguage` nimmt
+   dieselbe Stimme und meldet nur dann Erfolg; vorher galt jede Sprache als
+   gefunden, sobald es irgendeine Stimme gab.
+6. `stop()` antwortete über `speakResult`, auch wenn niemand wartete. Die
+   App ruft es vor jedem Vorlesen, das erste eingeschlossen: ein Zugriff
+   auf einen leeren Zeiger. `finishSpeak` ist jetzt die einzige Stelle, die
+   antwortet, und leert `speakResult` dabei.
+7. Der Player ruft auf einem eigenen Thread zurück, und ein Kanal darf nur
+   auf dem des Fensters benutzt werden. `playerDone` wechselt vorher
+   dorthin (`winrt::apartment_context`) und fasst das Plugin erst danach
+   an, falls es noch da ist. `MediaFailed` wird ebenso gehört wie
+   `MediaEnded`; ohne Audiogerät kommt nur das eine.
+8. Scheitert die Synthese, bekommt `speak` eine Antwort (0) und Dart ein
+   `speak.onError`. Vorher blieb der Fehler in einem `IAsyncAction` liegen,
+   und der Knopf stand für immer auf „Stopp“. Wurde inzwischen gestoppt,
+   bleibt es still (`playerNumber`).
+9. `setRate`, `setLanguage` und der neue Player in `stop()` fangen
+   WinRT-Fehler selbst: In `HandleMethodCall` fängt sie niemand.
+
+`test/windows_speech_plugin_test.dart` hält das am Quelltext fest;
+übersetzt wird er nur unter Windows.
+
+**Beim Nachziehen.** Gibt es eine neuere Fassung, gehören diese neun
 Stellen erneut angebracht — oder, falls upstream sie übernimmt, gehört die
 `dependency_overrides` in der Wurzel-`pubspec.yaml` ersatzlos gestrichen.
 

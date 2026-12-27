@@ -4238,6 +4238,13 @@ Auf Android braucht es dafür seit Version 11 einen `<queries>`-Eintrag für
 `android.intent.action.TTS_SERVICE`. Ohne ihn ist die Sprachausgabe für
 die App unsichtbar, und jedes Gerät meldet, es könne nicht sprechen.
 
+**`isLanguageAvailable` muss mit einem `bool` antworten** (#519), alles
+andere heißt für die App „kann nicht sprechen“. Unter Windows fehlte die
+Methode im Plugin, und der Knopf erschien dort nie. Unsere Kopie
+beantwortet sie seitdem (`third_party/LIESMICH.md`). Wer `StepSpeech` eine
+weitere Frage an die Sprachausgabe stellen lässt, sieht nach, ob Windows
+sie kennt; `windows_speech_plugin_test.dart` schlägt sonst an.
+
 **Ungeprüft:** ob auf Android, iOS, macOS und Windows tatsächlich eine
 deutsche Stimme vorliegt, ist hier nicht festzustellen. Der Code ist so
 gebaut, dass die Antwort „nein" nichts kostet.

@@ -96,6 +96,9 @@ stehen bei den Releases auf GitHub.
 - Erinnerungen werden beim Start der App wieder zuverlässig geplant, und
   scheitert die Einrichtung der Mitteilungen einmal, versucht die App es
   erneut (#517).
+- „Vorlesen“ gibt es jetzt auch unter Windows, wenn eine passende Stimme
+  installiert ist: bei Erste Hilfe, bei Warnungen und bei den Notfall-Sätzen
+  (#519).
 
 ## 3.2.0 – 2026-12-23
 
