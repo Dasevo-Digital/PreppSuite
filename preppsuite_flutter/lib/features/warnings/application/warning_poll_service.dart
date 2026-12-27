@@ -6,6 +6,7 @@ import '../../../model/categories.dart';
 import '../../../local_db/database.dart';
 import 'bbk_client.dart';
 import 'dwd_areas.dart';
+import 'krisinformation_client.dart';
 import 'meteoalarm_client.dart';
 import 'warning_ingest.dart';
 import 'warning_poll_status_store.dart';
@@ -61,6 +62,7 @@ class WarningPollService {
     required AppDatabase database,
     BbkClient? bbkClient,
     MeteoAlarmClient? meteoAlarmClient,
+    KrisinformationClient? krisinformationClient,
     this.detailBudget = const Duration(seconds: 80),
     this.networkBudget,
     this.showTimeout = const Duration(seconds: 10),
@@ -68,6 +70,7 @@ class WarningPollService {
   }) : _db = database,
        _bbk = bbkClient ?? BbkClient(),
        _meteoAlarm = meteoAlarmClient ?? MeteoAlarmClient(),
+       _krisinformation = krisinformationClient ?? KrisinformationClient(),
        _now = now ?? DateTime.now;
 
   /// How long after its start a poll still asks for what the districts
@@ -87,6 +90,7 @@ class WarningPollService {
   final AppDatabase _db;
   final BbkClient _bbk;
   final MeteoAlarmClient _meteoAlarm;
+  final KrisinformationClient _krisinformation;
 
   late final _ingest = WarningIngest(_db);
 
@@ -100,9 +104,10 @@ class WarningPollService {
   /// In the order that leaves the most behind if the run is ended half way
   /// (#373, #491): the compact lists are stored first, then the texts are
   /// read, the household's own before everybody else's, and MeteoAlarm
-  /// comes last. [onStored] is called after each of these steps that may
-  /// have brought something to announce; the caller announces once more at
-  /// the end.
+  /// comes last. Sweden's messages to the public come before the weather in
+  /// the same way (#531). [onStored] is called after each of these steps
+  /// that may have brought something to announce; the caller announces once
+  /// more at the end.
   Future<WarningPollResult> poll({
     required String countryCode,
     String? kreisSchluessel,
@@ -149,6 +154,15 @@ class WarningPollService {
         ErrorLog.instance.record(error, stack, context: 'BBK-Abruf');
       } finally {
         _awaitingDetail.clear();
+      }
+    }
+
+    // Before the weather, for the same reason the BBK comes before it.
+    if (countryCode == 'SE') {
+      try {
+        await _pollKrisinformation(run, countryCode: countryCode);
+      } on Object {
+        run.missed('krisinformation');
       }
     }
 
@@ -383,6 +397,50 @@ class WarningPollService {
     } else {
       run.missed('meteoalarm');
     }
+  }
+
+  /// Sweden's messages to the public (#531).
+  ///
+  /// Whatever stops it is the caller's to catch: the weather is asked for
+  /// all the same, and the messages already here stay in force.
+  Future<void> _pollKrisinformation(
+    _PollRun run, {
+    required String countryCode,
+  }) async {
+    // Half of what is left at most, where the system ends the run: a
+    // service that does not answer must not cost the weather its turn.
+    final left = networkBudget == null
+        ? null
+        : (networkBudget! - run.clock.elapsed) ~/ 2;
+    if (left != null && left <= Duration.zero) {
+      run.missed('krisinformation');
+      return;
+    }
+    final request = _krisinformation.fetchAll();
+    final answer = left == null ? await request : await request.timeout(left);
+    run.fetched += answer.messages.length;
+    run.newsworthy.addAll(
+      await _ingest.ingestKrisinformation(
+        answer.messages,
+        countryCode: countryCode,
+      ),
+    );
+    // The messages carry no end of their own. The list is of those in
+    // force, so one that is no longer on it is over -- but only a list
+    // read to its last entry says that.
+    if (answer.unreadable == 0) {
+      run.retired += await _db.expireMissingWarnings(
+        source: WarningSource.krisinformation.name,
+        countryCode: countryCode,
+        seenExternalIds: {
+          for (final message in answer.messages) message.identifier,
+        },
+      );
+      run.sourcesOk['krisinformation'] = true;
+    } else {
+      run.missed('krisinformation');
+    }
+    await run.announce();
   }
 
   /// The stamp the feed may be compared with, or null to read it in full.

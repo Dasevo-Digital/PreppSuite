@@ -261,11 +261,12 @@ Umsetzung, und ein Telefon ohne deutsche Stimme meldet das selbst.
 allen Ansichten und als Verlauf. Quellen sind das BBK über
 warnung.bund.de – alle sechs Kanäle, von MoWaS und DWD über Katwarn und
 Biwapp bis Hochwasser und Polizei – sowie MeteoAlarm für 18 europäische
-Länder. Abgefragt wird alle 15 Minuten; BBK-Warnungen werden bis auf
+Länder und Krisinformation.se für die amtlichen Warnmeldungen in Schweden
+(VMA). Abgefragt wird alle 15 Minuten; BBK-Warnungen werden bis auf
 Kreisebene gefiltert, sodass ein Haushalt nicht die Meldungen des halben
 Landes sieht.
 
-Der Abruf läuft in der App selbst, nicht über einen Server – beide Quellen
+Der Abruf läuft in der App selbst, nicht über einen Server – alle Quellen
 sind öffentlich und ohne Schlüssel. Auf Android und iOS läuft er zusätzlich
 im Hintergrund weiter, sodass Warnungen auch bei geschlossener App
 ankommen. Android hält dabei ein Mindestintervall von 15 Minuten ein; auf
@@ -918,7 +919,8 @@ der MIT-Lizenz; für diese Fassungen bleibt es dabei.
 Die Daten stammen aus fremden Quellen und stehen unter deren eigenen
 Bedingungen: Kartendaten und Schutzraum-Einträge von OpenStreetMap
 (ODbL-1.0, Namensnennung in der Karte), Produktdaten von Open Food Facts
-(ODbL-1.0), Warnungen vom BBK und von MeteoAlarm, Ortssuche über Nominatim.
+(ODbL-1.0), Warnungen vom BBK, von MeteoAlarm und von Krisinformation.se,
+Ortssuche über Nominatim.
 Die Kartenkacheln kommen von OpenFreeMap, das Kartenbild stammt von
 OpenMapTiles (CC-BY-4.0), abgeleitet von OSM Liberty. Eine Karte, die mit
 eigenem Schlüssel von MapTiler geladen wurde, nennt MapTiler.
@@ -954,7 +956,8 @@ Die App ist im Alltag benutzbar, einige Kanten sind aber bekannt:
   und Stelle, statt eine Umstellung anzubieten, die scheitern würde.
 - Deutsche MeteoAlarm-Gebiete werden über die DWD-Gebietsliste auf Kreise
   abgebildet. Nicht zuordenbare Gebiete und Meldungen anderer Länder gelten
-  für das ganze Land. BBK-Warnungen werden bis auf Kreisebene gefiltert.
+  für das ganze Land. BBK-Warnungen werden bis auf Kreisebene gefiltert,
+  schwedische VMA bis auf das Län.
 - BBK-Warnungen haben kein Ablaufdatum und werden beendet, wenn sie aus
   einem vollständigen BBK-Abruf verschwinden. MeteoAlarm liefert dagegen
   `cap:expires`, das die App übernimmt. Einzelheiten in

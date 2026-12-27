@@ -171,6 +171,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo en Alemania, para avisos más precisos. Escribe un lugar y elígelo, o introduce la clave; no el código postal.';
 
   @override
+  String get swedishCountyLabel => 'Provincia (län, opcional)';
+
+  @override
+  String get swedishCountyHelper =>
+      'Si no eliges ninguna, cuentan los VMA de toda Suecia.';
+
+  @override
+  String get swedishCountyAll => 'Toda Suecia';
+
+  @override
   String get regionKeyUnknown =>
       'Ningún distrito tiene esta clave. Introduce la clave regional, no el código postal.';
 
@@ -1099,6 +1109,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahora mismo no hay avisos meteorológicos para tu país.';
 
   @override
+  String get warningsEmptyVma =>
+      'Ahora mismo no hay avisos meteorológicos ni VMA para tu país.';
+
+  @override
   String get warningsNinaHintTitle => 'Avisos con la app cerrada';
 
   @override
@@ -1111,6 +1125,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get warningsWeatherOnlyBody =>
       'Para tu país, PreppSuite solo consulta los avisos meteorológicos de MeteoAlarm. Los avisos por incendios, sustancias peligrosas o agua potable contaminada no aparecen aquí. Los emite el servicio oficial de avisos de tu país.';
+
+  @override
+  String get warningsVmaTitle => 'Avisos meteorológicos y VMA';
+
+  @override
+  String get warningsVmaBody =>
+      'Para Suecia, PreppSuite consulta los avisos meteorológicos de MeteoAlarm y los VMA de Krisinformation.se. Los VMA (viktigt meddelande till allmänheten) son los avisos oficiales a la población, por ejemplo por incendios o sustancias peligrosas. También llegan por sirenas y radio; no confíes solo en la app.';
 
   @override
   String warningsOfficialServiceOpen(String service) {
@@ -1288,6 +1309,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get warningSourceMeteoalarm => 'MeteoAlarm';
+
+  @override
+  String get warningSourceKrisinformation => 'Krisinformation.se (Suecia)';
 
   @override
   String get exportPdfButton => 'Exportar equipamiento que falta';
@@ -1517,6 +1541,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get warningSourceLaggingMeteoAlarm =>
       'Los avisos meteorológicos europeos (MeteoAlarm) no estaban accesibles en la última actualización. Los avisos oficiales de la BBK no se ven afectados.';
+
+  @override
+  String get warningSourceLaggingWeather =>
+      'Los avisos meteorológicos (MeteoAlarm) no estaban accesibles en la última actualización. Pueden faltar avisos nuevos.';
+
+  @override
+  String get warningSourceLaggingKrisinformation =>
+      'Los VMA (Krisinformation.se) no estaban accesibles en la última actualización. Pueden faltar avisos nuevos.';
 
   @override
   String get settingsLocalEncryptionTitle => 'Cifrado local';
@@ -4116,6 +4148,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahora mismo no hay avisos meteorológicos para tu país.';
 
   @override
+  String get overviewNoWarningsVma =>
+      'Ahora mismo no hay avisos meteorológicos ni VMA para tu región.';
+
+  @override
   String overviewChecklistLists(Object complete, Object total) {
     return '$complete de $total listas de preparación completas';
   }
@@ -4300,6 +4336,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay avisos meteorológicos activos';
 
   @override
+  String get emergencyNoWarningsVma =>
+      'No hay avisos meteorológicos ni VMA activos';
+
+  @override
   String get readinessTitle => 'Preparación sin conexión';
 
   @override
@@ -4447,12 +4487,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Afecta a un estado federado adicional guardado.';
 
   @override
+  String get warningRelevanceOwnCounty => 'Afecta a tu provincia.';
+
+  @override
   String get warningRelevanceNationwide =>
+      'Se aplica en todo el país o la fuente no nombra una zona más precisa.';
+
+  @override
+  String get warningRelevanceWholeCountry =>
       'Se aplica en todo el país o la fuente no nombra una zona más precisa.';
 
   @override
   String get warningRelevanceNoPlaces =>
       'No hay ningún lugar de avisos configurado, así que la app muestra los avisos de Alemania.';
+
+  @override
+  String get warningRelevanceNoCounty =>
+      'No hay ninguna provincia elegida, así que la app muestra los VMA de toda Suecia.';
 
   @override
   String get warningRelevanceOtherRegion =>
@@ -4991,6 +5042,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aquí solo se consulta el tiempo, no incendios, sustancias peligrosas ni agua potable.';
 
   @override
+  String get statusSituationQuietVma => 'Ni aviso meteorológico ni VMA';
+
+  @override
+  String get statusSituationQuietVmaHint =>
+      'Los VMA son los avisos oficiales de Suecia. Que no haya ninguno en vigor no significa que no pase nada.';
+
+  @override
   String statusSituationActive(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5125,6 +5183,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get readinessWarningDataWeather => 'Avisos meteorológicos';
+
+  @override
+  String get readinessWarningDataVma => 'Avisos meteorológicos y VMA';
 
   @override
   String get readinessWarningNeverUpdated =>
@@ -7404,6 +7465,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay avisos meteorológicos activos para esta selección.';
 
   @override
+  String get warningSituationMapEmptyVma =>
+      'No hay avisos meteorológicos ni VMA activos para esta selección.';
+
+  @override
   String get warningSituationMapNoGeometry =>
       'Los avisos activos no incluyen zonas de mapa. Sus indicaciones completas siguen disponibles sin conexión en la lista de avisos.';
 
@@ -8900,6 +8965,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get operationsQuietWeather =>
       'Ningún aviso meteorológico para tu país';
+
+  @override
+  String get operationsQuietVma =>
+      'Ningún aviso meteorológico ni VMA para tu región';
 
   @override
   String get operationsOpenWarnings => 'Consultar avisos';
@@ -10849,6 +10918,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String tourWarningsBodyWeather(String map, String household) {
     return 'Avisos meteorológicos para tu país, consultados cada 15 minutos. El aviso vigente más importante aparece arriba en cada sección, y «$map», arriba a la derecha, muestra dónde hay avisos. De otros peligros avisa el servicio oficial de avisos de tu país. El país se elige en «$household».';
+  }
+
+  @override
+  String tourWarningsBodyVma(String map, String household) {
+    return 'Avisos meteorológicos y VMA, los avisos oficiales de Suecia, consultados cada 15 minutos. El aviso vigente más importante aparece arriba en cada sección, y «$map», arriba a la derecha, muestra dónde hay avisos. El país y la provincia se eligen en «$household».';
   }
 
   @override

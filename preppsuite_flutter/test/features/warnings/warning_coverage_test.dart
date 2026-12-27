@@ -43,6 +43,26 @@ void main() {
     });
   }
 
+  test('in Sweden every quiet text names the VMA too, and nowhere else '
+      '(#531)', () {
+    for (final language in weather.keys) {
+      final l10n = lookupAppLocalizations(Locale(language));
+      for (final country in warningFeedCountries) {
+        final coverage = warningCoverage(country.code);
+        for (final text in [
+          ...quietTexts(coverage, l10n),
+          coverage.quietHint(l10n),
+        ]) {
+          expect(
+            text.contains('VMA'),
+            country.code == 'SE',
+            reason: '${country.code}: $text',
+          );
+        }
+      }
+    }
+  });
+
   test('nothing changes for a household in Germany', () {
     final l10n = lookupAppLocalizations(const Locale('de'));
     final coverage = warningCoverage('DE');

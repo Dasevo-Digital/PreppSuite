@@ -1,6 +1,6 @@
 # Warnfeed-Integration
 
-Referenzdokumentation für die beiden externen Warnquellen, die
+Referenzdokumentation für die externen Warnquellen, die
 `WarningPollFutureCall` alle 15 Minuten abfragt. Felder unten sind gegen die
 echten, live abgerufenen APIs verifiziert (Stand 2026-08-14) — Beispieldaten
 liegen unter `preppsuite_server/test/fixtures/`.
@@ -100,6 +100,62 @@ heißt also unverändert, ein neuer heißt nichts (geprüft am 2026-11-06).
 Am 2026-12-23 hatten alle 18 Länder ein `<updated>` aus den letzten zehn
 Minuten, und jeder ihrer 1 643 Einträge trug `cap:identifier` und
 `cap:sent`.
+
+## Krisinformation.se (Schweden)
+
+Seit #531. Die VMA (viktigt meddelande till allmänheten) sind Schwedens
+amtliche Warnmeldungen an die Bevölkerung, etwa bei Bränden oder
+Gefahrstoffen. Absender ist Sveriges Radio, Krisinformation.se gibt sie über
+eine offene Schnittstelle weiter. Abgefragt wird sie nur für Haushalte in
+Schweden, vor MeteoAlarm.
+
+```
+GET https://api.krisinformation.se/v3/vmas?language=sv&allCounties=true
+```
+
+Öffentlich, kein API-Key. Bedingungen vom 17.12.2026
+(krisinformation.se/om-krisinformation/oppen-data): für eigene Anwendungen
+freigegeben, sparsam abrufen und zwischenspeichern, Quelle nennen, Bilder und
+Karten nicht übernehmen. Die Koordinaten der Antwort bleiben deshalb liegen.
+Es gibt weder `ETag` noch `Last-Modified`; eine leere Antwort hat zwei Byte.
+Abgerufen wird immer das ganze Land, der Dienst erfährt kein Län.
+
+Antwort: ein JSON-Array aller geltenden Meldungen. Felder nach
+`VmaAlertResponse` in `www.krisinformation.se/swagger/v3/swagger.json`:
+
+| Feld | Verwendung |
+|---|---|
+| `identifier` | `externalId`; auf der Webseite `SRCAP<Zeit>I`, `…E` Übung, `…T` Test |
+| `headline`, `preamble`, `bodyText`, `pushMessage` | Überschrift und Text; `pushMessage` nur ohne die beiden anderen |
+| `published`, `updated` | `effective` und `sent` |
+| `area[].description` | „Uppsala län“, „Sverige“; daraus der `regionKey` |
+| `event` | `Alert`, `Update` oder `Cancel` als `messageType`, sonst Ereignis |
+| `senderName` | Absender |
+| `isTest` | Testmeldung, wird übergangen |
+
+**Womit das belegt ist.** Am 27.12.2026 war die Liste leer, und `testvmas`
+gab es nicht mehr. Die Felder stehen in der Beschreibung des Betreibers; ihre
+Form zeigen seine archivierten Testantworten (2023 und 2024, dieselben Namen
+mit großem Anfangsbuchstaben, deshalb liest der Client sie ohne Rücksicht auf
+Groß- und Kleinschreibung) und die Meldungsseiten auf krisinformation.se
+(27.08.2026 Västra Götalands län, 01.06.2026 Norrbottens län, 07.12.2026
+Sverige). Eine echte Meldung aus der heutigen Fassung der Schnittstelle liegt
+hier noch nicht vor. Kommt eine: Felder abgleichen, vor allem `identifier`,
+`area` und `isTest`.
+
+- **Gebiet.** Jedes genannte Län wird zu `SE-<Länskod>` (SCB), mehrere mit
+  Komma. Nennt nur eines der Gebiete kein Län, gilt die Meldung für alle.
+- **Stufe.** Die Schnittstelle nennt keine. Sveriges Radio gibt in seiner
+  eigenen jeder dieser Meldungen `Severe`; so werden sie gespeichert.
+- **Ende.** Es gibt kein Ablaufdatum. Was in einer bis zum letzten Eintrag
+  gelesenen Liste fehlt, ist vorbei. Eine neue Fassung trägt eine neue
+  Kennung und wird gemeldet, wie beim Zivilschutz des BBK.
+- **Tests.** Am ersten Montag im März, Juni, September und Dezember werden
+  die Sirenen geprüft, und dazu geht eine VMA hinaus. Übergangen wird, was
+  `isTest` trägt, eine Kennung auf `E` oder `T` hat oder mit dem festen Satz
+  des Sirenentests beginnt, sonst nichts.
+- **„Faran över“ ist kein Erkennungszeichen** für eine Entwarnung: Die Worte
+  stehen auch in Meldungen, die gelten („bis die Gefahr vorüber ist“).
 
 ## Normalisierung & Dedupe
 
@@ -356,6 +412,9 @@ Warnung, aus derselben Rechnung wie auf der Karte und im Krisen-Hub
 
 ## Bekannte Einschränkungen
 
+- **Schweizer Alertswiss und niederländischer NL-Alert fehlen.** Für beide
+  ist die Erlaubnis nicht geklärt; die Entwürfe der Anfragen stehen in
+  `docs/anfrage-alertswiss.md` und `docs/anfrage-nl-alert.md`.
 - **MeteoAlarm-Warnungen außerhalb Deutschlands werden nicht nach Region
   gefiltert.** Ihr `areaDesc` ist Freitext ohne Schlüssel. Ihr
   `regionKey` bleibt deshalb `null` — was „betrifft alle" heißt und die

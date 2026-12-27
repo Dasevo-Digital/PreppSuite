@@ -42,8 +42,9 @@ class WarningReadinessCard extends ConsumerWidget {
     // The household's own feed decides "current"; see
     // `WarningPollStatus.currentAt` (#92).
     final refreshedAt = status?.currentAt(profile.countryCode);
-    final meteoAlarmLagging =
-        status?.lagging(profile.countryCode).contains('meteoalarm') ?? false;
+    final lagging = status == null
+        ? const <String>[]
+        : laggingFeedTexts(l10n, status, countryCode: profile.countryCode);
     final now = DateTime.now();
     final fresh = status == null
         ? null
@@ -114,12 +115,12 @@ class WarningReadinessCard extends ConsumerWidget {
               title: l10n.settingsWarningReadinessRefresh,
               value: refreshText,
             ),
-            if (meteoAlarmLagging) ...[
+            if (lagging.isNotEmpty) ...[
               const Divider(height: 1),
               _ReadinessRow(
                 icon: Icons.cloud_off_outlined,
                 title: l10n.settingsWarningReadinessLaggingTitle,
-                value: l10n.warningSourceLaggingMeteoAlarm,
+                value: lagging.join('\n'),
               ),
             ],
             // Only while it is the most recent thing that happened. A device

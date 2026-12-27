@@ -10,6 +10,7 @@ import '../../../core/local_database_encryption.dart';
 import '../../../local_db/database.dart';
 import '../../home/application/home_screen_widget.dart';
 import 'bbk_client.dart';
+import 'krisinformation_client.dart';
 import 'warning_announcer.dart';
 import 'warning_poll_service.dart';
 import 'warning_poll_status_store.dart';
@@ -77,6 +78,9 @@ WarningPollService backgroundWarningPollService(
     ? WarningPollService(
         database: database,
         bbkClient: BbkClient(requestTimeout: iosWarningRequestTimeout),
+        krisinformationClient: KrisinformationClient(
+          requestTimeout: iosWarningRequestTimeout,
+        ),
         detailBudget: iosWarningDetailBudget - spent,
         networkBudget: iosWarningNetworkBudget - spent,
         showTimeout: const Duration(seconds: 3),

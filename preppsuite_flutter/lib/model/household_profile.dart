@@ -29,7 +29,8 @@ class HouseholdProfile {
   final String countryCode;
 
   /// German ARS/Kreisschlüssel. Only the first five digits are ever used,
-  /// which is as precise as the BBK feed gets.
+  /// which is as precise as the BBK feed gets. In Sweden the key of the
+  /// county (`swedish_counties.dart`).
   final String? regionKey;
 
   /// Adults. Drives the supply calculator's targets.

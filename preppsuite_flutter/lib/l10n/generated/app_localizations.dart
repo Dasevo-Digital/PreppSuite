@@ -376,6 +376,24 @@ abstract class AppLocalizations {
   /// **'Germany only, for more precise warnings. Type a place and pick it, or enter the key; not a postcode.'**
   String get regionKeyHelper;
 
+  /// No description provided for @swedishCountyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'County (län, optional)'**
+  String get swedishCountyLabel;
+
+  /// No description provided for @swedishCountyHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a choice, the VMA for all of Sweden count.'**
+  String get swedishCountyHelper;
+
+  /// No description provided for @swedishCountyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All of Sweden'**
+  String get swedishCountyAll;
+
   /// No description provided for @regionKeyUnknown.
   ///
   /// In en, this message translates to:
@@ -1900,6 +1918,12 @@ abstract class AppLocalizations {
   /// **'No weather warnings for your country right now.'**
   String get warningsEmptyWeather;
 
+  /// No description provided for @warningsEmptyVma.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather warnings and no VMA for your country right now.'**
+  String get warningsEmptyVma;
+
   /// No description provided for @warningsNinaHintTitle.
   ///
   /// In en, this message translates to:
@@ -1923,6 +1947,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For your country, PreppSuite only fetches MeteoAlarm’s weather warnings. Warnings about fires, hazardous substances or contaminated drinking water do not appear here. They come from your country’s official warning service.'**
   String get warningsWeatherOnlyBody;
+
+  /// No description provided for @warningsVmaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather warnings and VMA'**
+  String get warningsVmaTitle;
+
+  /// No description provided for @warningsVmaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For Sweden, PreppSuite fetches MeteoAlarm’s weather warnings and the VMA from Krisinformation.se. VMA (viktigt meddelande till allmänheten) are the official warnings to the public, for example about fires or hazardous substances. They also come by siren and radio; do not rely on the app alone.'**
+  String get warningsVmaBody;
 
   /// No description provided for @warningsOfficialServiceOpen.
   ///
@@ -2217,6 +2253,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MeteoAlarm'**
   String get warningSourceMeteoalarm;
+
+  /// No description provided for @warningSourceKrisinformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Krisinformation.se (Sweden)'**
+  String get warningSourceKrisinformation;
 
   /// No description provided for @exportPdfButton.
   ///
@@ -2613,6 +2655,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The European weather warnings (MeteoAlarm) could not be reached in the last refresh. The official BBK warnings are not affected.'**
   String get warningSourceLaggingMeteoAlarm;
+
+  /// No description provided for @warningSourceLaggingWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'The weather warnings (MeteoAlarm) could not be reached in the last refresh. New ones may be missing.'**
+  String get warningSourceLaggingWeather;
+
+  /// No description provided for @warningSourceLaggingKrisinformation.
+  ///
+  /// In en, this message translates to:
+  /// **'The VMA (Krisinformation.se) could not be reached in the last refresh. New ones may be missing.'**
+  String get warningSourceLaggingKrisinformation;
 
   /// No description provided for @settingsLocalEncryptionTitle.
   ///
@@ -6682,6 +6736,12 @@ abstract class AppLocalizations {
   /// **'No weather warnings for your country right now.'**
   String get overviewNoWarningsWeather;
 
+  /// No description provided for @overviewNoWarningsVma.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather warning and no VMA for your region right now.'**
+  String get overviewNoWarningsVma;
+
   /// No description provided for @overviewChecklistLists.
   ///
   /// In en, this message translates to:
@@ -7018,6 +7078,12 @@ abstract class AppLocalizations {
   /// **'No active weather warnings'**
   String get emergencyNoWarningsWeather;
 
+  /// No description provided for @emergencyNoWarningsVma.
+  ///
+  /// In en, this message translates to:
+  /// **'No active weather warnings or VMA'**
+  String get emergencyNoWarningsVma;
+
   /// No description provided for @readinessTitle.
   ///
   /// In en, this message translates to:
@@ -7276,17 +7342,35 @@ abstract class AppLocalizations {
   /// **'It affects an additional saved federal state.'**
   String get warningRelevanceFollowedState;
 
+  /// No description provided for @warningRelevanceOwnCounty.
+  ///
+  /// In en, this message translates to:
+  /// **'It affects your county.'**
+  String get warningRelevanceOwnCounty;
+
   /// No description provided for @warningRelevanceNationwide.
   ///
   /// In en, this message translates to:
   /// **'It applies nationwide or the source does not name a more precise area.'**
   String get warningRelevanceNationwide;
 
+  /// No description provided for @warningRelevanceWholeCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'It applies to the whole country or the source does not name a more precise area.'**
+  String get warningRelevanceWholeCountry;
+
   /// No description provided for @warningRelevanceNoPlaces.
   ///
   /// In en, this message translates to:
   /// **'No warning place is set up, so the app shows warnings for Germany.'**
   String get warningRelevanceNoPlaces;
+
+  /// No description provided for @warningRelevanceNoCounty.
+  ///
+  /// In en, this message translates to:
+  /// **'No county is set, so the app shows the VMA for all of Sweden.'**
+  String get warningRelevanceNoCounty;
 
   /// No description provided for @warningRelevanceOtherRegion.
   ///
@@ -8146,6 +8230,18 @@ abstract class AppLocalizations {
   /// **'Only the weather is checked here, not fires, hazardous substances or drinking water.'**
   String get statusSituationQuietWeatherHint;
 
+  /// No description provided for @statusSituationQuietVma.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather warning, no VMA'**
+  String get statusSituationQuietVma;
+
+  /// No description provided for @statusSituationQuietVmaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'VMA are Sweden’s official warnings. That none is in force is not a statement that nothing is wrong.'**
+  String get statusSituationQuietVmaHint;
+
   /// No description provided for @statusSituationActive.
   ///
   /// In en, this message translates to:
@@ -8361,6 +8457,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weather warnings'**
   String get readinessWarningDataWeather;
+
+  /// No description provided for @readinessWarningDataVma.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather warnings and VMA'**
+  String get readinessWarningDataVma;
 
   /// No description provided for @readinessWarningNeverUpdated.
   ///
@@ -12052,6 +12154,12 @@ abstract class AppLocalizations {
   /// **'There are no active weather warnings for this selection.'**
   String get warningSituationMapEmptyWeather;
 
+  /// No description provided for @warningSituationMapEmptyVma.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no active weather warnings or VMA for this selection.'**
+  String get warningSituationMapEmptyVma;
+
   /// No description provided for @warningSituationMapNoGeometry.
   ///
   /// In en, this message translates to:
@@ -14400,6 +14508,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No weather warning for your country'**
   String get operationsQuietWeather;
+
+  /// No description provided for @operationsQuietVma.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather warning and no VMA for your region'**
+  String get operationsQuietVma;
 
   /// No description provided for @operationsOpenWarnings.
   ///
@@ -17496,6 +17610,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weather warnings for your country, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “{map}” at the top right shows where warnings apply. Your country’s official warning service warns of other dangers. The country is set under “{household}”.'**
   String tourWarningsBodyWeather(String map, String household);
+
+  /// No description provided for @tourWarningsBodyVma.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather warnings and VMA, Sweden’s official warnings, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “{map}” at the top right shows where warnings apply. Country and county are set under “{household}”.'**
+  String tourWarningsBodyVma(String map, String household);
 
   /// No description provided for @tourInventoryBody.
   ///

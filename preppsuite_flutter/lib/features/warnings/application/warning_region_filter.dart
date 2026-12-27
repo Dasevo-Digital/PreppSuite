@@ -9,6 +9,7 @@
 library;
 
 import '../../household/application/german_states.dart';
+import '../../household/application/swedish_counties.dart';
 import 'german_district_keys.dart';
 
 /// How coarse an additional region is.
@@ -106,7 +107,8 @@ class WarningRegionFilter {
   final String countryCode;
 
   /// German ARS/Kreisschlüssel; only the first five digits are ever used,
-  /// which is as precise as the BBK feed gets.
+  /// which is as precise as the BBK feed gets. In a Swedish household the
+  /// [SwedishCounty.key] of its county (#531).
   final String? ownRegionKey;
 
   final List<WarningRegion> extraRegions;
@@ -146,11 +148,20 @@ class WarningRegionFilter {
   /// places alone would then decide, and the warnings for where the
   /// household lives read as somewhere else. A followed place that names
   /// nothing does not count either.
+  ///
+  /// In Sweden the county decides alone (#531): a German key left from
+  /// before the household moved there, or a followed German district, says
+  /// nothing about it.
   bool get hasAnyRegion {
+    if (countryCode == 'SE') return ownSwedishCounty != null;
     if (ownKreisSchluessel != null) return true;
     final own = ownRegionKey?.trim() ?? '';
     return own.isEmpty && extraRegions.any((region) => region.isPlaced);
   }
+
+  /// The county of a Swedish household, or null where it named none.
+  SwedishCounty? get ownSwedishCounty =>
+      countryCode == 'SE' ? swedishCountyByKey(ownRegionKey) : null;
 
   /// The first five digits, or null where the key names no German
   /// district.

@@ -34,6 +34,9 @@ stehen bei den Releases auf GitHub.
 - Der erste Warnabruf nach dem Start hält die Übersicht nicht mehr kurz an,
   und unter Windows und Linux schreibt nicht mehr jeder Abruf die
   Einstellungsdatei neu (#514).
+- Haushalte in Schweden bekommen neben Wetterwarnungen auch die amtlichen
+  Warnmeldungen an die Bevölkerung (VMA) von Krisinformation.se und können
+  ihr Län wählen (#531).
 
 ## 3.2.0 – 2026-12-23
 

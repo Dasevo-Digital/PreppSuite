@@ -19,6 +19,7 @@ import '../../checklists/presentation/checklist_detail_screen.dart';
 import '../../household/application/household_providers.dart';
 import '../../preparedness/application/water_reach.dart';
 import '../application/drinking_water_warning.dart';
+import '../application/krisinformation_client.dart' show krisinformationPage;
 import '../application/warning_coverage.dart';
 import '../application/warning_filter.dart';
 import '../application/warning_language_provider.dart';
@@ -197,7 +198,15 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
     final coverage = warningCoverage(profile.countryCode);
     final hint = switch (coverage) {
       WarningCoverage.official => _NinaHint(l10n: l10n),
-      WarningCoverage.weather => _WeatherOnlyHint(
+      WarningCoverage.weatherAndVma => _CoverageHint(
+        title: l10n.warningsVmaTitle,
+        body: l10n.warningsVmaBody,
+        l10n: l10n,
+        service: nationalWarningService(profile.countryCode),
+      ),
+      WarningCoverage.weather => _CoverageHint(
+        title: l10n.warningsWeatherOnlyTitle,
+        body: l10n.warningsWeatherOnlyBody,
         l10n: l10n,
         service: nationalWarningService(profile.countryCode),
       ),
@@ -543,19 +552,26 @@ class _NinaHint extends StatelessWidget {
   );
 }
 
-/// Outside Germany: what is not asked for here, and the page of whoever
-/// warns of it where that is known (#524).
-class _WeatherOnlyHint extends StatelessWidget {
-  const _WeatherOnlyHint({required this.l10n, required this.service});
+/// Outside Germany: what is asked for here and what is not, and the page
+/// of the country's own service where one is known (#524).
+class _CoverageHint extends StatelessWidget {
+  const _CoverageHint({
+    required this.title,
+    required this.body,
+    required this.l10n,
+    required this.service,
+  });
 
+  final String title;
+  final String body;
   final AppLocalizations l10n;
   final NationalWarningService? service;
 
   @override
   Widget build(BuildContext context) => _HintCard(
     icon: Icons.info_outline,
-    title: l10n.warningsWeatherOnlyTitle,
-    body: l10n.warningsWeatherOnlyBody,
+    title: title,
+    body: body,
     action: switch (service) {
       final service? => TextButton.icon(
         onPressed: () => launchUrl(
@@ -717,6 +733,7 @@ class _WarningDetails extends ConsumerWidget {
     final sourceName = switch (source) {
       WarningSource.bbk => l10n.warningSourceBbk,
       WarningSource.meteoalarm => l10n.warningSourceMeteoalarm,
+      WarningSource.krisinformation => l10n.warningSourceKrisinformation,
     };
 
     final recommendation = _DetailSection(
@@ -824,6 +841,7 @@ class _WarningDetails extends ConsumerWidget {
             body: _relevanceText(
               l10n,
               warningRelevance(warning: warning, filter: regions),
+              countryCode: regions.countryCode,
             ),
           ),
           const SizedBox(height: 24),
@@ -865,6 +883,9 @@ class _WarningDetails extends ConsumerWidget {
                     'meteoalarm.org',
                     '/${meteoalarmLanguage(l10n.localeName)}/live/',
                   ),
+                  WarningSource.krisinformation => krisinformationPage(
+                    warning.externalId,
+                  ),
                 },
                 mode: LaunchMode.externalApplication,
               ),
@@ -880,14 +901,22 @@ class _WarningDetails extends ConsumerWidget {
 
 String _relevanceText(
   AppLocalizations l10n,
-  WarningRelevance relevance,
-) => switch (relevance) {
+  WarningRelevance relevance, {
+  required String countryCode,
+}) => switch (relevance) {
   WarningRelevance.ownDistrict => l10n.warningRelevanceOwnDistrict,
   WarningRelevance.followedDistrict => l10n.warningRelevanceFollowedDistrict,
   WarningRelevance.ownState => l10n.warningRelevanceOwnState,
+  WarningRelevance.ownCounty => l10n.warningRelevanceOwnCounty,
   WarningRelevance.followedState => l10n.warningRelevanceFollowedState,
-  WarningRelevance.nationwide => l10n.warningRelevanceNationwide,
-  WarningRelevance.noPlacesSelected => l10n.warningRelevanceNoPlaces,
+  WarningRelevance.nationwide =>
+    countryCode == 'DE'
+        ? l10n.warningRelevanceNationwide
+        : l10n.warningRelevanceWholeCountry,
+  WarningRelevance.noPlacesSelected =>
+    countryCode == 'SE'
+        ? l10n.warningRelevanceNoCounty
+        : l10n.warningRelevanceNoPlaces,
   WarningRelevance.otherRegion => l10n.warningRelevanceOtherRegion,
 };
 

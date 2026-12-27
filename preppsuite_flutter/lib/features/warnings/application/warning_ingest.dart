@@ -8,7 +8,9 @@ import '../../../local_db/database.dart';
 import 'bbk_client.dart';
 import 'cap_text.dart';
 import '../../household/application/german_states.dart';
+import '../../household/application/swedish_counties.dart';
 import 'dwd_areas.dart';
+import 'krisinformation_client.dart';
 import 'meteoalarm_client.dart';
 import 'warning_translations.dart';
 import 'warning_severity_l10n.dart';
@@ -227,6 +229,66 @@ class WarningIngest {
     // One transaction for the whole feed rather than one per warning.
     await _db.upsertWarnings(rows);
     return notifiable;
+  }
+
+  /// Sweden's messages to the public (#531).
+  ///
+  /// Every update of one has a new identifier, and it is announced: like
+  /// one of the BBK's civil-protection warnings it can carry new
+  /// instructions. The one it replaces is ended by the poll, because the
+  /// list has it no longer.
+  Future<List<NotifiableWarning>> ingestKrisinformation(
+    List<KrisinformationMessage> messages, {
+    required String countryCode,
+  }) async {
+    final existing = await _db.warningsBySource(
+      WarningSource.krisinformation.name,
+    );
+    final notifiable = <NotifiableWarning>[];
+    final rows = <WarningsCompanion>[];
+    for (final message in messages) {
+      final kind = switch (message.event?.toLowerCase()) {
+        'alert' => 'Alert',
+        'update' => 'Update',
+        'cancel' => 'Cancel',
+        _ => null,
+      };
+      final result = _prepare(
+        existing: existing[message.identifier],
+        source: WarningSource.krisinformation,
+        externalId: message.identifier,
+        countryCode: countryCode,
+        regionKey: swedishRegionKey(message.areas),
+        // The list names no level. It is the one Sveriges Radio, which
+        // sends these messages, gives every one of them in its own
+        // interface: they go out for a danger to life, health or property.
+        severity: WarningSeverity.severe,
+        // What happened is in the text alone.
+        eventType: kind == null ? message.event ?? _vma : _vma,
+        headline: message.headline,
+        description: message.text.isEmpty ? null : message.text,
+        instruction: null,
+        areaDescription: _areaNames(message.areas),
+        senderContact: message.sender,
+        polygonsJson: null,
+        messageType: kind,
+        effective: message.published,
+        expires: null,
+        sent: message.sent,
+      );
+      if (result == null) continue;
+      rows.add(result.row);
+      if (result.newsworthy) notifiable.add(result.key);
+    }
+    await _db.upsertWarnings(rows);
+    return notifiable;
+  }
+
+  static const _vma = 'VMA';
+
+  static String? _areaNames(List<String> areas) {
+    final names = areas.where((name) => name.isNotEmpty).toSet();
+    return names.isEmpty ? null : names.join(', ');
   }
 
   /// Prepares one warning's row and reports whether it is newsworthy.

@@ -8,14 +8,15 @@ class WarningPollStatusStore {
   static const _completeKey = 'warningPollLastComplete';
   static const _blockedKey = 'warningPollLastBlocked';
 
-  /// One key per feed, suffixed with its name (`bbk`, `meteoalarm`).
+  /// One key per feed, suffixed with its name (`bbk`, `meteoalarm`,
+  /// `krisinformation`).
   ///
   /// The single "last complete" above could not tell a dead BBK from a
   /// dead MeteoAlarm. A German household whose BBK refresh was current
   /// was shown an ever older warning state the whole time MeteoAlarm was
   /// down (#92), which is the symptom #46 was about in the first place.
   static const _sourcePrefix = 'warningPollLastComplete.';
-  static const sources = ['bbk', 'meteoalarm'];
+  static const sources = ['bbk', 'krisinformation', 'meteoalarm'];
 
   static const _stampPrefix = 'warningFeedStamp.';
 
@@ -185,10 +186,15 @@ class WarningPollStatus {
   /// has not polled since this was added.
   final Map<String, DateTime> sourceComplete;
 
-  /// The feed whose freshness decides whether this household's warnings
-  /// are current: the BBK in Germany, MeteoAlarm everywhere else.
-  static String primarySource(String countryCode) =>
-      countryCode == 'DE' ? 'bbk' : 'meteoalarm';
+  /// The feeds whose freshness decides whether this household's warnings
+  /// are current: the BBK in Germany, MeteoAlarm everywhere else, and in
+  /// Sweden the messages to the public with it (#531).
+  static List<String> decidingSources(String countryCode) =>
+      switch (countryCode) {
+        'DE' => const ['bbk'],
+        'SE' => const ['krisinformation', 'meteoalarm'],
+        _ => const ['meteoalarm'],
+      };
 
   /// When the warnings that matter to [countryCode] were last current.
   ///
@@ -197,20 +203,39 @@ class WarningPollStatus {
   /// ([lagging]) rather than making the official German state look stale.
   /// Falls back to [lastComplete] until the device has polled once with
   /// per-feed bookkeeping.
-  DateTime? currentAt(String countryCode) =>
-      sourceComplete[primarySource(countryCode)] ?? lastComplete;
+  ///
+  /// A Swedish household has two feeds that do not stand in for each
+  /// other: "no weather warning and no VMA" is as old as the older of
+  /// them, and not known at all until both have answered. [lastComplete]
+  /// is no substitute there; it may be from before the second was asked.
+  DateTime? currentAt(String countryCode) {
+    final deciding = decidingSources(countryCode);
+    if (deciding.length == 1) {
+      return sourceComplete[deciding.single] ?? lastComplete;
+    }
+    DateTime? oldest;
+    for (final source in deciding) {
+      final at = sourceComplete[source];
+      if (at == null) return null;
+      if (oldest == null || at.isBefore(oldest)) oldest = at;
+    }
+    return oldest;
+  }
 
-  /// The feeds besides the primary one that did not answer in the latest
-  /// run. They were all stamped with the attempt's own timestamp, so a
-  /// feed whose time differs from it failed in that run.
+  /// The feeds that did not answer in the latest run and are worth a
+  /// sentence of their own: every one a country has besides the single one
+  /// that decides, or each of them where two do. They were all stamped
+  /// with the attempt's own timestamp, so a feed whose time differs from
+  /// it failed in that run.
   List<String> lagging(String countryCode) {
     final attempt = lastAttempt;
     if (attempt == null || sourceComplete.isEmpty) return const [];
-    final primary = primarySource(countryCode);
+    final deciding = decidingSources(countryCode);
+    final asked = {...deciding, 'meteoalarm'};
     return [
       for (final source in WarningPollStatusStore.sources)
-        if (source != primary &&
-            (countryCode == 'DE' || source != 'bbk') &&
+        if (asked.contains(source) &&
+            (deciding.length > 1 || source != deciding.single) &&
             sourceComplete[source] != attempt)
           source,
     ];

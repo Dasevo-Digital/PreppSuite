@@ -1,6 +1,7 @@
 import '../../../local_db/database.dart';
 import '../../../model/categories.dart';
 import '../../household/application/german_states.dart';
+import '../../household/application/swedish_counties.dart';
 import 'warning_region_filter.dart';
 import 'warning_severity_l10n.dart';
 
@@ -14,6 +15,9 @@ enum WarningRelevance {
   ownDistrict,
   followedDistrict,
   ownState,
+
+  /// The county of a Swedish household (#531).
+  ownCounty,
   followedState,
   nationwide,
   noPlacesSelected,
@@ -28,6 +32,12 @@ WarningRelevance warningRelevance({
   final regionKey = warning.regionKey;
   if (regionKey == null) return WarningRelevance.nationwide;
   if (!filter.hasAnyRegion) return WarningRelevance.noPlacesSelected;
+
+  if (filter.ownSwedishCounty case final county?) {
+    return swedishRegionIncludes(regionKey, county)
+        ? WarningRelevance.ownCounty
+        : WarningRelevance.otherRegion;
+  }
 
   final ownKreis = filter.ownKreisSchluessel;
   if (ownKreis != null) {
@@ -64,7 +74,7 @@ WarningRelevance warningRelevance({
 ///
 /// | rank | |
 /// |---|---|
-/// | 3 | a district this device follows, its own or an added one |
+/// | 3 | a district this device follows, its own or an added one, or its own Swedish county |
 /// | 2 | a Bundesland this device follows |
 /// | 1 | no region on the warning at all: it concerns everyone |
 /// | 0 | a region nobody here follows |
@@ -85,7 +95,9 @@ int warningRelevanceRank({
   required WarningRegionFilter filter,
 }) {
   return switch (warningRelevance(warning: warning, filter: filter)) {
-    WarningRelevance.ownDistrict || WarningRelevance.followedDistrict => 3,
+    WarningRelevance.ownDistrict ||
+    WarningRelevance.followedDistrict ||
+    WarningRelevance.ownCounty => 3,
     WarningRelevance.ownState || WarningRelevance.followedState => 2,
     WarningRelevance.nationwide || WarningRelevance.noPlacesSelected => 1,
     WarningRelevance.otherRegion => 0,

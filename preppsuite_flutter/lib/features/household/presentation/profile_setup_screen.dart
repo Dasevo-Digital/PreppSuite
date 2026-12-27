@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../model/household_profile.dart';
 import '../../settings/presentation/region_key_field.dart';
+import '../../settings/presentation/swedish_county_field.dart';
 import '../../warnings/application/dwd_areas_provider.dart';
 import '../../warnings/application/region_key_input.dart';
 import '../application/household_providers.dart';
+import '../application/swedish_counties.dart';
 import '../application/warning_feed_countries.dart';
 import 'count_tile.dart';
 
@@ -61,6 +63,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   );
   final _regionController = TextEditingController();
   late String _countryCode = widget.initialCountryCode ?? 'DE';
+  SwedishCounty? _county;
   int _personCount = 1;
   int _children = 0;
   int _dogs = 0;
@@ -80,9 +83,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
     // The district (#433): whatever form the key was typed in, the first
     // five digits are all the warnings go by.
-    final region = _countryCode == 'DE'
-        ? readRegionKey(_regionController.text).district
-        : null;
+    final region = switch (_countryCode) {
+      'DE' => readRegionKey(_regionController.text).district,
+      'SE' => _county?.key,
+      _ => null,
+    };
     final controller = ref.read(householdProfileProvider.notifier);
     final HouseholdProfile profile;
     if (widget.householdId case final id?) {
@@ -183,6 +188,14 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         helperText: l10n.regionKeyHelper,
                         validator: (value) =>
                             regionKeyProblem(value ?? '', l10n: l10n),
+                      ),
+                    ],
+                    // Sweden's messages name the county they are for (#531).
+                    if (_countryCode == 'SE') ...[
+                      const SizedBox(height: 16),
+                      SwedishCountyField(
+                        county: _county,
+                        onChanged: (county) => _county = county,
                       ),
                     ],
                     const SizedBox(height: 24),

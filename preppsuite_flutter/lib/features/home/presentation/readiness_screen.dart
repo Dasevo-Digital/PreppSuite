@@ -16,7 +16,7 @@ import '../../maps/application/personal_place.dart';
 import '../../maps/application/pmtiles_archive.dart';
 import '../../warnings/application/warning_coverage.dart';
 import '../../warnings/application/warning_freshness.dart'
-    show warningPollStatusProvider;
+    show laggingFeedTexts, warningPollStatusProvider;
 import '../../warnings/application/warning_poll_status_store.dart';
 import '../../settings/application/backup_reminder.dart';
 import '../../settings/presentation/backup_card.dart' show backupAge;
@@ -269,7 +269,8 @@ class ReadinessScreen extends ConsumerWidget {
 
   /// Current is what the household's own feed says: the BBK in Germany.
   /// A MeteoAlarm outage is added as a sentence of its own, rather than
-  /// making the official German state look stale (#92).
+  /// making the official German state look stale (#92). In Sweden either
+  /// feed gets its sentence (#531).
   String _warningStatusText(AppLocalizations l10n, WarningPollStatus? status) {
     final current = status?.currentAt(profile.countryCode);
     if (status == null || current == null) {
@@ -279,9 +280,10 @@ class ReadinessScreen extends ConsumerWidget {
     final updated = l10n.readinessWarningUpdated(
       _age(l10n, DateTime.now().toUtc().difference(current)),
     );
-    return status.lagging(profile.countryCode).contains('meteoalarm')
-        ? '$updated\n${l10n.warningSourceLaggingMeteoAlarm}'
-        : updated;
+    return [
+      updated,
+      ...laggingFeedTexts(l10n, status, countryCode: profile.countryCode),
+    ].join('\n');
   }
 }
 

@@ -6,63 +6,81 @@ import '../../../l10n/generated/app_localizations.dart';
 /// The BBK's sources carry every official warning in Germany: fire and
 /// smoke, hazardous substances, drinking water, floods, the weather. For
 /// every other country the app asks MeteoAlarm, and that is the weather
-/// alone. The lamp, the home screen widget and the empty list said "no
-/// official warning" there all the same, about dangers nobody had asked
-/// after. Every sentence that states there is none takes its words from
-/// here, so that a new one cannot forget to ask.
+/// alone; in Sweden the messages to the public come with it (#531). The
+/// lamp, the home screen widget and the empty list said "no official
+/// warning" there all the same, about dangers nobody had asked after.
+/// Every sentence that states there is none takes its words from here, so
+/// that a new one cannot forget to ask.
 enum WarningCoverage {
   /// Every official warning.
   official,
+
+  /// The weather, and Sweden's messages to the public (VMA).
+  weatherAndVma,
 
   /// The weather, and nothing else.
   weather,
 }
 
 /// What the feeds for [countryCode] cover.
-WarningCoverage warningCoverage(String countryCode) =>
-    countryCode == 'DE' ? WarningCoverage.official : WarningCoverage.weather;
+///
+/// Whether they have answered is not asked here. That is for whoever says
+/// these words, by the age of the state, and in Sweden it takes both feeds
+/// to be current (`WarningPollStatus.currentAt`).
+WarningCoverage warningCoverage(String countryCode) => switch (countryCode) {
+  'DE' => WarningCoverage.official,
+  'SE' => WarningCoverage.weatherAndVma,
+  _ => WarningCoverage.weather,
+};
 
 /// "There is none", in as many words as the place has room for.
 extension QuietWarningWords on WarningCoverage {
   /// The situation lamp and the home screen widget.
   String quiet(AppLocalizations l10n) => switch (this) {
     WarningCoverage.official => l10n.statusSituationQuiet,
+    WarningCoverage.weatherAndVma => l10n.statusSituationQuietVma,
     WarningCoverage.weather => l10n.statusSituationQuietWeather,
   };
 
   /// The line under [quiet] on the lamp.
   String quietHint(AppLocalizations l10n) => switch (this) {
     WarningCoverage.official => l10n.statusSituationQuietHint,
+    WarningCoverage.weatherAndVma => l10n.statusSituationQuietVmaHint,
     WarningCoverage.weather => l10n.statusSituationQuietWeatherHint,
   };
 
   /// The warning list with nothing in it.
   String emptyList(AppLocalizations l10n) => switch (this) {
     WarningCoverage.official => l10n.warningsEmpty,
+    WarningCoverage.weatherAndVma => l10n.warningsEmptyVma,
     WarningCoverage.weather => l10n.warningsEmptyWeather,
   };
 
   /// The briefing at the top of the overview.
   String quietBriefing(AppLocalizations l10n) => switch (this) {
     WarningCoverage.official => l10n.operationsQuiet,
+    WarningCoverage.weatherAndVma => l10n.operationsQuietVma,
     WarningCoverage.weather => l10n.operationsQuietWeather,
   };
 
   /// The overview's warning card.
   String quietCard(AppLocalizations l10n) => switch (this) {
     WarningCoverage.official => l10n.overviewNoWarnings,
+    WarningCoverage.weatherAndVma => l10n.overviewNoWarningsVma,
     WarningCoverage.weather => l10n.overviewNoWarningsWeather,
   };
 
   /// The emergency screen.
   String quietEmergency(AppLocalizations l10n) => switch (this) {
     WarningCoverage.official => l10n.emergencyNoWarnings,
+    WarningCoverage.weatherAndVma => l10n.emergencyNoWarningsVma,
     WarningCoverage.weather => l10n.emergencyNoWarningsWeather,
   };
 
   /// The situation map with nothing to draw.
   String emptyMap(AppLocalizations l10n) => switch (this) {
     WarningCoverage.official => l10n.warningSituationMapEmpty,
+    WarningCoverage.weatherAndVma => l10n.warningSituationMapEmptyVma,
     WarningCoverage.weather => l10n.warningSituationMapEmptyWeather,
   };
 
@@ -73,17 +91,20 @@ extension QuietWarningWords on WarningCoverage {
     required String household,
   }) => switch (this) {
     WarningCoverage.official => l10n.tourWarningsBody(map, household),
+    WarningCoverage.weatherAndVma => l10n.tourWarningsBodyVma(map, household),
     WarningCoverage.weather => l10n.tourWarningsBodyWeather(map, household),
   };
 
   /// What the readiness screen calls the feeds.
   String dataTitle(AppLocalizations l10n) => switch (this) {
     WarningCoverage.official => l10n.readinessWarningData,
+    WarningCoverage.weatherAndVma => l10n.readinessWarningDataVma,
     WarningCoverage.weather => l10n.readinessWarningDataWeather,
   };
 }
 
-/// The official service that warns of everything else in a country.
+/// The official service that warns of everything else in a country, or
+/// whose messages the app shows (Sweden).
 class NationalWarningService {
   const NationalWarningService(this.name, this.address);
 

@@ -90,6 +90,9 @@
   "countryLabel": "Country",
   "regionKeyLabel": "Regional key (optional)",
   "regionKeyHelper": "Germany only, for more precise warnings. Type a place and pick it, or enter the key; not a postcode.",
+  "swedishCountyLabel": "County (län, optional)",
+  "swedishCountyHelper": "Without a choice, the VMA for all of Sweden count.",
+  "swedishCountyAll": "All of Sweden",
   "regionKeyUnknown": "No district has this key. Enter the regional key, not a postcode.",
   "regionKeyHint": "Place or key, e.g. Braunschweig or 03101",
   "regionKeyPickSuggestion": "Tap a place in the list or enter the key.",
@@ -535,10 +538,13 @@
   "warningsTitle": "Warnings",
   "warningsEmpty": "No warnings for your region right now.",
   "warningsEmptyWeather": "No weather warnings for your country right now.",
+  "warningsEmptyVma": "No weather warnings and no VMA for your country right now.",
   "warningsNinaHintTitle": "Warnings while the app is closed",
   "warningsNinaHintBody": "PreppSuite polls the official warning feeds every 15 minutes and shows them as an overview. For immediate alerts that reach you with the app closed, use NINA from Germany's Federal Office of Civil Protection — the same official source, in seconds rather than minutes.",
   "warningsWeatherOnlyTitle": "Weather warnings only",
   "warningsWeatherOnlyBody": "For your country, PreppSuite only fetches MeteoAlarm’s weather warnings. Warnings about fires, hazardous substances or contaminated drinking water do not appear here. They come from your country’s official warning service.",
+  "warningsVmaTitle": "Weather warnings and VMA",
+  "warningsVmaBody": "For Sweden, PreppSuite fetches MeteoAlarm’s weather warnings and the VMA from Krisinformation.se. VMA (viktigt meddelande till allmänheten) are the official warnings to the public, for example about fires or hazardous substances. They also come by siren and radio; do not rely on the app alone.",
   "warningsOfficialServiceOpen": "Open {service}",
   "@warningsOfficialServiceOpen": {
     "placeholders": {
@@ -637,6 +643,7 @@
   "warningExpiredLabel": "Expired",
   "warningSourceBbk": "German Federal Office for Civil Protection (BBK)",
   "warningSourceMeteoalarm": "MeteoAlarm",
+  "warningSourceKrisinformation": "Krisinformation.se (Sweden)",
   "exportPdfButton": "Export missing equipment",
   "pdfReportTitle": "Missing Equipment Report",
   "pdfGeneratedOn": "Generated on {date}",
@@ -721,6 +728,8 @@
   "settingsWarningReadinessBlockedBody": "The last scheduled refresh could not open the local data. Open the app once after unlocking the device.",
   "settingsWarningReadinessLaggingTitle": "Partly unreachable",
   "warningSourceLaggingMeteoAlarm": "The European weather warnings (MeteoAlarm) could not be reached in the last refresh. The official BBK warnings are not affected.",
+  "warningSourceLaggingWeather": "The weather warnings (MeteoAlarm) could not be reached in the last refresh. New ones may be missing.",
+  "warningSourceLaggingKrisinformation": "The VMA (Krisinformation.se) could not be reached in the last refresh. New ones may be missing.",
   "settingsLocalEncryptionTitle": "Local encryption",
   "settingsLocalEncryptionStateEncrypted": "Encrypted",
   "settingsLocalEncryptionStatePlain": "Not encrypted",
@@ -2434,6 +2443,7 @@
   "overviewExpiringSoon": "expires within 30 days",
   "overviewNoWarnings": "No warnings for your regions right now.",
   "overviewNoWarningsWeather": "No weather warnings for your country right now.",
+  "overviewNoWarningsVma": "No weather warning and no VMA for your region right now.",
   "overviewChecklistLists": "{complete} of {total} preparation lists complete",
   "overviewResourcesTitle": "Resources",
   "overviewItemCount": "{count} entries",
@@ -2510,6 +2520,7 @@
   "emergencyCurrentWarnings": "Current warnings",
   "emergencyNoWarnings": "No relevant active warnings",
   "emergencyNoWarningsWeather": "No active weather warnings",
+  "emergencyNoWarningsVma": "No active weather warnings or VMA",
   "readinessTitle": "Offline readiness",
   "readinessReady": "ready",
   "readinessNeedsWork": "open",
@@ -2603,8 +2614,11 @@
   "warningRelevanceFollowedDistrict": "It affects an additional saved district.",
   "warningRelevanceOwnState": "It affects your federal state.",
   "warningRelevanceFollowedState": "It affects an additional saved federal state.",
+  "warningRelevanceOwnCounty": "It affects your county.",
   "warningRelevanceNationwide": "It applies nationwide or the source does not name a more precise area.",
+  "warningRelevanceWholeCountry": "It applies to the whole country or the source does not name a more precise area.",
   "warningRelevanceNoPlaces": "No warning place is set up, so the app shows warnings for Germany.",
+  "warningRelevanceNoCounty": "No county is set, so the app shows the VMA for all of Sweden.",
   "warningRelevanceOtherRegion": "It is not assigned to one of your saved regions.",
   "warningDetailsPublished": "Published: {time}",
   "@warningDetailsPublished": {
@@ -2822,6 +2836,8 @@
   "statusSituationQuietHint": "Authorities publish warnings, not all-clears. That none is in force is not a statement that nothing is wrong.",
   "statusSituationQuietWeather": "No weather warning",
   "statusSituationQuietWeatherHint": "Only the weather is checked here, not fires, hazardous substances or drinking water.",
+  "statusSituationQuietVma": "No weather warning, no VMA",
+  "statusSituationQuietVmaHint": "VMA are Sweden’s official warnings. That none is in force is not a statement that nothing is wrong.",
   "statusSituationActive": "{count, plural, =1{One warning} other{{count} warnings}} for your area",
   "homeWidgetUpdated": "As of {time}",
   "@homeWidgetUpdated": {
@@ -2944,6 +2960,7 @@
   },
   "readinessWarningData": "Official warning data",
   "readinessWarningDataWeather": "Weather warnings",
+  "readinessWarningDataVma": "Weather warnings and VMA",
   "readinessWarningNeverUpdated": "No complete refresh on this device yet",
   "readinessWarningUpdated": "Last complete refresh: {age}",
   "readinessWarningBlocked": "The latest background refresh could not access local data.",
@@ -4326,6 +4343,7 @@
   "warningSituationMapTitle": "Warning situation map",
   "warningSituationMapEmpty": "There are no active warnings for this selection.",
   "warningSituationMapEmptyWeather": "There are no active weather warnings for this selection.",
+  "warningSituationMapEmptyVma": "There are no active weather warnings or VMA for this selection.",
   "warningSituationMapNoGeometry": "The active warnings do not include map areas. Their complete guidance remains available offline in the warning list.",
   "warningSituationMapFailed": "The stored warning situation could not be read.",
   "warningSituationMapTapHint": "Tap the map to see what applies at a spot.",
@@ -5174,6 +5192,7 @@
   "operationsWarning": "Active warning for your places",
   "operationsQuiet": "No official warning for your places",
   "operationsQuietWeather": "No weather warning for your country",
+  "operationsQuietVma": "No weather warning and no VMA for your region",
   "operationsOpenWarnings": "Check warnings",
   "operationsOpenReadiness": "Open readiness",
   "operationsOpenInventory": "Open inventory",
@@ -6433,6 +6452,17 @@
   },
   "tourWarningsBodyWeather": "Weather warnings for your country, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “{map}” at the top right shows where warnings apply. Your country’s official warning service warns of other dangers. The country is set under “{household}”.",
   "@tourWarningsBodyWeather": {
+    "placeholders": {
+      "map": {
+        "type": "String"
+      },
+      "household": {
+        "type": "String"
+      }
+    }
+  },
+  "tourWarningsBodyVma": "Weather warnings and VMA, Sweden’s official warnings, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “{map}” at the top right shows where warnings apply. Country and county are set under “{household}”.",
+  "@tourWarningsBodyVma": {
     "placeholders": {
       "map": {
         "type": "String"

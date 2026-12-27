@@ -110,3 +110,23 @@ String staleWarningsHint(AppLocalizations l10n, WarningAge age, DateTime now) {
       ? l10n.statusSituationClockHint(time)
       : l10n.statusSituationStaleHint(time);
 }
+
+/// One sentence for each feed that did not answer in the latest run and is
+/// not what the state as a whole is measured by
+/// ([WarningPollStatus.lagging]).
+///
+/// The German one says that the BBK's warnings are not affected, which is
+/// what matters there and nothing to say anywhere else (#531).
+List<String> laggingFeedTexts(
+  AppLocalizations l10n,
+  WarningPollStatus status, {
+  required String countryCode,
+}) => [
+  for (final source in status.lagging(countryCode))
+    if (source == 'krisinformation')
+      l10n.warningSourceLaggingKrisinformation
+    else if (countryCode == 'DE')
+      l10n.warningSourceLaggingMeteoAlarm
+    else
+      l10n.warningSourceLaggingWeather,
+];

@@ -25,9 +25,13 @@ import '../application/warning_translations.dart';
 /// publisher's, and one voice cannot read both: the BBK writes German,
 /// the MeteoAlarm feed English. So a German warning is read in German in
 /// a Spanish app too -- it is German text.
-PhraseLanguage warningLanguage(WarningSource source) => switch (source) {
+///
+/// Null for Sweden's messages (#531): the phrasebook looks up no Swedish
+/// voice, and no other can read them.
+PhraseLanguage? warningLanguage(WarningSource source) => switch (source) {
   WarningSource.bbk => PhraseLanguage.de,
   WarningSource.meteoalarm => PhraseLanguage.en,
+  WarningSource.krisinformation => null,
 };
 
 /// Headline, description and what to do, in that order, in [language]
@@ -110,9 +114,10 @@ class _SpeakWarningButtonState extends ConsumerState<SpeakWarningButton> {
     final translatedVoice = translatedLanguage == null
         ? null
         : ref.watch(phraseVoiceProvider(translatedLanguage)).value;
-    final originalVoice = ref
-        .watch(phraseVoiceProvider(warningLanguage(widget.source)))
-        .value;
+    final originalVoice = switch (warningLanguage(widget.source)) {
+      final language? => ref.watch(phraseVoiceProvider(language)).value,
+      null => null,
+    };
     final (voice, language) = translatedVoice != null
         ? (translatedVoice, app)
         : (originalVoice, 'de');

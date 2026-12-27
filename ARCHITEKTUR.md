@@ -175,8 +175,8 @@ second device or after a restart.
 fully usable offline; nothing blocks on the network.
 
 **Third-party HTTP clients live in their feature's `application/` folder**
-(BBK, MeteoAlarm, OpenFoodFacts, Overpass, WWBOTA, Nominatim) and are called
-from there. All are public and key-less.
+(BBK, MeteoAlarm, Krisinformation.se, OpenFoodFacts, Overpass, WWBOTA,
+Nominatim) and are called from there. All are public and key-less.
 
 **Every request names the app and its version** (#437). Each client
 starts from `TimeoutClient` (`core/http_client.dart`), which sets
@@ -5295,6 +5295,21 @@ Warnungsliste steht an der Stelle des NINA-Hinweises, wer dort vor allem
 anderen warnt. Eine Adresse in `nationalWarningService` muss am Tag des
 Eintrags geöffnet worden sein und der zuständigen Stelle gehören; ohne Beleg
 steht der Satz ohne Link (Polen, Tschechien, Irland).
+
+**Schweden hat zwei Quellen, und „keine Warnung“ braucht beide** (#531).
+Krisinformation.se liefert die VMA, MeteoAlarm das Wetter, und keine
+vertritt die andere: `currentAt('SE')` ist der ältere der beiden Stände und
+null, solange eine nie geantwortet hat (`decidingSources`). Darum darf
+`WarningCoverage.weatherAndVma` von beiden sprechen, ohne nach dem Abruf zu
+fragen. Fällt eine aus, nennt `laggingFeedTexts` sie beim Namen; der Satz über
+das BBK gilt nur in Deutschland. Eine VMA endet durch Fehlen in einer ganz
+gelesenen Liste, ein unlesbarer Eintrag beendet nichts. Das Län steht als
+`SE-<Länskod>` im `regionKey`, bei mehreren mit Komma; nennt ein Gebiet kein
+Län, gilt die Meldung für alle. In einem schwedischen Haushalt zählt nur das
+Län, ein liegengebliebener deutscher Schlüssel sagt nichts. Testmeldungen
+erkennt `KrisinformationClient` an drei festen Zeichen und nicht mehr: Eine
+Warnung, die als Test gälte, fehlte allen. Felder, Belege und Bedingungen:
+`docs/warning-feeds.md`.
 
 **Liegt der letzte Abruf in der Zukunft, ist die Uhr falsch** (#494). Ein
 Rechner mit leerer Pufferbatterie startet nach einem Stromausfall in der

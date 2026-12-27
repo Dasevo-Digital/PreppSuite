@@ -9,6 +9,7 @@ import '../application/household_plan_controller.dart';
 import '../application/review_providers.dart';
 import 'household_plan_screen.dart';
 import '../application/household_member_controller.dart';
+import '../application/swedish_counties.dart';
 import '../../possessions/application/possession_controller.dart';
 import '../../possessions/presentation/possessions_screen.dart';
 import '../../neighbourhood/application/neighbour_offer_controller.dart';
@@ -192,8 +193,17 @@ class HouseholdOverviewScreen extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: const Icon(Icons.place_outlined),
-                  title: Text(l10n.regionKeyLabel),
-                  subtitle: Text(profile.regionKey ?? l10n.settingsNoRegionSet),
+                  title: Text(
+                    profile.countryCode == 'SE'
+                        ? l10n.swedishCountyLabel
+                        : l10n.regionKeyLabel,
+                  ),
+                  subtitle: Text(
+                    profile.countryCode == 'SE'
+                        ? swedishCountyByKey(profile.regionKey)?.name ??
+                              l10n.swedishCountyAll
+                        : profile.regionKey ?? l10n.settingsNoRegionSet,
+                  ),
                 ),
                 // Everyone the supply calculator has to plan for lives
                 // here, and only here. The inventory screen used to keep

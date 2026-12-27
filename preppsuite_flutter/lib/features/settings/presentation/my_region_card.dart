@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../model/household_profile.dart';
 import '../../household/application/household_providers.dart';
+import '../../household/application/swedish_counties.dart';
 import '../../household/application/warning_feed_countries.dart';
 import '../../warnings/application/dwd_areas_provider.dart';
 import '../../warnings/application/region_key_input.dart';
 import 'region_key_field.dart';
+import 'swedish_county_field.dart';
 
 /// The household's own country and region.
 ///
@@ -67,9 +69,12 @@ class _EditRegionDialog extends ConsumerStatefulWidget {
 }
 
 class _EditRegionDialogState extends ConsumerState<_EditRegionDialog> {
+  // A Swedish county is no German key, and the German field would refuse
+  // it when the country is changed.
   late final TextEditingController _regionKeyController = TextEditingController(
-    text: widget.profile.regionKey ?? '',
+    text: _county == null ? widget.profile.regionKey ?? '' : '',
   );
+  late SwedishCounty? _county = swedishCountyByKey(widget.profile.regionKey);
   late String _countryCode = widget.profile.countryCode;
 
   /// Set when the field holds something that could never match a
@@ -105,7 +110,9 @@ class _EditRegionDialogState extends ConsumerState<_EditRegionDialog> {
     // so saving without a change changes nothing.
     final stored = widget.profile.regionKey;
     final district = german ? readRegionKey(typed).district : null;
-    final region = district == null
+    final region = _countryCode == 'SE'
+        ? _county?.key ?? ''
+        : district == null
         ? typed.trim()
         : (stored != null && districtKeyBeingTyped(stored) == district
               ? stored
@@ -164,6 +171,13 @@ class _EditRegionDialogState extends ConsumerState<_EditRegionDialog> {
                 },
               ),
             ],
+            if (_countryCode == 'SE') ...[
+              const SizedBox(height: 16),
+              SwedishCountyField(
+                county: _county,
+                onChanged: (county) => _county = county,
+              ),
+            ],
           ],
         ),
       ),
@@ -187,6 +201,9 @@ String ownRegionTitle(
   AppLocalizations l10n,
 ) {
   final key = profile.regionKey;
+  if (profile.countryCode == 'SE') {
+    return swedishCountyByKey(key)?.name ?? l10n.swedishCountyAll;
+  }
   if (key == null) return l10n.settingsNoRegionSet;
 
   final described = describeRegionKey(

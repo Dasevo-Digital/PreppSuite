@@ -26,6 +26,7 @@ library;
 import 'dart:convert';
 
 import '../../../local_db/database.dart';
+import '../../../model/categories.dart';
 
 /// The languages the BBK translates into, in the order offered.
 const warningTranslationLanguages = [
@@ -252,13 +253,16 @@ extension WarningLanguages on Warning {
   /// What a list, a banner or a notification calls this warning in
   /// [appLanguage]. [allClear] puts the app's word for an all-clear in
   /// front where the version ends its warning. German needs none: its
-  /// headline says "Entwarnung" itself.
+  /// headline says "Entwarnung" itself. A Swedish one does not (#531).
   ///
   /// Where the word stands in front, the German "Entwarnung:" after it is
   /// left off (#367). It said the same twice, and on a two-line banner the
   /// twelve characters were the ones that pushed the place out of sight.
   String titleIn(String appLanguage, {String Function(String)? allClear}) {
-    if (!isAllClear || allClear == null || _baseLanguage(appLanguage) == 'de') {
+    final saysItself =
+        _baseLanguage(appLanguage) == 'de' &&
+        source != WarningSource.krisinformation.name;
+    if (!isAllClear || allClear == null || saysItself) {
       return textIn(appLanguage).headline;
     }
     final rest = headline.replaceFirst(_leadingAllClear, '');

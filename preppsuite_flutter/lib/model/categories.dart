@@ -106,7 +106,10 @@ enum WarningSource {
   bbk,
 
   /// EUMETNET's MeteoAlarm weather warnings.
-  meteoalarm;
+  meteoalarm,
+
+  /// Krisinformation.se: Sweden's messages to the public, the VMA (#531).
+  krisinformation;
 
   static WarningSource fromName(String name) =>
       values.asNameMap()[name] ?? WarningSource.bbk;
