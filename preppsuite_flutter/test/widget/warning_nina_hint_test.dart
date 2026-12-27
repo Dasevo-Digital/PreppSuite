@@ -62,6 +62,59 @@ void main() {
     expect(find.textContaining('NINA'), findsNothing);
   });
 
+  group('outside Germany (#524)', () {
+    testWidgets('the empty list is empty of weather warnings, and says who '
+        'warns of the rest', (tester) async {
+      for (final (country, service) in [
+        ('CH', 'Alertswiss'),
+        ('NL', 'NL-Alert'),
+      ]) {
+        await pumpScreen(tester, country);
+
+        expect(
+          find.text('Aktuell keine Wetterwarnungen für dein Land.'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Aktuell keine Warnungen für deine Region.'),
+          findsNothing,
+        );
+        expect(find.text('Nur Wetterwarnungen'), findsOneWidget);
+        expect(find.text('$service öffnen'), findsOneWidget);
+      }
+    });
+
+    testWidgets('without a verified page there is the sentence alone', (
+      tester,
+    ) async {
+      await pumpScreen(tester, 'PL');
+
+      expect(find.text('Nur Wetterwarnungen'), findsOneWidget);
+      expect(find.byIcon(Icons.open_in_new), findsNothing);
+    });
+
+    testWidgets('a household in Germany sees none of it', (tester) async {
+      await pumpScreen(tester, 'DE');
+
+      expect(
+        find.text('Aktuell keine Warnungen für deine Region.'),
+        findsOneWidget,
+      );
+      expect(find.text('Nur Wetterwarnungen'), findsNothing);
+      expect(find.byIcon(Icons.open_in_new), findsNothing);
+    });
+
+    testWidgets('the card meets the accessibility guidelines', (tester) async {
+      await pumpScreen(tester, 'CH');
+      await expectAccessible(tester);
+    });
+
+    testWidgets('and survives twice the font size', (tester) async {
+      useLargeText(tester);
+      await pumpScreen(tester, 'CH');
+    });
+  });
+
   testWidgets('the NINA hint meets the accessibility guidelines', (
     tester,
   ) async {

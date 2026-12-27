@@ -1894,6 +1894,12 @@ abstract class AppLocalizations {
   /// **'No warnings for your region right now.'**
   String get warningsEmpty;
 
+  /// No description provided for @warningsEmptyWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather warnings for your country right now.'**
+  String get warningsEmptyWeather;
+
   /// No description provided for @warningsNinaHintTitle.
   ///
   /// In en, this message translates to:
@@ -1905,6 +1911,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PreppSuite polls the official warning feeds every 15 minutes and shows them as an overview. For immediate alerts that reach you with the app closed, use NINA from Germany\'s Federal Office of Civil Protection — the same official source, in seconds rather than minutes.'**
   String get warningsNinaHintBody;
+
+  /// No description provided for @warningsWeatherOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather warnings only'**
+  String get warningsWeatherOnlyTitle;
+
+  /// No description provided for @warningsWeatherOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For your country, PreppSuite only fetches MeteoAlarm’s weather warnings. Warnings about fires, hazardous substances or contaminated drinking water do not appear here. They come from your country’s official warning service.'**
+  String get warningsWeatherOnlyBody;
+
+  /// No description provided for @warningsOfficialServiceOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {service}'**
+  String warningsOfficialServiceOpen(String service);
 
   /// No description provided for @warningDayToday.
   ///
@@ -6652,6 +6676,12 @@ abstract class AppLocalizations {
   /// **'No warnings for your regions right now.'**
   String get overviewNoWarnings;
 
+  /// No description provided for @overviewNoWarningsWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather warnings for your country right now.'**
+  String get overviewNoWarningsWeather;
+
   /// No description provided for @overviewChecklistLists.
   ///
   /// In en, this message translates to:
@@ -6981,6 +7011,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No relevant active warnings'**
   String get emergencyNoWarnings;
+
+  /// No description provided for @emergencyNoWarningsWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'No active weather warnings'**
+  String get emergencyNoWarningsWeather;
 
   /// No description provided for @readinessTitle.
   ///
@@ -8098,6 +8134,18 @@ abstract class AppLocalizations {
   /// **'Authorities publish warnings, not all-clears. That none is in force is not a statement that nothing is wrong.'**
   String get statusSituationQuietHint;
 
+  /// No description provided for @statusSituationQuietWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather warning'**
+  String get statusSituationQuietWeather;
+
+  /// No description provided for @statusSituationQuietWeatherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the weather is checked here, not fires, hazardous substances or drinking water.'**
+  String get statusSituationQuietWeatherHint;
+
   /// No description provided for @statusSituationActive.
   ///
   /// In en, this message translates to:
@@ -8307,6 +8355,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Official warning data'**
   String get readinessWarningData;
+
+  /// No description provided for @readinessWarningDataWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather warnings'**
+  String get readinessWarningDataWeather;
 
   /// No description provided for @readinessWarningNeverUpdated.
   ///
@@ -11992,6 +12046,12 @@ abstract class AppLocalizations {
   /// **'There are no active warnings for this selection.'**
   String get warningSituationMapEmpty;
 
+  /// No description provided for @warningSituationMapEmptyWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no active weather warnings for this selection.'**
+  String get warningSituationMapEmptyWeather;
+
   /// No description provided for @warningSituationMapNoGeometry.
   ///
   /// In en, this message translates to:
@@ -14334,6 +14394,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No official warning for your places'**
   String get operationsQuiet;
+
+  /// No description provided for @operationsQuietWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather warning for your country'**
+  String get operationsQuietWeather;
 
   /// No description provided for @operationsOpenWarnings.
   ///
@@ -17424,6 +17490,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Official warnings for your household\'s places, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “{map}” at the top right shows where warnings apply. Which places they cover is set under “{household}”.'**
   String tourWarningsBody(String map, String household);
+
+  /// No description provided for @tourWarningsBodyWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather warnings for your country, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “{map}” at the top right shows where warnings apply. Your country’s official warning service warns of other dangers. The country is set under “{household}”.'**
+  String tourWarningsBodyWeather(String map, String household);
 
   /// No description provided for @tourInventoryBody.
   ///

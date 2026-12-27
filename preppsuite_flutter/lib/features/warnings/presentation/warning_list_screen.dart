@@ -19,6 +19,7 @@ import '../../checklists/presentation/checklist_detail_screen.dart';
 import '../../household/application/household_providers.dart';
 import '../../preparedness/application/water_reach.dart';
 import '../application/drinking_water_warning.dart';
+import '../application/warning_coverage.dart';
 import '../application/warning_filter.dart';
 import '../application/warning_language_provider.dart';
 import '../application/warning_translations.dart';
@@ -184,14 +185,23 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
     AsyncValue<List<Warning>> warningsAsync,
   ) {
     // NINA is the BBK's app and only covers Germany — recommending it to
-    // an Austrian household would be wrong.
+    // an Austrian household would be wrong. Elsewhere the card in its place
+    // says that only the weather is asked for, and who warns of the rest
+    // (#524).
     //
     // It scrolls with the list rather than sitting pinned below it. Pinned,
     // it and the filter bar together took the whole screen at twice the
     // system font size: the list got nothing and the card overflowed by 62
     // pixels. The filter bar has to stay — a warning list that is quietly
     // filtered is dangerous — so the advisory is the one that gives way.
-    final hint = profile.countryCode == 'DE' ? _NinaHint(l10n: l10n) : null;
+    final coverage = warningCoverage(profile.countryCode);
+    final hint = switch (coverage) {
+      WarningCoverage.official => _NinaHint(l10n: l10n),
+      WarningCoverage.weather => _WeatherOnlyHint(
+        l10n: l10n,
+        service: nationalWarningService(profile.countryCode),
+      ),
+    };
 
     // Only where the day applies. The warning day is a German exercise,
     // and announcing it to a household in Austria would be noise on the
@@ -247,7 +257,7 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
         ?notice,
         ?warningDay,
         message,
-        ?hint,
+        hint,
         ?outlook,
         const MeasurementsCard(),
       ],
@@ -265,7 +275,7 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
                 padding: const EdgeInsets.all(32),
                 // "No warnings" is only said when it is known (#138).
                 child: Text(
-                  current ? l10n.warningsEmpty : l10n.warningsEmptyStale,
+                  current ? coverage.emptyList(l10n) : l10n.warningsEmptyStale,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
@@ -356,7 +366,7 @@ class _WarningListScreenState extends ConsumerState<WarningListScreen> {
                   l10n: l10n,
                   regions: profile.warningFilter,
                 ),
-              ?hint,
+              hint,
               ?outlook,
               const MeasurementsCard(),
             ],
@@ -526,6 +536,54 @@ class _NinaHint extends StatelessWidget {
   final AppLocalizations l10n;
 
   @override
+  Widget build(BuildContext context) => _HintCard(
+    icon: Icons.notifications_active_outlined,
+    title: l10n.warningsNinaHintTitle,
+    body: l10n.warningsNinaHintBody,
+  );
+}
+
+/// Outside Germany: what is not asked for here, and the page of whoever
+/// warns of it where that is known (#524).
+class _WeatherOnlyHint extends StatelessWidget {
+  const _WeatherOnlyHint({required this.l10n, required this.service});
+
+  final AppLocalizations l10n;
+  final NationalWarningService? service;
+
+  @override
+  Widget build(BuildContext context) => _HintCard(
+    icon: Icons.info_outline,
+    title: l10n.warningsWeatherOnlyTitle,
+    body: l10n.warningsWeatherOnlyBody,
+    action: switch (service) {
+      final service? => TextButton.icon(
+        onPressed: () => launchUrl(
+          Uri.parse(service.address),
+          mode: LaunchMode.externalApplication,
+        ),
+        icon: const Icon(Icons.open_in_new),
+        label: Text(l10n.warningsOfficialServiceOpen(service.name)),
+      ),
+      null => null,
+    },
+  );
+}
+
+class _HintCard extends StatelessWidget {
+  const _HintCard({
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final Widget? action;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
@@ -536,7 +594,7 @@ class _NinaHint extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              Icons.notifications_active_outlined,
+              icon,
               size: 20,
               color: theme.colorScheme.primary,
             ),
@@ -546,14 +604,15 @@ class _NinaHint extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.warningsNinaHintTitle,
+                    title,
                     style: theme.textTheme.titleSmall,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    l10n.warningsNinaHintBody,
+                    body,
                     style: theme.textTheme.bodySmall,
                   ),
+                  ?action,
                 ],
               ),
             ),

@@ -71,6 +71,7 @@ void main() {
     required List<InventoryItem> items,
     List<Warning> warnings = const [],
     WarningPollStatus? polled,
+    HouseholdProfile profile = profile,
   }) async {
     went = [];
     await tester.binding.setSurfaceSize(const Size(900, 700));
@@ -197,6 +198,27 @@ void main() {
 
       expect(find.text(l10n.statusSituationQuiet), findsOneWidget);
       expect(find.text(l10n.statusSituationQuietHint), findsOneWidget);
+    });
+
+    // MeteoAlarm knows the weather and nothing else (#524).
+    testWidgets('outside Germany it is quiet about the weather alone', (
+      tester,
+    ) async {
+      for (final country in ['CH', 'NL']) {
+        await pump(
+          tester,
+          items: stocked,
+          profile: HouseholdProfile(
+            id: householdId,
+            name: 'Testhaushalt',
+            countryCode: country,
+          ),
+        );
+
+        expect(find.text('Keine Wetterwarnung'), findsOneWidget);
+        expect(find.textContaining('nicht Brand'), findsOneWidget);
+        expect(find.text('Keine amtliche Warnung'), findsNothing);
+      }
     });
 
     testWidgets('quiet but unheard for hours is not called quiet (#138)', (

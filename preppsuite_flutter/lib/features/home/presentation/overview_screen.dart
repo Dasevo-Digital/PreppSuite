@@ -23,6 +23,7 @@ import '../../inventory/presentation/inventory_item_form_screen.dart';
 import '../../inventory/application/supply_calculator.dart';
 import '../../checklists/application/checklist_providers.dart';
 import '../../checklists/application/checklist_satisfaction.dart';
+import '../../warnings/application/warning_coverage.dart';
 import '../../warnings/application/warning_freshness.dart';
 import '../../warnings/application/warning_providers.dart';
 import '../../warnings/application/warning_relevance.dart';
@@ -830,7 +831,7 @@ class _WarningCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.overviewNoWarnings,
+                  warningCoverage(profile.countryCode).quietCard(l10n),
                   style: theme.textTheme.bodyMedium,
                 ),
                 // How old "no warning" is, as the warning list says it.

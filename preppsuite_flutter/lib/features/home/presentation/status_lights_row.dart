@@ -6,6 +6,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../model/household_profile.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/application/supply_calculator.dart';
+import '../../warnings/application/warning_coverage.dart';
 import '../../warnings/application/warning_providers.dart';
 import '../../warnings/application/warning_relevance.dart';
 import '../../warnings/application/warning_severity_l10n.dart';
@@ -69,6 +70,7 @@ class StatusLightsRow extends ConsumerWidget {
     };
 
     final severity = situation.highest;
+    final coverage = warningCoverage(profile.countryCode);
     // Quiet is only quiet when the feeds were heard from lately (#138).
     final status = ref.watch(warningPollStatusProvider).value;
     final fresh = status == null
@@ -125,7 +127,7 @@ class StatusLightsRow extends ConsumerWidget {
               headline: unheard
                   ? l10n.statusSituationStale
                   : severity == null
-                  ? l10n.statusSituationQuiet
+                  ? coverage.quiet(l10n)
                   : localizeWarningSeverity(l10n, severity),
               // There is no green on this lamp. An authority publishes
               // warnings, not all-clears, and dressing the absence of one
@@ -134,7 +136,7 @@ class StatusLightsRow extends ConsumerWidget {
               detail: unheard
                   ? staleWarningsHint(l10n, fresh, DateTime.now())
                   : severity == null
-                  ? l10n.statusSituationQuietHint
+                  ? coverage.quietHint(l10n)
                   : l10n.statusSituationActive(situation.count),
               colour: situationColour,
               filled: severity != null,

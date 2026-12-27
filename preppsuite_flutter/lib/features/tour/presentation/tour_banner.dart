@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../warnings/application/warning_coverage.dart';
 import '../application/app_tour.dart';
 import '../application/app_tour_l10n.dart';
 
@@ -20,7 +21,14 @@ import '../application/app_tour_l10n.dart';
 /// while there is more to read, because a cut-off line alone is easily
 /// taken for the end of the text.
 class TourBanner extends ConsumerStatefulWidget {
-  const TourBanner({super.key, required this.onFinished});
+  const TourBanner({
+    super.key,
+    required this.countryCode,
+    required this.onFinished,
+  });
+
+  /// The household's, for what the app warns of there.
+  final String countryCode;
 
   /// Called after the last stop, to hand the household back to the
   /// overview rather than leave it in the settings.
@@ -119,7 +127,11 @@ class _TourBannerState extends ConsumerState<TourBanner> {
                         controller: _scroll,
                         padding: const EdgeInsets.only(right: 12),
                         child: Text(
-                          tourStopBody(l10n, stop),
+                          tourStopBody(
+                            l10n,
+                            stop,
+                            coverage: warningCoverage(widget.countryCode),
+                          ),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colors.onSecondaryContainer,
                           ),

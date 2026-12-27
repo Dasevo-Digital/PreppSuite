@@ -127,6 +127,23 @@ void main() {
       );
     });
 
+    testWidgets('outside Germany it is about the weather (#524)', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        const Locale('de'),
+        profile: const HouseholdProfile(
+          id: 'home',
+          name: 'Zuhause',
+          countryCode: 'AT',
+        ),
+      );
+
+      expect(find.text('Keine aktiven Wetterwarnungen'), findsOneWidget);
+      expect(find.text('Keine relevanten aktiven Warnungen'), findsNothing);
+    });
+
     testWidgets('is not said when the feeds are out of date', (tester) async {
       await show(
         tester,

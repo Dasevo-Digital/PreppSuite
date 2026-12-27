@@ -14,6 +14,7 @@ import '../../knowledge/application/knowledge_providers.dart';
 import '../../maps/application/offline_map_providers.dart';
 import '../../maps/application/personal_place.dart';
 import '../../maps/application/pmtiles_archive.dart';
+import '../../warnings/application/warning_coverage.dart';
 import '../../warnings/application/warning_freshness.dart'
     show warningPollStatusProvider;
 import '../../warnings/application/warning_poll_status_store.dart';
@@ -248,14 +249,14 @@ class ReadinessScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.readinessWarningData,
+                warningCoverage(profile.countryCode).dataTitle(l10n),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
               Card(
                 child: _StatusRow(
                   icon: Icons.warning_amber_outlined,
-                  title: l10n.readinessWarningData,
+                  title: warningCoverage(profile.countryCode).dataTitle(l10n),
                   value: _warningStatusText(l10n, warningStatus),
                 ),
               ),

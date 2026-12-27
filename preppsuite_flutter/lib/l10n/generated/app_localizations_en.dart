@@ -1091,11 +1091,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warningsEmpty => 'No warnings for your region right now.';
 
   @override
+  String get warningsEmptyWeather =>
+      'No weather warnings for your country right now.';
+
+  @override
   String get warningsNinaHintTitle => 'Warnings while the app is closed';
 
   @override
   String get warningsNinaHintBody =>
       'PreppSuite polls the official warning feeds every 15 minutes and shows them as an overview. For immediate alerts that reach you with the app closed, use NINA from Germany\'s Federal Office of Civil Protection — the same official source, in seconds rather than minutes.';
+
+  @override
+  String get warningsWeatherOnlyTitle => 'Weather warnings only';
+
+  @override
+  String get warningsWeatherOnlyBody =>
+      'For your country, PreppSuite only fetches MeteoAlarm’s weather warnings. Warnings about fires, hazardous substances or contaminated drinking water do not appear here. They come from your country’s official warning service.';
+
+  @override
+  String warningsOfficialServiceOpen(String service) {
+    return 'Open $service';
+  }
 
   @override
   String get warningDayToday => 'Today is the nationwide warning day';
@@ -4075,6 +4091,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overviewNoWarnings => 'No warnings for your regions right now.';
 
   @override
+  String get overviewNoWarningsWeather =>
+      'No weather warnings for your country right now.';
+
+  @override
   String overviewChecklistLists(Object complete, Object total) {
     return '$complete of $total preparation lists complete';
   }
@@ -4252,6 +4272,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyNoWarnings => 'No relevant active warnings';
+
+  @override
+  String get emergencyNoWarningsWeather => 'No active weather warnings';
 
   @override
   String get readinessTitle => 'Offline readiness';
@@ -4926,6 +4949,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Authorities publish warnings, not all-clears. That none is in force is not a statement that nothing is wrong.';
 
   @override
+  String get statusSituationQuietWeather => 'No weather warning';
+
+  @override
+  String get statusSituationQuietWeatherHint =>
+      'Only the weather is checked here, not fires, hazardous substances or drinking water.';
+
+  @override
   String statusSituationActive(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5056,6 +5086,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readinessWarningData => 'Official warning data';
+
+  @override
+  String get readinessWarningDataWeather => 'Weather warnings';
 
   @override
   String get readinessWarningNeverUpdated =>
@@ -7319,6 +7352,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no active warnings for this selection.';
 
   @override
+  String get warningSituationMapEmptyWeather =>
+      'There are no active weather warnings for this selection.';
+
+  @override
   String get warningSituationMapNoGeometry =>
       'The active warnings do not include map areas. Their complete guidance remains available offline in the warning list.';
 
@@ -8796,6 +8833,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get operationsQuiet => 'No official warning for your places';
+
+  @override
+  String get operationsQuietWeather => 'No weather warning for your country';
 
   @override
   String get operationsOpenWarnings => 'Check warnings';
@@ -10719,6 +10759,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tourWarningsBody(String map, String household) {
     return 'Official warnings for your household\'s places, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “$map” at the top right shows where warnings apply. Which places they cover is set under “$household”.';
+  }
+
+  @override
+  String tourWarningsBodyWeather(String map, String household) {
+    return 'Weather warnings for your country, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “$map” at the top right shows where warnings apply. Your country’s official warning service warns of other dangers. The country is set under “$household”.';
   }
 
   @override

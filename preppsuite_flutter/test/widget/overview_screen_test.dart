@@ -91,6 +91,7 @@ void main() {
     Size size = const Size(900, 1600),
     WarningPollStatus? polled,
     Review? review,
+    String countryCode = 'DE',
   }) async {
     final navigated = <ShellDestination>[];
 
@@ -137,8 +138,8 @@ void main() {
             profile: HouseholdProfile(
               id: householdId,
               name: 'Testhaushalt',
-              countryCode: 'DE',
-              regionKey: '03241',
+              countryCode: countryCode,
+              regionKey: countryCode == 'DE' ? '03241' : null,
               personCount: adults,
             ),
             onNavigate: navigated.add,
@@ -356,6 +357,23 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Stand: heute'), findsOneWidget);
+    });
+
+    // Only the weather is asked for there (#524).
+    testWidgets('outside Germany every card says "weather"', (tester) async {
+      await pumpOverview(tester, items: [item()], countryCode: 'CH');
+
+      expect(find.text('Keine Wetterwarnung für dein Land'), findsOneWidget);
+      expect(
+        find.text('Zurzeit keine Wetterwarnung für dein Land.'),
+        findsOneWidget,
+      );
+      expect(find.text('Keine Wetterwarnung'), findsOneWidget);
+      expect(find.textContaining('Keine amtliche Warnung'), findsNothing);
+      expect(
+        find.text('Zurzeit keine Warnung für deine Regionen.'),
+        findsNothing,
+      );
     });
 
     testWidgets('the briefing is neither green nor ticked', (tester) async {

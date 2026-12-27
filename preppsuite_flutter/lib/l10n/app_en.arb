@@ -534,8 +534,19 @@
   "budgetTotalLabel": "Total",
   "warningsTitle": "Warnings",
   "warningsEmpty": "No warnings for your region right now.",
+  "warningsEmptyWeather": "No weather warnings for your country right now.",
   "warningsNinaHintTitle": "Warnings while the app is closed",
   "warningsNinaHintBody": "PreppSuite polls the official warning feeds every 15 minutes and shows them as an overview. For immediate alerts that reach you with the app closed, use NINA from Germany's Federal Office of Civil Protection — the same official source, in seconds rather than minutes.",
+  "warningsWeatherOnlyTitle": "Weather warnings only",
+  "warningsWeatherOnlyBody": "For your country, PreppSuite only fetches MeteoAlarm’s weather warnings. Warnings about fires, hazardous substances or contaminated drinking water do not appear here. They come from your country’s official warning service.",
+  "warningsOfficialServiceOpen": "Open {service}",
+  "@warningsOfficialServiceOpen": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
   "warningDayToday": "Today is the nationwide warning day",
   "warningDayIn": "Nationwide warning day in {days, plural, =1{one day} other{{days} days}}",
   "@warningDayIn": {
@@ -2422,6 +2433,7 @@
   "overviewLowStock": "below minimum",
   "overviewExpiringSoon": "expires within 30 days",
   "overviewNoWarnings": "No warnings for your regions right now.",
+  "overviewNoWarningsWeather": "No weather warnings for your country right now.",
   "overviewChecklistLists": "{complete} of {total} preparation lists complete",
   "overviewResourcesTitle": "Resources",
   "overviewItemCount": "{count} entries",
@@ -2497,6 +2509,7 @@
   "emergencyCall110": "Police 110",
   "emergencyCurrentWarnings": "Current warnings",
   "emergencyNoWarnings": "No relevant active warnings",
+  "emergencyNoWarningsWeather": "No active weather warnings",
   "readinessTitle": "Offline readiness",
   "readinessReady": "ready",
   "readinessNeedsWork": "open",
@@ -2807,6 +2820,8 @@
   "statusSituationTitle": "Situation",
   "statusSituationQuiet": "No official warning",
   "statusSituationQuietHint": "Authorities publish warnings, not all-clears. That none is in force is not a statement that nothing is wrong.",
+  "statusSituationQuietWeather": "No weather warning",
+  "statusSituationQuietWeatherHint": "Only the weather is checked here, not fires, hazardous substances or drinking water.",
   "statusSituationActive": "{count, plural, =1{One warning} other{{count} warnings}} for your area",
   "homeWidgetUpdated": "As of {time}",
   "@homeWidgetUpdated": {
@@ -2928,6 +2943,7 @@
     }
   },
   "readinessWarningData": "Official warning data",
+  "readinessWarningDataWeather": "Weather warnings",
   "readinessWarningNeverUpdated": "No complete refresh on this device yet",
   "readinessWarningUpdated": "Last complete refresh: {age}",
   "readinessWarningBlocked": "The latest background refresh could not access local data.",
@@ -4309,6 +4325,7 @@
   "pacerPushOnlyShort": "Push only",
   "warningSituationMapTitle": "Warning situation map",
   "warningSituationMapEmpty": "There are no active warnings for this selection.",
+  "warningSituationMapEmptyWeather": "There are no active weather warnings for this selection.",
   "warningSituationMapNoGeometry": "The active warnings do not include map areas. Their complete guidance remains available offline in the warning list.",
   "warningSituationMapFailed": "The stored warning situation could not be read.",
   "warningSituationMapTapHint": "Tap the map to see what applies at a spot.",
@@ -5156,6 +5173,7 @@
   "operationsTitle": "Situation now",
   "operationsWarning": "Active warning for your places",
   "operationsQuiet": "No official warning for your places",
+  "operationsQuietWeather": "No weather warning for your country",
   "operationsOpenWarnings": "Check warnings",
   "operationsOpenReadiness": "Open readiness",
   "operationsOpenInventory": "Open inventory",
@@ -6404,6 +6422,17 @@
   },
   "tourWarningsBody": "Official warnings for your household's places, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “{map}” at the top right shows where warnings apply. Which places they cover is set under “{household}”.",
   "@tourWarningsBody": {
+    "placeholders": {
+      "map": {
+        "type": "String"
+      },
+      "household": {
+        "type": "String"
+      }
+    }
+  },
+  "tourWarningsBodyWeather": "Weather warnings for your country, fetched every 15 minutes. The most important current warning appears at the top of every screen, and “{map}” at the top right shows where warnings apply. Your country’s official warning service warns of other dangers. The country is set under “{household}”.",
+  "@tourWarningsBodyWeather": {
     "placeholders": {
       "map": {
         "type": "String"

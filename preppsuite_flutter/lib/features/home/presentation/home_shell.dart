@@ -189,6 +189,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             // width like the warning banner at the top. Zero-sized while
             // no tour runs.
             TourBanner(
+              countryCode: widget.profile.countryCode,
               onFinished: () => _select(ShellDestination.overview),
             ),
           ],

@@ -18,6 +18,7 @@ import '../../preparedness/application/autonomy_overview.dart';
 import '../../preparedness/application/preparedness_hub_store.dart';
 import '../../preparedness/application/water_reach.dart';
 import '../application/drinking_water_warning.dart';
+import '../application/warning_coverage.dart';
 import '../application/warning_polygon_codec.dart';
 import '../application/warning_providers.dart';
 import '../application/warning_relevance.dart';
@@ -161,7 +162,8 @@ class _WarningSituationMapScreenState
                     padding: const EdgeInsets.all(32),
                     child: Text(
                       selected.isEmpty
-                          ? l10n.warningSituationMapEmpty
+                          ? warningCoverage(widget.profile.countryCode)
+                                .emptyMap(l10n)
                           : l10n.warningSituationMapNoGeometry,
                       textAlign: TextAlign.center,
                     ),

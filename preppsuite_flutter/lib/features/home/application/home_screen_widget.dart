@@ -36,6 +36,7 @@ import '../../../core/app_language.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../local_db/database.dart';
 import '../../../model/categories.dart';
+import '../../warnings/application/warning_coverage.dart';
 import '../../warnings/application/warning_freshness.dart';
 import '../../warnings/application/warning_poll_status_store.dart';
 import '../../warnings/application/warning_region_filter.dart';
@@ -109,12 +110,14 @@ class HomeWidgetSnapshot {
 /// formatted time of its last complete poll, null when there has been
 /// none -- so tests need no clock and the widget no formatting.
 /// [polledAt] is that same time as a moment, from which the widget itself
-/// can tell when "no warning" is out of date.
+/// can tell when "no warning" is out of date. [coverage] is what "no
+/// warning" speaks about in the household's country (#524).
 HomeWidgetSnapshot buildHomeWidgetSnapshot({
   required SupplyStatus supply,
   required SituationStatus situation,
   required AppLocalizations l10n,
   required WarningFreshness freshness,
+  required WarningCoverage coverage,
   required String? warningsAsOf,
   DateTime? polledAt,
 }) {
@@ -131,7 +134,7 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
       ? '${l10n.statusSituationActive(situation.count)} · '
             '${_severity(l10n, highest)}'
       : switch (freshness) {
-          WarningFreshness.current => l10n.statusSituationQuiet,
+          WarningFreshness.current => coverage.quiet(l10n),
           WarningFreshness.stale => l10n.statusSituationStale,
           WarningFreshness.never => l10n.homeWidgetSituationNever,
         };
@@ -188,6 +191,7 @@ HomeWidgetSnapshot homeWidgetSnapshotAt({
     situation: situationStatus(relevant),
     l10n: l10n,
     freshness: fresh.freshness,
+    coverage: warningCoverage(countryCode),
     warningsAsOf: at == null ? null : homeWidgetStamp(at, l10n.localeName),
     polledAt: at,
   );

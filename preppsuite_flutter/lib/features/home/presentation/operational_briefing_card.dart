@@ -11,6 +11,7 @@ import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/application/supply_calculator.dart';
 import '../../knowledge/application/knowledge_providers.dart';
 import '../../maps/application/offline_map_providers.dart';
+import '../../warnings/application/warning_coverage.dart';
 import '../../warnings/application/warning_freshness.dart';
 import '../../warnings/application/warning_providers.dart';
 import '../../warnings/application/warning_relevance.dart';
@@ -109,6 +110,9 @@ class OperationalBriefingCard extends ConsumerWidget {
       ),
     );
 
+    final quietTitle = warningCoverage(
+      profile.countryCode,
+    ).quietBriefing(l10n);
     // Neutral whenever no warning is in force: the green of the app's
     // primary colour would be the "all well" this card has no source for.
     final quietForeground = theme.colorScheme.onSurface;
@@ -120,7 +124,7 @@ class OperationalBriefingCard extends ConsumerWidget {
       void Function() open,
     ) => _Briefing(
       icon: icon,
-      title: l10n.operationsQuiet,
+      title: quietTitle,
       detail: l10n.operationsNextTask(task),
       action: action,
       open: open,
@@ -183,7 +187,7 @@ class OperationalBriefingCard extends ConsumerWidget {
       ),
       OperationalBriefing.ready => _Briefing(
         icon: Icons.notifications_none_outlined,
-        title: l10n.operationsQuiet,
+        title: quietTitle,
         detail: l10n.operationsReady,
         action: l10n.operationsOpenReadiness,
         open: openReadiness,

@@ -28,6 +28,9 @@ stehen bei den Releases auf GitHub.
   Polizei und zur Feuerwehr aus der Offline-Karte, erreichbar aus der
   Stromausfall-Uhr und aus Warnungen vor einem Ausfall von Notruf oder
   Telefon (#527).
+- Außerhalb Deutschlands steht jetzt „Keine Wetterwarnung“ statt „Keine
+  amtliche Warnung“, weil die App dort nur Wetterwarnungen abruft; die
+  Warnungsliste nennt dazu den amtlichen Warndienst des Landes (#524).
 
 ## 3.2.0 – 2026-12-23
 

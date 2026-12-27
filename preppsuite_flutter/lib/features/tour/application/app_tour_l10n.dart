@@ -1,4 +1,5 @@
 import '../../../l10n/generated/app_localizations.dart';
+import '../../warnings/application/warning_coverage.dart';
 import 'app_tour.dart';
 
 /// What the band says at [stop].
@@ -23,11 +24,19 @@ String tourStopTitle(AppLocalizations l10n, TourStop stop) => switch (stop) {
 /// it on the screen, never written out a second time: a renamed button is
 /// renamed in the tour as well, and [tourStopAnchors] lets a test check
 /// that the button is still where the text says it is.
-String tourStopBody(AppLocalizations l10n, TourStop stop) => switch (stop) {
+///
+/// [coverage] is what the warnings of the household's country are about:
+/// outside Germany the weather alone (#524).
+String tourStopBody(
+  AppLocalizations l10n,
+  TourStop stop, {
+  WarningCoverage coverage = WarningCoverage.official,
+}) => switch (stop) {
   TourStop.emergency => l10n.tourEmergencyBody(l10n.firstAidTitle),
-  TourStop.warnings => l10n.tourWarningsBody(
-    l10n.warningSituationMapTitle,
-    l10n.navHousehold,
+  TourStop.warnings => coverage.tourBody(
+    l10n,
+    map: l10n.warningSituationMapTitle,
+    household: l10n.navHousehold,
   ),
   TourStop.inventory => l10n.tourInventoryBody(l10n.addItemButton),
   TourStop.checklists => l10n.tourChecklistsBody(l10n.createTemplateButton),

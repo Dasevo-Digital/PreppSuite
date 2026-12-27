@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:preppsuite_flutter/features/home/application/home_screen_widget.dart';
 import 'package:preppsuite_flutter/features/home/application/status_lights.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_coverage.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_freshness.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_status_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
@@ -33,6 +34,7 @@ void main() {
     situation: situation,
     l10n: l10n,
     freshness: freshness,
+    coverage: WarningCoverage.official,
     warningsAsOf: warningsAsOf,
   );
 
@@ -113,6 +115,25 @@ void main() {
       );
       expect(s.situationState, 'extreme');
       expect(s.situationText, contains('Extrem'));
+    });
+
+    // The native widgets have no words of their own; what is written here
+    // is what stands on the home screen (#524).
+    test('outside Germany it is quiet about the weather alone', () async {
+      await initializeDateFormatting('de');
+      final polled = DateTime.utc(2026, 12, 27, 10);
+      String text(String country, String source) => homeWidgetSnapshotAt(
+        supply: const SupplyStatus(light: SupplyLight.unknown),
+        relevant: const [],
+        status: WarningPollStatus(sourceComplete: {source: polled}),
+        countryCode: country,
+        l10n: l10n,
+        now: polled.add(const Duration(minutes: 5)),
+      ).situationText;
+
+      expect(text('CH', 'meteoalarm'), 'Lage: Keine Wetterwarnung');
+      expect(text('NL', 'meteoalarm'), 'Lage: Keine Wetterwarnung');
+      expect(text('DE', 'bbk'), 'Lage: Keine amtliche Warnung');
     });
 
     test('the time is the last complete poll, not the drawing', () async {

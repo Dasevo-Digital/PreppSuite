@@ -1095,11 +1095,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get warningsEmpty => 'Ahora mismo no hay avisos para tu región.';
 
   @override
+  String get warningsEmptyWeather =>
+      'Ahora mismo no hay avisos meteorológicos para tu país.';
+
+  @override
   String get warningsNinaHintTitle => 'Avisos con la app cerrada';
 
   @override
   String get warningsNinaHintBody =>
       'PreppSuite consulta los canales oficiales de avisos cada 15 minutos y los muestra como resumen. Para alertas inmediatas que te lleguen con la app cerrada, usa NINA, de la Oficina Federal de Protección Civil de Alemania: la misma fuente oficial, en segundos en lugar de minutos.';
+
+  @override
+  String get warningsWeatherOnlyTitle => 'Solo avisos meteorológicos';
+
+  @override
+  String get warningsWeatherOnlyBody =>
+      'Para tu país, PreppSuite solo consulta los avisos meteorológicos de MeteoAlarm. Los avisos por incendios, sustancias peligrosas o agua potable contaminada no aparecen aquí. Los emite el servicio oficial de avisos de tu país.';
+
+  @override
+  String warningsOfficialServiceOpen(String service) {
+    return 'Abrir $service';
+  }
 
   @override
   String get warningDayToday => 'Hoy es el día nacional de avisos';
@@ -4096,6 +4112,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahora mismo no hay avisos para tus regiones.';
 
   @override
+  String get overviewNoWarningsWeather =>
+      'Ahora mismo no hay avisos meteorológicos para tu país.';
+
+  @override
   String overviewChecklistLists(Object complete, Object total) {
     return '$complete de $total listas de preparación completas';
   }
@@ -4274,6 +4294,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emergencyNoWarnings => 'No hay avisos activos relevantes';
+
+  @override
+  String get emergencyNoWarningsWeather =>
+      'No hay avisos meteorológicos activos';
 
   @override
   String get readinessTitle => 'Preparación sin conexión';
@@ -4960,6 +4984,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las autoridades publican avisos, no confirmaciones de que todo va bien. Que no haya ninguno en vigor no significa que no pase nada.';
 
   @override
+  String get statusSituationQuietWeather => 'Ningún aviso meteorológico';
+
+  @override
+  String get statusSituationQuietWeatherHint =>
+      'Aquí solo se consulta el tiempo, no incendios, sustancias peligrosas ni agua potable.';
+
+  @override
   String statusSituationActive(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5091,6 +5122,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get readinessWarningData => 'Datos oficiales de avisos';
+
+  @override
+  String get readinessWarningDataWeather => 'Avisos meteorológicos';
 
   @override
   String get readinessWarningNeverUpdated =>
@@ -7366,6 +7400,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay avisos activos para esta selección.';
 
   @override
+  String get warningSituationMapEmptyWeather =>
+      'No hay avisos meteorológicos activos para esta selección.';
+
+  @override
   String get warningSituationMapNoGeometry =>
       'Los avisos activos no incluyen zonas de mapa. Sus indicaciones completas siguen disponibles sin conexión en la lista de avisos.';
 
@@ -8858,6 +8896,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get operationsQuiet => 'Ningún aviso oficial para tus lugares';
+
+  @override
+  String get operationsQuietWeather =>
+      'Ningún aviso meteorológico para tu país';
 
   @override
   String get operationsOpenWarnings => 'Consultar avisos';
@@ -10802,6 +10844,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String tourWarningsBody(String map, String household) {
     return 'Avisos oficiales para los lugares de tu hogar, consultados cada 15 minutos. El aviso vigente más importante aparece arriba en cada sección, y «$map», arriba a la derecha, muestra dónde hay avisos. Los lugares se eligen en «$household».';
+  }
+
+  @override
+  String tourWarningsBodyWeather(String map, String household) {
+    return 'Avisos meteorológicos para tu país, consultados cada 15 minutos. El aviso vigente más importante aparece arriba en cada sección, y «$map», arriba a la derecha, muestra dónde hay avisos. De otros peligros avisa el servicio oficial de avisos de tu país. El país se elige en «$household».';
   }
 
   @override

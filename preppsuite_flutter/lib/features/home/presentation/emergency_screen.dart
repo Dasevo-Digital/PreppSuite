@@ -27,6 +27,7 @@ import 'broadcast_radio_screen.dart';
 import 'radio_emergency_screen.dart';
 import '../../knowledge/application/knowledge_providers.dart';
 import '../../maps/application/offline_map_providers.dart';
+import '../../warnings/application/warning_coverage.dart';
 import '../../warnings/application/warning_freshness.dart';
 import '../../warnings/application/warning_providers.dart';
 import '../../warnings/application/warning_relevance.dart';
@@ -321,7 +322,9 @@ class EmergencyScreen extends ConsumerWidget {
                 : warnings.isEmpty
                 ? ListTile(
                     leading: const Icon(Icons.notifications_none_outlined),
-                    title: Text(l10n.emergencyNoWarnings),
+                    title: Text(
+                      warningCoverage(profile.countryCode).quietEmergency(l10n),
+                    ),
                     subtitle: switch (fresh?.at) {
                       final at? => Text(
                         l10n.warningsUpdatedAt(

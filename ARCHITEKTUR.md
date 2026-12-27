@@ -5273,6 +5273,18 @@ Warnung ist die Lagekarte neutral (`surfaceContainerHigh`; entschieden in
 `home/application/operational_briefing.dart`), und der Notfall-Reiter hat
 keinen Haken.
 
+**„Keine Warnung“ sagt nur, wonach die App gefragt hat** (#524). Außerhalb
+Deutschlands fragt sie MeteoAlarm, also nur das Wetter, und schrieb trotzdem
+„Keine amtliche Warnung“. `warningCoverage(countryCode)` sagt, was die Quellen
+eines Landes abdecken, und jeder Satz, der das Fehlen einer Warnung meldet,
+kommt aus `QuietWarningWords` (Lampe, Widget, Lagekarte, Warnungskarte, Liste,
+Lagebild, Notfall-Reiter, Bereitschaft, Rundgang). `warning_coverage_test`
+schlägt an, wenn ein Bildschirm einen dieser Texte direkt nimmt. In der
+Warnungsliste steht an der Stelle des NINA-Hinweises, wer dort vor allem
+anderen warnt. Eine Adresse in `nationalWarningService` muss am Tag des
+Eintrags geöffnet worden sein und der zuständigen Stelle gehören; ohne Beleg
+steht der Satz ohne Link (Polen, Tschechien, Irland).
+
 **Liegt der letzte Abruf in der Zukunft, ist die Uhr falsch** (#494). Ein
 Rechner mit leerer Pufferbatterie startet nach einem Stromausfall in der
 Vergangenheit. Das negative Alter galt als aktuell, und eine laufende Warnung
