@@ -45,14 +45,14 @@ String buildInventoryCsv(List<InventoryItem> items, {DateTime? now}) {
     for (final item in items)
       if (item.deletedAt == null)
         [
-          item.name,
-          item.category,
+          escapeCsvText(item.name),
+          escapeCsvText(item.category),
           _number(stockToday(item, now: now)),
-          item.unit,
-          item.storageLocation,
+          escapeCsvText(item.unit),
+          escapeCsvText(item.storageLocation),
           _date(item.expirationDate),
           item.minQuantity == null ? '' : _number(item.minQuantity!),
-          item.notes ?? '',
+          escapeCsvText(item.notes ?? ''),
         ],
   ];
 
@@ -61,6 +61,31 @@ String buildInventoryCsv(List<InventoryItem> items, {DateTime? now}) {
   // mojibake. The importer reads it back either way.
   return Csv.excel().encode(rows);
 }
+
+/// [text] as a cell that a spreadsheet shows instead of calculating (#522).
+///
+/// Excel and LibreOffice take a cell beginning with `=`, `+`, `-` or `@`
+/// for a formula, quoted or not, and one behind a tab or a carriage return
+/// becomes one as soon as something trims the cell. "- für die Katze" came
+/// out as an error, and a product name from Open Food Facts, which anybody
+/// can edit, could hold a formula that sends other cells somewhere. An
+/// apostrophe in front makes it text. Not for the numbers: they are ours,
+/// and have to stay numbers.
+///
+/// A text that already looks like that, `'=x`, gets another apostrophe, so
+/// that [unescapeCsvText] gives back exactly what went in.
+String escapeCsvText(String text) =>
+    _readsAsFormula.hasMatch(text) ? "'$text" : text;
+
+/// Takes the apostrophe of [escapeCsvText] off again, and no other: a name
+/// like `'s Hertogenbosch` keeps its own.
+String unescapeCsvText(String cell) =>
+    cell.startsWith("'") && _readsAsFormula.hasMatch(cell)
+    ? cell.substring(1)
+    : cell;
+
+/// A formula, or one behind apostrophes.
+final _readsAsFormula = RegExp(r"^'*[=+\-@\t\r]");
 
 /// Drops the pointless `.0` on whole numbers — "6" rather than "6.0" is
 /// what someone typed in and what they expect to see again.

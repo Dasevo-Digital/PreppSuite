@@ -7,6 +7,7 @@ import '../../../model/categories.dart';
 import '../../../core/number_input.dart';
 import '../../../core/bounded_input.dart';
 import '../../../core/resource_limits.dart';
+import 'inventory_csv_export.dart' show unescapeCsvText;
 
 /// A single successfully-parsed CSV row, ready to hand to
 /// [InventoryController.addItemsBulk]. Also what an edited [InventoryCsvRow]
@@ -301,14 +302,18 @@ InventoryCsvParseResult parseInventoryCsv(String content) {
     String cell(int? index) =>
         index != null && index < row.length ? row[index].toString().trim() : '';
 
-    final nameRaw = cell(nameIdx);
-    final categoryRaw = cell(categoryIdx);
+    // Trimmed again: what the export's apostrophe kept from being a formula
+    // can begin with a tab.
+    String text(int? index) => unescapeCsvText(cell(index)).trim();
+
+    final nameRaw = text(nameIdx);
+    final categoryRaw = text(categoryIdx);
     final quantityRaw = cell(quantityIdx);
-    final unitRaw = cell(unitIdx);
-    final storageLocationRaw = cell(storageIdx);
+    final unitRaw = text(unitIdx);
+    final storageLocationRaw = text(storageIdx);
     final expirationDateRaw = cell(expirationIdx);
     final minQuantityRaw = cell(minQuantityIdx);
-    final notesRaw = cell(notesIdx);
+    final notesRaw = text(notesIdx);
 
     InventoryCsvRowError? error;
     ParsedInventoryRow? parsed;

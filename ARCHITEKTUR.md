@@ -4646,6 +4646,13 @@ aus, bis `archive` 4.8.2 ohne Obergrenze (2 GB aus 1 MB). Darum verlangt
 `pubspec.yaml` mindestens 4.8.3. Beide melden `ArchiveLimitException`; für
 Dokumente wird daraus `PersonalDocumentTooLarge`.
 
+Nach außen gilt dasselbe für Tabellen (#522): Der CSV-Export stellt Text, der
+mit `=`, `+`, `-`, `@`, Tabulator oder Wagenrücklauf beginnt, ein Hochkomma
+voran, damit ein Tabellenprogramm ihn nicht als Formel rechnet, und der Import
+nimmt genau dieses wieder weg. Damit das eindeutig bleibt, bekommt auch `'=x`
+eines dazu. `escapeCsvText` und `unescapeCsvText` stehen nebeneinander und
+gehören zusammen; Zahlenspalten gehen daran vorbei.
+
 Ein Geräte-Snapshot darf höchstens 64 MiB, die gemeinsame Identitätsdatei
 höchstens 1 MiB belegen. Diese Grenzen gelten auch in den nativen Lesern, bevor
 Daten über den Plattformkanal gelangen. Eine zu große Identitätsdatei ist ein

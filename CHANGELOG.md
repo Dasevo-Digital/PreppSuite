@@ -70,6 +70,12 @@ stehen bei den Releases auf GitHub.
   dazu bringen, für einen einzelnen Titel den Rest der Datei in den
   Arbeitsspeicher zu lesen (#327).
 
+### Vorrat
+
+- Einträge, die mit =, +, - oder @ beginnen, werden beim CSV-Export so
+  geschrieben, dass Excel und LibreOffice sie nicht als Formel rechnen; der
+  Import liest sie unverändert zurück (#522).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen
