@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/core/portable_location.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/article_document.dart';
 import 'package:preppsuite_flutter/features/settings/application/privacy_policy.dart';
 
@@ -275,6 +276,43 @@ void main() {
       docs,
       contains('Der Abschnitt „Verantwortlicher“ ist ein Platzhalter.'),
     );
+  });
+
+  test('what stays after removing the app is named where it lies (#537)', () {
+    // The three places a desktop's identifier is written down. If one
+    // changes, the data moves, and the notes would send people to a folder
+    // that is not there.
+    String written(String path, RegExp pattern) =>
+        pattern.firstMatch(File(path).readAsStringSync())!.group(1)!;
+    final mac = written(
+      'macos/Runner/Configs/AppInfo.xcconfig',
+      RegExp(r'^PRODUCT_BUNDLE_IDENTIFIER = (\S+)$', multiLine: true),
+    );
+    final linux = written(
+      'linux/CMakeLists.txt',
+      RegExp(r'^set\(APPLICATION_ID "([^"]+)"\)', multiLine: true),
+    );
+    final company = written(
+      'windows/runner/Runner.rc',
+      RegExp(r'"CompanyName", "([^"]+)"'),
+    );
+    final product = written(
+      'windows/runner/Runner.rc',
+      RegExp(r'"ProductName", "([^"]+)"'),
+    );
+    for (final language in privacyPolicyLanguages) {
+      final paragraph = policyText(
+        language,
+      ).split('\n').singleWhere((line) => line.contains('%APPDATA%'));
+      for (final folder in [
+        '`~/Library/Containers/$mac`',
+        '`%APPDATA%\\$company\\$product`',
+        '`~/.local/share/$linux`',
+        portableFolderName,
+      ]) {
+        expect(paragraph, contains(folder), reason: language);
+      }
+    }
   });
 
   test('docs/datenschutz.md is the German text behind a note for '

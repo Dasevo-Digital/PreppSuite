@@ -30,6 +30,9 @@ stehen bei den Releases auf GitHub.
 - „App-Einstellungen zurücksetzen“ entfernt einen eigenen
   MapTiler-Schlüssel jetzt wirklich; bisher blieb er im Schlüsselspeicher
   des Systems (#535).
+- Die Datenschutzhinweise sagen jetzt, was beim Entfernen der App bleibt: Auf
+  Mac, Windows und Linux liegen Haushalt und Downloads danach noch auf dem
+  Rechner. Die Hinweise nennen die Ordner, die man dort selbst löscht (#537).
 
 ## 3.3.0 – 2026-12-27
 

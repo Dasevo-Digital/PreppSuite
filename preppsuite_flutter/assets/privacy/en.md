@@ -105,7 +105,9 @@ What is entered in the app is processed by the app on the device to provide the 
 
 ## Retention and deletion
 
-Data on the device stays until you delete it in the app, choose "Delete household and local data" or remove the app. After "Delete household and local data", downloaded maps, archives and other packages stay, as do the document files themselves and how the app is set up, such as language, appearance and app lock. The app deletes expired warnings 30 days after they ended, shelter search results after a week and the daily copies after seven days. Copies in backups, shared folders and their cloud histories are yours to remove. How long the services named above keep their logs is up to them.
+Data on the device stays until you delete it in the app or choose "Delete household and local data". After "Delete household and local data", downloaded maps, archives and other packages stay, as do the document files themselves and how the app is set up, such as language, appearance and app lock. The app deletes expired warnings 30 days after they ended, shelter search results after a week and the daily copies after seven days. Copies in backups, shared folders and their cloud histories are yours to remove. How long the services named above keep their logs is up to them.
+
+**Removing the app.** On iPhone, iPad and Android, removing the app also removes household, downloads and settings; files in folders you chose yourself stay. On Mac, Windows and Linux the data stays where it is. There, choose "Delete household and local data" first, and after removing the app delete its data folder: `~/Library/Containers/de.dasevo.preppsuite` on the Mac, `%APPDATA%\de.dasevo\preppsuite` on Windows, `~/.local/share/de.dasevo.preppsuite` on Linux. Unless you chose another place, downloaded maps and archives are there in the folder "PreppSuite" under Downloads. With the carried edition, the data is in the folder "PreppSuite-Daten" on the drive; parts of the map you looked at can remain in the temporary folder of the computer it ran on.
 
 ## Your rights
 
