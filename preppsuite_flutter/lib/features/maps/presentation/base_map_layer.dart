@@ -140,6 +140,7 @@ class _BaseMapLayerState extends ConsumerState<BaseMapLayer> {
           )),
         ),
         tiles: PmTilesVectorTileProvider(archive),
+        cacheFolder: offlineVectorTileCacheFolder,
       );
     }
 

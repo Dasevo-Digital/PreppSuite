@@ -7,7 +7,9 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/temporary_files.dart';
 import '../../downloads/application/download_folder.dart';
+import '../../household/application/lock_screen_card_file.dart';
 import '../../incoming_files/application/incoming_file_store.dart';
+import '../../maps/application/vector_tile_disk_cache.dart';
 
 /// Removes what earlier runs handed on or left half done, a little after
 /// the household has opened (#325). Draws nothing.
@@ -37,8 +39,11 @@ class _LeftoverSweeperState extends State<LeftoverSweeper> {
   }
 
   Future<void> _sweep() async {
-    // Both keep quiet about what they cannot remove: next start.
+    // They keep quiet about what they cannot remove: next start.
     await const ShareStaging().sweep();
+    // Written by a carried copy of an earlier version, on this computer.
+    await clearTilesLeftOnComputer();
+    await deleteLockScreenCardsLeftOnComputer();
     await const DownloadFolder().removeStaleParts();
     // What the system copied for the app and nobody answered about (#533).
     if (Platform.isIOS) {

@@ -34,6 +34,14 @@ stehen bei den Releases auf GitHub.
   Mac, Windows und Linux liegen Haushalt und Downloads danach noch auf dem
   Rechner. Die Hinweise nennen die Ordner, die man dort selbst löscht (#537).
 
+### Mitgeführte Fassung
+
+- Auf einem fremden Rechner bleibt nichts mehr zurück, was verrät, welche
+  Orte man angesehen hat: Kartenausschnitte, Dateien zum Teilen und die
+  Sperrbildschirm-Karte liegen jetzt auf dem eigenen Datenträger statt im
+  temporären Ordner des Rechners. Reste früherer Fassungen entfernt die App
+  beim nächsten Start an diesem Rechner (#539).
+
 ## 3.3.0 – 2026-12-27
 
 ### Warnungen

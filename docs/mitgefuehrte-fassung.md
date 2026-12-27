@@ -49,6 +49,15 @@ Alles, was die App für sich selbst schreibt:
 | `inventory_photos/` | Produktfotos |
 | `Archive/` | heruntergeladene Karten und Wissensarchive |
 | `webview2/` | Arbeitsdateien des Artikelfensters (nur Windows); werden bei jedem Start gelöscht |
+| `zwischenspeicher/` | angesehene Kartenkacheln, Dateien zum Teilen, die Sperrbildschirm-Karte während des Teilens; darf jederzeit gelöscht werden |
+
+Der Zwischenspeicher lag bis 3.3.0 im temporären Ordner des Rechners. Die
+Kacheln heißen nach ihren Koordinaten, zusammen sind sie eine Liste der
+angesehenen Orte, und an einem fremden Rechner räumte sie niemand mehr weg
+(#539). Was eine frühere Fassung dort liegen ließ, löscht die App, sobald
+sie an diesem Rechner wieder vom Datenträger startet. Ist auf demselben
+Rechner auch eine Installation, verliert die dabei ihre Kacheln und liest
+sie neu.
 
 Die Einstellungen sind eine eigene Ablage und keine des Betriebssystems.
 Das musste so sein: Unter macOS liegen Einstellungen in `NSUserDefaults`,

@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:preppsuite_flutter/features/maps/application/map_source_preference.dart';
 import 'package:preppsuite_flutter/features/maps/application/offline_map_providers.dart';
 import 'package:preppsuite_flutter/features/maps/application/pmtiles_archive.dart';
+import 'package:preppsuite_flutter/features/maps/application/vector_tile_disk_cache.dart';
 import 'package:preppsuite_flutter/features/maps/presentation/base_map_layer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -116,6 +117,12 @@ void main() {
         tester.widget<VectorTileLayer>(find.byType(VectorTileLayer)).theme.id;
 
     final before = themeId();
+    // Named, not left to the library, whose own choice is the computer's
+    // temporary folder even for a copy carried on a stick (#539).
+    expect(
+      tester.widget<VectorTileLayer>(find.byType(VectorTileLayer)).cacheFolder,
+      same(offlineVectorTileCacheFolder),
+    );
 
     (container.read(offlineMapProvider.notifier) as _Switchable).use(
       OfflineMapState(label: 'second', archive: second),

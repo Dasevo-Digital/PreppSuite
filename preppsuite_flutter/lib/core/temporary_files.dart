@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'portable_data.dart';
+import 'throwaway_folder.dart';
+
 /// Files the app writes only to hand them on: a backup for the share
 /// sheet, the meeting points as GPX or KML, a shopping list (#325).
 ///
@@ -20,12 +23,20 @@ import 'package:path_provider/path_provider.dart';
 /// with the household. Not right after the share sheet closes: the app
 /// that took the file may still be reading it, and a backup can take
 /// minutes to copy.
+///
+/// A carried copy keeps the folder on its disk (#539): "the next start" on
+/// somebody else's computer may never come.
 class ShareStaging {
   const ShareStaging();
 
   /// Where the folder lives, for a test to point elsewhere.
   @visibleForTesting
-  static Future<Directory> Function() cacheFolder =
+  static Future<Directory> Function() cacheFolder = throwawayCacheDirectory;
+
+  /// The app's cache on this computer, where a carried copy put these
+  /// files up to 3.3.0, for a test to point elsewhere.
+  @visibleForTesting
+  static Future<Directory> Function() computerCacheFolder =
       getApplicationCacheDirectory;
 
   /// The system's temporary folder, where earlier versions put these
@@ -59,6 +70,7 @@ class ShareStaging {
     } on Object {
       // No cache folder, as in a test.
     }
+    await _deleteLeftOnComputer(before: cutoff);
     await _deleteLegacy(before: cutoff);
   }
 
@@ -75,6 +87,7 @@ class ShareStaging {
     } on Object {
       // No cache folder, as in a test; or one already gone.
     }
+    await _deleteLeftOnComputer();
     await _deleteLegacy();
     if (!kIsWeb && Platform.isAndroid) {
       try {
@@ -85,6 +98,20 @@ class ShareStaging {
       } on Object {
         // Next time.
       }
+    }
+  }
+
+  /// What a carried copy up to 3.3.0 left in the cache of the computer it
+  /// runs on (#539). An installation has nothing there but its [folder].
+  static Future<void> _deleteLeftOnComputer({DateTime? before}) async {
+    if (portableSupportDirectory == null) return;
+    try {
+      await _deleteIn(
+        Directory(p.join((await computerCacheFolder()).path, _folderName)),
+        before: before,
+      );
+    } on Object {
+      // No cache folder, as in a test.
     }
   }
 

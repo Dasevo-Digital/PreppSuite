@@ -2434,7 +2434,13 @@ tree; the test suite deliberately targets that layer rather than the UI.
   #392). The pointer to a chosen folder lives in a file in
   the platform's own Application Support and deliberately **not** in the
   preferences — the preferences are one of the things that move, so the
-  way there cannot be kept inside them.
+  way there cannot be kept inside them. **What may be lost moves too**
+  (#539): `throwawayDirectory()` in `core/throwaway_folder.dart` is the
+  system's temporary folder in an installation and `zwischenspeicher/` on
+  the disk in a carried copy. Map tiles are named by their coordinates, and
+  shared files are partly in the clear; on somebody else's computer nothing
+  ever came back for them. New code takes that function and not
+  `getTemporaryDirectory`; `throwaway_folder_test` names the exceptions.
 - **An article is readable without a browser engine.** Where the system
   has one it is used — a panel on macOS, iOS and Android, a window on
   Windows. Linux always draws it itself since #421: WebKitGTK's window
