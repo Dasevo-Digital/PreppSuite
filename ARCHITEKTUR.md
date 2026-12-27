@@ -1499,6 +1499,16 @@ tree; the test suite deliberately targets that layer rather than the UI.
   kind of *scheduled* notification on Windows would be taken for a
   planned reminder: give it a fixed id in `_singleReminderIds` or think
   again.
+- **The notification plugin is not ready when `initialize` is called, but
+  when it has answered** (#517). Since `flutter_local_notifications_windows`
+  4.1.0 the setup runs on a thread of its own, and every other call throws
+  until it is done. Everything in `NotificationService` that touches
+  `_plugin` therefore awaits `_ensureInitialized` first; it shares the
+  setup under way and forgets a failed one, so the next call tries again.
+  `_initialize` itself must not go through it. On Windows `false` is a
+  failure, on Apple's systems it is the answer about a permission that was
+  not asked for. `test/core/notification_setup_test.dart` holds a slow and
+  a failing setup against it.
 - iOS needs a deployment target of at least 14.0 — `workmanager-apple`
   brings the floor. It lives in three places in `project.pbxproj` plus
   `ios/Podfile`.

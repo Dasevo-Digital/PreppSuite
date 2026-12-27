@@ -229,8 +229,16 @@ class NotificationService {
 
   static final NotificationService instance = NotificationService._();
 
+  /// One that has not set anything up yet: [instance] does that once for
+  /// a whole test file.
+  @visibleForTesting
+  NotificationService.fresh();
+
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+
+  /// The setup under way, shared by everyone who asks meanwhile (#517).
+  Future<void>? _initializing;
 
   final _taps = StreamController<String>.broadcast();
   bool _launchTaken = false;
@@ -263,11 +271,28 @@ class NotificationService {
     if (payload != null && payload.isNotEmpty) _taps.add(payload);
   }
 
+  /// Sets the plugin up once; every call waits until it is ready (#517).
+  ///
+  /// The flag used to be set before the wait, and only the first caller
+  /// waited. On Windows the plugin has set itself up on a thread of its
+  /// own since 4.1.0, and refuses everything until that is done: the
+  /// schedulers of the shell all start together, so all but one of them
+  /// ran into it. A setup that failed is forgotten, so that the next call
+  /// tries again instead of being without a plugin until the next start.
+  ///
+  /// A flag beside the future: a test's clock ends with the test, and a
+  /// future it completed never answers anybody afterwards.
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
-    _initialized = true;
+    await (_initializing ??= _initialize().whenComplete(
+      () => _initializing = null,
+    ));
+  }
 
-    await _plugin.initialize(
+  /// Nothing in here may go through [_ensureInitialized]: it would wait
+  /// for itself.
+  Future<void> _initialize() async {
+    final ready = await _plugin.initialize(
       onDidReceiveNotificationResponse: _tapped,
       settings: const InitializationSettings(
         // Permission is requested explicitly when the user enables
@@ -308,6 +333,18 @@ class NotificationService {
         ),
       ),
     );
+    // Windows reports a failure as false. macOS and iOS answer false as
+    // well, about a permission that was not asked for.
+    if (ready == false &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.windows) {
+      throw StateError('The notification plugin could not be set up');
+    }
+    await _makeExtremeWarningChannel();
+    _initialized = true;
+  }
+
+  Future<void> _makeExtremeWarningChannel() async {
     // Made up front rather than with the first extreme warning, so that
     // the settings screen has a channel to open before there ever was one.
     // Only where it is missing: making it again would rename it back to
@@ -316,11 +353,15 @@ class NotificationService {
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
-    if (android != null) {
+    if (android == null) return;
+    try {
       final existing = await android.getNotificationChannels() ?? const [];
       if (!existing.any((channel) => channel.id == extremeWarningChannel.id)) {
         await android.createNotificationChannel(extremeWarningChannel);
       }
+    } on Object {
+      // No reason to be without any notification: the first extreme
+      // warning brings its channel along, and so does [nameAndroidChannels].
     }
   }
 

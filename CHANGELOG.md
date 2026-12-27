@@ -91,6 +91,12 @@ stehen bei den Releases auf GitHub.
   Schutzräumen. Er zeigt Luftlinie und nennt seine Genauigkeit; ist der
   Kompass zu ungenau, bleibt es bei Entfernung und Himmelsrichtung (#532).
 
+### Windows
+
+- Erinnerungen werden beim Start der App wieder zuverlässig geplant, und
+  scheitert die Einrichtung der Mitteilungen einmal, versucht die App es
+  erneut (#517).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen
