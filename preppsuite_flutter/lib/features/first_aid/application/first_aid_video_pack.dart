@@ -26,6 +26,8 @@ import 'package:archive/archive.dart' hide Sha256;
 import 'package:cryptography/cryptography.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/zip_limits.dart';
+
 /// What a manifest this version understands says at the top.
 ///
 /// Checked rather than assumed, so a pack built for a later version is
@@ -472,6 +474,9 @@ class FirstAidVideoLibrary {
       input = InputFileStream(zipPath);
       final Archive archive;
       try {
+        // Both refuse before anything is unpacked: too many entries, or a
+        // link whose target is no link's (#512).
+        checkZipEntryCount(input);
         archive = ZipDecoder().decodeStream(input);
       } on Object {
         return 'That file is not a pack.';

@@ -53,6 +53,9 @@ stehen bei den Releases auf GitHub.
   dem Windows- noch dem Linux-Paket mehr bei (#513).
 - Die Programmpakete enthalten keine Ordnerpfade der Rechner mehr, auf denen
   sie gebaut wurden (#518).
+- Ein präpariertes EPUB oder Videopaket, das sich auf ein Vielfaches seiner
+  Größe auspackt, wird abgelehnt, statt den Arbeitsspeicher zu füllen und
+  die App zu beenden (#512).
 
 ## 3.2.0 – 2026-12-23
 

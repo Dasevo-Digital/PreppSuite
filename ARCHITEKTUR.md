@@ -4638,6 +4638,14 @@ Parser laufen in beendbaren Isolates mit einer Minute Zeitbudget. Eine
 CSV-Vorschau baut nur sichtbare Zeilen auf. Abbruch oder ein überschrittenes
 Budget verändert keine gespeicherten Bestände oder Orte.
 
+Ein fremdes ZIP (EPUB, Videopaket) geht zuerst durch `checkZipEntryCount`
+(`zip_limits.dart`, höchstens 4096 Einträge) und erst dann in `ZipDecoder`
+(#512). Eine Grenze auf dem, was der Decoder zurückgibt, kommt zu spät: Er
+baut vorher jeden Eintrag und packt das Ziel jeder symbolischen Verknüpfung
+aus, bis `archive` 4.8.2 ohne Obergrenze (2 GB aus 1 MB). Darum verlangt
+`pubspec.yaml` mindestens 4.8.3. Beide melden `ArchiveLimitException`; für
+Dokumente wird daraus `PersonalDocumentTooLarge`.
+
 Ein Geräte-Snapshot darf höchstens 64 MiB, die gemeinsame Identitätsdatei
 höchstens 1 MiB belegen. Diese Grenzen gelten auch in den nativen Lesern, bevor
 Daten über den Plattformkanal gelangen. Eine zu große Identitätsdatei ist ein

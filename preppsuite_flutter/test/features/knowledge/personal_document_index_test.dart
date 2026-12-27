@@ -10,6 +10,8 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:preppsuite_flutter/features/knowledge/application/personal_document_index.dart';
 import 'package:preppsuite_flutter/features/knowledge/application/personal_document_store.dart';
 
+import '../../crafted_zip.dart';
+
 void main() {
   late PersonalDocumentIndex index;
   late Directory workspace;
@@ -265,6 +267,41 @@ void main() {
 
     expect(result.status, PersonalDocumentIndexStatus.tooLarge);
     expect(await index.search('Kapitel'), isEmpty);
+  });
+
+  test('an EPUB whose link unpacks to 256 MB is refused, not unpacked '
+      '(#512)', () {
+    final chapter = CraftedEntry.text('OPS/a.xhtml', '<p>Kapitel</p>');
+    expect(
+      extractPersonalDocumentText('epub', craftedZip([chapter])).paragraphs,
+      ['Kapitel'],
+    );
+    final epub = craftedZip([
+      chapter,
+      CraftedEntry.hugeLink('OPS/bild.png', megabytes: 256),
+    ]);
+    expect(epub.length, lessThan(1000 * 1000));
+
+    final before = ProcessInfo.maxRss;
+    expect(
+      () => extractPersonalDocumentText('epub', epub),
+      throwsA(isA<PersonalDocumentTooLarge>()),
+    );
+    expect(ProcessInfo.maxRss - before, lessThan(64 * 1000 * 1000));
+  });
+
+  test('an EPUB of 400,000 entries is refused before they are built '
+      '(#512)', () {
+    final epub = craftedZip([
+      CraftedEntry.text('a', ''),
+    ], padding: 400 * 1000);
+
+    final before = ProcessInfo.maxRss;
+    expect(
+      () => extractPersonalDocumentText('epub', epub),
+      throwsA(isA<PersonalDocumentTooLarge>()),
+    );
+    expect(ProcessInfo.maxRss - before, lessThan(64 * 1000 * 1000));
   });
 
   test('a file over the bound is refused, and one under it is read', () async {

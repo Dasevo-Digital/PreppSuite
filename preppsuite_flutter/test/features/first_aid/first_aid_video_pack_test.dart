@@ -8,6 +8,8 @@ import 'package:preppsuite_flutter/features/first_aid/application/first_aid_vide
 import 'package:preppsuite_flutter/features/first_aid/presentation/first_aid_videos_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 
+import '../../crafted_zip.dart';
+
 /// A pack description is a document fetched from an address somebody
 /// typed, or a zip off a stick somebody was handed. Both are untrusted
 /// input, and both are usually something else entirely -- a captive
@@ -580,6 +582,52 @@ void main() {
       final path = '${temp.path}/not-a-zip.bin';
       await File(path).writeAsBytes(List.filled(64, 7));
       expect(await library.importZip(path), 'That file is not a pack.');
+    });
+
+    test('a link that unpacks to 256 MB is refused, not unpacked '
+        '(#512)', () async {
+      final description = CraftedEntry.text(
+        firstAidPackFileName,
+        manifest(url: null, bytes: 3),
+      );
+      final video = CraftedEntry.text('cpr.mp4', 'abc');
+      final path = '${temp.path}/crafted.zip';
+      final zip = craftedZip([
+        description,
+        video,
+        CraftedEntry.hugeLink('bild.png', megabytes: 256),
+      ]);
+      expect(zip.length, lessThan(1000 * 1000));
+      await File(path).writeAsBytes(zip);
+
+      final before = ProcessInfo.maxRss;
+      expect(await library.importZip(path), 'That file is not a pack.');
+      expect(ProcessInfo.maxRss - before, lessThan(64 * 1000 * 1000));
+      expect(await library.installed(), isNull);
+
+      // The same without the link is a pack.
+      await File(path).writeAsBytes(craftedZip([description, video]));
+      expect(await library.importZip(path), isNull);
+    });
+
+    test('a zip of 400,000 entries is refused before they are built '
+        '(#512)', () async {
+      final path = '${temp.path}/many.zip';
+      await File(path).writeAsBytes(
+        craftedZip([
+          CraftedEntry.text(
+            firstAidPackFileName,
+            manifest(url: null, bytes: 3),
+          ),
+          CraftedEntry.text('cpr.mp4', 'abc'),
+          CraftedEntry.text('a', ''),
+        ], padding: 400 * 1000),
+      );
+
+      final before = ProcessInfo.maxRss;
+      expect(await library.importZip(path), 'That file is not a pack.');
+      expect(ProcessInfo.maxRss - before, lessThan(64 * 1000 * 1000));
+      expect(await library.installed(), isNull);
     });
 
     test('an empty zip is refused the same way', () async {

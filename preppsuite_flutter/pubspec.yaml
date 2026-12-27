@@ -161,7 +161,10 @@ dependencies:
   # rather than the plugin's size-guessing `decompress`; see
   # lib/features/knowledge/application/zstd_stream.dart.
   zstandard_native: ^1.5.0
-  archive: ^4.7.1
+  # At least 4.8.3: before that, a symbolic link in a ZIP was unpacked whole
+  # while the directory was read, 2 GB out of a 1 MB file, before the app saw
+  # the entry at all (#512).
+  archive: ^4.8.3
   # Renders the HTML that comes out of a ZIM archive. The pages are real
   # Wikipedia, stylesheets and all; anything less than a browser engine
   # would show them badly.

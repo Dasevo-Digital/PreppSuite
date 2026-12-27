@@ -10,6 +10,7 @@ import 'package:pdf_document/pdf_document.dart';
 import 'package:pdf_graphics/pdf_graphics.dart';
 
 import '../../../core/platform_storage.dart';
+import '../../../core/zip_limits.dart';
 import '../../maps/application/map_archive_access.dart';
 import 'personal_document_store.dart';
 
@@ -431,7 +432,6 @@ class _Extractor {
   final int maxCharacters;
   final void Function(PersonalDocumentProgress progress)? onProgress;
 
-  static const _maxEpubEntries = 4096;
   static const _maxEpubEntryBytes = 8 * 1024 * 1024;
   static const _maxEpubDecodedBytes = 16 * 1024 * 1024;
 
@@ -446,7 +446,13 @@ class _Extractor {
         _addBlocks(utf8.decode(bytes, allowMalformed: true));
         onProgress?.call(const PersonalDocumentExtracting(1, 1));
       case 'epub':
-        _extractEpub(bytes);
+        try {
+          _extractEpub(bytes);
+        } on ArchiveLimitException {
+          // Too many entries, a link that unpacks to more than any link
+          // is long, or an entry longer than it says (#512).
+          throw PersonalDocumentTooLarge(limit: maxBytes);
+        }
       case 'pdf':
         _extractPdf(bytes);
     }
@@ -459,10 +465,8 @@ class _Extractor {
   bool get _full => _truncated;
 
   void _extractEpub(Uint8List bytes) {
+    checkZipEntryCount(InputMemoryStream(bytes));
     final archive = ZipDecoder().decodeBytes(bytes, verify: true);
-    if (archive.files.length > _maxEpubEntries) {
-      throw PersonalDocumentTooLarge(limit: maxBytes);
-    }
     final chapters = [
       for (final file in archive.files)
         if (file.isFile && _isChapter(file.name)) file,
