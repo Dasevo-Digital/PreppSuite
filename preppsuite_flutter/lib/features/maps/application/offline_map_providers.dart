@@ -14,6 +14,7 @@ import 'package:vector_tile_renderer/src/themes/light_theme.dart'
     show lightThemeData;
 
 import '../../../core/platform_storage.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'dark_map_style.dart';
 import 'map_label_language.dart';
 import 'map_style_fingerprint.dart';
@@ -70,6 +71,17 @@ MapCredit mapCreditOf(Map<String, Object?> metadata) {
   if (attribution.contains('openfreemap')) return MapCredit.openFreeMap;
   return MapCredit.openMapTiles;
 }
+
+/// What to say about [problem].
+String offlineMapProblemText(
+  AppLocalizations l10n,
+  OfflineMapProblem problem,
+) => switch (problem) {
+  OfflineMapProblem.unreadable => l10n.offlineMapErrorUnreadable,
+  OfflineMapProblem.away => l10n.storageAway,
+  OfflineMapProblem.notVectorTiles => l10n.offlineMapErrorNotVector,
+  OfflineMapProblem.unknownSchema => l10n.offlineMapErrorSchema,
+};
 
 class OfflineMapState {
   const OfflineMapState({

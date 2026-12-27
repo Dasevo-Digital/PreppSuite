@@ -13,6 +13,7 @@ import '../../checklists/presentation/checklist_list_screen.dart';
 import '../../household/presentation/household_overview_screen.dart';
 import '../../energy/presentation/outage_reminder_scheduler.dart';
 import '../../household/presentation/review_reminder_scheduler.dart';
+import '../../incoming_files/presentation/incoming_file_intake.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/presentation/expiry_reminder_scheduler.dart';
 import '../../inventory/presentation/charge_reminder_scheduler.dart';
@@ -160,6 +161,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             AppShortcuts(householdId: householdId),
             // Draws nothing; a tapped notification opens its page (#382).
             NotificationTaps(
+              profile: widget.profile,
+              onNavigate: _select,
+              screenFor: (destination) =>
+                  _pushedScreenFor(destination, householdId),
+            ),
+            // Draws nothing; asks about files other apps hand over (#533).
+            IncomingFileIntake(
               profile: widget.profile,
               onNavigate: _select,
               screenFor: (destination) =>

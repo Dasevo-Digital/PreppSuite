@@ -1338,6 +1338,129 @@
   "navOverview": "Übersicht",
   "navWarnings": "Warnungen",
   "navMore": "Mehr",
+  "incomingFileTitle": "Datei übernehmen?",
+  "incomingFilePlaces": "„{name}“ als Orte importieren?",
+  "@incomingFilePlaces": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileInventory": "„{name}“ als Vorräte importieren? Du siehst die Einträge vorher.",
+  "@incomingFileInventory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDocument": "„{name}“ in deine Dokumente aufnehmen?",
+  "@incomingFileDocument": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileArchive": "„{name}“ als Archiv zum Wissen hinzufügen?",
+  "@incomingFileArchive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMap": "„{name}“ als Offline-Karte verwenden?",
+  "@incomingFileMap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMapReplaces": "Sie ersetzt „{name}“. Die bisherige Datei wird nicht gelöscht.",
+  "@incomingFileMapReplaces": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileBackup": "„{name}“ ist eine Datensicherung. Auf der nächsten Seite kannst du sie wiederherstellen. Bis dahin ändert sich nichts.",
+  "@incomingFileBackup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMore": "{count, plural, =1{Danach kommt noch eine Datei.} other{Danach kommen noch {count} Dateien.}}",
+  "@incomingFileMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incomingFileImport": "Importieren",
+  "incomingFileAdd": "Hinzufügen",
+  "incomingFileUse": "Verwenden",
+  "incomingFileContinue": "Weiter",
+  "incomingFileRefusedTitle": "Datei nicht übernommen",
+  "incomingFileUnknown": "„{name}“ kann PreppSuite nicht verwenden. Es geht mit GPX und KML (Orte), CSV (Vorräte), PDF, EPUB und Markdown (Dokumente), ZIM (Wissen), PMTiles (Karte) und einer Datensicherung.",
+  "@incomingFileUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDamaged": "„{name}“ ist beschädigt oder enthält etwas anderes, als der Name sagt.",
+  "@incomingFileDamaged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileTooLarge": "„{name}“ ist zu groß. Bei dieser Art Datei sind höchstens {limit} möglich.",
+  "@incomingFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileUnreadable": "„{name}“ lässt sich nicht lesen. Speichere die Datei auf diesem Gerät und öffne sie dann noch einmal.",
+  "@incomingFileUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileCopying": "Datei wird übernommen",
+  "incomingArchiveDone": "„{name}“ ist jetzt im Wissen.",
+  "@incomingArchiveDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingMapDone": "„{name}“ ist jetzt die Offline-Karte.",
+  "@incomingMapDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDrop": "Zum Übernehmen hier ablegen",
   "overviewSupplyTitle": "Versorgung für {days} Tage",
   "overviewSupplyWater": "{current} von {target} L",
   "overviewSupplyCalories": "{current} von {target} kcal",
@@ -1451,6 +1574,16 @@
   },
   "backupCreate": "Datensicherung erstellen",
   "backupRestore": "Datensicherung wiederherstellen",
+  "incomingBackup": "Übergeben: „{name}“",
+  "@incomingBackup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingBackupHint": "Diese Datensicherung kannst du hier wiederherstellen.",
+  "incomingBackupRestore": "Wiederherstellen",
   "backupHint": "Vorräte, Checklisten, Notfallplan, Notfallkarten, Fotos, eigene Dokumente, Offline-Karte und Wissensarchive. Die Datei enthält persönliche Daten und sollte geschützt aufbewahrt werden.",
   "backupCreated": "Datensicherung gespeichert.",
   "backupRestored": "Datensicherung wiederhergestellt: {count} neuere Einträge übernommen.",

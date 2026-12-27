@@ -18,3 +18,6 @@
 
 /* Warum die App Bilder zu den Fotos hinzufügt */
 "NSPhotoLibraryAddUsageDescription" = "PreppSuite legt das Bild der Notfallkarte für den Sperrbildschirm in deinen Fotos ab, wenn du im Teilen-Menü „Bild sichern“ wählst.";
+
+/* Wie der Finder und „Dateien“ eine Sicherung nennen */
+"PreppSuite backup" = "PreppSuite-Datensicherung";

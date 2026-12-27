@@ -114,6 +114,13 @@ stehen bei den Releases auf GitHub.
   erreichbar ist, startet die App trotzdem sofort. Sie merkt sich die Datei
   und verbindet das Laufwerk, wenn du es verlangst (#523).
 
+### Dateien übernehmen
+
+- GPX, KML, CSV, PDF, EPUB, Markdown, ZIM, PMTiles und Datensicherungen
+  lassen sich aus anderen Apps mit PreppSuite öffnen oder an PreppSuite
+  teilen, am Computer auch ins Fenster ziehen. Die App fragt vorher und
+  zeigt dann den gewohnten Import (#533).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen

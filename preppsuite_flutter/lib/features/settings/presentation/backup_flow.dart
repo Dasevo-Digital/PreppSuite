@@ -57,7 +57,14 @@ typedef PickedBackup = ({BackupFile file, ByteRangeSource source});
 Future<PickedBackup?> pickBackup({required String dialogTitle}) async {
   final picked = await pickMapArchive(dialogTitle: dialogTitle, keep: false);
   if (picked == null) return null;
-  final source = await openMapArchive(picked.value);
+  return openBackup(picked.value);
+}
+
+/// Reads the backup at [location] as far as its envelope, like
+/// [pickBackup] for a file that is already chosen: one another app handed
+/// over (#533).
+Future<PickedBackup> openBackup(String location) async {
+  final source = await openMapArchive(location);
   try {
     final file = await BackupFile.read(source);
     if (file == null) {

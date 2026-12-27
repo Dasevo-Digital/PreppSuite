@@ -6862,6 +6862,138 @@ abstract class AppLocalizations {
   /// **'More'**
   String get navMore;
 
+  /// No description provided for @incomingFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take in this file?'**
+  String get incomingFileTitle;
+
+  /// No description provided for @incomingFilePlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Import “{name}” as places?'**
+  String incomingFilePlaces(String name);
+
+  /// No description provided for @incomingFileInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Import “{name}” as supplies? You see the entries first.'**
+  String incomingFileInventory(String name);
+
+  /// No description provided for @incomingFileDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{name}” to your documents?'**
+  String incomingFileDocument(String name);
+
+  /// No description provided for @incomingFileArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{name}” to Knowledge as an archive?'**
+  String incomingFileArchive(String name);
+
+  /// No description provided for @incomingFileMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Use “{name}” as the offline map?'**
+  String incomingFileMap(String name);
+
+  /// No description provided for @incomingFileMapReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces “{name}”. The previous file is not deleted.'**
+  String incomingFileMapReplaces(String name);
+
+  /// No description provided for @incomingFileBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is a data backup. On the next page you can restore it. Nothing changes until then.'**
+  String incomingFileBackup(String name);
+
+  /// No description provided for @incomingFileMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One more file follows.} other{{count} more files follow.}}'**
+  String incomingFileMore(int count);
+
+  /// No description provided for @incomingFileImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get incomingFileImport;
+
+  /// No description provided for @incomingFileAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get incomingFileAdd;
+
+  /// No description provided for @incomingFileUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get incomingFileUse;
+
+  /// No description provided for @incomingFileContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get incomingFileContinue;
+
+  /// No description provided for @incomingFileRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File not taken in'**
+  String get incomingFileRefusedTitle;
+
+  /// No description provided for @incomingFileUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'PreppSuite cannot use “{name}”. It takes GPX and KML (places), CSV (supplies), PDF, EPUB and Markdown (documents), ZIM (Knowledge), PMTiles (map) and a data backup.'**
+  String incomingFileUnknown(String name);
+
+  /// No description provided for @incomingFileDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is damaged or holds something other than its name says.'**
+  String incomingFileDamaged(String name);
+
+  /// No description provided for @incomingFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is too large. A file of this kind can be at most {limit}.'**
+  String incomingFileTooLarge(String name, String limit);
+
+  /// No description provided for @incomingFileUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” cannot be read. Save the file on this device and open it again.'**
+  String incomingFileUnreadable(String name);
+
+  /// No description provided for @incomingFileCopying.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking in the file'**
+  String get incomingFileCopying;
+
+  /// No description provided for @incomingArchiveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is now in Knowledge.'**
+  String incomingArchiveDone(String name);
+
+  /// No description provided for @incomingMapDone.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is now the offline map.'**
+  String incomingMapDone(String name);
+
+  /// No description provided for @incomingFileDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop here to take in'**
+  String get incomingFileDrop;
+
   /// No description provided for @overviewSupplyTitle.
   ///
   /// In en, this message translates to:
@@ -7419,6 +7551,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore data backup'**
   String get backupRestore;
+
+  /// No description provided for @incomingBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed over: “{name}”'**
+  String incomingBackup(String name);
+
+  /// No description provided for @incomingBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can restore this backup here.'**
+  String get incomingBackupHint;
+
+  /// No description provided for @incomingBackupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get incomingBackupRestore;
 
   /// No description provided for @backupHint.
   ///

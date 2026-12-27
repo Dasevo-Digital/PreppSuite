@@ -109,4 +109,17 @@ void main() {
     // One place asks for the drive; everything else goes without.
     expect('connecting: true'.allMatches(source), hasLength(1));
   });
+
+  test('macos: every bookmark of a file falls back to one for reading', () {
+    // On a volume mounted read-only the system refuses the ordinary one,
+    // and the file was gone after a restart (#533). Checked for real by
+    // tool/storage_bridge_check.py.
+    final source = File('macos/Runner/StorageBridge.swift').readAsStringSync();
+    expect(source, contains('.securityScopeAllowOnlyReadAccess'));
+    expect(
+      'url.bookmarkData('.allMatches(source),
+      hasLength(2),
+      reason: 'both of them in bookmark(_:), which everything else calls',
+    );
+  });
 }

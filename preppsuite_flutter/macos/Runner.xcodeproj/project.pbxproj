@@ -32,6 +32,7 @@
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		A1B2C3D420260907AA000002 /* StorageBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D420260907AA000001 /* StorageBridge.swift */; };
 		A1B2C3D420261227AA000002 /* AppMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D420261227AA000001 /* AppMenu.swift */; };
+		A1B2C3D420261227AA000004 /* IncomingFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D420261227AA000003 /* IncomingFiles.swift */; };
 		EED363486A11E76874FD2388 /* TextRecognitionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B037779F176EBC7C99FC3A /* TextRecognitionBridge.swift */; };
 		535DCE0F5BE17188C1806C75 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0629349E2D27658E0BBFB58C /* Pods_RunnerTests.framework */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -85,6 +86,7 @@
 		33CC11122044BFA00003C045 /* MainFlutterWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFlutterWindow.swift; sourceTree = "<group>"; };
 		A1B2C3D420260907AA000001 /* StorageBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageBridge.swift; sourceTree = "<group>"; };
 		A1B2C3D420261227AA000001 /* AppMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMenu.swift; sourceTree = "<group>"; };
+		A1B2C3D420261227AA000003 /* IncomingFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncomingFiles.swift; sourceTree = "<group>"; };
 		B3B037779F176EBC7C99FC3A /* TextRecognitionBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognitionBridge.swift; sourceTree = "<group>"; };
 		33CEB47222A05771004F2AC0 /* Flutter-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Debug.xcconfig"; sourceTree = "<group>"; };
 		33CEB47422A05771004F2AC0 /* Flutter-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Release.xcconfig"; sourceTree = "<group>"; };
@@ -197,6 +199,7 @@
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				A1B2C3D420260907AA000001 /* StorageBridge.swift */,
 				A1B2C3D420261227AA000001 /* AppMenu.swift */,
+				A1B2C3D420261227AA000003 /* IncomingFiles.swift */,
 				B3B037779F176EBC7C99FC3A /* TextRecognitionBridge.swift */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
 				33E51914231749380026EE4D /* Release.entitlements */,
@@ -487,6 +490,7 @@
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				A1B2C3D420260907AA000002 /* StorageBridge.swift in Sources */,
 				A1B2C3D420261227AA000002 /* AppMenu.swift in Sources */,
+				A1B2C3D420261227AA000004 /* IncomingFiles.swift in Sources */,
 				EED363486A11E76874FD2388 /* TextRecognitionBridge.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,

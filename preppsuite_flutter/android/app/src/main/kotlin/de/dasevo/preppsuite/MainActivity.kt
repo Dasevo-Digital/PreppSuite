@@ -3,6 +3,7 @@ package de.dasevo.preppsuite
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.AlarmClock
 import android.provider.DocumentsContract
@@ -79,6 +80,26 @@ class MainActivity : FlutterFragmentActivity() {
     /** Which way the phone is turned (#532); see Compass. */
     private var compass: Compass? = null
 
+    /**
+     * Files other apps hand over (#533). There from the start, unlike the
+     * bridges above: the engine is only configured after onCreate, and the
+     * file the app was started with comes in onCreate.
+     */
+    private val incomingFiles = IncomingFiles(this)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Not when Android brings the activity back after ending the app:
+        // it comes with the intent it was once started with, whose files
+        // were asked about then.
+        if (savedInstanceState == null) incomingFiles.receive(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        incomingFiles.receive(intent)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -112,6 +133,7 @@ class MainActivity : FlutterFragmentActivity() {
         textRecognition =
             TextRecognition(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         compass = Compass(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        incomingFiles.attach(flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -119,6 +141,7 @@ class MainActivity : FlutterFragmentActivity() {
         textRecognition = null
         compass?.dispose()
         compass = null
+        incomingFiles.detach()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

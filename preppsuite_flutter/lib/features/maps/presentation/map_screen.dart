@@ -90,6 +90,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     unawaited(_loadPersonalPlaces());
     unawaited(_loadDefibrillators());
     unawaited(_loadEmergencyPoints());
+    // A file handed to the app brings places in from beside the map (#533).
+    PersonalPlaceStore.revision.addListener(_loadPersonalPlaces);
   }
 
   /// Whether the tab was being looked at, last time anybody asked.
@@ -173,6 +175,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   void dispose() {
+    PersonalPlaceStore.revision.removeListener(_loadPersonalPlaces);
     _searchController.dispose();
     _lookupGeneration++;
     _geolocation.close();

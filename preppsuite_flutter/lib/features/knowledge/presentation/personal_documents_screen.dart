@@ -11,6 +11,8 @@ import '../../../core/feel.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../downloads/application/byte_size.dart';
 import '../../downloads/application/kept_files.dart';
+import '../../incoming_files/application/incoming_file.dart';
+import '../../incoming_files/presentation/keep_with_progress.dart';
 import '../../maps/application/map_archive_access.dart' show pickMapArchive;
 import '../../../core/platform_storage.dart';
 import '../application/document_folder_import.dart';
@@ -32,6 +34,7 @@ class PersonalDocumentsScreen extends StatefulWidget {
     this.pageSource,
     this.pickFile,
     this.pickFolder,
+    this.incoming,
   });
 
   /// Where to look for documents to suggest (#33); the system's Downloads
@@ -52,6 +55,10 @@ class PersonalDocumentsScreen extends StatefulWidget {
   /// What asks for a folder to take in; the system's panel unless a test
   /// says.
   final Future<PickedStorage?> Function()? pickFolder;
+
+  /// A document another app handed over, taken in as the screen opens
+  /// (#533).
+  final IncomingFile? incoming;
 
   @override
   State<PersonalDocumentsScreen> createState() =>
@@ -372,6 +379,11 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
       }
     });
     unawaited(_checkForChanges());
+    if (widget.incoming case final file?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_attempt(() => _addIncoming(file)));
+      });
+    }
   }
 
   Future<List<DownloadSuggestion>> _loadSuggestions() async {
@@ -472,13 +484,27 @@ class _PersonalDocumentsScreenState extends State<PersonalDocumentsScreen>
       await releaseUnkeptFiles([picked.value]);
       return;
     }
-    final updated = await _store.add(
-      location: picked.value,
-      label: picked.label,
-    );
-    final document = updated.firstWhere(
-      (item) => item.location == picked.value,
-    );
+    await _take(picked.value, picked.label, index: index);
+  }
+
+  /// Takes in a document another app handed over, with the same question
+  /// as one that was picked. Kept only once the question is answered:
+  /// until then it is somebody else's file, or a copy to throw away.
+  Future<void> _addIncoming(IncomingFile file) async {
+    final index = await _askToIndex(AppLocalizations.of(context)!);
+    if (index == null || !mounted) return;
+    final kept = await keepWithProgress(context, file);
+    if (kept == null) return;
+    await _take(kept.location, file.name, index: index);
+  }
+
+  Future<void> _take(
+    String location,
+    String label, {
+    required bool index,
+  }) async {
+    final updated = await _store.add(location: location, label: label);
+    final document = updated.firstWhere((item) => item.location == location);
     if (mounted) {
       setState(() {
         _documents = Future.value(updated);

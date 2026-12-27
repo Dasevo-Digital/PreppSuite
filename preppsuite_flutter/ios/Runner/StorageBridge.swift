@@ -115,6 +115,8 @@ final class StorageBridge: NSObject {
       pick(folder: true, result)
     case "pickFile":
       pick(folder: false, result)
+    case "release":
+      result(release(arguments["uri"] as? String ?? ""))
     case "openFile":
       result(openFile(arguments["uri"] as? String ?? "",
         token: arguments["fileToken"] as? String))
@@ -193,16 +195,30 @@ final class StorageBridge: NSObject {
   ///
   /// The bookmark has to be made while the security scope is held, or it
   /// records a URL the app will not be allowed to reopen.
-  private func remember(_ url: URL) -> [String: String]? {
+  ///
+  /// Not only for the picker: `IncomingFiles` comes here with a file
+  /// another app opens in this one (#533).
+  static func remember(_ url: URL) -> [String: String]? {
     let scoped = url.startAccessingSecurityScopedResource()
     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
     guard let data = try? url.bookmarkData() else { return nil }
 
     let identifier = UUID().uuidString
-    Self.updateBookmarks { $0[identifier] = data }
+    updateBookmarks { $0[identifier] = data }
 
-    return ["uri": Self.scheme + identifier, "label": url.lastPathComponent]
+    return ["uri": scheme + identifier, "label": url.lastPathComponent]
+  }
+
+  /// Forgets a bookmark nothing remembers any more, and answers whether
+  /// there was one. Whether it is still in use, Dart knows.
+  private func release(_ uri: String) -> Bool {
+    guard uri.hasPrefix(Self.scheme) else { return false }
+    var removed = false
+    Self.updateBookmarks {
+      removed = $0.removeValue(forKey: String(uri.dropFirst(Self.scheme.count))) != nil
+    }
+    return removed
   }
 
   // MARK: - Bookmarks
@@ -537,7 +553,7 @@ extension StorageBridge: UIDocumentPickerDelegate {
       result(nil)
       return
     }
-    result(remember(url))
+    result(Self.remember(url))
   }
 
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {

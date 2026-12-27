@@ -12,3 +12,6 @@
 
 /* Why the app needs location (the key macOS asks for) */
 "NSLocationUsageDescription" = "PreppSuite uses your location to determine your region for more precise warnings, to find nearby shelters, defibrillators and emergency points, to show your position for an emergency call or a check-in message, and to show the way to your meeting point.";
+
+/* What the Finder and Files call a backup */
+"PreppSuite backup" = "PreppSuite backup";

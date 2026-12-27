@@ -4176,6 +4176,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMore => 'More';
 
   @override
+  String get incomingFileTitle => 'Take in this file?';
+
+  @override
+  String incomingFilePlaces(String name) {
+    return 'Import “$name” as places?';
+  }
+
+  @override
+  String incomingFileInventory(String name) {
+    return 'Import “$name” as supplies? You see the entries first.';
+  }
+
+  @override
+  String incomingFileDocument(String name) {
+    return 'Add “$name” to your documents?';
+  }
+
+  @override
+  String incomingFileArchive(String name) {
+    return 'Add “$name” to Knowledge as an archive?';
+  }
+
+  @override
+  String incomingFileMap(String name) {
+    return 'Use “$name” as the offline map?';
+  }
+
+  @override
+  String incomingFileMapReplaces(String name) {
+    return 'It replaces “$name”. The previous file is not deleted.';
+  }
+
+  @override
+  String incomingFileBackup(String name) {
+    return '“$name” is a data backup. On the next page you can restore it. Nothing changes until then.';
+  }
+
+  @override
+  String incomingFileMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more files follow.',
+      one: 'One more file follows.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incomingFileImport => 'Import';
+
+  @override
+  String get incomingFileAdd => 'Add';
+
+  @override
+  String get incomingFileUse => 'Use';
+
+  @override
+  String get incomingFileContinue => 'Continue';
+
+  @override
+  String get incomingFileRefusedTitle => 'File not taken in';
+
+  @override
+  String incomingFileUnknown(String name) {
+    return 'PreppSuite cannot use “$name”. It takes GPX and KML (places), CSV (supplies), PDF, EPUB and Markdown (documents), ZIM (Knowledge), PMTiles (map) and a data backup.';
+  }
+
+  @override
+  String incomingFileDamaged(String name) {
+    return '“$name” is damaged or holds something other than its name says.';
+  }
+
+  @override
+  String incomingFileTooLarge(String name, String limit) {
+    return '“$name” is too large. A file of this kind can be at most $limit.';
+  }
+
+  @override
+  String incomingFileUnreadable(String name) {
+    return '“$name” cannot be read. Save the file on this device and open it again.';
+  }
+
+  @override
+  String get incomingFileCopying => 'Taking in the file';
+
+  @override
+  String incomingArchiveDone(String name) {
+    return '“$name” is now in Knowledge.';
+  }
+
+  @override
+  String incomingMapDone(String name) {
+    return '“$name” is now the offline map.';
+  }
+
+  @override
+  String get incomingFileDrop => 'Drop here to take in';
+
+  @override
   String overviewSupplyTitle(Object days) {
     return 'Supply for $days days';
   }
@@ -4501,6 +4601,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupRestore => 'Restore data backup';
+
+  @override
+  String incomingBackup(String name) {
+    return 'Handed over: “$name”';
+  }
+
+  @override
+  String get incomingBackupHint => 'You can restore this backup here.';
+
+  @override
+  String get incomingBackupRestore => 'Restore';
 
   @override
   String get backupHint =>

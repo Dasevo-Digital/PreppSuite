@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
+
 import '../../../core/private_preferences.dart';
 
 /// A user-owned point on the map, stored only on this device.
@@ -70,6 +72,10 @@ class PersonalPlaceStore {
 
   static const _key = 'personalMapPlaces.v1';
 
+  /// Counts the writes. For the map, which draws the places and is alive
+  /// behind the pages that change them.
+  static final revision = ValueNotifier<int>(0);
+
   static List<PersonalPlace> _decode(String? raw) {
     if (raw == null) return [];
     try {
@@ -111,6 +117,7 @@ class PersonalPlaceStore {
           ? null
           : jsonEncode([for (final place in places) place.toJson()]);
     });
+    revision.value++;
     return _decode(raw);
   }
 }

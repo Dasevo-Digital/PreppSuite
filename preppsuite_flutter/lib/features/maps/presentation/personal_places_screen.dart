@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -13,14 +16,19 @@ import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../incoming_files/application/incoming_file.dart';
+import '../../incoming_files/application/incoming_file_store.dart';
 import '../application/personal_place.dart';
 import '../application/place_exchange.dart';
 
 /// A compact, device-local situation map directory.
 class PersonalPlacesScreen extends StatefulWidget {
-  const PersonalPlacesScreen({super.key, required this.places});
+  const PersonalPlacesScreen({super.key, required this.places, this.incoming});
 
   final List<PersonalPlace> places;
+
+  /// A file another app handed over, imported as the screen opens (#533).
+  final IncomingFile? incoming;
 
   @override
   State<PersonalPlacesScreen> createState() => _PersonalPlacesScreenState();
@@ -33,9 +41,28 @@ class _PersonalPlacesScreenState extends State<PersonalPlacesScreen> {
   CancellationToken? _importing;
 
   @override
+  void initState() {
+    super.initState();
+    PersonalPlaceStore.revision.addListener(_reload);
+    if (widget.incoming case final file?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_import(file));
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    PersonalPlaceStore.revision.removeListener(_reload);
     _importing?.cancel();
     super.dispose();
+  }
+
+  /// Places can come in on a page of their own, opened above this one for
+  /// a file from another app.
+  Future<void> _reload() async {
+    final places = await _store.load();
+    if (mounted) setState(() => _places = places);
   }
 
   Future<void> _edit({PersonalPlace? existing}) async {
@@ -241,28 +268,37 @@ class _PersonalPlacesScreenState extends State<PersonalPlacesScreen> {
     }
   }
 
-  /// Reads a file somebody else wrote, and says what came of it.
+  /// The bytes of a file the person picks, or null when they back out.
+  Future<Uint8List?> _pick(CancellationToken token) async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['gpx', 'kml', 'xml'],
+    );
+    if (file == null || !mounted || token.cancelled) return null;
+    return readBoundedBytes(
+      file.readAsByteStream(),
+      maxBytes: maxImportBytes,
+      declaredLength: file.lengthSync(),
+      cancellation: token,
+      timeout: const Duration(seconds: 60),
+    );
+  }
+
+  /// Reads a file somebody else wrote, and says what came of it: one the
+  /// person picks, or the one that was handed to the app.
   ///
   /// Merged rather than replaced, and the same file twice adds nothing:
   /// importing twice is what people do when they are not sure it worked.
-  Future<void> _import() async {
+  Future<void> _import([IncomingFile? incomingFile]) async {
     final l10n = AppLocalizations.of(context)!;
     final token = CancellationToken();
     _importing?.cancel();
     setState(() => _importing = token);
     try {
-      final file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: const ['gpx', 'kml', 'xml'],
-      );
-      if (file == null || !mounted || token.cancelled) return;
-      final bytes = await readBoundedBytes(
-        file.readAsByteStream(),
-        maxBytes: maxImportBytes,
-        declaredLength: file.lengthSync(),
-        cancellation: token,
-        timeout: const Duration(seconds: 60),
-      );
+      final bytes = incomingFile == null
+          ? await _pick(token)
+          : await readIncomingFile(incomingFile, cancellation: token);
+      if (bytes == null || !mounted || token.cancelled) return;
       final incoming = await runInWorker(
         bytes,
         placesFromBytes,

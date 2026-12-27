@@ -1234,6 +1234,129 @@
   "navOverview": "Resumen",
   "navWarnings": "Avisos",
   "navMore": "Más",
+  "incomingFileTitle": "¿Incorporar este archivo?",
+  "incomingFilePlaces": "¿Importar «{name}» como lugares?",
+  "@incomingFilePlaces": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileInventory": "¿Importar «{name}» como provisiones? Antes ves las entradas.",
+  "@incomingFileInventory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDocument": "¿Añadir «{name}» a tus documentos?",
+  "@incomingFileDocument": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileArchive": "¿Añadir «{name}» a Saber como archivo ZIM?",
+  "@incomingFileArchive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMap": "¿Usar «{name}» como mapa sin conexión?",
+  "@incomingFileMap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMapReplaces": "Sustituye a «{name}». El archivo anterior no se borra.",
+  "@incomingFileMapReplaces": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileBackup": "«{name}» es una copia de seguridad. En la página siguiente puedes restaurarla. Hasta entonces no cambia nada.",
+  "@incomingFileBackup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMore": "{count, plural, =1{Después viene otro archivo.} other{Después vienen {count} archivos más.}}",
+  "@incomingFileMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incomingFileImport": "Importar",
+  "incomingFileAdd": "Añadir",
+  "incomingFileUse": "Usar",
+  "incomingFileContinue": "Continuar",
+  "incomingFileRefusedTitle": "Archivo no incorporado",
+  "incomingFileUnknown": "PreppSuite no puede usar «{name}». Acepta GPX y KML (lugares), CSV (provisiones), PDF, EPUB y Markdown (documentos), ZIM (Saber), PMTiles (mapa) y una copia de seguridad.",
+  "@incomingFileUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDamaged": "«{name}» está dañado o contiene algo distinto de lo que dice su nombre.",
+  "@incomingFileDamaged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileTooLarge": "«{name}» es demasiado grande. Un archivo de este tipo puede tener como máximo {limit}.",
+  "@incomingFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileUnreadable": "No se puede leer «{name}». Guarda el archivo en este dispositivo y vuelve a abrirlo.",
+  "@incomingFileUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileCopying": "Incorporando el archivo",
+  "incomingArchiveDone": "«{name}» ya está en Saber.",
+  "@incomingArchiveDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingMapDone": "«{name}» es ahora el mapa sin conexión.",
+  "@incomingMapDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDrop": "Suelta aquí para incorporar",
   "overviewSupplyTitle": "Provisiones para {days} días",
   "overviewSupplyWater": "{current} de {target} L",
   "overviewSupplyCalories": "{current} de {target} kcal",
@@ -1327,6 +1450,16 @@
   "knowledgeArchiveCount": "{count} archivos en este dispositivo",
   "backupCreate": "Crear copia de seguridad",
   "backupRestore": "Restaurar copia de seguridad",
+  "incomingBackup": "Recibida: «{name}»",
+  "@incomingBackup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingBackupHint": "Aquí puedes restaurar esta copia de seguridad.",
+  "incomingBackupRestore": "Restaurar",
   "backupHint": "Provisiones, listas, plan de emergencia, tarjetas de emergencia, fotos, documentos propios, mapa sin conexión y archivos de conocimiento. El archivo contiene datos personales y debe guardarse de forma segura.",
   "backupCreated": "Copia de seguridad guardada.",
   "backupRestored": "Copia de seguridad restaurada: se han aplicado {count} registros más recientes.",

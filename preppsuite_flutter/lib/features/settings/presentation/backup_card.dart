@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../core/app_database_providers.dart';
 import '../../../core/error_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../incoming_files/application/incoming_file.dart';
 import '../application/backup_container.dart';
 import '../application/backup_reminder.dart';
 import '../application/backup_service.dart';
@@ -15,15 +16,44 @@ import 'passphrase_dialog.dart';
 import '../../household/application/household_providers.dart';
 
 class BackupCard extends ConsumerWidget {
-  const BackupCard({super.key, required this.householdId, required this.l10n});
+  const BackupCard({
+    super.key,
+    required this.householdId,
+    required this.l10n,
+    this.incoming,
+  });
 
   final String householdId;
   final AppLocalizations l10n;
+
+  /// A backup another app handed over (#533). Offered above the rest, and
+  /// restored like one that is picked: nothing happens before the button
+  /// and the passphrase.
+  final IncomingFile? incoming;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Card(
     child: Column(
       children: [
+        if (incoming case final file?) ...[
+          ListTile(
+            leading: const Icon(Icons.restore),
+            title: Text(l10n.incomingBackup(file.name)),
+            subtitle: Text(l10n.incomingBackupHint),
+          ),
+          // Below and not at the end of the line: a backup's name is long.
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 16, bottom: 8),
+              child: FilledButton(
+                onPressed: () => _restore(context, ref, file: file),
+                child: Text(l10n.incomingBackupRestore),
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+        ],
         _BackupStatusTile(l10n: l10n),
         ListTile(
           leading: const Icon(Icons.save_alt),
@@ -121,12 +151,18 @@ class BackupCard extends ConsumerWidget {
     }
   }
 
-  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+  Future<void> _restore(
+    BuildContext context,
+    WidgetRef ref, {
+    IncomingFile? file,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
     PickedBackup? picked;
     try {
       try {
-        picked = await pickBackup(dialogTitle: l10n.backupRestore);
+        picked = file == null
+            ? await pickBackup(dialogTitle: l10n.backupRestore)
+            : await openBackup(file.location);
       } on BackupFormatException {
         messenger.showSnackBar(SnackBar(content: Text(l10n.backupInvalid)));
         return;

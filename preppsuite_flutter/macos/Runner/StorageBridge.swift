@@ -246,17 +246,35 @@ final class StorageBridge: NSObject {
     }
   }
 
+  /// A bookmark that opens [url] again after a restart.
+  ///
+  /// macOS refuses the ordinary one for a file on a volume that is mounted
+  /// read-only: a disk image, a card with its lock on, a share somebody may
+  /// only read. The app reads archives and documents, so permission to read
+  /// is enough. Not for a folder, which the app is given to write into.
+  private static func bookmark(_ url: URL) throws -> Data {
+    do {
+      return try url.bookmarkData(
+        options: .withSecurityScope,
+        includingResourceValuesForKeys: nil,
+        relativeTo: nil
+      )
+    } catch where !url.hasDirectoryPath {
+      return try url.bookmarkData(
+        options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
+        includingResourceValuesForKeys: nil,
+        relativeTo: nil
+      )
+    }
+  }
+
   /// Turns a picked URL into something that still works next week.
   ///
   /// Made here and now, while the URL is the one the panel handed over:
   /// that object carries the permission, and nothing reconstructed from
   /// its path does.
   private func remember(_ url: URL) throws -> [String: String] {
-    let data = try url.bookmarkData(
-      options: .withSecurityScope,
-      includingResourceValuesForKeys: nil,
-      relativeTo: nil
-    )
+    let data = try Self.bookmark(url)
 
     let identifier = UUID().uuidString
     Self.updateBookmarks { $0[identifier] = data }
@@ -328,11 +346,7 @@ final class StorageBridge: NSObject {
     if stale {
       let scoped = url.startAccessingSecurityScopedResource()
       defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-      if let fresh = try? url.bookmarkData(
-        options: .withSecurityScope,
-        includingResourceValuesForKeys: nil,
-        relativeTo: nil
-      ) {
+      if let fresh = try? Self.bookmark(url) {
         Self.updateBookmarks { $0[identifier] = fresh }
       }
     }

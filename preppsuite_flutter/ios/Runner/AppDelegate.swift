@@ -59,6 +59,9 @@ import workmanager_apple
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PreppSuiteStorage") {
       storage = StorageBridge.register(with: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PreppSuiteIncomingFiles") {
+      IncomingFiles.shared.attach(to: registrar.messenger())
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PreppSuiteTextRecognition") {
       textRecognition = TextRecognitionBridge.register(with: registrar.messenger())
     }

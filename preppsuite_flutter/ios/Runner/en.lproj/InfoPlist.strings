@@ -18,3 +18,6 @@
 
 /* Why the app adds pictures to photos */
 "NSPhotoLibraryAddUsageDescription" = "PreppSuite saves the emergency card picture for your lock screen to your photos when you choose \"Save Image\" in the share sheet.";
+
+/* What the Finder and Files call a backup */
+"PreppSuite backup" = "PreppSuite backup";

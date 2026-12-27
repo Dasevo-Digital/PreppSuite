@@ -15,6 +15,7 @@ import 'core/mac_menu_bar.dart';
 import 'core/selectable_everywhere.dart';
 import 'core/theme_provider.dart';
 import 'features/household/presentation/household_gate.dart';
+import 'features/incoming_files/presentation/file_drop_area.dart';
 import 'l10n/generated/app_localizations.dart';
 
 class PreppSuiteApp extends ConsumerStatefulWidget {
@@ -118,15 +119,17 @@ class _PreppSuiteAppState extends ConsumerState<PreppSuiteApp>
           ),
         );
         return MacMenuTitles(
-          child: !crisisMode
-              ? surface
-              : MediaQuery(
-                  data: media.copyWith(
-                    textScaler: crisisTextScaler(media.textScaler),
-                    disableAnimations: true,
+          child: FileDropArea(
+            child: !crisisMode
+                ? surface
+                : MediaQuery(
+                    data: media.copyWith(
+                      textScaler: crisisTextScaler(media.textScaler),
+                      disableAnimations: true,
+                    ),
+                    child: surface,
                   ),
-                  child: surface,
-                ),
+          ),
         );
       },
       home: const HouseholdGate(),

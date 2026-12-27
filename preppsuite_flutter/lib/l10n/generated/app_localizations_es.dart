@@ -4196,6 +4196,106 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navMore => 'Más';
 
   @override
+  String get incomingFileTitle => '¿Incorporar este archivo?';
+
+  @override
+  String incomingFilePlaces(String name) {
+    return '¿Importar «$name» como lugares?';
+  }
+
+  @override
+  String incomingFileInventory(String name) {
+    return '¿Importar «$name» como provisiones? Antes ves las entradas.';
+  }
+
+  @override
+  String incomingFileDocument(String name) {
+    return '¿Añadir «$name» a tus documentos?';
+  }
+
+  @override
+  String incomingFileArchive(String name) {
+    return '¿Añadir «$name» a Saber como archivo ZIM?';
+  }
+
+  @override
+  String incomingFileMap(String name) {
+    return '¿Usar «$name» como mapa sin conexión?';
+  }
+
+  @override
+  String incomingFileMapReplaces(String name) {
+    return 'Sustituye a «$name». El archivo anterior no se borra.';
+  }
+
+  @override
+  String incomingFileBackup(String name) {
+    return '«$name» es una copia de seguridad. En la página siguiente puedes restaurarla. Hasta entonces no cambia nada.';
+  }
+
+  @override
+  String incomingFileMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Después vienen $count archivos más.',
+      one: 'Después viene otro archivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incomingFileImport => 'Importar';
+
+  @override
+  String get incomingFileAdd => 'Añadir';
+
+  @override
+  String get incomingFileUse => 'Usar';
+
+  @override
+  String get incomingFileContinue => 'Continuar';
+
+  @override
+  String get incomingFileRefusedTitle => 'Archivo no incorporado';
+
+  @override
+  String incomingFileUnknown(String name) {
+    return 'PreppSuite no puede usar «$name». Acepta GPX y KML (lugares), CSV (provisiones), PDF, EPUB y Markdown (documentos), ZIM (Saber), PMTiles (mapa) y una copia de seguridad.';
+  }
+
+  @override
+  String incomingFileDamaged(String name) {
+    return '«$name» está dañado o contiene algo distinto de lo que dice su nombre.';
+  }
+
+  @override
+  String incomingFileTooLarge(String name, String limit) {
+    return '«$name» es demasiado grande. Un archivo de este tipo puede tener como máximo $limit.';
+  }
+
+  @override
+  String incomingFileUnreadable(String name) {
+    return 'No se puede leer «$name». Guarda el archivo en este dispositivo y vuelve a abrirlo.';
+  }
+
+  @override
+  String get incomingFileCopying => 'Incorporando el archivo';
+
+  @override
+  String incomingArchiveDone(String name) {
+    return '«$name» ya está en Saber.';
+  }
+
+  @override
+  String incomingMapDone(String name) {
+    return '«$name» es ahora el mapa sin conexión.';
+  }
+
+  @override
+  String get incomingFileDrop => 'Suelta aquí para incorporar';
+
+  @override
   String overviewSupplyTitle(Object days) {
     return 'Provisiones para $days días';
   }
@@ -4526,6 +4626,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupRestore => 'Restaurar copia de seguridad';
+
+  @override
+  String incomingBackup(String name) {
+    return 'Recibida: «$name»';
+  }
+
+  @override
+  String get incomingBackupHint =>
+      'Aquí puedes restaurar esta copia de seguridad.';
+
+  @override
+  String get incomingBackupRestore => 'Restaurar';
 
   @override
   String get backupHint =>

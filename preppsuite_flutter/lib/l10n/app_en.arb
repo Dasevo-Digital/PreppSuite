@@ -2488,6 +2488,129 @@
   "navOverview": "Overview",
   "navWarnings": "Warnings",
   "navMore": "More",
+  "incomingFileTitle": "Take in this file?",
+  "incomingFilePlaces": "Import “{name}” as places?",
+  "@incomingFilePlaces": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileInventory": "Import “{name}” as supplies? You see the entries first.",
+  "@incomingFileInventory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDocument": "Add “{name}” to your documents?",
+  "@incomingFileDocument": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileArchive": "Add “{name}” to Knowledge as an archive?",
+  "@incomingFileArchive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMap": "Use “{name}” as the offline map?",
+  "@incomingFileMap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMapReplaces": "It replaces “{name}”. The previous file is not deleted.",
+  "@incomingFileMapReplaces": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileBackup": "“{name}” is a data backup. On the next page you can restore it. Nothing changes until then.",
+  "@incomingFileBackup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileMore": "{count, plural, =1{One more file follows.} other{{count} more files follow.}}",
+  "@incomingFileMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incomingFileImport": "Import",
+  "incomingFileAdd": "Add",
+  "incomingFileUse": "Use",
+  "incomingFileContinue": "Continue",
+  "incomingFileRefusedTitle": "File not taken in",
+  "incomingFileUnknown": "PreppSuite cannot use “{name}”. It takes GPX and KML (places), CSV (supplies), PDF, EPUB and Markdown (documents), ZIM (Knowledge), PMTiles (map) and a data backup.",
+  "@incomingFileUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDamaged": "“{name}” is damaged or holds something other than its name says.",
+  "@incomingFileDamaged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileTooLarge": "“{name}” is too large. A file of this kind can be at most {limit}.",
+  "@incomingFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileUnreadable": "“{name}” cannot be read. Save the file on this device and open it again.",
+  "@incomingFileUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileCopying": "Taking in the file",
+  "incomingArchiveDone": "“{name}” is now in Knowledge.",
+  "@incomingArchiveDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingMapDone": "“{name}” is now the offline map.",
+  "@incomingMapDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingFileDrop": "Drop here to take in",
   "overviewSupplyTitle": "Supply for {days} days",
   "overviewSupplyWater": "{current} of {target} L",
   "overviewSupplyCalories": "{current} of {target} kcal",
@@ -2626,6 +2749,16 @@
   },
   "backupCreate": "Create data backup",
   "backupRestore": "Restore data backup",
+  "incomingBackup": "Handed over: “{name}”",
+  "@incomingBackup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingBackupHint": "You can restore this backup here.",
+  "incomingBackupRestore": "Restore",
   "backupHint": "Stock, checklists, emergency plan, emergency cards, photos, own documents, offline map and knowledge archives. The file contains personal data and should be stored securely.",
   "backupCreated": "Data backup saved.",
   "backupRestored": "Backup restored: {count} newer records applied.",

@@ -32,6 +32,9 @@ class MainFlutterWindow: NSWindow {
     textRecognition = TextRecognitionBridge.register(
       with: flutterViewController.registrar(forPlugin: "TextRecognitionBridge").messenger
     )
+    IncomingFiles.shared.attach(
+      to: flutterViewController.registrar(forPlugin: "IncomingFiles").messenger
+    )
     appMenu = AppMenu.register(
       with: flutterViewController.registrar(forPlugin: "AppMenu").messenger,
       window: self

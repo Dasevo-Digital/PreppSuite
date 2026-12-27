@@ -141,6 +141,18 @@ let mapped = call("readRange", ["uri": away, "fileToken": "again", "offset": 0, 
 precondition(mapped?.data == Data("map".utf8))
 _ = call("closeFile", ["uri": away, "fileToken": "again"])
 print("storage: asked to, it connects the drive and opens the file")
+_ = call("closeFile", ["uri": away])
+
+// The same image, read-only: macOS refuses the ordinary bookmark there.
+run(["detach", volume])
+run(["attach", "-nobrowse", "-readonly", image])
+let readOnly = URL(fileURLWithPath: volume + "/map.pmtiles")
+precondition((try? readOnly.bookmarkData(options: .withSecurityScope)) == nil)
+guard let locked = (call("remember", ["path": readOnly.path]) as? [String: String])?["uri"]
+else { fatalError("bookmark on the read-only image missing") }
+precondition(call("openFile", ["uri": locked, "fileToken": "locked"]) as? Bool == true)
+_ = call("closeFile", ["uri": locked, "fileToken": "locked"])
+print("storage: a file on a read-only drive is remembered too")
 withExtendedLifetime(bridge) {}
 '''
 

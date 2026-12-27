@@ -119,6 +119,11 @@ dependencies:
   # this is what makes a cloud a usable transport for the one file the
   # household may not lose.
   share_plus: ^13.3.1
+  # Files dragged into the window on macOS, Windows and Linux (#533).
+  # Apache-2.0, from a verified publisher, and nothing in it talks to
+  # anybody. 0.8 and not 0.9, which wants a cross_file that share_plus and
+  # file_picker do not take yet.
+  desktop_drop: ^0.8.4
   image_picker: ^1.2.4
   # Cropping and rotating a product photo (see `photo_edit.dart`).
   # `printing` pulls it in too, but a transitive dependency cannot be

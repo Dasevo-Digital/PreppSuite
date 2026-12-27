@@ -153,12 +153,8 @@ class _Body extends ConsumerWidget {
     ).showSnackBar(SnackBar(content: Text(_explain(problem))));
   }
 
-  String _explain(OfflineMapProblem problem) => switch (problem) {
-    OfflineMapProblem.unreadable => l10n.offlineMapErrorUnreadable,
-    OfflineMapProblem.away => l10n.storageAway,
-    OfflineMapProblem.notVectorTiles => l10n.offlineMapErrorNotVector,
-    OfflineMapProblem.unknownSchema => l10n.offlineMapErrorSchema,
-  };
+  String _explain(OfflineMapProblem problem) =>
+      offlineMapProblemText(l10n, problem);
 }
 
 /// What came along with the map for the searches near a place (#366):

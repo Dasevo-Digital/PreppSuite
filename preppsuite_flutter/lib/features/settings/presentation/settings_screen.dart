@@ -17,6 +17,7 @@ import '../../knowledge/application/article_viewer_choice.dart';
 import 'article_viewer_card.dart';
 import 'portable_data_card.dart';
 import 'privacy_policy_screen.dart';
+import '../../incoming_files/application/incoming_file.dart';
 import '../../inventory/presentation/expiry_reminders_card.dart';
 import '../../inventory/presentation/charge_reminder_card.dart';
 import '../../maps/presentation/offline_map_card.dart';
@@ -178,34 +179,39 @@ class SettingsScreen extends ConsumerWidget {
 
   /// Opens "Daten und Sicherheit", where the backup is: a tapped reminder
   /// to make one lands here (#382).
-  static void openDataCategory(
+  ///
+  /// [backup] is one another app handed over (#533): the backup card then
+  /// offers to restore it. Comes back when the page is closed.
+  static Future<void> openDataCategory(
     BuildContext context,
-    HouseholdProfile profile,
-  ) => _open(
+    HouseholdProfile profile, {
+    IncomingFile? backup,
+  }) => _open(
     context,
     (l10n) => l10n.settingsCategoryData,
     (l10n) => [
+      // First when there is a file for it, which is what the page was
+      // opened for.
+      if (backup != null)
+        BackupCard(householdId: profile.id, l10n: l10n, incoming: backup),
       AppLockCard(l10n: l10n),
       SharedFolderCard(profile: profile, l10n: l10n),
       TransferCard(householdId: profile.id, l10n: l10n),
-      BackupCard(householdId: profile.id, l10n: l10n),
+      if (backup == null) BackupCard(householdId: profile.id, l10n: l10n),
       LocalEncryptionCard(householdId: profile.id, l10n: l10n),
       ResetCard(profile: profile, l10n: l10n),
     ],
   );
 
-  static void _open(
+  static Future<void> _open(
     BuildContext context,
     String Function(AppLocalizations l10n) title,
     List<Widget> Function(AppLocalizations l10n) children,
-  ) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            _SettingsCategoryScreen(title: title, children: children),
-      ),
-    );
-  }
+  ) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => _SettingsCategoryScreen(title: title, children: children),
+    ),
+  );
 }
 
 /// What "Über PreppSuite" shows. The support link stays out of an

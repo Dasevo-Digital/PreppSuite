@@ -1453,8 +1453,8 @@ tree; the test suite deliberately targets that layer rather than the UI.
   implementations must produce the identical folder layout —
   `deviceFilePath` and friends in `sync_folder.dart` are the single
   definition of it. A few methods are one platform's own: `release` only
-  on Android (#410; `releaseStorageGrant` calls it only for
-  `content://`), `excludeFromBackup` only on iOS, `resolvePath`,
+  on Android (#410) and iOS (#533), where `releaseStorageGrant` calls it
+  for a handle; `excludeFromBackup` only on iOS, `resolvePath`,
   `remember` and `mount` only on macOS.
 - **The scheme in a stored location is what picks the reader.**
   `content://` is Android, `bookmark://` an iOS bookmark, anything else a
@@ -4994,6 +4994,46 @@ verweigert das Umbenennen, solange eine Datei darin offen ist, und ein
 benutzter Ordner bleibt so ganz. `native_article_traces_test` sucht den
 Artikel nach dem Lesen in den Dateien der Komponente. Speicher, den Skripte
 eines Archivs in IndexedDB anlegen, leert das Paket unter iOS und macOS nicht.
+
+### Übergebene Dateien haben eine einzige Tür (#533)
+
+„Öffnen mit“, das Teilen-Menü und das Ziehen ins Fenster enden alle in
+`IncomingFiles`. Die nativen Seiten sammeln nur (`preppsuite/incoming`:
+`arrived` meldet, `take` holt), auch bevor Dart läuft. Es fragt allein
+`IncomingFileIntake`, und zwar in der `HomeShell`: Dort gibt es einen
+Haushalt, und die Abfrage ruht, solange `ProtectedSurface.isOpen` nein sagt.
+Eine gesperrte App nennt nicht einmal den Dateinamen. Wer einen weiteren Weg
+für Dateien baut, füllt diese Warteschlange und öffnet keinen Import selbst.
+
+- **Nichts kommt ohne Antwort herein.** `checkIncomingFile` entscheidet am
+  Inhalt, bei CSV und Markdown am Namen, und liest dafür 4 KB und ein Byte an
+  der Grenze des Imports. Danach fragt ein Dialog, und erst dann öffnet sich
+  der vorhandene Import mit seinen Grenzen und seiner Vorschau. Eine
+  Sicherung wird nie eingespielt, nur in der Karte „Datensicherung“ angeboten.
+- **Der Name ist fremd.** Angezeigt und gespeichert wird
+  `safeIncomingName`, ohne Pfad und ohne Zeichen, die die Schreibrichtung
+  drehen, und mit der Endung, die zum Inhalt passt.
+- **Kopiert wird nur, was sonst verloren wäre.** iOS legt beim Eintreffen ein
+  Lesezeichen an, macOS beim Übernehmen, Android fragt nach einer dauerhaften
+  Berechtigung (`keep`). Nur wo Android sie verweigert, wird in Stücken in den
+  Download-Ordner kopiert. Eine Kopie des Systems (`isCopy`:
+  `Documents/Inbox`, `tmp/Drops`) wird verschoben oder nach der Antwort
+  gelöscht, sonst einen Tag später von `sweepIncomingCopies`.
+- **Ein nur lesbares Laufwerk bekommt unter macOS ein Lesezeichen nur zum
+  Lesen** (`StorageBridge.bookmark`). Das gewöhnliche verweigert das System
+  dort, und eine Karte vom Abbild war nach dem Neustart unlesbar. Nur für
+  Dateien, nicht für Ordner.
+- **Android nimmt Dateien über `ReceiveFileActivity` an**, nicht über Filter
+  an `MainActivity`: Die liefe sonst ein zweites Mal in der Aufgabe der
+  anderen App, mit einer zweiten Engine auf derselben Datenbank. Weitergereicht
+  wird als `ClipData`, nie als `data`, was Flutter für eine Route hält.
+  `MainActivity` ist für jede App offen und prüft deshalb selbst: nur
+  `content://` und nichts aus den eigenen Anbietern der App.
+- Aus demselben Grund ist unter iOS `FlutterDeepLinkingEnabled` aus. Wer
+  Links in die App einführt, muss Dateien vorher aussortieren.
+- Im System steht die App überall als `Alternate`, nur für `.preppsuite` als
+  `Owner`. Neue Arten gehören in `Info.plist` (iOS und macOS), ins Manifest
+  und in `_identify`; `incoming_files_registration_test.dart` vergleicht sie.
 
 ### Aus der Durchsicht vom 5. November (#286–#296)
 

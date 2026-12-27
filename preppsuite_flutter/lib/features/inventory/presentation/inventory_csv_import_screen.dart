@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,8 @@ import '../../../core/resource_limits.dart';
 import '../../../core/worker_job.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../incoming_files/application/incoming_file.dart';
+import '../../incoming_files/application/incoming_file_store.dart';
 import '../application/inventory_category_l10n.dart';
 import '../application/inventory_controller.dart';
 import '../application/inventory_csv_import.dart';
@@ -22,9 +25,17 @@ import '../application/inventory_csv_import_l10n.dart';
 /// resulting valid set as inventory items. Pops with the number of
 /// imported items so the caller can show a confirmation.
 class InventoryCsvImportScreen extends ConsumerStatefulWidget {
-  const InventoryCsvImportScreen({super.key, required this.householdId});
+  const InventoryCsvImportScreen({
+    super.key,
+    required this.householdId,
+    this.incoming,
+  });
 
   final String householdId;
+
+  /// A file another app handed over, read as the screen opens (#533). What
+  /// it holds is shown first here as well.
+  final IncomingFile? incoming;
 
   @override
   ConsumerState<InventoryCsvImportScreen> createState() =>
@@ -48,12 +59,41 @@ class _InventoryCsvImportScreenState
   CancellationToken? _parsing;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.incoming case final file?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_read(file));
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _parsing?.cancel();
     super.dispose();
   }
 
-  Future<void> _pickFile() async {
+  /// The bytes of a file the person picks, or null when they back out.
+  Future<Uint8List?> _pick(CancellationToken token) async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: ['csv'],
+    );
+    if (file == null || !mounted || token.cancelled) return null;
+    setState(() => _fileName = file.name);
+    return readBoundedBytes(
+      file.readAsByteStream(),
+      maxBytes: maxImportBytes,
+      declaredLength: file.lengthSync(),
+      cancellation: token,
+      timeout: const Duration(seconds: 60),
+    );
+  }
+
+  /// Reads a file into the preview: one the person picks, or the one that
+  /// was handed to the app.
+  Future<void> _read([IncomingFile? incoming]) async {
     final token = CancellationToken();
     _parsing?.cancel();
     _parsing = token;
@@ -64,19 +104,11 @@ class _InventoryCsvImportScreenState
       _isParsing = true;
     });
     try {
-      final file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: ['csv'],
-      );
-      if (file == null || !mounted || token.cancelled) return;
-      setState(() => _fileName = file.name);
-      final bytes = await readBoundedBytes(
-        file.readAsByteStream(),
-        maxBytes: maxImportBytes,
-        declaredLength: file.lengthSync(),
-        cancellation: token,
-        timeout: const Duration(seconds: 60),
-      );
+      if (incoming != null) setState(() => _fileName = incoming.name);
+      final bytes = incoming == null
+          ? await _pick(token)
+          : await readIncomingFile(incoming, cancellation: token);
+      if (bytes == null || !mounted || token.cancelled) return;
       final result = await runInWorker(
         bytes,
         parseInventoryCsvBytes,
@@ -188,9 +220,7 @@ class _InventoryCsvImportScreenState
                       ),
                       const SizedBox(height: 24),
                       OutlinedButton.icon(
-                        onPressed: _isParsing || _isImporting
-                            ? null
-                            : _pickFile,
+                        onPressed: _isParsing || _isImporting ? null : _read,
                         icon: const Icon(Icons.upload_file),
                         label: Text(
                           _fileName == null

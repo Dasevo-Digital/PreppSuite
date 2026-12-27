@@ -18,3 +18,6 @@
 
 /* Por qué la app añade imágenes a las fotos */
 "NSPhotoLibraryAddUsageDescription" = "PreppSuite guarda en tus fotos la imagen de la tarjeta de emergencia para la pantalla de bloqueo cuando eliges \"Guardar imagen\" en el menú de compartir.";
+
+/* Cómo llaman el Finder y Archivos a una copia de seguridad */
+"PreppSuite backup" = "Copia de seguridad de PreppSuite";
