@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does the packed Linux app hold together away from where it was built? (#515)
+"""Does the packed Linux app hold together away from where it was built? (#515, #534)
 
 Until 3.2.0 every Linux package started on its build machine only: a
 library in lib/ looked for its neighbour in the build tree of that machine
@@ -14,6 +14,10 @@ and looks at it there:
     loader reads that as "the current folder"), and every library that
     needs another one of the package has to find it by its own path.
     Reads the ELF files itself and runs anywhere, on the Mac too.
+  * no file may ask for a newer C or C++ library than NEWEST below. What
+    is built here is linked against the build machine's, and one function
+    that has a new version there keeps the file from loading on every
+    older system.
   * --loader asks the system's loader where each library is taken from:
     nothing in the package may be missing, or come from outside it.
     Linux on x86-64 only.
@@ -48,12 +52,26 @@ PROGRAM = "PreppSuite"
 START_LIMIT = 120  # seconds until the window has to be there
 STAY = 5  # seconds it then has to stay
 
+# The newest system libraries a file in the package may ask for (#534).
+# glibc 2.38 is what the program itself needs: the headers of the build
+# machine turn strtoll and its like into functions of that version. libstdc++ is held to GCC 13, of the same summer of 2023.
+# Ubuntu 24.04 has glibc 2.39 and Debian 13 has 2.41, both with GCC 14's
+# libstdc++, so both load everything below. The translator of 3.2.0 asks
+# for 2.43 and loads on neither, which the app does not say: it only has no
+# translator. A higher number here gives up systems.
+NEWEST = {"GLIBC": (2, 38), "GLIBCXX": (3, 4, 32), "CXXABI": (1, 3, 14)}
+# Versions with a name instead of a number, all older than those above.
+NAMED = {"GLIBC_ABI_DT_RELR"}
+
 DT_NEEDED, DT_STRTAB, DT_RPATH, DT_RUNPATH = 1, 5, 15, 29
+DT_VERNEED, DT_VERNEEDNUM = 0x6ffffffe, 0x6fffffff
+VER_FLG_WEAK = 2
 PT_LOAD, PT_DYNAMIC, PT_INTERP = 1, 2, 3
 
 
 class Elf:
-    """What the loader reads of an ELF file: what it needs and where it looks."""
+    """What the loader reads of an ELF file: what it needs, in which
+    version, and where it looks."""
 
     def __init__(self, path):
         data = Path(path).read_bytes()
@@ -90,6 +108,19 @@ class Elf:
         # One entry per folder, the empty ones kept: they mean something.
         self.search = [folder for t, v in dynamic if t in (DT_RPATH, DT_RUNPATH)
                        for folder in text(v).split(":")]
+        # The versions of other libraries' functions. A weak one is only
+        # wished for, and the loader goes on without it.
+        self.versions = set()
+        at = next((in_file(v) for t, v in dynamic if t == DT_VERNEED), 0)
+        for _ in range(next((v for t, v in dynamic if t == DT_VERNEEDNUM), 0)):
+            _, count, _, first, following = struct.unpack_from("<HHIII", data, at)
+            entry = at + first
+            for _ in range(count):
+                _, flags, _, name, step = struct.unpack_from("<IHHII", data, entry)
+                if not flags & VER_FLG_WEAK:
+                    self.versions.add(text(name))
+                entry += step
+            at += following
 
 
 def is_elf(path):
@@ -134,6 +165,24 @@ def check_search_paths(bundle):
                 problems.append(f"{name}: braucht {Path(needed).name} an einem festen Ort")
             elif needed in own and not any((f / needed).is_file() for f in folders):
                 problems.append(f"{name}: findet {needed} aus dem Paket nicht")
+    return problems
+
+
+def check_versions(bundle):
+    """Which files ask for a newer system library than NEWEST, a line each."""
+    bundle = Path(bundle).resolve()
+    problems = []
+    for path in elf_files(bundle):
+        for version in sorted(Elf(path).versions - NAMED):
+            library, _, number = version.partition("_")
+            if library not in NEWEST:
+                continue
+            limit = NEWEST[library]
+            if (re.fullmatch(r"\d+(\.\d+)*", number)
+                    and tuple(map(int, number.split("."))) <= limit):
+                continue
+            problems.append(f"{path.relative_to(bundle)}: verlangt {version}, "
+                            f"erlaubt ist {library}_{'.'.join(map(str, limit))}")
     return problems
 
 
@@ -374,7 +423,8 @@ def main(arguments):
             print("PAKET: kein <Ordner>/bundle/PreppSuite im Archiv")
             return 1
         bundle = found[0]
-        steps = [("Suchpfade", lambda: check_search_paths(bundle))]
+        steps = [("Suchpfade",
+                  lambda: check_search_paths(bundle) + check_versions(bundle))]
         if options.loader:
             steps.append(("Lader", lambda: check_loader(bundle)))
         if options.start:

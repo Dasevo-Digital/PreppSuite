@@ -262,19 +262,28 @@ class DeviceCheckWatchdogTest(unittest.TestCase):
         self.assertEqual(results["a_test.dart: (hing, vom Wächter abgebrochen)"], "FEHLER")
 
 
-def elf(needed=(), runpath=None, interpreter=None):
+def elf(needed=(), runpath=None, interpreter=None, versions=(), weak=()):
     """A 64-bit ELF file with just what the loader reads of it."""
     strings, at = b"\0", {}
-    for text in [*needed, *([runpath] if runpath is not None else [])]:
+    for text in [*needed, *([runpath] if runpath is not None else []), *versions, *weak]:
         at[text] = len(strings)
         strings += text.encode() + b"\0"
     dynamic = [(1, at[n]) for n in needed]
     if runpath is not None:
         dynamic.append((29, at[runpath]))
-    # Header, three segments, dynamic section, strings, interpreter.
+    # Header, three segments, dynamic section, strings, versions, interpreter.
     start = 64 + 3 * 56
-    length = 16 * (len(dynamic) + 2)
-    dynamic += [(5, 0x1000 + start + length), (0, 0)]
+    asked = [*((name, 0) for name in versions), *((name, 2) for name in weak)]
+    length = 16 * (len(dynamic) + (4 if asked else 2))
+    dynamic += [(5, 0x1000 + start + length)]
+    if asked:
+        dynamic += [(0x6ffffffe, 0x1000 + start + length + len(strings)), (0x6fffffff, 1)]
+        strings_and_versions = strings + struct.pack("<HHIII", 1, len(asked), 0, 16, 0)
+        for i, (name, flags) in enumerate(asked):
+            strings_and_versions += struct.pack(
+                "<IHHII", 0, flags, 2, at[name], 16 if i + 1 < len(asked) else 0)
+        strings = strings_and_versions
+    dynamic += [(0, 0)]
     path = (interpreter or "/lib/ld.so").encode() + b"\0"
     end = start + length + len(strings)
     size = end + len(path)
@@ -340,6 +349,31 @@ class LinuxPackageTest(unittest.TestCase):
         self.assertEqual(
             problems, ["lib/libplugin.so: findet libzstd_like.so aus dem Paket nicht"])
 
+    def test_no_file_asks_for_a_newer_system_than_promised(self):
+        bundle = self.bundle()
+        library = bundle / "lib/libtranslate_like.so"
+        library.write_bytes(elf(["libc.so.6"], versions=[
+            "GLIBC_2.2.5", "GLIBC_2.38", "GLIBC_ABI_DT_RELR", "GLIBCXX_3.4.32",
+            "CXXABI_1.3.14", "GCC_3.0"], weak=["GLIBC_2.43"]))
+        self.assertEqual(linux_package_check.check_versions(bundle), [])
+        for version, limit in (("GLIBC_2.39", "GLIBC_2.38"), ("GLIBC_2.43", "GLIBC_2.38"),
+                               ("GLIBC_3", "GLIBC_2.38"),
+                               ("GLIBC_ABI_GNU2_TLS", "GLIBC_2.38"),
+                               ("GLIBCXX_3.4.33", "GLIBCXX_3.4.32"),
+                               ("CXXABI_1.3.15", "CXXABI_1.3.14")):
+            with self.subTest(version):
+                library.write_bytes(elf(["libc.so.6"], versions=["GLIBC_2.4", version]))
+                self.assertEqual(
+                    linux_package_check.check_versions(bundle),
+                    [f"lib/libtranslate_like.so: verlangt {version}, erlaubt ist {limit}"])
+
+    def test_the_translator_takes_its_square_roots_from_the_processor(self):
+        native = TOOL.parent / "preppsuite_flutter/native/translate"
+        cmake = (native / "CMakeLists.txt").read_text()
+        # Before the engine is added, or its files do not get it.
+        self.assertRegex(cmake[:cmake.index('add_subdirectory("${BERGAMOT_SOURCE}"')],
+                         r'STREQUAL "Linux"\)\s+add_compile_options\(-fno-math-errno\)')
+
     def test_the_loaders_word_counts_for_the_packages_libraries_only(self):
         bundle = self.bundle()
         own = {"libzstd_like.so", "libplugin.so"}
@@ -369,8 +403,10 @@ class LinuxPackageTest(unittest.TestCase):
             maps, bundle, {"libplugin.so", "libzstd_like.so"}), ["libzstd_like.so"])
 
     def test_the_archive_is_taken_as_it_is_uploaded(self):
-        for runpath, code in (("$ORIGIN", 0), ("/home/builder/src", 1)):
-            self.bundle(runpath)
+        for runpath, version, code in (("$ORIGIN", "GLIBC_2.38", 0),
+                                       ("/home/builder/src", "GLIBC_2.38", 1),
+                                       ("$ORIGIN", "GLIBC_2.43", 1)):
+            (self.bundle(runpath) / "lib/libother.so").write_bytes(elf(versions=[version]))
             archive = self.root / "PreppSuite-9.9.9-linux-x64.tar.gz"
             with tarfile.open(archive, "w:gz") as tar:
                 tar.add(self.root / "PreppSuite-x64", "PreppSuite-x64")

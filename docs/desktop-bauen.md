@@ -232,9 +232,11 @@ Skript ab. Unter Linux braucht das eine angemeldete Desktop-Sitzung des
 Build-Benutzers. Außerdem startet dort das gepackte Archiv selbst, an einem
 anderen Ort ausgepackt und ohne Zugriff auf die Quellen
 (`tool/linux_package_check.py`, #515); ohne „PAKET-START: BESTANDEN“ geht es
-nicht weiter. Zum Schluss prüft das Skript PDFium in allen Paketen gegen die
-Attestation, durchsucht jedes Paket nach Pfaden aus einem Benutzerordner
-(`tool/package_path_check.py`, #518) und schreibt `SHA256SUMS.txt`.
+nicht weiter. Dieselbe Prüfung lehnt jede Datei ab, die eine neuere glibc als
+2.38 verlangt (#534). Zum Schluss prüft das Skript PDFium in allen Paketen
+gegen die Attestation, durchsucht jedes Paket nach Pfaden aus einem
+Benutzerordner (`tool/package_path_check.py`, #518) und schreibt
+`SHA256SUMS.txt`.
 
 Die Maschinen und das Ziel zum Hochladen stehen nicht im Skript, sondern in
 der Umgebung: `RELEASE_LINUX_HOST`, `RELEASE_WINDOWS_HOST` (ssh-Namen),

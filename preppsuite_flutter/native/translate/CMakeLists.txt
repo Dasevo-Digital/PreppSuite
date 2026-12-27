@@ -36,6 +36,18 @@ if(NOT MSVC)
     "-ffile-prefix-map=${TRANSLATE_REAL_DIR}=translate")
 endif()
 
+# No call to the C library for a square root (#534). Every processor here
+# has an instruction for it; the function is called only to set errno for a
+# negative number, which nothing in the engine reads. glibc 2.43 gave sqrtf
+# a new version, and a library built against that one asks for it: up to
+# 3.2.0 the translator did not load on any system older than the build
+# machine, Debian 13 and Ubuntu 24.04 among them. The results are the same,
+# both round correctly. tool/linux_package_check.py holds every file of the
+# package to a limit.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_compile_options(-fno-math-errno)
+endif()
+
 # On ARM, Marian compiles its SIMD helpers with ARM, FMA and SSE defined
 # and lax vector conversions -- but only inside its own directory, while
 # the engine's translator sources beside it include the same headers.

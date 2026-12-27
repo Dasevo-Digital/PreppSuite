@@ -86,6 +86,15 @@ starts the program until its window is there while the sources and the
 home folder are out of its reach (`--start --hide`). `tool/release.sh`
 goes on only with `PAKET-START: BESTANDEN` as well.
 
+The same check holds every file of the package to **glibc 2.38 and GCC 13's
+libstdc++** (`NEWEST`, #534), so that Ubuntu 24.04 and Debian 13 load all of
+it, although the build machine is newer. A library that asks for more is
+not reported by the app, it is just not there: the translator of 3.2.0
+wanted `sqrtf` from glibc 2.43 and loaded on no older system. It is built
+with `-fno-math-errno` since, which makes the square root an instruction.
+If another function turns up, look for the option or the older name that
+avoids it before raising the limit.
+
 **One PDFium, and no other** (#513). `printing` brings its own to Linux and
 Windows, from 2022; `native/printing_pdfium.cmake` gives it the release in
 `tool/pdfium_provenance.txt` instead, the one pdfrx uses. Windows prints

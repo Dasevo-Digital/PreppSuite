@@ -43,6 +43,8 @@ stehen bei den Releases auf GitHub.
 - PreppSuite startet jetzt auch auf anderen Rechnern als dem, auf dem das
   Paket gebaut wurde; bisher fand das Programm dort eine mitgelieferte
   Bibliothek nicht und endete sofort (#515).
+- Der Übersetzer läuft jetzt auch auf Linux-Systemen mit älterer glibc, etwa
+  Debian 13; nötig ist glibc 2.38 oder neuer (#534).
 
 ### Sicherheit
 
