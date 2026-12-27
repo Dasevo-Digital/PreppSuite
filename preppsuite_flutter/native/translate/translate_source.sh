@@ -8,7 +8,7 @@
 # checkout of one commit, with only the submodules a CPU build reads:
 # FBGEMM, the CUDA and WebAssembly parts and the websocket server stay out.
 #
-# Six places are changed after the checkout, each because a newer
+# Seven places are changed after the checkout, six because a newer
 # compiler, an SDK or mingw refuses what another let through. None changes
 # what the engine computes:
 #
@@ -30,6 +30,9 @@
 #     _aligned_malloc, and only POSIX has posix_memalign. The two places
 #     that allocate and free ask for _WIN32 now, which MSVC defines as
 #     well; the include of MSVC's own runtime header stays as it was.
+#   * Marian writes every setting CMake was called with into the library,
+#     for a command line switch nobody can use here: the builder's folders
+#     among them (#518). Both lists stay empty.
 #
 # Each change is made only where the old text is still there, so a second
 # run leaves the files -- and their times -- alone and Ninja rebuilds
@@ -110,6 +113,7 @@ translate_patch() {
   local arch="$engine/marian-fork/cmake/TargetArch.cmake"
   local stack="$engine/marian-fork/src/3rd_party/ExceptionWithCallStack.cpp"
   local aligned="$engine/src/translator/aligned.h"
+  local info="$engine/marian-fork/src/common/build_info.cpp.in"
   grep -q "  constexpr unicode_script::ScriptType kAnyType =" "$spm" &&
     perl -0pi -e 's/  constexpr unicode_script::ScriptType kAnyType =/  const unicode_script::ScriptType kAnyType =/' "$spm"
   grep -q "ALL_WARNINGS -Wall; -Werror; -Wextra;" "$marian" &&
@@ -122,10 +126,13 @@ translate_patch() {
     perl -0pi -e 's/\(__in ULONG, __in ULONG, __out PVOID\*, __out_opt PULONG\)/(ULONG, ULONG, PVOID*, PULONG)/' "$stack"
   perl -0ne 'exit(/#ifdef _MSC_VER\n\s*mem_ = static_cast<T\*>\(_aligned_malloc/ ? 0 : 1)' "$aligned" &&
     perl -0pi -e 's/#ifdef _MSC_VER(\n\s*mem_ = static_cast<T\*>\(_aligned_malloc)/#ifdef _WIN32$1/; s/#ifdef _MSC_VER(\n\s*_aligned_free\(mem_\);)/#ifdef _WIN32$1/' "$aligned"
+  grep -q "^@PROJECT_CMAKE_CACHE" "$info" &&
+    perl -0pi -e 's/^\@PROJECT_CMAKE_CACHE(_ADVANCED)?\@\n//mg' "$info"
   grep -q "const unicode_script::ScriptType kAnyType" "$spm" || { echo "patch spm failed"; return 1; }
   grep -q "ALL_WARNINGS -Wall; -Wextra;" "$marian" || { echo "patch marian failed"; return 1; }
   grep -q "^#if defined(MACOS)$" "$zutil" || { echo "patch zlib failed"; return 1; }
   grep -q "list(APPEND ARCH arm64)" "$arch" || { echo "patch arch failed"; return 1; }
   grep -q "(ULONG, ULONG, PVOID\*, PULONG)" "$stack" || { echo "patch stack failed"; return 1; }
   [ "$(grep -c "^#ifdef _WIN32$" "$aligned")" -eq 2 ] || { echo "patch aligned failed"; return 1; }
+  ! grep -q "@PROJECT_CMAKE_CACHE" "$info" || { echo "patch build info failed"; return 1; }
 }

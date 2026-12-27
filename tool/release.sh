@@ -98,8 +98,18 @@ fi
 step() { printf '\n== %s ==\n' "$*"; }
 fail() { echo "FEHLER: $*" >&2; echo "Protokolle: $log" >&2; exit 1; }
 
+# No package goes out that names the account it was built under (#518).
+# Looked at as soon as a package is there, and once more before the upload:
+# --publish-only takes a folder that somebody may have built before this.
+no_build_paths() {
+  step "Benutzerordner in den Paketen"
+  python3 "$ROOT/tool/package_path_check.py" "$@" ||
+    fail "Ein Paket nennt den Benutzerordner eines Build-Rechners (oben)"
+}
+
 # --- Publish ----------------------------------------------------------------
 publish_release() {
+  no_build_paths "$out"/PreppSuite-"$version"-* "$out/GERAETETEST-v$version.txt"
   step "Veröffentlichen"
   [ -f "$out/RELEASE-TEXT-v$version.md" ] || fail "RELEASE-TEXT-v$version.md fehlt"
   [ -n "${RELEASE_API:-}" ] && [ -n "${RELEASE_TOKEN:-}" ] ||
@@ -297,6 +307,7 @@ cp "$apks/app-armeabi-v7a-release-rotated.apk" "$out/PreppSuite-$version-Android
 unzip -l "$out/PreppSuite-$version-Android-arm64-v8a.apk" > "$log/apk-arm64.txt"
 grep -q 'lib/arm64-v8a/libpreppsuite_translate.so' "$log/apk-arm64.txt" ||
   fail "arm64-APK ohne Übersetzer-Bibliothek"
+no_build_paths "$out/$mac_zip" "$out"/PreppSuite-"$version"-Android-*.apk
 # The shrunk package, started once on the project's emulator (#206):
 # 2.6.0 and 2.6.1 opened on "the household cannot be loaded", and nothing
 # before this ran a release build. Never a phone.
@@ -411,6 +422,8 @@ expected_pdfium=7
 $skip_remote && expected_pdfium=4
 [ "$(grep -c "stimmt" "$log/pdfium.log")" -eq "$expected_pdfium" ] ||
   fail "PDFium nicht in allen Paketen bestätigt"
+
+no_build_paths "$out"/PreppSuite-"$version"-* "$out/GERAETETEST-v$version.txt"
 
 step "Prüfsummen"
 (cd "$out" && shasum -a 256 PreppSuite-"$version"-* "GERAETETEST-v$version.txt" \

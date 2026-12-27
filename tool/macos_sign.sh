@@ -182,6 +182,25 @@ while IFS= read -r framework; do
     || echo "  WARNUNG: $name liess sich nicht berichtigen" >&2
 done < <(find "$APP/Contents/Frameworks" -maxdepth 1 -name '*.framework' 2>/dev/null)
 
+# The debug references out (#518). The linker leaves the path of every
+# object file it took in the program, for a debugger on the same machine:
+# 222 of them under the builder's home folder in 3.2.0, account name
+# included. `-S` takes these and nothing else -- no symbol the app or a
+# plugin looks up -- and the UUID stays, so the dSYM beside the build still
+# explains a crash report. Here, because it breaks the signature that is
+# made next.
+while IFS= read -r binary; do
+  references="$(nm -ap "$binary" 2>/dev/null | grep -cE '[[:space:]]O?SO[[:space:]]')"
+  [ "${references:-0}" -gt 0 ] || continue
+  if strip -S "$binary" 2>/dev/null; then
+    echo "  Debug-Verweise entfernt: $(basename "$binary") ($references)"
+  else
+    bad "$(basename "$binary"): Debug-Verweise nicht entfernt"
+    failed=$((failed + 1))
+  fi
+done < <(find "$APP/Contents" -type f \( -perm -100 -o -name '*.dylib' -o -name '*.so' \) \
+  -not -path '*/Resources/*' 2>/dev/null)
+
 # Everything loose inside the frameworks first (dylibs, .so), then the
 # framework bundles themselves. The other way round the bundle signature
 # would be invalidated again the moment its contents changed.

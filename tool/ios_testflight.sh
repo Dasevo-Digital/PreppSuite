@@ -296,6 +296,10 @@ if ! plist "$bundle" ITSAppUsesNonExemptEncryption >/dev/null 2>&1; then
   $store && fail "Info.plist ohne ITSAppUsesNonExemptEncryption (docs/app-store.md, Abschnitt 1)"
   echo "Hinweis: Info.plist ohne ITSAppUsesNonExemptEncryption, App Store Connect fragt nach der Exportkontrolle"
 fi
+# What the archive holds is what goes up: no path of this machine's home
+# folder in it (#518). The dSYMs beside it have them, and stay with Apple.
+python3 "$ROOT/tool/package_path_check.py" "$bundle" ||
+  fail "die App im Archiv nennt den Benutzerordner dieses Rechners"
 echo "Version $version ($build), Store-Fassung, Übersetzer, Widget, Privacy-Manifeste, zeitkritische Mitteilungen: in Ordnung"
 
 if ! $upload; then

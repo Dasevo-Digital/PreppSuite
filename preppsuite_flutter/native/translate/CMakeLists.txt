@@ -21,6 +21,21 @@ set(COMPILE_PYTHON OFF CACHE BOOL "" FORCE)
 set(GIT_SUBMODULE OFF CACHE BOOL "" FORCE)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# No folder of the machine that builds (#518). The engine names its source
+# file in every error it can report, and with an absolute path that is the
+# builder's home folder and account, in a package anybody can download:
+# 3.2.0's Android library had 185 of them, and stripping takes only
+# symbols. Here and not in a build script, so that every platform has it,
+# and as an option and not in CMAKE_CXX_FLAGS, which the engine overwrites.
+# Both ways to write the folder, in case it is reached through a link. A
+# build directory from before is configured anew because this file changed.
+if(NOT MSVC)
+  get_filename_component(TRANSLATE_REAL_DIR "${CMAKE_CURRENT_SOURCE_DIR}" REALPATH)
+  add_compile_options(
+    "-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=translate"
+    "-ffile-prefix-map=${TRANSLATE_REAL_DIR}=translate")
+endif()
+
 # On ARM, Marian compiles its SIMD helpers with ARM, FMA and SSE defined
 # and lax vector conversions -- but only inside its own directory, while
 # the engine's translator sources beside it include the same headers.

@@ -95,6 +95,17 @@ nor `PdfPreview` may be used in the app**, pdfrx draws pages.
 `tool/pdfium_provenance.sh` finds every PDFium in a package by what is
 inside it, whatever it is called.
 
+**No package names the account it was built under** (#518). Compilers keep
+the folder of a source file, and a home folder is called after somebody:
+3.2.0 had 185 such paths in the Android translator and 222 in the Mac app.
+`native/translate/CMakeLists.txt` and `linux/CMakeLists.txt` map the
+folder away (`-ffile-prefix-map`), Marian's list of CMake settings is left
+empty, and `tool/macos_sign.sh` strips the debug references before it
+signs; the dSYM beside the build keeps them. `tool/package_path_check.py`
+reads the raw bytes of every file, unpacked, and `release.sh`,
+`ios_testflight.sh` and `macos_appstore.sh` stop on a hit before anything
+goes up. An exception belongs in its `ALLOWED`, with the reason.
+
 **`zstandard_ios` and `zstandard_macos` are patched copies in
 `third_party/`** (#100). Version 1.5.0 of both deleted its synced zstd
 sources at the end of every build, so every second incremental build —

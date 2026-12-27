@@ -377,6 +377,9 @@ while IFS= read -r -d '' nested; do
   [ "$nested_authority" = "$app_authority" ] ||
     fail "$(basename "$nested") ist mit ${nested_authority:-nichts} signiert, nicht mit $app_authority"
 done < <(find "$packed/Contents/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0)
+# And no path of this machine's home folder in what goes up (#518).
+python3 "$ROOT/tool/package_path_check.py" "$work/pkg" ||
+  fail "das Paket nennt den Benutzerordner dieses Rechners"
 echo "Installer-Signatur, Store-Signatur (auch Frameworks), Sandbox, Profil, Ressourcen ohne eigene Signatur: in Ordnung ($(du -h "$pkg" | cut -f1))"
 
 step "Prüfung bei Apple"

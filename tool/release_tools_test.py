@@ -9,14 +9,16 @@ tool/pre_release_check.sh; needs no network and no simulator.
 
 And the looks into the finished packages, on small ones made here: does the
 Linux archive stand on its own (#515), is every PDFium in it the checked
-one (#513).
+one (#513), does nothing name the builder's account (#518).
 """
 
 import contextlib
+import gzip
 import hashlib
 import http.server
 import io
 import json
+import lzma
 import os
 import re
 import shutil
@@ -38,6 +40,7 @@ sys.dont_write_bytecode = True
 TOOL = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL))
 import linux_package_check  # noqa: E402
+import package_path_check  # noqa: E402
 import release_device_check  # noqa: E402
 import release_publish  # noqa: E402
 
@@ -491,6 +494,170 @@ class PdfiumProvenanceTest(unittest.TestCase):
         for extra in ("lib/arm64-v8a/libother.so", "assets/blob"):
             code, said = self.check("a.apk", {**good, extra: self.OLD})
             self.assertEqual(code, 1, said)
+
+
+class PackagePathTest(unittest.TestCase):
+    """tool/package_path_check.py finds the builder's folder (#518)."""
+
+    NAME = "erikamuster"
+    MAC = f"/Users/{NAME}/src/a.cpp".encode()
+    LINUX = f"\0/home/{NAME}/src/a.cpp\0".encode()
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def check(self, name, data):
+        path = self.root / name
+        path.write_bytes(data)
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            code = package_path_check.check(path)
+        self.assertNotIn(self.NAME, said.getvalue())
+        return code, said.getvalue()
+
+    @staticmethod
+    def zipped(files, compression=zipfile.ZIP_DEFLATED):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", compression) as archive:
+            for name, data in files.items():
+                archive.writestr(name, data)
+        return buffer.getvalue()
+
+    @staticmethod
+    def tarred(files):
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w") as archive:
+            for name, data in files.items():
+                entry = tarfile.TarInfo(name)
+                entry.size = len(data)
+                archive.addfile(entry, io.BytesIO(data))
+        return buffer.getvalue()
+
+    def test_every_way_to_write_it_is_found_in_raw_bytes(self):
+        noise = bytes(range(256)) * 20
+        for path in (self.MAC, self.LINUX, b"-I" + self.MAC,
+                     f"C:\\Users\\{self.NAME}\\a".encode(),
+                     f"c:\\\\users\\\\{self.NAME}\\\\a".encode(),
+                     self.MAC.decode().encode("utf-16-le"),
+                     self.LINUX.decode().encode("utf-16-le"),
+                     f"C:\\Users\\{self.NAME}\\a".encode("utf-16-le")):
+            with self.subTest(path):
+                code, said = self.check("lib.so", noise + path + noise)
+                self.assertEqual(code, 1)
+                self.assertIn("1-mal", said)
+
+    def test_it_is_found_however_deep_it_is_packed(self):
+        inner = self.zipped({"lib/a.so": self.MAC, "b.txt": b"x"})
+        for name, data in (
+                ("a.apk", inner),
+                ("a-macos.zip", self.zipped({"deep.jar": inner}, zipfile.ZIP_STORED)),
+                ("a.tar.gz", gzip.compress(self.tarred({"x/lib/a.so": self.LINUX}))),
+                ("a.tar.xz", lzma.compress(self.tarred({"x/a.zip": inner}))),
+                ("a.zip", self.zipped({"assets/p.xz": lzma.compress(self.MAC)})),
+                ("NOTICES.Z", gzip.compress(self.LINUX))):
+            with self.subTest(name):
+                code, said = self.check(name, data)
+                self.assertEqual(code, 1)
+                # Once: not again in the bytes of the archive around it.
+                self.assertIn("1-mal", said)
+
+    def test_a_name_in_the_archive_counts_and_is_not_repeated(self):
+        code, said = self.check(
+            "a.tar.gz", gzip.compress(self.tarred({f"/home/{self.NAME}/a.txt": b"x"})))
+        self.assertEqual(code, 1)
+        self.assertIn("<Name>", said)
+
+    def test_a_clean_package_passes(self):
+        code, _ = self.check("a.zip", self.zipped({
+            "lib/libapp.so": b"package:app/features/home/presentation/home.dart",
+            "b.so": b"translate/build/a.cpp /home/ /usr/lib/x"}))
+        self.assertEqual(code, 0)
+
+    def test_an_exception_holds_for_its_file_and_its_path_alone(self):
+        jitpack = b"\0/home/jitpack/build/a.cpp\0"
+        code, said = self.check("a.zip", self.zipped(
+            {"lib/arm64-v8a/libtesseract.so": jitpack}))
+        self.assertEqual(code, 0)
+        self.assertIn("ausgenommen", said)
+        self.assertEqual(self.check("a.zip", self.zipped({"lib/libb.so": jitpack}))[0], 1)
+        self.assertEqual(self.check("a.zip", self.zipped(
+            {"lib/libtesseract.so": jitpack + self.LINUX}))[0], 1)
+        runner = b"/Users/runner/work/pdfium-binaries/pdfium-binaries/pdfium/out/obj/a.o"
+        app = "Payload/Runner.app"
+        self.assertEqual(self.check("a.ipa", self.zipped(
+            {f"{app}/Frameworks/PDFium.framework/PDFium": runner}))[0], 0)
+        self.assertEqual(self.check("a.ipa", self.zipped({f"{app}/Runner": runner}))[0], 1)
+        registrant = b"file:///home/test/x/.dart_tool/flutter_build/dart_plugin_registrant.dart"
+        self.assertEqual(self.check("a.zip", self.zipped({"lib/libapp.so": registrant}))[0], 0)
+        self.assertEqual(self.check("a.zip", self.zipped({"lib/libapp.so": registrant.replace(
+            b"/test/", f"/{self.NAME}/".encode())}))[0], 1)
+
+    def test_what_cannot_be_read_does_not_pass(self):
+        broken = self.zipped({"a": b"x" * 5000})
+        self.assertEqual(self.check("a.zip", broken[:-40])[0], 2)
+        self.assertEqual(self.check("a.zst", b"\x28\xb5\x2f\xfd rest")[0], 2)
+        (self.root / "leer").mkdir()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(package_path_check.check(self.root / "leer"), 2)
+            self.assertEqual(package_path_check.check(self.root / "fehlt.zip"), 2)
+
+    def test_nothing_is_uploaded_before_the_look(self):
+        for script, upload in (("ios_testflight.sh", 'step "Hochladen zu'),
+                               ("macos_appstore.sh", 'step "Prüfung bei Apple"'),
+                               ("release.sh", 'step "Prüfsummen"')):
+            with self.subTest(script):
+                text = (TOOL / script).read_text()
+                self.assertIn("package_path_check.py", text[:text.index(upload)])
+
+    def test_the_translator_is_built_without_the_builders_folder(self):
+        native = TOOL.parent / "preppsuite_flutter/native/translate"
+        cmake = (native / "CMakeLists.txt").read_text()
+        # Before the engine is added, or its files do not get it.
+        self.assertIn("-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=",
+                      cmake[:cmake.index('add_subdirectory("${BERGAMOT_SOURCE}"')])
+
+    @unittest.skipUnless(sys.platform == "darwin", "needs the Mac's linker and codesign")
+    def test_a_mac_app_is_signed_without_its_debug_references(self):
+        source = self.root / "Users" / self.NAME
+        source.mkdir(parents=True)
+        app = self.root / "Probe.app/Contents"
+        library = app / "Frameworks/zstandard_macos.framework/Versions/A/zstandard_macos"
+        library.parent.mkdir(parents=True)
+        (library.parents[1] / "Current").symlink_to("A")
+        (library.parents[2] / "zstandard_macos").symlink_to("Versions/Current/zstandard_macos")
+        (library.parent / "Resources").mkdir()
+        (library.parents[2] / "Resources").symlink_to("Versions/Current/Resources")
+        plist = ('<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleExecutable'
+                 "</key><string>%s</string><key>CFBundleIdentifier</key><string>%s</string>"
+                 "</dict></plist>")
+        (library.parent / "Resources/Info.plist").write_text(
+            plist % ("zstandard_macos", "org.example.zstd"))
+        (app / "MacOS").mkdir()
+        (app / "Info.plist").write_text(plist % ("Probe", "org.example.probe"))
+        (source / "zstd.c").write_text(
+            "int ZSTD_decompress(void){return 1;} int ZSTD_compressBound(void){return 1;}"
+            "int ZSTD_getFrameContentSize(void){return 1;}")
+        (source / "main.c").write_text("int main(void){return 0;}")
+        # Compiled and linked in two steps: the linker refers to the .o.
+        for name, extra, target in (
+                ("zstd", ["-dynamiclib", "-install_name",
+                          "@rpath/zstandard_macos.framework/Versions/A/zstandard_macos"], library),
+                ("main", [], app / "MacOS/Probe")):
+            subprocess.run(["xcrun", "clang", "-g", "-c", str(source / f"{name}.c"),
+                            "-o", str(source / f"{name}.o")], check=True)
+            subprocess.run(["xcrun", "clang", *extra, str(source / f"{name}.o"),
+                            "-o", str(target)], check=True)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(package_path_check.check(app.parent), 1)
+        signed = subprocess.run([str(TOOL / "macos_sign.sh"), str(app.parent), "--allow-ad-hoc"],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                check=False)
+        self.assertEqual(signed.returncode, 0, signed.stdout)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(package_path_check.check(app.parent), 0)
 
 
 if __name__ == "__main__":
