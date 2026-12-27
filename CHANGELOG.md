@@ -42,6 +42,13 @@ stehen bei den Releases auf GitHub.
   temporären Ordner des Rechners. Reste früherer Fassungen entfernt die App
   beim nächsten Start an diesem Rechner (#539).
 
+### Linux
+
+- Angesehene Kartenausschnitte und die Sperrbildschirm-Karte liegen jetzt im
+  Cache des eigenen Kontos statt in `/tmp`, das alle Konten des Rechners
+  teilen und lesen können. Was dort noch liegt, entfernt die App nach dem
+  Start (#540).
+
 ## 3.3.0 – 2026-12-27
 
 ### Warnungen

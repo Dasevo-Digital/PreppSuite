@@ -41,9 +41,9 @@ class _LeftoverSweeperState extends State<LeftoverSweeper> {
   Future<void> _sweep() async {
     // They keep quiet about what they cannot remove: next start.
     await const ShareStaging().sweep();
-    // Written by a carried copy of an earlier version, on this computer.
-    await clearTilesLeftOnComputer();
-    await deleteLockScreenCardsLeftOnComputer();
+    // Written by an earlier version, where nothing goes any more.
+    await clearTilesInTemporaryFolder();
+    await deleteLockScreenCardsInTemporaryFolder();
     await const DownloadFolder().removeStaleParts();
     // What the system copied for the app and nobody answered about (#533).
     if (Platform.isIOS) {

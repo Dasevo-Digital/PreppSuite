@@ -2439,7 +2439,9 @@ tree; the test suite deliberately targets that layer rather than the UI.
   system's temporary folder in an installation and `zwischenspeicher/` on
   the disk in a carried copy. Map tiles are named by their coordinates, and
   shared files are partly in the clear; on somebody else's computer nothing
-  ever came back for them. New code takes that function and not
+  ever came back for them. On Linux it is the app's cache in an
+  installation as well (#540), because `/tmp` belongs to all accounts of the
+  computer. New code takes that function and not
   `getTemporaryDirectory`; `throwaway_folder_test` names the exceptions.
 - **An article is readable without a browser engine.** Where the system
   has one it is used — a panel on macOS, iOS and Android, a window on

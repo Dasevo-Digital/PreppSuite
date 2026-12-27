@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -12,7 +13,8 @@ import 'package:preppsuite_flutter/features/maps/application/vector_tile_disk_ca
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
-/// A carried copy leaves nothing on the computer it was used on (#539).
+/// A carried copy leaves nothing on the computer it was used on (#539), and
+/// an installation on Linux nothing where other accounts can read (#540).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const paths = MethodChannel('plugins.flutter.io/path_provider');
@@ -44,8 +46,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     platformStore = SharedPreferencesStorePlatform.instance;
     resetPortableData();
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
   });
   tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
     messenger.setMockMethodCallHandler(paths, null);
     SharedPreferencesStorePlatform.instance = platformStore;
     resetPortableData();
@@ -120,8 +124,8 @@ void main() {
     await use();
     final onStick = filesIn(stick);
 
-    await clearTilesLeftOnComputer();
-    await deleteLockScreenCardsLeftOnComputer();
+    await clearTilesInTemporaryFolder();
+    await deleteLockScreenCardsInTemporaryFolder();
     await const ShareStaging().sweep(
       now: DateTime.now().add(const Duration(minutes: 30)),
     );
@@ -139,12 +143,70 @@ void main() {
     expect(foreign.existsSync(), isTrue);
   });
 
+  test('on Linux nothing goes into the folder all accounts share, and what '
+      'an earlier version left there goes (#540)', () async {
+    // As an earlier version did, on Linux as well.
+    await use();
+    await const ShareStaging().clear();
+    final foreign = File(p.join(computer.path, 'tmp', 'fremd.txt'))
+      ..writeAsStringSync('x');
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    await use();
+
+    await clearTilesInTemporaryFolder();
+    await deleteLockScreenCardsInTemporaryFolder();
+
+    expect(filesIn(computer), [
+      'cache/.vector_map/14_8658_5407_openmaptiles.pbf',
+      'cache/.vector_map_online/14_8658_5407_openmaptiles.pbf',
+      'cache/lock-screen-card/karte.png',
+      'cache/share/preppsuite-orte.gpx',
+      'tmp/fremd.txt',
+    ]);
+
+    // And with the household everything goes, in both places.
+    await clearAllVectorTileDiskCaches();
+    await deleteLockScreenCardFiles();
+    await const ShareStaging().clear();
+    expect(filesIn(computer), ['tmp/fremd.txt']);
+    expect(foreign.existsSync(), isTrue);
+  });
+
+  test('a link in the shared folder does not lead the clean-up elsewhere '
+      '(#540)', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    final letters = File(p.join(root.path, 'briefe', 'brief.txt'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('x');
+    final temporary = await getTemporaryDirectory();
+    for (final name in ['.vector_map', '.vector_map_online']) {
+      Link(p.join(temporary.path, name)).createSync(letters.parent.path);
+    }
+    Link(
+      p.join(temporary.path, 'lock-screen-card'),
+    ).createSync(letters.parent.path);
+
+    await clearTilesInTemporaryFolder();
+    await deleteLockScreenCardsInTemporaryFolder();
+
+    expect(temporary.listSync(followLinks: false), isEmpty);
+    expect(letters.existsSync(), isTrue);
+  });
+
+  test('a carried copy on Linux keeps to its disk too', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    await carry();
+    await use();
+
+    expect(filesIn(computer), isEmpty);
+  });
+
   test('an installation does not take its own tiles for leftovers', () async {
     await use();
     final before = filesIn(computer);
 
-    await clearTilesLeftOnComputer();
-    await deleteLockScreenCardsLeftOnComputer();
+    await clearTilesInTemporaryFolder();
+    await deleteLockScreenCardsInTemporaryFolder();
 
     expect(filesIn(computer), before);
   });
@@ -174,10 +236,6 @@ void main() {
       'lib/core/temporary_files.dart': 'clears what earlier versions left',
       'lib/core/notifications_provider.dart':
           'an empty marker, about this computer on purpose',
-      'lib/features/maps/application/vector_tile_disk_cache.dart':
-          'clears what earlier versions left',
-      'lib/features/household/application/lock_screen_card_file.dart':
-          'clears what earlier versions left',
       'lib/features/home/presentation/signal_tone_player.dart':
           'a tone, deleted when the player goes',
       'lib/features/knowledge/application/text_recognition.dart':

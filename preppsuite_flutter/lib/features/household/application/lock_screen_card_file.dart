@@ -1,18 +1,16 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
-import '../../../core/portable_data.dart';
 import '../../../core/throwaway_folder.dart';
 
 /// The folder the lock-screen card is written to for the share sheet.
 ///
 /// A folder of its own, so whatever is in it can go in one step: the card
 /// names a blood group, allergies and medication, and it is written
-/// without the encryption the rest of the household's files get. For a
-/// carried copy it is on the carried disk (#539): a share that is cut off
-/// leaves nothing about anybody's health on the computer.
+/// without the encryption the rest of the household's files get. A share
+/// that is cut off leaves it there, so it is on the disk of a carried copy
+/// (#539) and never where other accounts can read it (#540).
 Directory _folderIn(Directory parent) =>
     Directory(p.join(parent.path, 'lock-screen-card'));
 
@@ -33,18 +31,19 @@ Future<File> lockScreenCardFile(String baseName) async {
 /// folder itself.
 Future<void> deleteLockScreenCardFiles() async {
   await _deleteIn(throwawayDirectory);
-  await deleteLockScreenCardsLeftOnComputer();
+  await deleteLockScreenCardsInTemporaryFolder();
 }
 
-/// Removes a card that a carried copy up to 3.3.0 left in the temporary
-/// folder of the computer it runs on (#539). Nothing in an installation.
-Future<void> deleteLockScreenCardsLeftOnComputer() async {
-  if (portableSupportDirectory != null) await _deleteIn(getTemporaryDirectory);
-}
+/// Removes a card that a version up to 3.3.0 left in the system's
+/// temporary folder, where that is no longer the folder in use.
+Future<void> deleteLockScreenCardsInTemporaryFolder() =>
+    _deleteIn(formerThrowawayDirectory);
 
-Future<void> _deleteIn(Future<Directory> Function() parent) async {
+Future<void> _deleteIn(Future<Directory?> Function() parent) async {
   try {
-    final folder = _folderIn(await parent());
+    final parentFolder = await parent();
+    if (parentFolder == null) return;
+    final folder = _folderIn(parentFolder);
     if (await folder.exists()) await folder.delete(recursive: true);
     final legacy = File(
       p.join(folder.parent.path, 'notfallkarte-sperrbildschirm.png'),

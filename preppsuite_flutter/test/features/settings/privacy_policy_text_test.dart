@@ -308,6 +308,8 @@ void main() {
         '`~/Library/Containers/$mac`',
         '`%APPDATA%\\$company\\$product`',
         '`~/.local/share/$linux`',
+        // Where the map tiles and shared files are, see `throwawayDirectory`.
+        '`~/.cache/$linux`',
         portableFolderName,
       ]) {
         expect(paragraph, contains(folder), reason: language);

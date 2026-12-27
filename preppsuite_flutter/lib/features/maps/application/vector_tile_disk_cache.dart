@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
-import '../../../core/portable_data.dart';
 import '../../../core/throwaway_folder.dart';
 
 const _offlineFolder = '.vector_map';
@@ -11,9 +9,9 @@ const _onlineFolder = '.vector_map_online';
 
 /// Where the offline map keeps the tiles it read.
 ///
-/// In an installation the library's own default, `<temp>/.vector_map`. A
-/// carried copy keeps them on its disk (#539), which is why the folder is
-/// named to the library at all.
+/// Mostly the library's own default, `<temp>/.vector_map`. A carried copy
+/// keeps them on its disk (#539) and Linux in the app's cache (#540), which
+/// is why the folder is named to the library at all.
 Future<Directory> offlineVectorTileCacheFolder() async =>
     Directory(p.join((await throwawayDirectory()).path, _offlineFolder));
 
@@ -49,29 +47,31 @@ Future<void> clearVectorTileDiskCache() => _empty(offlineVectorTileCacheFolder);
 Future<void> clearAllVectorTileDiskCaches() async {
   await clearVectorTileDiskCache();
   await _empty(onlineVectorTileCacheFolder);
-  await clearTilesLeftOnComputer();
+  await clearTilesInTemporaryFolder();
 }
 
-/// Removes the tiles a carried copy up to 3.3.0 left in the temporary
-/// folder of the computer it runs on (#539). Nothing in an installation,
-/// whose tiles those are.
+/// Removes the tiles that versions up to 3.3.0 left in the system's
+/// temporary folder, for a carried copy (#539) and on Linux (#540). Nothing
+/// where that still is the folder in use.
 ///
-/// An installation beside it on the same computer uses the same folder,
-/// and nothing says whose tile is whose. It reads or fetches its own once
-/// more, which costs less than a list of places that stays.
-Future<void> clearTilesLeftOnComputer() async {
-  if (portableSupportDirectory == null) return;
+/// An installation beside a carried copy uses the same folder, and nothing
+/// says whose tile is whose. It reads or fetches its own once more, which
+/// costs less than a list of places that stays.
+Future<void> clearTilesInTemporaryFolder() async {
   for (final name in const [_offlineFolder, _onlineFolder]) {
-    await _empty(
-      () async => Directory(p.join((await getTemporaryDirectory()).path, name)),
-    );
+    await _empty(() async {
+      final former = await formerThrowawayDirectory();
+      return former == null ? null : Directory(p.join(former.path, name));
+    });
   }
 }
 
-Future<void> _empty(Future<Directory> Function() cache) async {
+Future<void> _empty(Future<Directory?> Function() cache) async {
   try {
     final folder = await cache();
-    if (await folder.exists()) await folder.delete(recursive: true);
+    if (folder == null || !await folder.exists()) return;
+    // A link somebody else put there goes itself, never what it points to.
+    await folder.delete(recursive: true);
   } on Object {
     // Nothing worth telling anybody about.
   }
