@@ -248,12 +248,16 @@ bool usesOfflineMap(WidgetRef ref) {
 /// and any other the OpenStreetMap and OpenMapTiles credit.
 String baseMapCredit(AppLocalizations l10n, WidgetRef ref) {
   if (!usesOfflineMap(ref)) return l10n.mapAttributionOnline;
-  return switch (ref.watch(offlineMapProvider).value?.credit) {
-    MapCredit.mapTiler => l10n.mapAttributionMapTiler,
-    MapCredit.openFreeMap => l10n.mapAttributionOnline,
-    MapCredit.openMapTiles || null => l10n.mapAttributionOffline,
-  };
+  return offlineMapCredit(l10n, ref.watch(offlineMapProvider).value?.credit);
 }
+
+/// The credit for a map drawn from the archive, on the screen or on paper.
+String offlineMapCredit(AppLocalizations l10n, MapCredit? credit) =>
+    switch (credit) {
+      MapCredit.mapTiler => l10n.mapAttributionMapTiler,
+      MapCredit.openFreeMap => l10n.mapAttributionOnline,
+      MapCredit.openMapTiles || null => l10n.mapAttributionOffline,
+    };
 
 /// Credit for whichever map is actually being shown; see [baseMapCredit].
 ///

@@ -2902,6 +2902,32 @@ Der Bogen selbst weiß nichts von Personen: Er nimmt Zeilen aus Bezeichnung
 und Wert und ein Kartenmaß, damit ein anderer Ausdruck zum Ausschneiden
 (#449) ihn benutzen kann.
 
+### Auf der gedruckten Karte ist ein Zentimeter ein Zentimeter
+
+Ein Pixel der Webkarte ist je nach Breite verschieden viel Boden: In Oslo
+nur halb so viel wie am Äquator. `paper_map.dart` teilt deshalb durch den
+Kosinus der Breite, und der Test misst die Leiste gegen Entfernungen auf
+dem Ellipsoid, nicht gegen dieselbe Formel (#529). Das Blatt ist 190 × 259
+mm groß und passt so auf A4 *und* Letter. Auf kleinerem Papier schrumpft es
+als Ganzes: Die Leiste schrumpft mit und stimmt weiter, das Verhältnis in
+Zahlen wird neu ausgerechnet.
+
+Gezeichnet wird einmal, bevor der Druckdialog aufgeht. iOS wartet im Dialog
+auf die Seite, und jeder Papierwechsel würde sonst neu zeichnen; im Dialog
+wird nur noch gesetzt, auf einem eigenen Isolate. `paper_map_drawing.dart`
+zeichnet Kachel für Kachel in ein Bild von höchstens fünf Millionen
+Pixeln und gibt jede gleich wieder her. Die Namen kommen dagegen in einem
+Durchgang aus einer zusammengesetzten Kachel über das ganze Blatt: Einzeln
+gesetzt enden sie am Kachelrand, und Papier lässt sich nicht verschieben.
+Hauptstraßen schreiben zuerst, von den Punkten nur die, die auch „In der
+Nähe“ sucht. Der Stil ist immer der helle, mit angehobenem Kontrast: Aus
+seinen blassen Tönen macht ein Schwarzweißdrucker sonst ein Grau.
+
+Auf dem Blatt steht die Quellenangabe des Archivs und dazu
+`openstreetmap.org/copyright` ausgeschrieben, weil man auf Papier keinem
+Link folgen kann. Ein eigener Ort kommt nur darauf, wenn er angekreuzt ist;
+der Name des Druckauftrags nennt keinen.
+
 ### Checklisten haben zwei Achsen, nicht eine
 
 Eine Liste hat eine Kategorie (Wasser, Energie, Naturgefahren) *und* eine

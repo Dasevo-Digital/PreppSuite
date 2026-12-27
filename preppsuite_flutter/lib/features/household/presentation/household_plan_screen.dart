@@ -22,6 +22,7 @@ import '../application/meeting_point_places.dart';
 import '../application/review_items.dart';
 import '../application/review_providers.dart';
 import '../../maps/application/personal_place.dart';
+import '../../maps/presentation/paper_map_screen.dart';
 import '../../maps/presentation/place_picker_screen.dart';
 import 'meeting_point_way.dart';
 import 'review_screen.dart';
@@ -174,6 +175,19 @@ class _HouseholdPlanScreenState extends ConsumerState<HouseholdPlanScreen> {
                     onRemove: () => _removePlace(MeetingPoint.far, l10n),
                   ),
                 ),
+                if (places.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PaperMapScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.print_outlined),
+                      label: Text(l10n.paperMapTitle),
+                    ),
+                  ),
                 _Field(
                   controller: _field('name'),
                   label: l10n.householdPlanContactName,

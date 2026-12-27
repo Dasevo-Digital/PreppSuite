@@ -5,6 +5,7 @@ import 'package:preppsuite_flutter/features/first_aid/application/defibrillators
 import 'package:preppsuite_flutter/features/maps/application/map_source_preference.dart';
 import 'package:preppsuite_flutter/features/maps/application/offline_map_providers.dart';
 import 'package:preppsuite_flutter/features/maps/presentation/map_screen.dart';
+import 'package:preppsuite_flutter/features/maps/presentation/paper_map_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -103,6 +104,20 @@ void main() {
     await tester.pump();
     expect(find.byTooltip('Defibrillatoren einblenden'), findsOneWidget);
     expect(find.bySemanticsLabel('Neben Raum 143'), findsNothing);
+  });
+
+  testWidgets('the sheet to print is reachable on a narrow phone (#529)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await show(tester);
+
+    await tester.tap(find.byTooltip('Umgebungskarte drucken'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(PaperMapScreen), findsOneWidget);
   });
 
   testWidgets('the map meets the accessibility guidelines', (

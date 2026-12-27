@@ -82,6 +82,10 @@ stehen bei den Releases auf GitHub.
   Notfalltreffpunkte und für Norwegen die öffentlichen Schutzräume laden:
   auf einen Tipp das ganze Land, ohne den Standort zu nennen, danach auch
   ohne Netz in Liste und Karte (#530).
+- Die Umgebung eines Treffpunkts oder eines anderen Orts lässt sich aus der
+  Offlinekarte auf ein Blatt drucken oder als PDF sichern: in drei
+  Maßstäben, mit nummerierten Orten, Maßstabsleiste und Nordpfeil, lesbar
+  auch in Schwarz-Weiß (#529).
 
 ## 3.2.0 – 2026-12-23
 

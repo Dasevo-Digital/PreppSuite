@@ -11655,6 +11655,101 @@ class AppLocalizationsDe extends AppLocalizations {
   String get placePickerUse => 'Diesen Punkt nehmen';
 
   @override
+  String get paperMapTitle => 'Umgebungskarte drucken';
+
+  @override
+  String get paperMapIntro =>
+      'Ein Blatt mit der Karte rund um einen Ort, falls kein Gerät mehr läuft. Es entsteht auf diesem Gerät aus der Offlinekarte.';
+
+  @override
+  String get paperMapNoMap =>
+      'Das Blatt entsteht aus der Offlinekarte, und auf diesem Gerät ist noch keine.';
+
+  @override
+  String get paperMapCentre => 'Mitte des Blatts';
+
+  @override
+  String get paperMapCentreMissing => 'Wähle zuerst einen Ort für die Mitte.';
+
+  @override
+  String get paperMapPick => 'Auf der Karte wählen';
+
+  @override
+  String get paperMapPicked => 'Gewählter Punkt';
+
+  @override
+  String get paperMapScale => 'Maßstab';
+
+  @override
+  String get paperMapScaleOnFoot => 'Zu Fuß';
+
+  @override
+  String get paperMapScaleDistrict => 'Ort oder Stadtteil';
+
+  @override
+  String get paperMapScaleSurroundings => 'Umland';
+
+  @override
+  String paperMapCovers(String width, String height) {
+    return 'Das Blatt zeigt etwa $width × $height km.';
+  }
+
+  @override
+  String get paperMapPlaces => 'Orte mit Nummer auf dem Blatt';
+
+  @override
+  String get paperMapPlacesNone =>
+      'Noch keine Orte. Treffpunkte legst du im Notfallplan fest, andere unter „Meine Orte“ auf der Karte.';
+
+  @override
+  String paperMapPlacesFull(int count) {
+    return 'Mehr als $count Nummern passen nicht auf ein Blatt.';
+  }
+
+  @override
+  String get paperMapPrivacy =>
+      'Wer das Blatt in die Hand bekommt, sieht diese Orte und die Mitte der Karte. In der App bleiben sie auf diesem Gerät.';
+
+  @override
+  String get paperMapNotCovered =>
+      'Die Offlinekarte reicht nicht bis zu diesem Ort.';
+
+  @override
+  String get paperMapPartly =>
+      'Die Offlinekarte deckt das Blatt nur zum Teil ab. Der Rest ist gröber oder bleibt weiß.';
+
+  @override
+  String get paperMapCoarse =>
+      'Die Offlinekarte ist gröber als dieser Maßstab, kleine Straßen fehlen. Wähle einen größeren Ausschnitt oder lade das Gebiet genauer herunter.';
+
+  @override
+  String get paperMapPrint => 'Drucken oder als PDF sichern';
+
+  @override
+  String get paperMapDrawing => 'Karte wird gezeichnet …';
+
+  @override
+  String get paperMapFailed => 'Das Blatt ließ sich nicht erstellen.';
+
+  @override
+  String get paperMapSheetTitle => 'Umgebungskarte';
+
+  @override
+  String paperMapSheetTitleAround(String label) {
+    return 'Umgebungskarte: $label';
+  }
+
+  @override
+  String paperMapSheetScale(String ratio, String metres) {
+    return 'Maßstab 1:$ratio, 1 cm sind $metres m. Das gilt nur bei Druck in Originalgröße (100 %), die Leiste immer.';
+  }
+
+  @override
+  String paperMapOffSheet(String label, String way) {
+    return '$label (nicht auf dem Blatt: $way)';
+  }
+
+  @override
   String get translatorPhotoDataTitle => 'Daten für die Texterkennung';
 
   @override

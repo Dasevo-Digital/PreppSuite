@@ -167,6 +167,8 @@ void main() {
       await pump(tester);
 
       expect(find.text('Ort auf der Karte festlegen'), findsNWidgets(2));
+      // Nothing to put on a sheet yet (#529).
+      expect(find.text('Umgebungskarte drucken'), findsNothing);
     });
 
     testWidgets('a point on the map shows where it is, that it stays on '
@@ -183,6 +185,7 @@ void main() {
       expect(find.text('52.26890, 10.52680'), findsOneWidget);
       expect(find.textContaining('Nur auf diesem Gerät'), findsOneWidget);
       expect(find.text('Ort auf der Karte festlegen'), findsOneWidget);
+      expect(find.text('Umgebungskarte drucken'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Von der Karte nehmen'));
       await tester.pumpAndSettle();

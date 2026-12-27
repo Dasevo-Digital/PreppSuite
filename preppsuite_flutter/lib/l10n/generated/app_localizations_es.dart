@@ -11691,6 +11691,101 @@ class AppLocalizationsEs extends AppLocalizations {
   String get placePickerUse => 'Usar este punto';
 
   @override
+  String get paperMapTitle => 'Imprimir un mapa de los alrededores';
+
+  @override
+  String get paperMapIntro =>
+      'Una hoja con el mapa alrededor de un lugar, por si ya no funciona ningún dispositivo. Se crea en este dispositivo a partir del mapa sin conexión.';
+
+  @override
+  String get paperMapNoMap =>
+      'La hoja se crea a partir del mapa sin conexión, y en este dispositivo todavía no hay ninguno.';
+
+  @override
+  String get paperMapCentre => 'Centro de la hoja';
+
+  @override
+  String get paperMapCentreMissing => 'Elige primero un lugar para el centro.';
+
+  @override
+  String get paperMapPick => 'Elegir en el mapa';
+
+  @override
+  String get paperMapPicked => 'Punto elegido';
+
+  @override
+  String get paperMapScale => 'Escala';
+
+  @override
+  String get paperMapScaleOnFoot => 'A pie';
+
+  @override
+  String get paperMapScaleDistrict => 'Pueblo o barrio';
+
+  @override
+  String get paperMapScaleSurroundings => 'Alrededores';
+
+  @override
+  String paperMapCovers(String width, String height) {
+    return 'La hoja muestra unos $width × $height km.';
+  }
+
+  @override
+  String get paperMapPlaces => 'Lugares numerados en la hoja';
+
+  @override
+  String get paperMapPlacesNone =>
+      'Todavía no hay lugares. Los puntos de encuentro se fijan en el plan de emergencia y los demás en «Mis lugares», en el mapa.';
+
+  @override
+  String paperMapPlacesFull(int count) {
+    return 'En una hoja no caben más de $count números.';
+  }
+
+  @override
+  String get paperMapPrivacy =>
+      'Quien tenga la hoja verá estos lugares y el centro del mapa. En la aplicación se quedan en este dispositivo.';
+
+  @override
+  String get paperMapNotCovered =>
+      'El mapa sin conexión no llega hasta este lugar.';
+
+  @override
+  String get paperMapPartly =>
+      'El mapa sin conexión cubre solo una parte de la hoja. El resto sale con menos detalle o en blanco.';
+
+  @override
+  String get paperMapCoarse =>
+      'El mapa sin conexión tiene menos detalle que esta escala y faltan calles pequeñas. Elige una zona más amplia o descarga la región con más detalle.';
+
+  @override
+  String get paperMapPrint => 'Imprimir o guardar como PDF';
+
+  @override
+  String get paperMapDrawing => 'Dibujando el mapa …';
+
+  @override
+  String get paperMapFailed => 'No se pudo crear la hoja.';
+
+  @override
+  String get paperMapSheetTitle => 'Mapa de los alrededores';
+
+  @override
+  String paperMapSheetTitleAround(String label) {
+    return 'Mapa de los alrededores: $label';
+  }
+
+  @override
+  String paperMapSheetScale(String ratio, String metres) {
+    return 'Escala 1:$ratio, 1 cm son $metres m. Solo es válida si se imprime a tamaño real (100 %); la barra vale siempre.';
+  }
+
+  @override
+  String paperMapOffSheet(String label, String way) {
+    return '$label (fuera de la hoja: $way)';
+  }
+
+  @override
   String get translatorPhotoDataTitle =>
       'Datos para el reconocimiento de texto';
 

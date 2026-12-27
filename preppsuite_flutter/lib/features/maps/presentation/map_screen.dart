@@ -14,6 +14,7 @@ import 'map_download_screen.dart';
 import 'map_source_bar.dart';
 import 'map_zoom_buttons.dart';
 import 'nearby_screen.dart';
+import 'paper_map_screen.dart';
 import 'personal_places_screen.dart';
 import 'swipe_zoom.dart';
 import '../application/readable_position.dart';
@@ -262,6 +263,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navMap),
+        // Six buttons and the title on a narrow phone.
+        titleSpacing: 8,
         actions: [
           // From here rather than from a position lookup: the map's
           // centre is already the place being looked at, it costs no
@@ -307,6 +310,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             icon: const Icon(Icons.bookmark_outline),
             tooltip: l10n.mapPlacesTitle,
             onPressed: () => _openPersonalPlaces(l10n),
+          ),
+          IconButton(
+            icon: const Icon(Icons.print_outlined),
+            tooltip: l10n.paperMapTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) =>
+                    PaperMapScreen(centre: _mapController.camera.center),
+              ),
+            ),
           ),
           IconButton(
             icon: const Icon(Icons.cloud_download_outlined),

@@ -6977,6 +6977,76 @@
   "meetingPlaceOnMap": "Show on the map",
   "placePickerHint": "Tap the map to set the point. “My location” puts it where you are.",
   "placePickerUse": "Use this point",
+  "paperMapTitle": "Print a map of the area",
+  "paperMapIntro": "A sheet with the map around one place, for when no device is running any more. It is made on this device from the offline map.",
+  "paperMapNoMap": "The sheet is made from the offline map, and there is none on this device yet.",
+  "paperMapCentre": "Centre of the sheet",
+  "paperMapCentreMissing": "First choose a place for the centre.",
+  "paperMapPick": "Choose on the map",
+  "paperMapPicked": "Chosen point",
+  "paperMapScale": "Scale",
+  "paperMapScaleOnFoot": "On foot",
+  "paperMapScaleDistrict": "Village or district",
+  "paperMapScaleSurroundings": "Surroundings",
+  "paperMapCovers": "The sheet shows about {width} × {height} km.",
+  "@paperMapCovers": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "paperMapPlaces": "Places numbered on the sheet",
+  "paperMapPlacesNone": "No places yet. Meeting points are set in the emergency plan, others under “My places” on the map.",
+  "paperMapPlacesFull": "No more than {count} numbers fit on one sheet.",
+  "@paperMapPlacesFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paperMapPrivacy": "Whoever gets hold of the sheet sees these places and the centre of the map. In the app they stay on this device.",
+  "paperMapNotCovered": "The offline map does not reach this place.",
+  "paperMapPartly": "The offline map covers only part of the sheet. The rest is coarser or stays white.",
+  "paperMapCoarse": "The offline map is coarser than this scale, small streets are missing. Choose a larger area or download the region in more detail.",
+  "paperMapPrint": "Print or save as PDF",
+  "paperMapDrawing": "Drawing the map …",
+  "paperMapFailed": "The sheet could not be made.",
+  "paperMapSheetTitle": "Map of the area",
+  "paperMapSheetTitleAround": "Map of the area: {label}",
+  "@paperMapSheetTitleAround": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "paperMapSheetScale": "Scale 1:{ratio}, 1 cm is {metres} m. This holds only when printed at actual size (100%), the bar always does.",
+  "@paperMapSheetScale": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      },
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "paperMapOffSheet": "{label} (not on the sheet: {way})",
+  "@paperMapOffSheet": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "way": {
+        "type": "String"
+      }
+    }
+  },
   "translatorPhotoDataTitle": "Data for text recognition",
   "translatorPhotoDataNeeded": "To read {language} from a photo, text recognition needs data for that language: {size}, fetched once, then without a network.",
   "@translatorPhotoDataNeeded": {

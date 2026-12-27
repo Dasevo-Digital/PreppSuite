@@ -50,6 +50,7 @@ import '../features/knowledge/presentation/personal_documents_screen.dart';
 import '../features/maps/presentation/map_download_screen.dart';
 import '../features/maps/presentation/my_position_screen.dart';
 import '../features/maps/presentation/nearby_screen.dart';
+import '../features/maps/presentation/paper_map_screen.dart';
 import '../features/possessions/presentation/possessions_screen.dart';
 import '../features/neighbourhood/presentation/neighbourhood_screen.dart';
 import '../features/preparedness/presentation/preparedness_hub_screen.dart';
@@ -607,6 +608,14 @@ List<AppDestination> appDestinations() => [
     area: ShellDestination.map,
     open: (_) => const MapDownloadScreen(),
     aliases: ['offlinekarte', 'herunterladen', 'pmtiles'],
+  ),
+  AppDestination(
+    id: 'paper-map',
+    title: (l) => l.paperMapTitle,
+    icon: Icons.print_outlined,
+    area: ShellDestination.map,
+    open: (_) => const PaperMapScreen(),
+    aliases: ['papierkarte', 'karte drucken', 'ausdruck', 'massstab', 'pdf'],
   ),
 
   // --- under Wissen ---------------------------------------------------

@@ -390,6 +390,14 @@ eigenen Orte auf diesem Gerät; der Text des Treffpunkts geht wie bisher
 mit dem Plan an den ganzen Haushalt. Ein anderes Gerät setzt den Punkt
 selbst oder liest ihn per GPX ein.
 
+**Umgebungskarte auf Papier.** Ein Blatt mit der Karte rund um einen
+Treffpunkt, einen eigenen Ort oder die Kartenmitte, in 1:10.000, 1:25.000
+oder 1:50.000: die gewählten Orte mit Nummer und Legende, Maßstabsleiste,
+Nordpfeil und Datum, lesbar auch ohne Farbe. Es entsteht auf dem Gerät aus
+der Offlinekarte und geht über den Druckdialog auf A4 oder Letter oder als
+PDF in eine Datei. Vor dem Drucken steht da, dass jeder, der das Blatt in
+die Hand bekommt, die Orte darauf sieht.
+
 **Um Hilfe blinken.** Der Bildschirm als Signallampe, in drei Rhythmen:
 **SOS** in Morse – als *ein* Zeichen gesendet, nicht als drei Buchstaben –,
 das **alpine Notsignal** mit sechs Zeichen in einer Minute und einer

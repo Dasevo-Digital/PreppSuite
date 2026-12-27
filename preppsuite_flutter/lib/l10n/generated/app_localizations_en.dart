@@ -11602,6 +11602,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placePickerUse => 'Use this point';
 
   @override
+  String get paperMapTitle => 'Print a map of the area';
+
+  @override
+  String get paperMapIntro =>
+      'A sheet with the map around one place, for when no device is running any more. It is made on this device from the offline map.';
+
+  @override
+  String get paperMapNoMap =>
+      'The sheet is made from the offline map, and there is none on this device yet.';
+
+  @override
+  String get paperMapCentre => 'Centre of the sheet';
+
+  @override
+  String get paperMapCentreMissing => 'First choose a place for the centre.';
+
+  @override
+  String get paperMapPick => 'Choose on the map';
+
+  @override
+  String get paperMapPicked => 'Chosen point';
+
+  @override
+  String get paperMapScale => 'Scale';
+
+  @override
+  String get paperMapScaleOnFoot => 'On foot';
+
+  @override
+  String get paperMapScaleDistrict => 'Village or district';
+
+  @override
+  String get paperMapScaleSurroundings => 'Surroundings';
+
+  @override
+  String paperMapCovers(String width, String height) {
+    return 'The sheet shows about $width × $height km.';
+  }
+
+  @override
+  String get paperMapPlaces => 'Places numbered on the sheet';
+
+  @override
+  String get paperMapPlacesNone =>
+      'No places yet. Meeting points are set in the emergency plan, others under “My places” on the map.';
+
+  @override
+  String paperMapPlacesFull(int count) {
+    return 'No more than $count numbers fit on one sheet.';
+  }
+
+  @override
+  String get paperMapPrivacy =>
+      'Whoever gets hold of the sheet sees these places and the centre of the map. In the app they stay on this device.';
+
+  @override
+  String get paperMapNotCovered => 'The offline map does not reach this place.';
+
+  @override
+  String get paperMapPartly =>
+      'The offline map covers only part of the sheet. The rest is coarser or stays white.';
+
+  @override
+  String get paperMapCoarse =>
+      'The offline map is coarser than this scale, small streets are missing. Choose a larger area or download the region in more detail.';
+
+  @override
+  String get paperMapPrint => 'Print or save as PDF';
+
+  @override
+  String get paperMapDrawing => 'Drawing the map …';
+
+  @override
+  String get paperMapFailed => 'The sheet could not be made.';
+
+  @override
+  String get paperMapSheetTitle => 'Map of the area';
+
+  @override
+  String paperMapSheetTitleAround(String label) {
+    return 'Map of the area: $label';
+  }
+
+  @override
+  String paperMapSheetScale(String ratio, String metres) {
+    return 'Scale 1:$ratio, 1 cm is $metres m. This holds only when printed at actual size (100%), the bar always does.';
+  }
+
+  @override
+  String paperMapOffSheet(String label, String way) {
+    return '$label (not on the sheet: $way)';
+  }
+
+  @override
   String get translatorPhotoDataTitle => 'Data for text recognition';
 
   @override

@@ -18823,6 +18823,162 @@ abstract class AppLocalizations {
   /// **'Use this point'**
   String get placePickerUse;
 
+  /// No description provided for @paperMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Print a map of the area'**
+  String get paperMapTitle;
+
+  /// No description provided for @paperMapIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A sheet with the map around one place, for when no device is running any more. It is made on this device from the offline map.'**
+  String get paperMapIntro;
+
+  /// No description provided for @paperMapNoMap.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet is made from the offline map, and there is none on this device yet.'**
+  String get paperMapNoMap;
+
+  /// No description provided for @paperMapCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre of the sheet'**
+  String get paperMapCentre;
+
+  /// No description provided for @paperMapCentreMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'First choose a place for the centre.'**
+  String get paperMapCentreMissing;
+
+  /// No description provided for @paperMapPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on the map'**
+  String get paperMapPick;
+
+  /// No description provided for @paperMapPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen point'**
+  String get paperMapPicked;
+
+  /// No description provided for @paperMapScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get paperMapScale;
+
+  /// No description provided for @paperMapScaleOnFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'On foot'**
+  String get paperMapScaleOnFoot;
+
+  /// No description provided for @paperMapScaleDistrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Village or district'**
+  String get paperMapScaleDistrict;
+
+  /// No description provided for @paperMapScaleSurroundings.
+  ///
+  /// In en, this message translates to:
+  /// **'Surroundings'**
+  String get paperMapScaleSurroundings;
+
+  /// No description provided for @paperMapCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet shows about {width} × {height} km.'**
+  String paperMapCovers(String width, String height);
+
+  /// No description provided for @paperMapPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Places numbered on the sheet'**
+  String get paperMapPlaces;
+
+  /// No description provided for @paperMapPlacesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No places yet. Meeting points are set in the emergency plan, others under “My places” on the map.'**
+  String get paperMapPlacesNone;
+
+  /// No description provided for @paperMapPlacesFull.
+  ///
+  /// In en, this message translates to:
+  /// **'No more than {count} numbers fit on one sheet.'**
+  String paperMapPlacesFull(int count);
+
+  /// No description provided for @paperMapPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever gets hold of the sheet sees these places and the centre of the map. In the app they stay on this device.'**
+  String get paperMapPrivacy;
+
+  /// No description provided for @paperMapNotCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'The offline map does not reach this place.'**
+  String get paperMapNotCovered;
+
+  /// No description provided for @paperMapPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'The offline map covers only part of the sheet. The rest is coarser or stays white.'**
+  String get paperMapPartly;
+
+  /// No description provided for @paperMapCoarse.
+  ///
+  /// In en, this message translates to:
+  /// **'The offline map is coarser than this scale, small streets are missing. Choose a larger area or download the region in more detail.'**
+  String get paperMapCoarse;
+
+  /// No description provided for @paperMapPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print or save as PDF'**
+  String get paperMapPrint;
+
+  /// No description provided for @paperMapDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing the map …'**
+  String get paperMapDrawing;
+
+  /// No description provided for @paperMapFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet could not be made.'**
+  String get paperMapFailed;
+
+  /// No description provided for @paperMapSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the area'**
+  String get paperMapSheetTitle;
+
+  /// No description provided for @paperMapSheetTitleAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the area: {label}'**
+  String paperMapSheetTitleAround(String label);
+
+  /// No description provided for @paperMapSheetScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale 1:{ratio}, 1 cm is {metres} m. This holds only when printed at actual size (100%), the bar always does.'**
+  String paperMapSheetScale(String ratio, String metres);
+
+  /// No description provided for @paperMapOffSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (not on the sheet: {way})'**
+  String paperMapOffSheet(String label, String way);
+
   /// No description provided for @translatorPhotoDataTitle.
   ///
   /// In en, this message translates to:
