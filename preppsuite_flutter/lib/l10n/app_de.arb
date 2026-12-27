@@ -2053,6 +2053,18 @@
   "nearbyOutsideArchiveWhy": "Dieser Punkt liegt nicht in dem Bereich, der heruntergeladen wurde. Die Karte weiß hier nichts – auch nicht, dass etwas fehlt.",
   "nearbyCaveats": "Gefunden wird nur, was heruntergeladen wurde und was in OpenStreetMap eingetragen ist. Dass ein Punkt auf der Karte steht, heißt nicht, dass dort geöffnet, geliefert oder besetzt ist.",
   "nearbyShelterNote": "„Unterstand“ steht in OpenStreetMap fast immer für ein Buswartehäuschen oder eine Schutzhütte – nicht für einen Schutzraum. Deshalb ist diese Art hier nicht aufgeführt.",
+  "nearbyHelpTitle": "Nächste Wache oder Klinik",
+  "nearbyHelpHint": "Krankenhaus, Polizei und Feuerwehr aus der Offline-Karte, ohne Netz.",
+  "nearbyHelpNote": "Kleine Wachen sind nicht immer besetzt, vor allem nachts, und nicht jedes Krankenhaus hat eine Notaufnahme. Ist niemand da, geh zur nächsten Stelle.",
+  "nearbyHelpNone": "{place}: in diesem Umkreis nicht auf der Karte.",
+  "@nearbyHelpNone": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbyHelpNoMap": "Zum Herunterladen brauchst du Internet. Geht das gerade nicht, frag in der Nachbarschaft nach dem Weg zur nächsten Wache oder Klinik.",
   "nearbyKindWater": "Wasser",
   "nearbyKindHealth": "Gesundheit",
   "nearbyKindFood": "Lebensmittel",
@@ -2680,6 +2692,8 @@
   "outageRuleRefreeze": "Wieder einfrieren ist erlaubt, solange noch Eiskristalle da sind. Die Güte leidet, die Sicherheit nicht.",
   "outageRuleGenerator": "Notstromaggregat nur im Freien, mindestens 6 Meter von Fenstern, Türen und angebauter Garage entfernt.",
   "outageRuleUnplug": "Geräte vom Netz nehmen: der Strom kommt als Spannungsspitze zurück.",
+  "outageCallTitle": "Wenn der Notruf nicht geht",
+  "outageCallBody": "Dauert der Stromausfall länger, fallen oft auch Festnetz und Mobilfunk aus. Dann hilft der Weg zur nächsten Wache oder Klinik.",
   "outageWarmthTitle": "Wenn die Wohnung kalt wird",
   "outageWarmthBody": "Nie mit Grill oder Gaskocher heizen. Dabei entsteht Kohlenmonoxid, und man riecht es nicht.",
   "outageSource": "Die Stundenangaben stammen von FEMA (ready.gov) und dem US-Landwirtschaftsministerium (FSIS). Eine deutsche Behörde veröffentlicht dazu keine Zahlen – deshalb steht hier, woher sie kommen.",

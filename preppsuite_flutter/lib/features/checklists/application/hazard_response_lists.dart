@@ -27,6 +27,9 @@ enum WarningSteps {
   /// Explosion oder Luftangriff: der sicherste Raum
   explosion(explosionTemplateId),
 
+  /// Notruf geht nicht
+  noEmergencyCall(noEmergencyCallTemplateId),
+
   /// The screen "Gefahrstoff in der Luft", `HazardReleaseScreen`: windows
   /// shut, ventilation off. Smoke from a fire next door is one, too.
   release(null);
@@ -72,6 +75,10 @@ const _byCode = <WarningSteps, Set<String>>{
   WarningSteps.powerCut: {
     '063', // Stromausfall
   },
+  WarningSteps.noEmergencyCall: {
+    '005', // Ausfall Notruf
+    '006', // Ausfall Telefonleitung
+  },
   // Not "Es brennt": that list is for a fire in one's own house and says to
   // leave it, while the official advice on somebody else's fire is to stay
   // inside with the windows shut.
@@ -108,8 +115,6 @@ const _withoutSteps = {
   '001', // Angriff auf IT-Systeme
   '003', // Ausfall Gasversorgung
   '004', // Ausfall IT-Systeme
-  '005', // Ausfall Notruf
-  '006', // Ausfall Telefonleitung
   '009', // Bomben-/Munitionsfund
   '011', // Brandgefahr
   '017', // Demonstration

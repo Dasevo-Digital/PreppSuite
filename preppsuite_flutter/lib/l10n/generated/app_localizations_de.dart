@@ -5627,6 +5627,26 @@ class AppLocalizationsDe extends AppLocalizations {
       '„Unterstand“ steht in OpenStreetMap fast immer für ein Buswartehäuschen oder eine Schutzhütte – nicht für einen Schutzraum. Deshalb ist diese Art hier nicht aufgeführt.';
 
   @override
+  String get nearbyHelpTitle => 'Nächste Wache oder Klinik';
+
+  @override
+  String get nearbyHelpHint =>
+      'Krankenhaus, Polizei und Feuerwehr aus der Offline-Karte, ohne Netz.';
+
+  @override
+  String get nearbyHelpNote =>
+      'Kleine Wachen sind nicht immer besetzt, vor allem nachts, und nicht jedes Krankenhaus hat eine Notaufnahme. Ist niemand da, geh zur nächsten Stelle.';
+
+  @override
+  String nearbyHelpNone(String place) {
+    return '$place: in diesem Umkreis nicht auf der Karte.';
+  }
+
+  @override
+  String get nearbyHelpNoMap =>
+      'Zum Herunterladen brauchst du Internet. Geht das gerade nicht, frag in der Nachbarschaft nach dem Weg zur nächsten Wache oder Klinik.';
+
+  @override
   String get nearbyKindWater => 'Wasser';
 
   @override
@@ -6699,6 +6719,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get outageRuleUnplug =>
       'Geräte vom Netz nehmen: der Strom kommt als Spannungsspitze zurück.';
+
+  @override
+  String get outageCallTitle => 'Wenn der Notruf nicht geht';
+
+  @override
+  String get outageCallBody =>
+      'Dauert der Stromausfall länger, fallen oft auch Festnetz und Mobilfunk aus. Dann hilft der Weg zur nächsten Wache oder Klinik.';
 
   @override
   String get outageWarmthTitle => 'Wenn die Wohnung kalt wird';

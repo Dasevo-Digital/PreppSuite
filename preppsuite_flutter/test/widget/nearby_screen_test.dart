@@ -85,6 +85,7 @@ void main() {
     bool withArchive = true,
     GeolocationService? geolocation,
     PersonalPlaceStore? ownPlaces,
+    bool help = false,
   }) async {
     PmTilesArchive? archive;
     await tester.runAsync(() async {
@@ -120,12 +121,19 @@ void main() {
           locale: const Locale('de'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: NearbyScreen(
-            centre: at,
-            centreLabel: at == null ? null : 'Kartenmitte',
-            geolocation: geolocation,
-            ownPlaces: ownPlaces ?? _OwnPlaces(const []),
-          ),
+          home: help
+              ? NearbyScreen.help(
+                  centre: at,
+                  centreLabel: at == null ? null : 'Kartenmitte',
+                  geolocation: geolocation,
+                  ownPlaces: ownPlaces ?? _OwnPlaces(const []),
+                )
+              : NearbyScreen(
+                  centre: at,
+                  centreLabel: at == null ? null : 'Kartenmitte',
+                  geolocation: geolocation,
+                  ownPlaces: ownPlaces ?? _OwnPlaces(const []),
+                ),
         ),
       ),
     );
@@ -342,6 +350,82 @@ void main() {
 
     expect(find.textContaining('Apotheke am Markt'), findsOneWidget);
     expect(find.textContaining('Zuhause'), findsWidgets);
+  });
+
+  group('where help is when no emergency call goes through (#527)', () {
+    /// Ten kilometres are read here, some two hundred tiles, all but one of
+    /// them not in the archive.
+    Future<void> finish(WidgetTester tester) async {
+      for (
+        var turn = 0;
+        turn < 100 &&
+            find.byType(LinearProgressIndicator).evaluate().isNotEmpty;
+        turn++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    }
+
+    testWidgets('hospital, police and fire station, and nothing else', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        help: true,
+        points: [
+          (subclass: 'hospital', name: 'Klinikum Nord', x: 2048, y: 2048),
+          (subclass: 'police', name: 'Revier Mitte', x: 2060, y: 2048),
+          (subclass: 'fire_station', name: null, x: 2070, y: 2048),
+          (subclass: 'pharmacy', name: 'Apotheke am Markt', x: 2080, y: 2048),
+          (subclass: 'clinic', name: 'Ärztehaus', x: 2090, y: 2048),
+          (subclass: 'townhall', name: 'Rathaus', x: 2100, y: 2048),
+        ],
+      );
+      await finish(tester);
+
+      expect(find.text('Nächste Wache oder Klinik'), findsOneWidget);
+      expect(find.text('Klinikum Nord'), findsOneWidget);
+      expect(find.text('Revier Mitte'), findsOneWidget);
+      expect(find.text('Feuerwehr · 1'), findsOneWidget);
+      for (final other in ['Apotheke am Markt', 'Ärztehaus', 'Rathaus']) {
+        expect(find.text(other), findsNothing);
+      }
+      // One question, nothing to choose, and the sentence that somebody
+      // may find the door shut.
+      expect(find.byType(FilterChip), findsNothing);
+      expect(find.textContaining('nicht immer besetzt'), findsOneWidget);
+    });
+
+    testWidgets('one that is not there is named', (tester) async {
+      await show(
+        tester,
+        help: true,
+        points: [(subclass: 'police', name: 'Revier Mitte', x: 60, y: 60)],
+      );
+      await finish(tester);
+
+      expect(
+        find.text('Krankenhaus: in diesem Umkreis nicht auf der Karte.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Polizei: in diesem Umkreis nicht auf der Karte.'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('without a map it says so, leads to the download, and says '
+        'what to do when that fails', (tester) async {
+      await show(tester, help: true, points: const [], withArchive: false);
+
+      expect(find.text('Keine Karte heruntergeladen'), findsOneWidget);
+      expect(find.text('Karte herunterladen'), findsOneWidget);
+      expect(find.textContaining('frag in der Nachbarschaft'), findsOneWidget);
+    });
   });
 
   testWidgets('is accessible', (tester) async {

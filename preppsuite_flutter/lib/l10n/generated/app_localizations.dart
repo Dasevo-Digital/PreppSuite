@@ -9166,6 +9166,36 @@ abstract class AppLocalizations {
   /// **'In OpenStreetMap a “shelter” is nearly always a bus shelter or a hiking hut, not a protective shelter. That is why the kind is not listed here.'**
   String get nearbyShelterNote;
 
+  /// No description provided for @nearbyHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest police or hospital'**
+  String get nearbyHelpTitle;
+
+  /// No description provided for @nearbyHelpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital, police and fire brigade from the offline map, without a network.'**
+  String get nearbyHelpHint;
+
+  /// No description provided for @nearbyHelpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Small police and fire stations are not always staffed, above all at night, and not every hospital has an emergency department. If nobody is there, go on to the next place.'**
+  String get nearbyHelpNote;
+
+  /// No description provided for @nearbyHelpNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}: not on the map within this radius.'**
+  String nearbyHelpNone(String place);
+
+  /// No description provided for @nearbyHelpNoMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading needs the internet. If that does not work right now, ask in the neighbourhood for the way to the nearest police station, fire station or hospital.'**
+  String get nearbyHelpNoMap;
+
   /// No description provided for @nearbyKindWater.
   ///
   /// In en, this message translates to:
@@ -10917,6 +10947,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unplug appliances: the power comes back as a surge.'**
   String get outageRuleUnplug;
+
+  /// No description provided for @outageCallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When the emergency number does not work'**
+  String get outageCallTitle;
+
+  /// No description provided for @outageCallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In a longer power cut, landline and mobile phones often fail as well. Then what helps is going to the nearest police station, fire station or hospital.'**
+  String get outageCallBody;
 
   /// No description provided for @outageWarmthTitle.
   ///

@@ -161,7 +161,7 @@ sind, und beantwortet auf einen Tipp die Frage, die man dabei wirklich
 hat: Nein, dein Vorrat wird nicht umgeschrieben. Die vier Einheiten im
 Hinweis sind zum Antippen, nicht zum Abschreiben.
 
-**Checklisten.** 25 mitgelieferte Listen nach dem BBK-Ratgeber – von
+**Checklisten.** 28 mitgelieferte Listen nach dem BBK-Ratgeber – von
 Wasser, Lebensmitteln und Erster Hilfe über Strom- und Heizungsausfall,
 Hochwasser, Hitze und Sturm bis zu Haustieren, Säuglingen und
 Falschmeldungen; eine davon, das Verhalten während eines Stromausfalls,
@@ -181,8 +181,10 @@ prüfen. Die akuten Schritte stehen jetzt in „Hochwasser: wenn es soweit
 ist" und „Sturm und Unwetter: wenn es soweit ist", und „Heizung aus im
 Winter" sagt, was zu tun ist, während die Wohnung auskühlt. „Abkochgebot"
 trennt, was nur mit abgekochtem Wasser geht und was weitergeht; eine Warnung
-führt nur dorthin, wenn die Behörde das Abkochen anordnet. Eigene Listen wählen
-selbst, wohin sie gehören.
+führt nur dorthin, wenn die Behörde das Abkochen anordnet. Dazu kommen „Es
+brennt“ für Feuer im eigenen Haus, „Explosion oder Luftangriff“ mit dem
+sichersten Raum und „Notruf geht nicht“. Eigene Listen wählen selbst, wohin
+sie gehören.
 
 **Fehlende Ausrüstung.** Aus den Checklisten heraus ein PDF-Bericht der
 Bestände, die unter ihrem Mindestbestand liegen. Die Einkaufsliste lässt
@@ -323,7 +325,9 @@ antwortet, an dem die Schutzraumsuche, die Warnungen und die Pegel es
 nicht mehr tun. Tankstelle und Ladesäule werden dabei streng
 auseinandergehalten: In einer Stichprobe echter Kacheln kamen auf
 18 Tankstellen 126 Ladesäulen, und wenn der Strom weg ist, sind das zwei
-sehr verschiedene Antworten.
+sehr verschiedene Antworten. Geht kein Notruf durch, zeigt dieselbe Suche
+nur das nächste Krankenhaus, die Polizei und die Feuerwehr; dorthin führen
+die Stromausfall-Uhr und die Liste „Notruf geht nicht“.
 
 **Tageslicht und Mond.** Sonnenaufgang, Dämmerung, Höchststand,
 Untergang, Mondauf- und -untergang und der beleuchtete Anteil — auf dem

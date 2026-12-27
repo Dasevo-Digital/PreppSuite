@@ -84,6 +84,11 @@ const fireTemplateId = '00000000-0000-4000-8000-000000000028';
 /// explosion lead to (#526).
 const explosionTemplateId = '00000000-0000-4000-8000-000000000029';
 
+/// "Notruf geht nicht", which the blackout clock and warnings of a failed
+/// emergency number lead to (#527). It carries the way to the nearest
+/// places from the offline map.
+const noEmergencyCallTemplateId = '00000000-0000-4000-8000-000000000030';
+
 const builtInTemplates = [
   BuiltInTemplate(
     '00000000-0000-4000-8000-000000000001',
@@ -1536,6 +1541,73 @@ const builtInTemplates = [
         '00000000-0000-4000-8000-000000002914',
         'Verletzte oder Feuer: 112 anrufen, wenn noch keine Einsatzkräfte da '
             'sind',
+      ),
+    ],
+    kind: ChecklistKind.response,
+  ),
+  // Notruf geht nicht (#527). Dass die 112 über jedes Netz geht, die 110
+  // nicht unbedingt und beide nicht ohne SIM-Karte: § 4 Abs. 8 NotrufV.
+  // Polizeiwache und Krankenhaus als Anlaufstelle: Ratgeber des BBK (Stand
+  // 11/2025, S. 13). Besetzte Feuerwehrhäuser und Ersatznummern: Hinweise
+  // mehrerer Städte und Gemeinden. Geprüft am 27.12.2026. Über der Liste
+  // steht der Weg zu diesen Stellen in der Offline-Karte
+  // (`_EmergencyPlacesLink` in `checklist_detail_screen.dart`).
+  BuiltInTemplate(
+    noEmergencyCallTemplateId,
+    'Notruf geht nicht: so kommst du an Hilfe',
+    ChecklistCategory.safety,
+    [
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003001',
+        '112 wählen statt 110: Die 112 läuft auch über fremde '
+            'Mobilfunknetze, wenn das eigene ausfällt. In Deutschland muss '
+            'dafür eine SIM-Karte im Telefon stecken',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003002',
+        'Es an anderer Stelle noch einmal versuchen: draußen, am Fenster '
+            'oder weiter oben',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003003',
+        'Ein anderes Telefon versuchen, auch bei Nachbarn; Festnetz über '
+            'einen Router geht nur, solange der Router Strom hat',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003004',
+        'Mit WLAN: Notruf über die App nora, falls du dort schon '
+            'angemeldet bist',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003005',
+        'Radio einschalten: Bei einer Störung geben die Behörden oft '
+            'Ersatznummern und Anlaufstellen bekannt',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003006',
+        'Lebensgefahr: Erste Hilfe leisten und jemand anderen Hilfe '
+            'holen lassen',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003007',
+        'Adresse, was passiert ist und wie viele Verletzte es gibt, auf '
+            'einen Zettel schreiben und mitgeben',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003008',
+        'Zum nächsten Krankenhaus, zur Polizei oder zur Feuerwache gehen '
+            'oder fahren; die Offline-Karte zeigt sie ohne Netz',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003009',
+        'Kleine Wachen sind nicht immer besetzt, vor allem nachts: Ist '
+            'niemand da, weiter zur nächsten',
+      ),
+      BuiltInItem(
+        '00000000-0000-4000-8000-000000003010',
+        'Bei langem Stromausfall besetzen viele Gemeinden '
+            'Feuerwehrhäuser und Notfalltreffpunkte, dort nimmt jemand '
+            'Notrufe an',
       ),
     ],
     kind: ChecklistKind.response,

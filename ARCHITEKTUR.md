@@ -2236,6 +2236,12 @@ tree; the test suite deliberately targets that layer rather than the UI.
   archive stay the same (#502): a tap on a filter or a smaller radius
   measures what is there and reads nothing. That is why `NearbyScreen`
   holds one `OfflinePoiSearch` instead of making one per search.
+  **`NearbyScreen.help`** is the same screen with one question (#527): the
+  nearest hospital, police and fire station (`emergencyPlaceSubclasses`),
+  for when no emergency call goes through. It starts at ten kilometres,
+  names a kind it did not find, and says that a small station may be
+  empty. Without a map it leads to the download and says what to do when
+  that is exactly what does not work.
   `shelter` is deliberately **not** offered: 695 of
   them in the sample, 10 with a name — in OpenStreetMap it is a bus
   shelter, not a Schutzraum.

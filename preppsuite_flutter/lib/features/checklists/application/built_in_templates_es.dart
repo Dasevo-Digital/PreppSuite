@@ -701,4 +701,38 @@ const builtInChecklistsEs = <String, String>{
   '00000000-0000-4000-8000-000000002914':
       'Heridos o fuego: llamar al 112 si aún no han llegado los servicios de '
       'emergencia',
+  // Notruf geht nicht
+  '00000000-0000-4000-8000-000000000030':
+      'No funciona el teléfono de emergencias: cómo conseguir ayuda',
+  '00000000-0000-4000-8000-000000003001':
+      'Marcar el 112 en vez del 110: el 112 funciona también por las redes '
+      'de otros operadores si falla la propia. En Alemania el teléfono '
+      'necesita para ello una tarjeta SIM',
+  '00000000-0000-4000-8000-000000003002':
+      'Volver a intentarlo en otro sitio: en la calle, junto a una ventana '
+      'o más arriba',
+  '00000000-0000-4000-8000-000000003003':
+      'Probar con otro teléfono, también el de los vecinos; el fijo '
+      'conectado a un rúter solo funciona mientras el rúter tenga corriente',
+  '00000000-0000-4000-8000-000000003004':
+      'Con wifi: llamada de emergencia con la aplicación alemana nora, si '
+      'ya estás registrado en ella',
+  '00000000-0000-4000-8000-000000003005':
+      'Encender la radio: cuando falla el número, las autoridades suelen '
+      'anunciar números alternativos y puntos de atención',
+  '00000000-0000-4000-8000-000000003006':
+      'Peligro de muerte: prestar primeros auxilios y que otra persona '
+      'vaya a buscar ayuda',
+  '00000000-0000-4000-8000-000000003007':
+      'Escribir en un papel la dirección, qué ha pasado y cuántos heridos '
+      'hay, y dárselo a quien vaya',
+  '00000000-0000-4000-8000-000000003008':
+      'Ir a pie o en coche al hospital, la policía o los bomberos más '
+      'cercanos; el mapa sin conexión los muestra sin red',
+  '00000000-0000-4000-8000-000000003009':
+      'Las comisarías y los parques pequeños no siempre están atendidos, '
+      'sobre todo de noche: si no hay nadie, ir al siguiente',
+  '00000000-0000-4000-8000-000000003010':
+      'En un apagón largo, muchos municipios atienden parques de bomberos '
+      'y puntos de encuentro de emergencia, donde alguien recoge los avisos',
 };

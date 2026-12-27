@@ -5598,6 +5598,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'In OpenStreetMap a “shelter” is nearly always a bus shelter or a hiking hut, not a protective shelter. That is why the kind is not listed here.';
 
   @override
+  String get nearbyHelpTitle => 'Nearest police or hospital';
+
+  @override
+  String get nearbyHelpHint =>
+      'Hospital, police and fire brigade from the offline map, without a network.';
+
+  @override
+  String get nearbyHelpNote =>
+      'Small police and fire stations are not always staffed, above all at night, and not every hospital has an emergency department. If nobody is there, go on to the next place.';
+
+  @override
+  String nearbyHelpNone(String place) {
+    return '$place: not on the map within this radius.';
+  }
+
+  @override
+  String get nearbyHelpNoMap =>
+      'Downloading needs the internet. If that does not work right now, ask in the neighbourhood for the way to the nearest police station, fire station or hospital.';
+
+  @override
   String get nearbyKindWater => 'Water';
 
   @override
@@ -6666,6 +6686,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get outageRuleUnplug =>
       'Unplug appliances: the power comes back as a surge.';
+
+  @override
+  String get outageCallTitle => 'When the emergency number does not work';
+
+  @override
+  String get outageCallBody =>
+      'In a longer power cut, landline and mobile phones often fail as well. Then what helps is going to the nearest police station, fire station or hospital.';
 
   @override
   String get outageWarmthTitle => 'When the home gets cold';

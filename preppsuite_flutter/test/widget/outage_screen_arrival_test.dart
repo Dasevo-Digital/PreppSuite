@@ -45,6 +45,14 @@ void main() {
     expect(find.textContaining('entsorgen in'), findsNothing);
   });
 
+  testWidgets('a running clock leads to where help is without a call (#527)', (
+    tester,
+  ) async {
+    await show(tester, {'outageStartedAt': hoursAgo(5)});
+    expect(find.text('Wenn der Notruf nicht geht'), findsOneWidget);
+    expect(find.text('Nächste Wache oder Klinik'), findsOneWidget);
+  });
+
   testWidgets('a freezer past its day has two hours for what has thawed', (
     tester,
   ) async {

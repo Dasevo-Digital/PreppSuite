@@ -5638,6 +5638,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'En OpenStreetMap, un «shelter» es casi siempre una marquesina de autobús o un refugio de montaña, no un refugio de protección. Por eso este tipo no se lista aquí.';
 
   @override
+  String get nearbyHelpTitle => 'Policía u hospital más cercano';
+
+  @override
+  String get nearbyHelpHint =>
+      'Hospital, policía y bomberos del mapa sin conexión, sin red.';
+
+  @override
+  String get nearbyHelpNote =>
+      'Las comisarías y los parques pequeños no siempre están atendidos, sobre todo de noche, y no todos los hospitales tienen urgencias. Si no hay nadie, ve al siguiente.';
+
+  @override
+  String nearbyHelpNone(String place) {
+    return '$place: no está en el mapa en este radio.';
+  }
+
+  @override
+  String get nearbyHelpNoMap =>
+      'Para descargarlo hace falta internet. Si ahora no funciona, pregunta en el vecindario por el camino a la comisaría, los bomberos o el hospital más cercano.';
+
+  @override
   String get nearbyKindWater => 'Agua';
 
   @override
@@ -6709,6 +6729,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get outageRuleUnplug =>
       'Desenchufa los aparatos: la luz vuelve con un pico de tensión.';
+
+  @override
+  String get outageCallTitle => 'Si no funciona el teléfono de emergencias';
+
+  @override
+  String get outageCallBody =>
+      'Si el apagón se alarga, a menudo fallan también el teléfono fijo y el móvil. Entonces lo que ayuda es ir a la comisaría, a los bomberos o al hospital más cercano.';
 
   @override
   String get outageWarmthTitle => 'Cuando la vivienda se enfría';

@@ -656,4 +656,36 @@ const builtInChecklistsEn = <String, String>{
   '00000000-0000-4000-8000-000000002914':
       'Injured people or a fire: call 112 if no emergency services are there '
       'yet',
+  // Notruf geht nicht
+  '00000000-0000-4000-8000-000000000030':
+      'Emergency number down: how to get help',
+  '00000000-0000-4000-8000-000000003001':
+      'Dial 112 rather than 110: 112 also goes through other mobile '
+      'networks when your own is down. In Germany the phone needs a SIM '
+      'card for that',
+  '00000000-0000-4000-8000-000000003002':
+      'Try again somewhere else: outdoors, at a window or higher up',
+  '00000000-0000-4000-8000-000000003003':
+      'Try another phone, the neighbours’ too; a landline on a router only '
+      'works while the router has power',
+  '00000000-0000-4000-8000-000000003004':
+      'With Wi-Fi: an emergency call through the German app nora, if you '
+      'have already registered there',
+  '00000000-0000-4000-8000-000000003005':
+      'Turn on the radio: when the number fails, the authorities often '
+      'announce replacement numbers and places to go',
+  '00000000-0000-4000-8000-000000003006':
+      'Life in danger: give first aid and have somebody else fetch help',
+  '00000000-0000-4000-8000-000000003007':
+      'Write the address, what has happened and how many are injured on a '
+      'piece of paper and send it along',
+  '00000000-0000-4000-8000-000000003008':
+      'Walk or drive to the nearest hospital, police or fire station; the '
+      'offline map shows them without a network',
+  '00000000-0000-4000-8000-000000003009':
+      'Small stations are not always staffed, above all at night: if '
+      'nobody is there, go on to the next one',
+  '00000000-0000-4000-8000-000000003010':
+      'In a long power cut many municipalities staff fire stations and '
+      'emergency meeting points, where somebody takes emergency calls',
 };

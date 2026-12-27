@@ -10,12 +10,14 @@ import '../../../core/calendar_day.dart';
 import '../../../core/content_swap.dart';
 import '../../../local_db/database.dart';
 import '../application/built_in_template_l10n.dart';
+import '../application/built_in_templates.dart' show noEmergencyCallTemplateId;
 import '../application/checklist_controller.dart';
 import '../application/checklist_providers.dart';
 import '../application/checklist_satisfaction.dart';
 import '../../inventory/application/inventory_providers.dart';
 import '../../inventory/application/stock_today.dart';
 import '../../inventory/presentation/supply_groups_screen.dart';
+import '../../maps/presentation/nearby_screen.dart';
 import '../../../model/categories.dart';
 import '../../../core/error_text.dart';
 
@@ -89,9 +91,17 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
       ChecklistCategory.values.asNameMap()[widget.template.category] ==
       ChecklistCategory.food;
 
+  /// What this list leads to, above its first line.
+  Widget? get _link => widget.template.clientId == noEmergencyCallTemplateId
+      ? const _EmergencyPlacesLink()
+      : _food
+      ? _SupplyGroupsLink(householdId: widget.householdId)
+      : null;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final link = _link;
     final itemsAsync = ref.watch(
       checklistItemsProvider(widget.template.clientId),
     );
@@ -118,14 +128,10 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
                 error: (error, stackTrace) =>
                     Center(child: Text(describeError(l10n, error))),
                 data: (items) => ListView.builder(
-                  itemCount: items.length + (_food ? 1 : 0),
+                  itemCount: items.length + (link == null ? 0 : 1),
                   itemBuilder: (context, index) {
-                    if (_food) {
-                      if (index == 0) {
-                        return _SupplyGroupsLink(
-                          householdId: widget.householdId,
-                        );
-                      }
+                    if (link != null) {
+                      if (index == 0) return link;
                       index -= 1;
                     }
                     final item = items[index];
@@ -294,6 +300,32 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
 enum _ItemAction { link, delete }
 
 const _unlinkStock = '__unlink__';
+
+/// From "Notruf geht nicht" to the nearest hospital, police and fire
+/// station in the offline map (#527).
+///
+/// The one step of that list the app can do itself, and it needs no
+/// network, which is why somebody is reading the list.
+class _EmergencyPlacesLink extends StatelessWidget {
+  const _EmergencyPlacesLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      child: ListTile(
+        leading: const Icon(Icons.local_hospital_outlined),
+        title: Text(l10n.nearbyHelpTitle),
+        subtitle: Text(l10n.nearbyHelpHint),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const NearbyScreen.help()),
+        ),
+      ),
+    );
+  }
+}
 
 /// Where a food list's amounts meet the stores (#31).
 ///

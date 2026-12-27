@@ -3316,6 +3316,18 @@
   "nearbyOutsideArchiveWhy": "This point is not inside what was downloaded. The map knows nothing here — including that anything is missing.",
   "nearbyCaveats": "Only what was downloaded and what volunteers entered into OpenStreetMap can be found. A point being on the map is no promise that it is open, stocked or staffed.",
   "nearbyShelterNote": "In OpenStreetMap a “shelter” is nearly always a bus shelter or a hiking hut, not a protective shelter. That is why the kind is not listed here.",
+  "nearbyHelpTitle": "Nearest police or hospital",
+  "nearbyHelpHint": "Hospital, police and fire brigade from the offline map, without a network.",
+  "nearbyHelpNote": "Small police and fire stations are not always staffed, above all at night, and not every hospital has an emergency department. If nobody is there, go on to the next place.",
+  "nearbyHelpNone": "{place}: not on the map within this radius.",
+  "@nearbyHelpNone": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbyHelpNoMap": "Downloading needs the internet. If that does not work right now, ask in the neighbourhood for the way to the nearest police station, fire station or hospital.",
   "nearbyKindWater": "Water",
   "nearbyKindHealth": "Health",
   "nearbyKindFood": "Food",
@@ -3943,6 +3955,8 @@
   "outageRuleRefreeze": "Refreezing is allowed while ice crystals remain. Quality suffers, safety does not.",
   "outageRuleGenerator": "Run a generator outdoors only, at least 6 metres from windows, doors and an attached garage.",
   "outageRuleUnplug": "Unplug appliances: the power comes back as a surge.",
+  "outageCallTitle": "When the emergency number does not work",
+  "outageCallBody": "In a longer power cut, landline and mobile phones often fail as well. Then what helps is going to the nearest police station, fire station or hospital.",
   "outageWarmthTitle": "When the home gets cold",
   "outageWarmthBody": "Never heat with a barbecue or a gas cooker. It gives off carbon monoxide, and you cannot smell it.",
   "outageSource": "The hour figures come from FEMA (ready.gov) and the USDA (FSIS). No German authority publishes figures for this, which is why the source is named here.",

@@ -36,7 +36,26 @@ class NearbyScreen extends ConsumerStatefulWidget {
     this.kinds,
     this.geolocation,
     this.ownPlaces,
-  });
+  }) : help = false;
+
+  /// The nearest hospital, police and fire station, for when no emergency
+  /// call goes through (#527).
+  ///
+  /// One question, so no filter to choose; the widest radius from the
+  /// start, because a hospital is rarely within two kilometres and the
+  /// nearest places come first anyway; and the sentence that a small
+  /// station may be empty.
+  const NearbyScreen.help({
+    super.key,
+    this.centre,
+    this.centreLabel,
+    this.geolocation,
+    this.ownPlaces,
+  }) : help = true,
+       kinds = null;
+
+  /// Whether this is [NearbyScreen.help].
+  final bool help;
 
   /// Where to search around. Usually the map's centre, handed over when
   /// this is opened from there — no position lookup, no network, nothing
@@ -86,7 +105,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   Duration? _centreAge;
   late String? _centreLabel = widget.centreLabel;
 
-  double _radius = 2000;
+  late double _radius = widget.help ? _radii.last : _radii.first;
   late var _kinds = {...widget.kinds ?? PoiKind.values};
 
   StreamSubscription<PoiSearchProgress>? _subscription;
@@ -202,6 +221,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
         centre: centre,
         radiusMeters: _radius,
         kinds: _kinds,
+        subclasses: widget.help ? {...emergencyPlaceSubclasses} : null,
       );
     } on PoiSearchException catch (error) {
       setState(() => _problem = error.problem);
@@ -241,7 +261,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.nearbyTitle),
+        title: Text(widget.help ? l10n.nearbyHelpTitle : l10n.nearbyTitle),
         actions: [
           IconButton(
             tooltip: l10n.nearbyUseMyLocation,
@@ -266,6 +286,13 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                   builder: (_) => const MapDownloadScreen(),
                 ),
               ),
+              // The download may be the one thing that cannot be done now.
+              extra: [
+                if (widget.help) ...[
+                  const SizedBox(height: 16),
+                  Text(l10n.nearbyHelpNoMap),
+                ],
+              ],
             )
           : _centre == null
           ? _Explanation(
@@ -358,32 +385,35 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
           },
         ),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final kind in PoiKind.values)
-              FilterChip(
-                label: Text(localizePoiKind(l10n, kind)),
-                selected: _kinds.contains(kind),
-                onSelected: (on) {
-                  setState(() {
-                    final next = {..._kinds};
-                    if (on) {
-                      next.add(kind);
-                    } else {
-                      next.remove(kind);
-                    }
-                    // Never all of them off: an empty filter would read
-                    // as "nothing is nearby" rather than "nothing was
-                    // asked for".
-                    if (next.isNotEmpty) _kinds = next;
-                  });
-                  unawaited(_run());
-                },
-              ),
-          ],
-        ),
+        if (widget.help)
+          Text(l10n.nearbyHelpNote)
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final kind in PoiKind.values)
+                FilterChip(
+                  label: Text(localizePoiKind(l10n, kind)),
+                  selected: _kinds.contains(kind),
+                  onSelected: (on) {
+                    setState(() {
+                      final next = {..._kinds};
+                      if (on) {
+                        next.add(kind);
+                      } else {
+                        next.remove(kind);
+                      }
+                      // Never all of them off: an empty filter would read
+                      // as "nothing is nearby" rather than "nothing was
+                      // asked for".
+                      if (next.isNotEmpty) _kinds = next;
+                    });
+                    unawaited(_run());
+                  },
+                ),
+            ],
+          ),
         const SizedBox(height: 12),
         if (progress != null && !progress.isComplete) ...[
           LinearProgressIndicator(
@@ -404,22 +434,50 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
           Text(l10n.nearbyNothingFoundWhy),
           const SizedBox(height: 16),
         ],
-        for (final kind in PoiKind.values)
-          if (_kinds.contains(kind)) ?_group(l10n, kind),
+        if (widget.help)
+          for (final subclass in emergencyPlaceSubclasses)
+            ?_helpGroup(l10n, subclass)
+        else
+          for (final kind in PoiKind.values)
+            if (_kinds.contains(kind))
+              ?_group(localizePoiKind(l10n, kind), [
+                for (final place in _places)
+                  if (place.kind == kind) place,
+              ], l10n),
         const SizedBox(height: 8),
         Text(l10n.nearbyCaveats, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
-        Text(l10n.nearbyShelterNote, style: theme.textTheme.bodySmall),
+        if (!widget.help) ...[
+          const SizedBox(height: 8),
+          Text(l10n.nearbyShelterNote, style: theme.textTheme.bodySmall),
+        ],
       ],
     );
   }
 
-  /// One group's section, or nothing at all when it found nothing.
-  Widget? _group(AppLocalizations l10n, PoiKind kind) {
-    final matching = [
+  /// The nearest places of one kind of help, or that there is none: a
+  /// hospital that is missing from the list is an answer somebody needs
+  /// before setting out. Nothing while it is still searching, and nothing
+  /// where the screen already says that it found nothing at all.
+  Widget? _helpGroup(AppLocalizations l10n, String subclass) {
+    final what = localizePoiSubclass(l10n, subclass);
+    final group = _group(what, [
       for (final place in _places)
-        if (place.kind == kind) place,
-    ];
+        if (place.subclass == subclass) place,
+    ], l10n);
+    if (group != null) return group;
+    if (_places.isEmpty || !(_progress?.isComplete ?? false)) return null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Text(l10n.nearbyHelpNone(what)),
+    );
+  }
+
+  /// One group's section, or nothing at all when it found nothing.
+  Widget? _group(
+    String title,
+    List<NearbyPlace> matching,
+    AppLocalizations l10n,
+  ) {
     if (matching.isEmpty) return null;
 
     // Ten is what fits a decision. A city block holds a hundred and
@@ -435,7 +493,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${localizePoiKind(l10n, kind)} · ${matching.length}',
+            '$title · ${matching.length}',
             style: theme.textTheme.titleSmall,
           ),
           const SizedBox(height: 4),

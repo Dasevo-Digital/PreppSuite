@@ -43,6 +43,13 @@ const poiSubclasses = <PoiKind, Set<String>>{
   PoiKind.help: {'fire_station', 'police', 'townhall', 'community_centre'},
 };
 
+/// Where somebody finds help in person when no emergency call goes through
+/// (#527), in the order shown: the ones with a person who can act.
+///
+/// Not `clinic`, which in OpenStreetMap is a medical centre with opening
+/// hours, and not the town hall.
+const emergencyPlaceSubclasses = ['hospital', 'police', 'fire_station'];
+
 /// The reverse of [poiSubclasses], built once.
 final _kindBySubclass = {
   for (final entry in poiSubclasses.entries)
@@ -198,6 +205,7 @@ class OfflinePoiSearch {
   static const tileBudget = 225;
 
   /// Points of [kinds] within [radiusMeters] of [centre], nearest first.
+  /// With [subclasses], only those.
   ///
   /// A stream rather than a future because the tiles are read nearest
   /// first: the answer somebody actually wants — the closest pharmacy —
@@ -207,6 +215,7 @@ class OfflinePoiSearch {
     required LatLng centre,
     required double radiusMeters,
     Set<PoiKind> kinds = const {...PoiKind.values},
+    Set<String>? subclasses,
   }) async* {
     final header = archive.header;
     if (header.maxZoom < poiZoom) {
@@ -237,6 +246,9 @@ class OfflinePoiSearch {
       for (final point in points) {
         final kind = _kindBySubclass[point.subclass]!;
         if (!kinds.contains(kind)) continue;
+        if (subclasses != null && !subclasses.contains(point.subclass)) {
+          continue;
+        }
         final position = LatLng(point.latitude, point.longitude);
         final distance = distanceMeters(centre, position);
         if (distance > radiusMeters) continue;

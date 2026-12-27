@@ -76,6 +76,7 @@ void main() {
         (['034', '012', '014', '029', '051', '072'], WarningSteps.release),
         (['020', '046', '097', '052', '098'], WarningSteps.explosion),
         (['063'], WarningSteps.powerCut),
+        (['005', '006'], WarningSteps.noEmergencyCall),
         (['038', '065', '082'], flood),
         (['064', '086'], storm),
         (['037'], heat),

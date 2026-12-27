@@ -24,6 +24,10 @@ stehen bei den Releases auf GitHub.
   „Feuerwehreinsatz“ lautet; dazu gibt es zwei neue Listen, „Es brennt:
   Feuer im eigenen Haus“ und „Explosion oder Luftangriff: der sicherste
   Raum“ (#526).
+- Neue Liste „Notruf geht nicht“ mit dem Weg zum nächsten Krankenhaus, zur
+  Polizei und zur Feuerwehr aus der Offline-Karte, erreichbar aus der
+  Stromausfall-Uhr und aus Warnungen vor einem Ausfall von Notruf oder
+  Telefon (#527).
 
 ## 3.2.0 – 2026-12-23
 
