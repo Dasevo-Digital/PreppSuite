@@ -5,7 +5,12 @@ import 'wwbota_client.dart';
 /// shelter today — deliberately conservative, since overclaiming here could
 /// send someone to a sealed ruin. See the reasoning per case in
 /// [classifyOverpassTags].
-enum ShelterConfidence { green, yellow, red }
+///
+/// [official] is not a fourth light on the same scale (#530): a public
+/// shelter an authority lists, which is more than a volunteer's entry and
+/// still no word on whether its door is open. Nothing but a register gets
+/// it, and it is never saved with a search.
+enum ShelterConfidence { official, green, yellow, red }
 
 /// A shelter/bunker candidate from either data source, normalized to one
 /// shape for the map/list UI.
@@ -18,6 +23,7 @@ class ClassifiedShelter {
     required this.confidence,
     required this.sourceLabel,
     this.subtitle,
+    this.capacity,
   });
 
   /// Prefixed with the source (`wwbota:`/`osm:`) — the two sources have
@@ -30,6 +36,9 @@ class ClassifiedShelter {
   final ShelterConfidence confidence;
   final String sourceLabel;
   final String? subtitle;
+
+  /// How many people it is laid out for, where a register says so.
+  final int? capacity;
 }
 
 /// WWBOTA is an amateur-radio bunker catalogue, not an official shelter

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -259,11 +260,13 @@ void main() {
   Future<void> show(WidgetTester tester, EmergencyPointSearch search) async {
     await const EmergencyPointStore().save(search);
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: EmergencyPointsScreen(),
+      const ProviderScope(
+        child: MaterialApp(
+          locale: Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: EmergencyPointsScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

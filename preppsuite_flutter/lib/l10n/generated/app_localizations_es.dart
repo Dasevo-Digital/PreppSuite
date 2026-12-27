@@ -1778,6 +1778,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'no habilitado, histórico o solo informativo';
 
   @override
+  String get shelterLegendBlueLabel => 'Azul';
+
+  @override
+  String get shelterLegendBlueDescription =>
+      'refugio público oficial; solo se utiliza cuando lo ordenan las autoridades';
+
+  @override
   String get shelterDisclaimer =>
       'Este mapa no sustituye un aviso oficial, una evacuación ni una instrucción de los servicios de emergencia.';
 
@@ -1851,6 +1858,14 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return '$distance · $confidence · $source';
   }
+
+  @override
+  String shelterCapacity(int count) {
+    return 'previsto para $count personas';
+  }
+
+  @override
+  String get officialShelterUnnamed => 'Refugio público';
 
   @override
   String get shelterDirectionNorth => 'al norte';
@@ -10100,6 +10115,66 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emergencyHelpPointUnnamed => 'Punto de ayuda';
+
+  @override
+  String get officialRegisterTitleCh =>
+      'Puntos de encuentro de emergencia en Suiza';
+
+  @override
+  String get officialRegisterTitleNo => 'Refugios públicos en Noruega';
+
+  @override
+  String get officialRegisterAboutCh =>
+      'Aquí se acude cuando la electricidad o el teléfono fallan mucho tiempo: allí hay información y desde allí se puede hacer una llamada de emergencia. Solo hay personal cuando las autoridades los abren, y ellas lo anuncian. Liechtenstein está incluido.';
+
+  @override
+  String get officialRegisterAboutNo =>
+      'Estos refugios (tilfluktsrom) se construyeron para la guerra. En tiempos de paz muchos tienen otro uso o están cerrados. Solo se utilizan cuando lo ordenan las autoridades: que figure uno no significa que esté abierto ahora.';
+
+  @override
+  String officialRegisterLoadHint(String size) {
+    return 'El registro oficial se descarga para todo el país (unos $size MB) y después está disponible también sin red. Tu ubicación no se envía.';
+  }
+
+  @override
+  String get officialRegisterLoad => 'Descargar registro';
+
+  @override
+  String get officialRegisterReload => 'Descargar de nuevo';
+
+  @override
+  String get officialRegisterRemove => 'Quitar';
+
+  @override
+  String officialRegisterKept(int count, String date, String fetched) {
+    return '$count entradas, a $date, descargado el $fetched';
+  }
+
+  @override
+  String get officialRegisterFailed => 'No se ha podido descargar el registro.';
+
+  @override
+  String get officialRegisterFailedKept =>
+      'No se ha podido descargar de nuevo el registro. Se conserva el guardado.';
+
+  @override
+  String get officialRegisterSourceCh =>
+      'Fuente: Oficina Federal de Protección de la Población (BABS), opendata.swiss';
+
+  @override
+  String get officialRegisterSourceNo =>
+      'Contiene datos bajo la licencia noruega de datos públicos (NLOD), facilitados por la Dirección Noruega de Protección Civil (DSB)';
+
+  @override
+  String get officialMeetingPointUnnamed => 'Punto de encuentro de emergencia';
+
+  @override
+  String get officialMeetingPointMark => 'punto de encuentro oficial (BABS)';
+
+  @override
+  String officialMeetingPointsNear(String place) {
+    return 'Puntos de encuentro de emergencia, $place';
+  }
 
   @override
   String get emergencyPointsIncomplete =>

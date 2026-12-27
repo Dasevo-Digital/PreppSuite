@@ -19,6 +19,8 @@ import 'swipe_zoom.dart';
 import '../application/readable_position.dart';
 import 'my_position_screen.dart';
 import '../../emergency_points/application/emergency_points.dart';
+import '../../emergency_points/application/official_registers.dart';
+import '../../emergency_points/presentation/official_places_layer.dart';
 import '../../first_aid/application/defibrillators.dart';
 import '../../../core/error_text.dart';
 import '../../../core/feature_activity.dart';
@@ -134,6 +136,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ..showSnackBar(SnackBar(content: Text(details.join('\n'))));
   }
 
+  /// A meeting point of the authority's register (#530), with where it
+  /// comes from: the map around it is somebody else's.
+  void _describeOfficial(OfficialPlace place, AppLocalizations l10n) {
+    final details = [
+      place.name ?? l10n.officialMeetingPointUnnamed,
+      ?place.address,
+      ?place.note,
+      l10n.officialMeetingPointMark,
+    ];
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(details.join('\n'))));
+  }
+
   Future<void> _loadDefibrillators() async {
     final search = await const DefibrillatorStore().load();
     if (mounted && search != null) {
@@ -233,6 +249,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final offlineState = ref.watch(offlineMapProvider).value;
+    final official =
+        ref
+            .watch(
+              officialRegisterProvider(OfficialRegister.swissMeetingPoints),
+            )
+            .value
+            ?.kept
+            ?.places ??
+        const <OfficialPlace>[];
 
     return Scaffold(
       appBar: AppBar(
@@ -266,7 +291,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 () => _showDefibrillators = !_showDefibrillators,
               ),
             ),
-          if (_emergencyPoints.isNotEmpty)
+          if (_emergencyPoints.isNotEmpty || official.isNotEmpty)
             IconButton(
               isSelected: _showEmergencyPoints,
               icon: const Icon(Icons.water_drop_outlined),
@@ -449,46 +474,58 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     MarkerLayer(
                       markers: [
                         for (final point in _emergencyPoints)
-                          Marker(
-                            point: LatLng(point.latitude, point.longitude),
-                            width: 30,
-                            height: 30,
-                            child: Semantics(
-                              button: true,
-                              label: point.name ?? point.address,
-                              child: GestureDetector(
-                                onTap: () => _describePoint(point, l10n),
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: switch (point.kind) {
-                                      EmergencyPointKind.well => const Color(
-                                        0xFF1565C0,
-                                      ),
-                                      EmergencyPointKind.helpPoint =>
-                                        const Color(0xFFEF6C00),
-                                      EmergencyPointKind.siren => const Color(
-                                        0xFF6A1B9A,
-                                      ),
-                                    },
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    switch (point.kind) {
-                                      EmergencyPointKind.well =>
-                                        Icons.water_drop,
-                                      EmergencyPointKind.helpPoint =>
-                                        Icons.info,
-                                      EmergencyPointKind.siren =>
-                                        Icons.campaign,
-                                    },
-                                    size: 17,
-                                    color: Colors.white,
+                          // The authority's own mark stands there.
+                          if (point.kind != EmergencyPointKind.helpPoint ||
+                              !isOfficialPlace(
+                                official,
+                                point.latitude,
+                                point.longitude,
+                              ))
+                            Marker(
+                              point: LatLng(point.latitude, point.longitude),
+                              width: 30,
+                              height: 30,
+                              child: Semantics(
+                                button: true,
+                                label: point.name ?? point.address,
+                                child: GestureDetector(
+                                  onTap: () => _describePoint(point, l10n),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: switch (point.kind) {
+                                        EmergencyPointKind.well => const Color(
+                                          0xFF1565C0,
+                                        ),
+                                        EmergencyPointKind.helpPoint =>
+                                          const Color(0xFFEF6C00),
+                                        EmergencyPointKind.siren => const Color(
+                                          0xFF6A1B9A,
+                                        ),
+                                      },
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      switch (point.kind) {
+                                        EmergencyPointKind.well =>
+                                          Icons.water_drop,
+                                        EmergencyPointKind.helpPoint =>
+                                          Icons.info,
+                                        EmergencyPointKind.siren =>
+                                          Icons.campaign,
+                                      },
+                                      size: 17,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
                       ],
+                    ),
+                  if (_showEmergencyPoints && official.isNotEmpty)
+                    OfficialPlacesLayer(
+                      places: official,
+                      onTap: (place) => _describeOfficial(place, l10n),
                     ),
                   if (_showDefibrillators && _defibrillators.isNotEmpty)
                     MarkerLayer(

@@ -1767,6 +1767,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'not released, historical, or informational only';
 
   @override
+  String get shelterLegendBlueLabel => 'Blue';
+
+  @override
+  String get shelterLegendBlueDescription =>
+      'official public shelter; used only when the authorities order it';
+
+  @override
   String get shelterDisclaimer =>
       'This map does not replace an official warning, evacuation, or emergency-response instruction.';
 
@@ -1839,6 +1846,14 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$distance · $confidence · $source';
   }
+
+  @override
+  String shelterCapacity(int count) {
+    return 'laid out for $count people';
+  }
+
+  @override
+  String get officialShelterUnnamed => 'Public shelter';
 
   @override
   String get shelterDirectionNorth => 'north';
@@ -10020,6 +10035,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyHelpPointUnnamed => 'Help point';
+
+  @override
+  String get officialRegisterTitleCh =>
+      'Emergency meeting points in Switzerland';
+
+  @override
+  String get officialRegisterTitleNo => 'Public shelters in Norway';
+
+  @override
+  String get officialRegisterAboutCh =>
+      'This is where to go when power or phones are out for long: there is information there, and an emergency call goes out from there. They are staffed only once the authorities open them, which they announce. Liechtenstein is included.';
+
+  @override
+  String get officialRegisterAboutNo =>
+      'These shelters (tilfluktsrom) were built for war. In peacetime many serve another purpose or are locked. They are used only when the authorities order it: an entry does not mean the shelter is open now.';
+
+  @override
+  String officialRegisterLoadHint(String size) {
+    return 'The official register is loaded for the whole country (about $size MB) and is then there without a network too. Your location is not sent.';
+  }
+
+  @override
+  String get officialRegisterLoad => 'Load register';
+
+  @override
+  String get officialRegisterReload => 'Load again';
+
+  @override
+  String get officialRegisterRemove => 'Remove';
+
+  @override
+  String officialRegisterKept(int count, String date, String fetched) {
+    return '$count entries, as of $date, loaded on $fetched';
+  }
+
+  @override
+  String get officialRegisterFailed => 'The register could not be loaded.';
+
+  @override
+  String get officialRegisterFailedKept =>
+      'The register could not be loaded again. The stored one stays.';
+
+  @override
+  String get officialRegisterSourceCh =>
+      'Source: Federal Office for Civil Protection (BABS), opendata.swiss';
+
+  @override
+  String get officialRegisterSourceNo =>
+      'Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Directorate for Civil Protection (DSB)';
+
+  @override
+  String get officialMeetingPointUnnamed => 'Emergency meeting point';
+
+  @override
+  String get officialMeetingPointMark =>
+      'official emergency meeting point (BABS)';
+
+  @override
+  String officialMeetingPointsNear(String place) {
+    return 'Emergency meeting points, $place';
+  }
 
   @override
   String get emergencyPointsIncomplete =>

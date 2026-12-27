@@ -30,6 +30,7 @@ String localizeShelterConfidence(
   ShelterConfidence confidence,
 ) {
   return switch (confidence) {
+    ShelterConfidence.official => l10n.shelterLegendBlueLabel,
     ShelterConfidence.green => l10n.shelterLegendGreenLabel,
     ShelterConfidence.yellow => l10n.shelterLegendYellowLabel,
     ShelterConfidence.red => l10n.shelterLegendRedLabel,

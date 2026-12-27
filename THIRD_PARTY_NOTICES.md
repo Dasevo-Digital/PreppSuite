@@ -190,7 +190,9 @@ Lizenzübersicht stehen sie zusätzlich:
 - BBK, MeteoAlarm, DWD (auch die mitgelieferte Warnzellenliste
   `assets/dwd_warncells.csv`), BfS-ODL-Messnetz (Datenlizenz Deutschland –
   Namensnennung – Version 2.0), Umweltbundesamt, PEGELONLINE, BKG,
-  Autobahn GmbH und WWBOTA — Bedingungen und Quellenhinweise des
+  Autobahn GmbH, WWBOTA, die Notfalltreffpunkte der Schweiz (BABS,
+  opendata.swiss) und die öffentlichen Schutzräume Norwegens (DSB, Norsk
+  lisens for offentlige data, NLOD) — Bedingungen und Quellenhinweise des
   jeweiligen Herausgebers, in der App zusammen unter „Public data
   sources“:
   `preppsuite_flutter/assets/licenses/public-data-sources.txt`

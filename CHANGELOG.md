@@ -76,6 +76,13 @@ stehen bei den Releases auf GitHub.
   geschrieben, dass Excel und LibreOffice sie nicht als Formel rechnen; der
   Import liest sie unverändert zurück (#522).
 
+### Karte
+
+- Für die Schweiz (mit Liechtenstein) lassen sich die amtlichen
+  Notfalltreffpunkte und für Norwegen die öffentlichen Schutzräume laden:
+  auf einen Tipp das ganze Land, ohne den Standort zu nennen, danach auch
+  ohne Netz in Liste und Karte (#530).
+
 ## 3.2.0 – 2026-12-23
 
 ### Wissen

@@ -287,7 +287,14 @@ vorzuschlagen.
 
 **Schutzräume.** Karte mit Schutzräumen und Bunkern aus OpenStreetMap und
 der WWBOTA-Datenbank, nach Entfernung und nach Belastbarkeit der Angabe
-filterbar.
+filterbar. Für Norwegen lässt sich das amtliche Verzeichnis der
+öffentlichen Schutzräume dazuladen.
+
+**Notfalltreffpunkte der Schweiz** (bei Notbrunnen, Infopunkten und
+Sirenen): das amtliche Verzeichnis mit Liechtenstein. Beide Verzeichnisse
+lädt die App auf einen Tipp als ganzes Land, ohne den Standort zu nennen,
+und behält sie für die Zeit ohne Netz. Angeboten werden sie Haushalten in
+dem Land und bei der Suche nach einem Ort dort.
 
 **Ausblick des Wetterdienstes** (im Tab „Warnungen“ unter der Liste): was
 der Deutsche Wetterdienst für das eigene Bundesland in den nächsten vier
@@ -920,7 +927,8 @@ Die Daten stammen aus fremden Quellen und stehen unter deren eigenen
 Bedingungen: Kartendaten und Schutzraum-Einträge von OpenStreetMap
 (ODbL-1.0, Namensnennung in der Karte), Produktdaten von Open Food Facts
 (ODbL-1.0), Warnungen vom BBK, von MeteoAlarm und von Krisinformation.se,
-Ortssuche über Nominatim.
+Ortssuche über Nominatim, Notfalltreffpunkte der Schweiz vom BABS
+(opendata.swiss), öffentliche Schutzräume Norwegens vom DSB (NLOD).
 Die Kartenkacheln kommen von OpenFreeMap, das Kartenbild stammt von
 OpenMapTiles (CC-BY-4.0), abgeleitet von OSM Liberty. Eine Karte, die mit
 eigenem Schlüssel von MapTiler geladen wurde, nennt MapTiler.

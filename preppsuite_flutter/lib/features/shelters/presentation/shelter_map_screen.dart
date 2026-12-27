@@ -14,7 +14,10 @@ import '../../maps/application/offline_map_providers.dart';
 import '../../maps/presentation/map_coverage_notice.dart';
 import '../../maps/presentation/map_source_bar.dart';
 import '../../maps/presentation/map_zoom_buttons.dart';
+import '../../emergency_points/application/official_registers.dart';
+import '../../emergency_points/presentation/official_register_card.dart';
 import '../application/geo_bounds.dart';
+import '../application/official_shelters.dart';
 import '../application/shelter_cache.dart';
 import '../application/shelter_search.dart';
 import '../application/overpass_shelter_client.dart';
@@ -28,17 +31,17 @@ import 'shelter_list.dart';
 /// any location/search has resolved, so the map isn't blank.
 const _germanyFallbackCenter = LatLng(51.1657, 10.4515);
 
-class ShelterMapScreen extends StatefulWidget {
+class ShelterMapScreen extends ConsumerStatefulWidget {
   const ShelterMapScreen({super.key, this.httpClient});
 
   /// Stands in for the network in tests.
   final http.Client? httpClient;
 
   @override
-  State<ShelterMapScreen> createState() => _ShelterMapScreenState();
+  ConsumerState<ShelterMapScreen> createState() => _ShelterMapScreenState();
 }
 
-class _ShelterMapScreenState extends State<ShelterMapScreen> {
+class _ShelterMapScreenState extends ConsumerState<ShelterMapScreen> {
   final _mapController = MapController();
   final _searchController = TextEditingController();
   late final _geolocationService = GeolocationService(
@@ -58,8 +61,6 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
   Object? _wwbotaError;
   Object? _overpassError;
   String? _locationError;
-
-  List<ClassifiedShelter> get _shelters => _listing.shelters;
 
   int _lookupGeneration = 0;
   late final _shelterSearch = ShelterSearch(
@@ -201,9 +202,9 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
     return 9;
   }
 
-  Map<ShelterConfidence, int> get _counts {
+  Map<ShelterConfidence, int> _countsOf(List<ClassifiedShelter> shelters) {
     final counts = {for (final c in ShelterConfidence.values) c: 0};
-    for (final shelter in _shelters) {
+    for (final shelter in shelters) {
       counts[shelter.confidence] = (counts[shelter.confidence] ?? 0) + 1;
     }
     return counts;
@@ -234,6 +235,12 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
                 ),
                 const SizedBox(height: 12),
                 for (final entry in [
+                  if ((counts[ShelterConfidence.official] ?? 0) > 0)
+                    (
+                      ShelterConfidence.official,
+                      l10n.shelterLegendBlueLabel,
+                      l10n.shelterLegendBlueDescription,
+                    ),
                   (
                     ShelterConfidence.green,
                     l10n.shelterLegendGreenLabel,
@@ -302,6 +309,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
 
   Color _colorFor(ShelterConfidence confidence) {
     return switch (confidence) {
+      ShelterConfidence.official => Colors.blue.shade700,
       ShelterConfidence.green => Colors.green,
       ShelterConfidence.yellow => Colors.amber,
       ShelterConfidence.red => Colors.red,
@@ -312,10 +320,32 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final counts = _counts;
-    final visibleShelters = _filter == null
-        ? _shelters
-        : _shelters.where((s) => s.confidence == _filter).toList();
+    const register = OfficialRegister.norwegianShelters;
+    final official = ref.watch(officialRegisterProvider(register)).value?.kept;
+    final center = _center;
+    final shelters = withOfficialShelters(
+      _listing.shelters,
+      official: official,
+      center: center,
+      radiusKm: _radiusKm,
+      unnamed: l10n.officialShelterUnnamed,
+    );
+    final counts = _countsOf(shelters);
+    // A chip that went with the last place's blue ones filters nothing.
+    final filter =
+        _filter == ShelterConfidence.official &&
+            counts[ShelterConfidence.official] == 0
+        ? null
+        : _filter;
+    final visibleShelters = filter == null
+        ? shelters
+        : shelters.where((s) => s.confidence == filter).toList();
+    final registerCard = OfficialRegisterCard(
+      register: register,
+      places: [
+        if (center != null) (center.latitude, center.longitude),
+      ],
+    );
 
     // The same box the shelters are looked for in, which is also the
     // one the map is showing.
@@ -359,8 +389,14 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
                 : l10n.shelterInfoLine(_radiusKm.round()),
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          // The sentence is about Germany, and no answer in a country that
+          // lists its shelters or meeting points itself.
           if ((counts[ShelterConfidence.green] ?? 0) == 0 &&
-              _shelters.isNotEmpty) ...[
+              shelters.isNotEmpty &&
+              (center == null ||
+                  !OfficialRegister.values.any(
+                    (r) => r.covers(center.latitude, center.longitude),
+                  ))) ...[
             const SizedBox(height: 8),
             Text(
               l10n.shelterNoConfirmedShelters,
@@ -500,24 +536,27 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
             spacing: 8,
             children: [
               ChoiceChip(
-                label: Text(l10n.shelterFilterAll(_shelters.length)),
-                selected: _filter == null,
+                label: Text(l10n.shelterFilterAll(shelters.length)),
+                selected: filter == null,
                 onSelected: (_) => setState(() => _filter = null),
               ),
               for (final confidence in ShelterConfidence.values)
-                ChoiceChip(
-                  label: Text(
-                    l10n.shelterFilterCount(
-                      localizeShelterConfidence(l10n, confidence),
-                      counts[confidence] ?? 0,
+                if (confidence != ShelterConfidence.official ||
+                    counts[confidence] != 0)
+                  ChoiceChip(
+                    label: Text(
+                      l10n.shelterFilterCount(
+                        localizeShelterConfidence(l10n, confidence),
+                        counts[confidence] ?? 0,
+                      ),
                     ),
+                    selected: filter == confidence,
+                    onSelected: (_) => setState(() => _filter = confidence),
                   ),
-                  selected: _filter == confidence,
-                  onSelected: (_) => setState(() => _filter = confidence),
-                ),
             ],
           ),
           const SizedBox(height: 12),
+          if (official == null) registerCard,
           ShelterList(
             shelters: visibleShelters,
             incomplete: _isLoading
@@ -533,6 +572,7 @@ class _ShelterMapScreenState extends State<ShelterMapScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          if (official != null) registerCard,
           Row(
             children: [
               Expanded(

@@ -822,6 +822,8 @@
   "shelterLegendYellowDescription": "possible shelter, access/use unconfirmed",
   "shelterLegendRedLabel": "Red",
   "shelterLegendRedDescription": "not released, historical, or informational only",
+  "shelterLegendBlueLabel": "Blue",
+  "shelterLegendBlueDescription": "official public shelter; used only when the authorities order it",
   "shelterDisclaimer": "This map does not replace an official warning, evacuation, or emergency-response instruction.",
   "shelterNoConfirmedShelters": "No currently released public shelters are known in Germany in the loaded official data. If that changes, they'll appear here in green.",
   "shelterFilterAll": "All {count}",
@@ -892,6 +894,15 @@
       }
     }
   },
+  "shelterCapacity": "laid out for {count} people",
+  "@shelterCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "officialShelterUnnamed": "Public shelter",
   "shelterDirectionNorth": "north",
   "@shelterDirectionNorth": {},
   "shelterDirectionNorthEast": "north-east",
@@ -5932,6 +5943,49 @@
     }
   },
   "emergencyHelpPointUnnamed": "Help point",
+  "officialRegisterTitleCh": "Emergency meeting points in Switzerland",
+  "officialRegisterTitleNo": "Public shelters in Norway",
+  "officialRegisterAboutCh": "This is where to go when power or phones are out for long: there is information there, and an emergency call goes out from there. They are staffed only once the authorities open them, which they announce. Liechtenstein is included.",
+  "officialRegisterAboutNo": "These shelters (tilfluktsrom) were built for war. In peacetime many serve another purpose or are locked. They are used only when the authorities order it: an entry does not mean the shelter is open now.",
+  "officialRegisterLoadHint": "The official register is loaded for the whole country (about {size} MB) and is then there without a network too. Your location is not sent.",
+  "@officialRegisterLoadHint": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "officialRegisterLoad": "Load register",
+  "officialRegisterReload": "Load again",
+  "officialRegisterRemove": "Remove",
+  "officialRegisterKept": "{count} entries, as of {date}, loaded on {fetched}",
+  "@officialRegisterKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "fetched": {
+        "type": "String"
+      }
+    }
+  },
+  "officialRegisterFailed": "The register could not be loaded.",
+  "officialRegisterFailedKept": "The register could not be loaded again. The stored one stays.",
+  "officialRegisterSourceCh": "Source: Federal Office for Civil Protection (BABS), opendata.swiss",
+  "officialRegisterSourceNo": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Directorate for Civil Protection (DSB)",
+  "officialMeetingPointUnnamed": "Emergency meeting point",
+  "officialMeetingPointMark": "official emergency meeting point (BABS)",
+  "officialMeetingPointsNear": "Emergency meeting points, {place}",
+  "@officialMeetingPointsNear": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "emergencyPointsIncomplete": "Volunteers enter the locations in OpenStreetMap. Sirens and help points in particular are still missing in many places.",
   "mapShowEmergencyPoints": "Show emergency wells and sirens",
   "mapHideEmergencyPoints": "Hide emergency wells and sirens",

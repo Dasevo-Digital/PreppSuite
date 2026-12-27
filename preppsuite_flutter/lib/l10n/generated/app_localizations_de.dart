@@ -1777,6 +1777,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'nicht freigegeben, historisch oder nur Infozweck';
 
   @override
+  String get shelterLegendBlueLabel => 'Blau';
+
+  @override
+  String get shelterLegendBlueDescription =>
+      'amtlicher öffentlicher Schutzraum; genutzt wird er erst, wenn die Behörden es anordnen';
+
+  @override
   String get shelterDisclaimer =>
       'Diese Karte ersetzt keine behördliche Warnung, Evakuierung oder Einsatzanweisung.';
 
@@ -1850,6 +1857,14 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return '$distance · $confidence · $source';
   }
+
+  @override
+  String shelterCapacity(int count) {
+    return 'für $count Personen ausgelegt';
+  }
+
+  @override
+  String get officialShelterUnnamed => 'Öffentlicher Schutzraum';
 
   @override
   String get shelterDirectionNorth => 'nördlich';
@@ -10065,6 +10080,65 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get emergencyHelpPointUnnamed => 'Notfallinfopunkt';
+
+  @override
+  String get officialRegisterTitleCh => 'Notfalltreffpunkte in der Schweiz';
+
+  @override
+  String get officialRegisterTitleNo => 'Öffentliche Schutzräume in Norwegen';
+
+  @override
+  String get officialRegisterAboutCh =>
+      'Hierhin geht man, wenn Strom oder Telefon lange ausfallen: Dort gibt es Auskunft, und von dort geht ein Notruf raus. Besetzt sind die Orte erst, wenn die Behörden sie in Betrieb nehmen; das geben sie bekannt. Liechtenstein ist mit dabei.';
+
+  @override
+  String get officialRegisterAboutNo =>
+      'Diese Schutzräume (tilfluktsrom) sind für den Krieg gebaut. Im Frieden dienen viele einem anderen Zweck oder sind abgeschlossen. Genutzt werden sie erst, wenn die Behörden es anordnen: Ein Eintrag heißt nicht, dass der Raum jetzt offen ist.';
+
+  @override
+  String officialRegisterLoadHint(String size) {
+    return 'Das amtliche Verzeichnis wird für das ganze Land geladen (etwa $size MB) und ist danach auch ohne Netz da. Dein Standort geht dabei nicht hinaus.';
+  }
+
+  @override
+  String get officialRegisterLoad => 'Verzeichnis laden';
+
+  @override
+  String get officialRegisterReload => 'Neu laden';
+
+  @override
+  String get officialRegisterRemove => 'Entfernen';
+
+  @override
+  String officialRegisterKept(int count, String date, String fetched) {
+    return '$count Einträge, Stand $date, geladen am $fetched';
+  }
+
+  @override
+  String get officialRegisterFailed => 'Das Verzeichnis ließ sich nicht laden.';
+
+  @override
+  String get officialRegisterFailedKept =>
+      'Das Verzeichnis ließ sich nicht neu laden. Das gespeicherte bleibt.';
+
+  @override
+  String get officialRegisterSourceCh =>
+      'Quelle: Bundesamt für Bevölkerungsschutz (BABS), opendata.swiss';
+
+  @override
+  String get officialRegisterSourceNo =>
+      'Enthält Daten unter der norwegischen Lizenz für öffentliche Daten (NLOD), bereitgestellt vom Direktorat für Zivilschutz und Bereitschaft (DSB)';
+
+  @override
+  String get officialMeetingPointUnnamed => 'Notfalltreffpunkt';
+
+  @override
+  String get officialMeetingPointMark => 'amtlicher Notfalltreffpunkt (BABS)';
+
+  @override
+  String officialMeetingPointsNear(String place) {
+    return 'Notfalltreffpunkte, $place';
+  }
 
   @override
   String get emergencyPointsIncomplete =>

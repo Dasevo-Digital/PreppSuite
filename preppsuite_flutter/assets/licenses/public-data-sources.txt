@@ -21,3 +21,7 @@ Bundesamt für Kartographie und Geodäsie (BKG): heavy rain hazard map, dl-de/by
 Die Autobahn GmbH des Bundes: road closures.
 
 WWBOTA and DLBOTA: the amateur radio catalogue of bunkers, for the shelter map.
+
+Bundesamt für Bevölkerungsschutz (BABS), Switzerland, opendata.swiss: emergency meeting points (Notfalltreffpunkte) reported by the cantons, Liechtenstein's among them. The app converts the coordinates from LV95 to WGS 84 and shows an entry OpenStreetMap has as well only once.
+
+Direktoratet for samfunnssikkerhet og beredskap (DSB), Norway, through Geonorge: public shelters (offentlige tilfluktsrom). Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Directorate for Civil Protection (DSB): https://data.norge.no/nlod/no/1.0. The app leaves out the note that a shelter is public behind its address.

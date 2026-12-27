@@ -3040,6 +3040,18 @@ abstract class AppLocalizations {
   /// **'not released, historical, or informational only'**
   String get shelterLegendRedDescription;
 
+  /// No description provided for @shelterLegendBlueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get shelterLegendBlueLabel;
+
+  /// No description provided for @shelterLegendBlueDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'official public shelter; used only when the authorities order it'**
+  String get shelterLegendBlueDescription;
+
   /// No description provided for @shelterDisclaimer.
   ///
   /// In en, this message translates to:
@@ -3147,6 +3159,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} · {confidence} · {source}'**
   String shelterListSubtitle(String distance, String confidence, String source);
+
+  /// No description provided for @shelterCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'laid out for {count} people'**
+  String shelterCapacity(int count);
+
+  /// No description provided for @officialShelterUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Public shelter'**
+  String get officialShelterUnnamed;
 
   /// No description provided for @shelterDirectionNorth.
   ///
@@ -16314,6 +16338,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help point'**
   String get emergencyHelpPointUnnamed;
+
+  /// No description provided for @officialRegisterTitleCh.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency meeting points in Switzerland'**
+  String get officialRegisterTitleCh;
+
+  /// No description provided for @officialRegisterTitleNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Public shelters in Norway'**
+  String get officialRegisterTitleNo;
+
+  /// No description provided for @officialRegisterAboutCh.
+  ///
+  /// In en, this message translates to:
+  /// **'This is where to go when power or phones are out for long: there is information there, and an emergency call goes out from there. They are staffed only once the authorities open them, which they announce. Liechtenstein is included.'**
+  String get officialRegisterAboutCh;
+
+  /// No description provided for @officialRegisterAboutNo.
+  ///
+  /// In en, this message translates to:
+  /// **'These shelters (tilfluktsrom) were built for war. In peacetime many serve another purpose or are locked. They are used only when the authorities order it: an entry does not mean the shelter is open now.'**
+  String get officialRegisterAboutNo;
+
+  /// No description provided for @officialRegisterLoadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The official register is loaded for the whole country (about {size} MB) and is then there without a network too. Your location is not sent.'**
+  String officialRegisterLoadHint(String size);
+
+  /// No description provided for @officialRegisterLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load register'**
+  String get officialRegisterLoad;
+
+  /// No description provided for @officialRegisterReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Load again'**
+  String get officialRegisterReload;
+
+  /// No description provided for @officialRegisterRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get officialRegisterRemove;
+
+  /// No description provided for @officialRegisterKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} entries, as of {date}, loaded on {fetched}'**
+  String officialRegisterKept(int count, String date, String fetched);
+
+  /// No description provided for @officialRegisterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The register could not be loaded.'**
+  String get officialRegisterFailed;
+
+  /// No description provided for @officialRegisterFailedKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The register could not be loaded again. The stored one stays.'**
+  String get officialRegisterFailedKept;
+
+  /// No description provided for @officialRegisterSourceCh.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: Federal Office for Civil Protection (BABS), opendata.swiss'**
+  String get officialRegisterSourceCh;
+
+  /// No description provided for @officialRegisterSourceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains data under the Norwegian licence for Open Government data (NLOD) distributed by the Norwegian Directorate for Civil Protection (DSB)'**
+  String get officialRegisterSourceNo;
+
+  /// No description provided for @officialMeetingPointUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency meeting point'**
+  String get officialMeetingPointUnnamed;
+
+  /// No description provided for @officialMeetingPointMark.
+  ///
+  /// In en, this message translates to:
+  /// **'official emergency meeting point (BABS)'**
+  String get officialMeetingPointMark;
+
+  /// No description provided for @officialMeetingPointsNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency meeting points, {place}'**
+  String officialMeetingPointsNear(String place);
 
   /// No description provided for @emergencyPointsIncomplete.
   ///

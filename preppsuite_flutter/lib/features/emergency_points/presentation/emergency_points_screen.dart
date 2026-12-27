@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,7 +11,8 @@ import '../../../core/error_text.dart';
 import '../../../core/geolocation_service.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../maps/application/readable_position.dart';
-import '../../first_aid/application/defibrillators.dart' show compassOctant;
+import '../../first_aid/application/defibrillators.dart'
+    show compassOctant, distanceMetres;
 import '../../../core/error_log.dart';
 import '../../first_aid/presentation/defibrillator_screen.dart'
     show
@@ -24,7 +26,9 @@ import '../../first_aid/presentation/defibrillator_screen.dart'
         nearbyStaleWarning;
 import '../application/emergency_points.dart';
 import '../application/offline_nearby_points.dart' show OfflineNearbyPointStore;
+import '../application/official_registers.dart';
 import '../../warnings/presentation/address_dialog.dart';
+import 'official_register_card.dart';
 
 /// Emergency wells, help points and the nearest siren (#127, #128).
 ///
@@ -32,7 +36,7 @@ import '../../warnings/presentation/address_dialog.dart';
 /// siren comes first because it is the one answer that changes what a
 /// household has to do: where no siren reaches, the warning app and the
 /// radio are not a second channel but the only one.
-class EmergencyPointsScreen extends StatefulWidget {
+class EmergencyPointsScreen extends ConsumerStatefulWidget {
   const EmergencyPointsScreen({
     super.key,
     this.client,
@@ -50,10 +54,11 @@ class EmergencyPointsScreen extends StatefulWidget {
   final OfflineNearbyPointStore offlinePoints;
 
   @override
-  State<EmergencyPointsScreen> createState() => _EmergencyPointsScreenState();
+  ConsumerState<EmergencyPointsScreen> createState() =>
+      _EmergencyPointsScreenState();
 }
 
-class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
+class _EmergencyPointsScreenState extends ConsumerState<EmergencyPointsScreen> {
   late final EmergencyPointClient _client =
       widget.client ?? EmergencyPointClient();
   late final GeolocationService _geolocation =
@@ -64,6 +69,12 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
   /// The fix [_search] was measured from, where it was measured here and
   /// now; set together with it.
   ReadablePosition? _fix;
+
+  /// The place asked about last, answered or not (#530): the authority's
+  /// register is on the device and can say something about it while
+  /// OpenStreetMap is still being asked, and when it does not answer.
+  ({double latitude, double longitude, String? name, ReadablePosition? fix})?
+  _asked;
   var _restoring = true;
   var _busy = false;
 
@@ -133,6 +144,16 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
     String? name, {
     ReadablePosition? fix,
   }) async {
+    if (mounted) {
+      setState(
+        () => _asked = (
+          latitude: latitude,
+          longitude: longitude,
+          name: name,
+          fix: fix,
+        ),
+      );
+    }
     // As on the defibrillator screen (#366): what the offline map brought
     // along as soon as it is read, the network's answer when it comes,
     // neither waiting for the other.
@@ -194,9 +215,7 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
     });
   }
 
-  Future<void> _openMap(EmergencyPoint point, String label) async {
-    final lat = point.latitude;
-    final lon = point.longitude;
+  Future<void> _openMap(double lat, double lon, String label) async {
     final query = Uri.encodeComponent(label);
     final Uri uri;
     if (!kIsWeb && Platform.isAndroid) {
@@ -223,6 +242,15 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final search = _search;
+    const register = OfficialRegister.swissMeetingPoints;
+    final official = ref.watch(officialRegisterProvider(register)).value?.kept;
+    final registerCard = OfficialRegisterCard(
+      register: register,
+      places: [
+        if (_asked case final asked?) (asked.latitude, asked.longitude),
+        if (search != null) (search.latitude, search.longitude),
+      ],
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.emergencyPointsTitle)),
       body: _restoring
@@ -250,6 +278,7 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
+                if (official == null) registerCard,
                 if (_problem case final problem?)
                   Text(
                     nearbySearchProblemText(
@@ -260,8 +289,10 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
                     ),
                     style: theme.textTheme.bodyMedium,
                   ),
-                if (search != null) ..._results(l10n, search),
+                ..._officialAroundAsked(l10n, official),
+                if (search != null) ..._results(l10n, search, official),
                 const SizedBox(height: 16),
+                if (official != null) registerCard,
                 Text(
                   l10n.emergencyPointsIncomplete,
                   style: theme.textTheme.bodySmall,
@@ -273,11 +304,65 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
     );
   }
 
-  List<Widget> _results(AppLocalizations l10n, EmergencyPointSearch search) {
+  /// What the register has around the place asked about, for as long as
+  /// the lists below are about another one: OpenStreetMap is still being
+  /// asked, or has not answered. Says nothing about wells or sirens.
+  List<Widget> _officialAroundAsked(
+    AppLocalizations l10n,
+    OfficialList? official,
+  ) {
+    final asked = _asked;
+    final search = _search;
+    if (asked == null || official == null) return const [];
+    if (search != null &&
+        search.latitude == asked.latitude &&
+        search.longitude == asked.longitude) {
+      return const [];
+    }
+    final near = nearestHelpPlaces(
+      latitude: asked.latitude,
+      longitude: asked.longitude,
+      mapped: const [],
+      official: official,
+    );
+    if (near.isEmpty) return const [];
+    final theme = Theme.of(context);
+    return [
+      const SizedBox(height: 8),
+      Text(
+        l10n.officialMeetingPointsNear(
+          nearbyPlaceLabel(l10n, placeName: asked.name, fix: asked.fix),
+        ),
+        style: theme.textTheme.titleMedium,
+      ),
+      if (nearbyStaleWarning(l10n, asked.fix) case final stale?)
+        Text(
+          stale,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.error,
+          ),
+        ),
+      const SizedBox(height: 8),
+      for (final place in near)
+        _helpTile(l10n, asked.latitude, asked.longitude, place),
+      const SizedBox(height: 16),
+    ];
+  }
+
+  List<Widget> _results(
+    AppLocalizations l10n,
+    EmergencyPointSearch search,
+    OfficialList? official,
+  ) {
     final theme = Theme.of(context);
     final date = nearbyListDate(l10n, search.checkedAt, search.fromOfflineMap);
     final wells = search.of(EmergencyPointKind.well);
-    final helpPoints = search.of(EmergencyPointKind.helpPoint);
+    final helpPoints = nearestHelpPlaces(
+      latitude: search.latitude,
+      longitude: search.longitude,
+      mapped: search.of(EmergencyPointKind.helpPoint),
+      official: official,
+    );
     final stale = nearbyStaleWarning(l10n, _fix);
     return [
       if (stale != null) ...[
@@ -312,7 +397,8 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
             EmergencyPointKind.well.radiusKm,
           ),
         ),
-        for (final well in wells) _tile(l10n, search, well),
+        for (final well in wells)
+          _tile(l10n, search.latitude, search.longitude, well),
       ],
       const SizedBox(height: 16),
       Text(l10n.emergencyHelpPointsTitle, style: theme.textTheme.titleMedium),
@@ -330,7 +416,8 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
             EmergencyPointKind.helpPoint.radiusKm,
           ),
         ),
-        for (final point in helpPoints) _tile(l10n, search, point),
+        for (final place in helpPoints)
+          _helpTile(l10n, search.latitude, search.longitude, place),
       ],
     ];
   }
@@ -395,7 +482,11 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
                     tooltip: l10n.aedOpenMap,
                     color: foreground,
                     icon: const Icon(Icons.map_outlined),
-                    onPressed: () => _openMap(siren, l10n.sirenUnnamed),
+                    onPressed: () => _openMap(
+                      siren.latitude,
+                      siren.longitude,
+                      l10n.sirenUnnamed,
+                    ),
                   ),
               ],
             ),
@@ -419,12 +510,60 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
     );
   }
 
+  /// A help point, from OpenStreetMap or from the authority's register.
+  Widget _helpTile(
+    AppLocalizations l10n,
+    double latitude,
+    double longitude,
+    HelpPlace place,
+  ) {
+    final official = place.official;
+    if (official == null) {
+      return _tile(l10n, latitude, longitude, place.mapped!);
+    }
+    final (distance, direction) = _where(
+      l10n,
+      latitude,
+      longitude,
+      official.latitude,
+      official.longitude,
+    );
+    final label = official.name ?? l10n.officialMeetingPointUnnamed;
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.info_outline),
+        title: Text('$label · ${l10n.aedDistance(distance, direction)}'),
+        subtitle: Text(
+          [
+            ?official.address,
+            ?official.note,
+            l10n.officialMeetingPointMark,
+          ].join('\n'),
+        ),
+        isThreeLine: true,
+        trailing: IconButton(
+          tooltip: l10n.aedOpenMap,
+          icon: const Icon(Icons.map_outlined),
+          onPressed: () =>
+              _openMap(official.latitude, official.longitude, label),
+        ),
+      ),
+    );
+  }
+
   Widget _tile(
     AppLocalizations l10n,
-    EmergencyPointSearch search,
+    double latitude,
+    double longitude,
     EmergencyPoint point,
   ) {
-    final (distance, direction) = _whereFrom(l10n, search, point);
+    final (distance, direction) = _where(
+      l10n,
+      latitude,
+      longitude,
+      point.latitude,
+      point.longitude,
+    );
     final unnamed = switch (point.kind) {
       EmergencyPointKind.well => l10n.emergencyWellUnnamed,
       EmergencyPointKind.helpPoint => l10n.emergencyHelpPointUnnamed,
@@ -451,7 +590,7 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
         trailing: IconButton(
           tooltip: l10n.aedOpenMap,
           icon: const Icon(Icons.map_outlined),
-          onPressed: () => _openMap(point, label),
+          onPressed: () => _openMap(point.latitude, point.longitude, label),
         ),
       ),
     );
@@ -461,16 +600,28 @@ class _EmergencyPointsScreenState extends State<EmergencyPointsScreen> {
     AppLocalizations l10n,
     EmergencyPointSearch search,
     EmergencyPoint point,
+  ) => _where(
+    l10n,
+    search.latitude,
+    search.longitude,
+    point.latitude,
+    point.longitude,
+  );
+
+  (String, String) _where(
+    AppLocalizations l10n,
+    double fromLatitude,
+    double fromLongitude,
+    double latitude,
+    double longitude,
   ) => (
-    _distance(l10n, search.distanceTo(point)),
+    _distance(
+      l10n,
+      distanceMetres(fromLatitude, fromLongitude, latitude, longitude),
+    ),
     compassLabel(
       l10n,
-      compassOctant(
-        search.latitude,
-        search.longitude,
-        point.latitude,
-        point.longitude,
-      ),
+      compassOctant(fromLatitude, fromLongitude, latitude, longitude),
     ),
   );
 

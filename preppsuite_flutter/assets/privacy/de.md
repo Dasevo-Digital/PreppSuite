@@ -66,6 +66,8 @@ Alle Abfragen gehen über HTTPS direkt vom Gerät an den jeweiligen Dienst. Jede
 
 **Defibrillatoren und Notfallpunkte.** Die Suche nach Defibrillatoren, Notbrunnen, Anlaufstellen und Sirenen fragt zuerst `overpass-api.de`, dann QLever (`qlever.dev`), dann die beiden anderen Overpass-Server, jeweils mit einem Kreis um denselben Rasterpunkt. Die letzte Suche bleibt verschlüsselt auf dem Gerät, für den Tag ohne Netz. Mit Offline-Karte fragt die Suche trotzdem nach dem aktuellen Stand und zeigt die gespeicherten Punkte, solange keine Antwort da ist.
 
+**Amtliche Verzeichnisse.** Die Notfalltreffpunkte der Schweiz (`data.geo.admin.ch`, Geodatenportal des Bundes) und die öffentlichen Schutzräume Norwegens (`wfs.geonorge.no`, norwegische Kartenbehörde) lädt die App nur, wenn man bei den Notfallpunkten oder den Schutzräumen auf „Verzeichnis laden“ oder „Neu laden“ tippt. Angefragt wird immer das ganze Land, nie ein Ort. Das Verzeichnis bleibt unverschlüsselt auf dem Gerät, bis man es dort entfernt: Es ist eine öffentliche Liste und sagt nichts darüber, wonach man sucht.
+
 **Starkregen und Hochwasser.** Diese Prüfung sendet die genauen Koordinaten des geprüften Punkts, der eigenen Position oder einer eingegebenen Adresse, denn die Gefahrenkarten gelten für einzelne Grundstücke. Sie gehen an das Bundesamt für Kartographie und Geodäsie (`sgx.geodatenzentrum.de`, der Punkt und 16 Punkte im Umkreis von 25 Metern), in Niedersachsen, Bayern und Nordrhein-Westfalen an das Land (`www.umweltkarten-niedersachsen.de`, `www.lfu.bayern.de`, `www.wms.nrw.de`), in den übrigen Ländern und ersatzweise an die Bundesanstalt für Gewässerkunde (`geoportal.bafg.de`). Das Ergebnis speichert die App auf dem Gerät. Zu anderen Geräten des Haushalts kommt es nur über einen verschlüsselten gemeinsamen Ordner, über „Ohne Netz übertragen“ oder mit einer Sicherung.
 
 **Kartendownload.** Eine Offline-Karte wird von OpenFreeMap (`tiles.openfreemap.org`) geladen oder, wenn man einen eigenen Zugangsschlüssel einträgt, von MapTiler (`api.maptiler.com`). Der Anbieter sieht das gewählte Gebiet und im User-Agent Name und Version der App mit der Adresse ihres Quelltexts, wie OpenFreeMaps Bedingungen es verlangen; MapTiler erhält außerdem den Schlüssel.
@@ -82,7 +84,7 @@ Alle Abfragen gehen über HTTPS direkt vom Gerät an den jeweiligen Dienst. Jede
 
 ### Dienste außerhalb der EU
 
-Die Dienste der Behörden stehen in Deutschland. Mozilla und GitHub sind Unternehmen in den USA, MapTiler sitzt in der Schweiz, und die Spiegelserver von Kiwix stehen in verschiedenen Ländern. Auch andere Anbieter können Auslieferungsnetze außerhalb der EU nutzen. Diese Dienste erhalten nur, was für den jeweiligen Abruf nötig ist.
+Die Dienste der deutschen Behörden stehen in Deutschland, die der beiden amtlichen Verzeichnisse in der Schweiz und in Norwegen. Mozilla und GitHub sind Unternehmen in den USA, MapTiler sitzt in der Schweiz, und die Spiegelserver von Kiwix stehen in verschiedenen Ländern. Auch andere Anbieter können Auslieferungsnetze außerhalb der EU nutzen. Diese Dienste erhalten nur, was für den jeweiligen Abruf nötig ist.
 
 ## Berechtigungen
 

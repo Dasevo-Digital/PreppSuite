@@ -2159,6 +2159,36 @@ tree; the test suite deliberately targets that layer rather than the UI.
     read and replace them with the network's answer; a lookup that ends
     after a later search is dropped, and the map's points are never
     stored as the last search.
+- **An authority's register is asked for whole, on a tap, and never for a
+  place** (#530). `OfficialRegister` holds the two there are: the Swiss
+  Notfalltreffpunkte (BABS, one GeoJSON, 1.5 MB, LV95) and Norway's public
+  shelters (DSB, a WFS answer, 0.6 MB, NLOD). Both are small enough to
+  take the country at once, so the request says nothing about where the
+  household looks; a register that only answered for an area would need
+  the grid of the other searches.
+  - Offered to a household whose country it is, and where a place looked
+    at lies in `register_outlines.dart`'s rough outline. The same outline
+    is the check on the file: an answer with more than one entry in ten
+    outside the country, or unreadable, is refused as a whole and the list
+    from before stays. Swapped or reprojected coordinates end there
+    instead of as markers in the sea.
+  - Kept in the support directory, packed, unencrypted and without a table
+    in the database, by the reasoning of the offline map's points; written
+    beside the old file and renamed. It does not age out: the screen says
+    of when it is, and fetching again is a tap.
+  - One entry per place. OpenStreetMap's help point goes where an official
+    one stands within `sameOfficialPlaceMetres`; at the shelters only what
+    can be a public shelter goes, not the gun emplacement beside it. Two
+    entries of one register stay two.
+  - **Listed is not open.** Swiss meeting points are staffed once the
+    authorities put them into operation, Norwegian shelters are used when
+    ordered. The card says so before and after loading, and the shelters
+    get their own `ShelterConfidence.official` (blue) instead of the green
+    of the legend, which promises a shelter confirmed as usable.
+  - Sweden's register is left out until its licence is known
+    (`docs/anfrage-skyddsrum.md`). The cantons' own pages, which the Swiss
+    file links to, are not opened: twenty-six more hosts for the privacy
+    notes, for what the municipality announces anyway.
 - **Only the woodland index ships.** The grassland index (GLFI) sits
   beside it in the same directory and is not used: the DWD publishes the
   five-step wording for the WBI and not, where this was written, for the

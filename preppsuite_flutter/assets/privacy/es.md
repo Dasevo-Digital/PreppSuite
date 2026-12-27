@@ -66,6 +66,8 @@ Todas las consultas van por HTTPS directamente desde el dispositivo al servicio 
 
 **Desfibriladores y puntos de emergencia.** La búsqueda de desfibriladores, pozos de emergencia, puntos de ayuda y sirenas consulta primero `overpass-api.de`, después QLever (`qlever.dev`) y después los otros dos servidores de Overpass, siempre con un círculo alrededor del mismo punto de la cuadrícula. La última búsqueda se queda cifrada en el dispositivo, para el día sin red. Con mapa sin conexión, la búsqueda pregunta igualmente por el estado actual y muestra los puntos guardados mientras no llega respuesta.
 
+**Registros oficiales.** La app solo descarga los puntos de encuentro de emergencia de Suiza (`data.geo.admin.ch`, portal federal de geodatos) y los refugios públicos de Noruega (`wfs.geonorge.no`, autoridad cartográfica noruega) cuando tocas «Descargar registro» o «Descargar de nuevo» en los puntos de emergencia o en los refugios. Siempre se pide el país entero, nunca un lugar. El registro se queda sin cifrar en el dispositivo hasta que lo quitas allí: es una lista pública y no dice nada de lo que buscas.
+
 **Lluvias torrenciales e inundaciones.** Esta comprobación envía las coordenadas exactas del punto comprobado, tu posición o una dirección que introduces, porque los mapas de peligro se refieren a parcelas concretas. Van a la Agencia Federal de Cartografía y Geodesia (`sgx.geodatenzentrum.de`, el punto y 16 puntos en un radio de 25 metros), en Baja Sajonia, Baviera y Renania del Norte-Westfalia al propio estado (`www.umweltkarten-niedersachsen.de`, `www.lfu.bayern.de`, `www.wms.nrw.de`), y en los demás estados y como alternativa al Instituto Federal de Hidrología (`geoportal.bafg.de`). La app guarda el resultado en el dispositivo. A los demás dispositivos del hogar solo llega mediante una carpeta compartida cifrada, con «Transferir sin red» o con una copia de seguridad.
 
 **Descarga de mapas.** Un mapa sin conexión se descarga de OpenFreeMap (`tiles.openfreemap.org`) o, si introduces una clave propia, de MapTiler (`api.maptiler.com`). El proveedor ve la zona elegida y, en el User-Agent, el nombre y la versión de la app con la dirección de su código fuente, como piden las condiciones de OpenFreeMap; MapTiler recibe además la clave.
@@ -82,7 +84,7 @@ Todas las consultas van por HTTPS directamente desde el dispositivo al servicio 
 
 ### Servicios fuera de la UE
 
-Los servicios de las autoridades están en Alemania. Mozilla y GitHub son empresas de EE. UU., MapTiler tiene su sede en Suiza y los servidores espejo de Kiwix están en distintos países. Otros proveedores también pueden usar redes de distribución fuera de la UE. Estos servicios solo reciben lo que necesita la consulta correspondiente.
+Los servicios de las autoridades alemanas están en Alemania; los de los dos registros oficiales, en Suiza y Noruega. Mozilla y GitHub son empresas de EE. UU., MapTiler tiene su sede en Suiza y los servidores espejo de Kiwix están en distintos países. Otros proveedores también pueden usar redes de distribución fuera de la UE. Estos servicios solo reciben lo que necesita la consulta correspondiente.
 
 ## Permisos
 

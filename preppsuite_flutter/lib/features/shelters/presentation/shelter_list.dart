@@ -75,15 +75,19 @@ class ShelterList extends StatelessWidget {
             leading: Icon(Icons.shield, color: colorFor(shelter.confidence)),
             title: Text(shelter.name),
             subtitle: Text(
-              l10n.shelterListSubtitle(
-                formatShelterDistance(
-                  l10n,
-                  distanceMeters(center!, LatLng(shelter.lat, shelter.lon)),
-                  bearingFrom(center!, LatLng(shelter.lat, shelter.lon)),
+              [
+                l10n.shelterListSubtitle(
+                  formatShelterDistance(
+                    l10n,
+                    distanceMeters(center!, LatLng(shelter.lat, shelter.lon)),
+                    bearingFrom(center!, LatLng(shelter.lat, shelter.lon)),
+                  ),
+                  localizeShelterConfidence(l10n, shelter.confidence),
+                  shelter.sourceLabel,
                 ),
-                localizeShelterConfidence(l10n, shelter.confidence),
-                shelter.sourceLabel,
-              ),
+                if (shelter.capacity case final count?)
+                  l10n.shelterCapacity(count),
+              ].join('\n'),
             ),
             trailing: IconButton(
               icon: const Icon(Icons.my_location),
