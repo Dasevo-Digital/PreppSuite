@@ -5,8 +5,10 @@ import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/core/app_database_providers.dart';
+import 'package:preppsuite_flutter/features/warnings/application/stored_warnings.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_freshness.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_service.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_poll_status_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_sync_controller.dart';
@@ -49,6 +51,39 @@ class _CountingPoll extends WarningPollService {
   }
 }
 
+/// Stores a warning and the time, as a real poll does at its end.
+class _StoringPoll extends _CountingPoll {
+  _StoringPoll(this._database) : super(_database);
+
+  final AppDatabase _database;
+
+  @override
+  Future<WarningPollResult> poll({
+    required String countryCode,
+    String? kreisSchluessel,
+    Iterable<String> extraKreisSchluessel = const [],
+    WarningRegionFilter? regions,
+    Future<void> Function()? onStored,
+  }) async {
+    final result = await super.poll(countryCode: countryCode);
+    await _database.upsertWarning(
+      WarningsCompanion.insert(
+        source: 'bbk',
+        externalId: 'w-1',
+        countryCode: countryCode,
+        severity: 'minor',
+        eventType: 'Nebel',
+        headline: 'Nebel',
+        effective: DateTime.utc(2026),
+        sent: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    await const WarningPollStatusStore().record(complete: true);
+    return result;
+  }
+}
+
 void main() {
   const profile = HouseholdProfile(id: 'h', name: 'Zuhause', countryCode: 'DE');
 
@@ -82,6 +117,62 @@ void main() {
     container.dispose();
     await tester.pump(warningForegroundPollInterval * 2);
     expect(service.polls, 3);
+    await database.close();
+  });
+
+  testWidgets('a poll that ends after its household was deleted leaves no '
+      'warning behind (#535)', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final service = _StoringPoll(database)..gate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        warningPollServiceProvider.overrideWithValue(service),
+      ],
+    );
+    final keepAlive = container.listen(
+      warningSyncControllerProvider(profile.warningFilter),
+      (_, _) {},
+    );
+    await tester.pump();
+    service.gate!.complete();
+    await tester.pump();
+    expect(
+      await database.select(database.warnings).get(),
+      hasLength(1),
+      reason: 'while there is a household, what it brought stays',
+    );
+
+    service.gate = Completer<void>();
+    final poll = container
+        .read(warningSyncControllerProvider(profile.warningFilter).notifier)
+        .syncNow();
+    await tester.pump();
+    // What deleting the household does, with the poll still out.
+    await const WarningRegionStore().clear();
+    await forgetStoredWarnings(database);
+    service.gate!.complete();
+    await poll;
+
+    expect(await database.select(database.warnings).get(), isEmpty);
+    expect(
+      (await const WarningPollStatusStore().load()).lastComplete,
+      isNull,
+      reason: 'an empty list must not read as current',
+    );
+
+    // And one that would only start now does not bring the region back.
+    final late = container.read(
+      warningSyncControllerProvider(profile.warningFilter).notifier,
+    );
+    final polls = service.polls;
+    keepAlive.close();
+    container.dispose();
+    await late.syncNow();
+    expect(service.polls, polls);
+    expect(await const WarningRegionStore().isConfigured(), isFalse);
+    await tester.pump();
     await database.close();
   });
 

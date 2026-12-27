@@ -4978,7 +4978,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get resetHouseholdHint =>
-      'Vorräte, Checklisten, Notfallplan, Notfallkarten, Krisenorganisation, Meine Orte, Lebenszeichen-Kontakte, die Einstellungen des Haushalts und die Liste der eigenen Dokumente dauerhaft von diesem Gerät löschen. Heruntergeladene Karten und Archive und die Dokumentdateien selbst bleiben.';
+      'Vorräte, Checklisten, Notfallplan, Notfallkarten, Krisenorganisation, Meine Orte, Lebenszeichen-Kontakte, die Einstellungen des Haushalts, das Ergebnis von „Wissen prüfen“ und die Liste der eigenen Dokumente dauerhaft von diesem Gerät löschen, dazu gespeicherte Warnungen, Messwerte und angesehene Kartenausschnitte. Heruntergeladene Karten und Archive und die Dokumentdateien selbst bleiben.';
 
   @override
   String get resetConfirmTitle => 'Wirklich zurücksetzen?';

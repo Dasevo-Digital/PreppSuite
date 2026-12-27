@@ -1464,6 +1464,11 @@ class AppDatabase extends _$AppDatabase {
     )..orderBy([(t) => OrderingTerm.desc(t.sent)])).watch();
   }
 
+  /// Every stored warning, for a household that is deleted. See
+  /// `forgetStoredWarnings`, which is what to call: rows that go without
+  /// the record of when they were fetched read as "no warnings, just now".
+  Future<void> deleteAllWarnings() => delete(warnings).go();
+
   Future<void> upsertWarning(WarningsCompanion warning) {
     return into(warnings).insertOnConflictUpdate(warning);
   }

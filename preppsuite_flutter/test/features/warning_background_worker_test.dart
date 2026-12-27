@@ -73,6 +73,25 @@ class _StubPollService extends WarningPollService {
   }
 }
 
+/// Somebody deletes the household in the app while this one is out.
+class _DeletedMeanwhilePollService extends _StubPollService {
+  _DeletedMeanwhilePollService(super.db);
+
+  @override
+  Future<WarningPollResult> poll({
+    required String countryCode,
+    String? kreisSchluessel,
+    Iterable<String> extraKreisSchluessel = const [],
+    WarningRegionFilter? regions,
+    Future<void> Function()? onStored,
+  }) async {
+    final result = await super.poll(countryCode: countryCode);
+    await const WarningPollStatusStore().record(complete: true);
+    await const WarningRegionStore().clear();
+    return result;
+  }
+}
+
 /// Stores its warning, says so, and never comes back.
 class _HangingPollService extends _StubPollService {
   _HangingPollService(super.db);
@@ -186,6 +205,32 @@ void main() {
     expect(ok, isTrue);
     expect(poller.polls, 1);
     expect(notifications.shown.map((w) => w.externalId), ['severe-1']);
+  });
+
+  test('a household deleted while the run was out: nothing is told and '
+      'nothing is kept (#535)', () async {
+    SharedPreferences.setMockInitialValues({'notificationsEnabled': true});
+    await const WarningRegionStore().save(
+      const WarningRegionFilter(
+        countryCode: 'DE',
+        ownRegionKey: '053340000000',
+      ),
+    );
+    final notifications = _RecordingNotifications();
+
+    final ok = await runWarningBackgroundPoll(
+      database: db,
+      notifications: notifications,
+      pollService: _DeletedMeanwhilePollService(db),
+    );
+
+    expect(ok, isTrue);
+    expect(notifications.shown, isEmpty);
+    expect(await db.watchAllWarnings().first, isEmpty);
+    expect(
+      (await const WarningPollStatusStore().load()).lastComplete,
+      isNull,
+    );
   });
 
   test('a followed postcode is not asked for (#367)', () async {

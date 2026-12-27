@@ -53,6 +53,14 @@ class LocalEncryptionReadinessStore {
     await prefs.remove(_legacyVerifiedKey);
   }
 
+  /// Forgets the check, for a household that is deleted (#535): that
+  /// backup holds nothing of the next one.
+  Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_writtenKey);
+    await prefs.remove(_legacyVerifiedKey);
+  }
+
   /// Notes the backup when it is recent enough, and says whether it was.
   ///
   /// An older one is not noted at all: it would not clear the upgrade, and

@@ -13,6 +13,24 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Haushalt
+
+- „Haushalt und lokale Daten löschen“ entfernt jetzt auch, was bisher auf
+  die Gegend schließen ließ: gespeicherte und noch angezeigte Warnungen, die
+  letzten Messwerte von Pegel, Strahlung, Luft und Waldbrandgefahr und die
+  Zwischenspeicher beider Karten. Ebenso gehen das Ergebnis von „Wissen
+  prüfen“, die letzte Ladeprüfung, der Vermerk über die geprüfte Sicherung
+  und ein eigener MapTiler-Schlüssel (#535).
+- Danach öffnet sich gleich die Einrichtung, mit der Meldung „Zurücksetzen
+  abgeschlossen“. Bisher blieb die Seite stehen, als wäre nichts passiert
+  (#535).
+
+### Einstellungen
+
+- „App-Einstellungen zurücksetzen“ entfernt einen eigenen
+  MapTiler-Schlüssel jetzt wirklich; bisher blieb er im Schlüsselspeicher
+  des Systems (#535).
+
 ## 3.3.0 – 2026-12-27
 
 ### Warnungen

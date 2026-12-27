@@ -105,7 +105,7 @@ Was in der App eingetragen wird, verarbeitet die App auf dem Gerät, um die gew�
 
 ## Speicherdauer und Löschen
 
-Daten auf dem Gerät bleiben, bis man sie in der App löscht, „Haushalt und lokale Daten löschen“ wählt oder die App entfernt. Abgelaufene Warnungen löscht die App 30 Tage nach ihrem Ende, Suchergebnisse für Schutzräume nach einer Woche, die täglichen Kopien nach sieben Tagen. Kopien in Sicherungen, gemeinsamen Ordnern und deren Cloud-Verläufen entfernt man selbst. Wie lange die genannten Dienste ihre Protokolle aufbewahren, bestimmen sie selbst.
+Daten auf dem Gerät bleiben, bis man sie in der App löscht, „Haushalt und lokale Daten löschen“ wählt oder die App entfernt. Nach „Haushalt und lokale Daten löschen“ bleiben heruntergeladene Karten, Archive und andere Pakete, die Dokumentdateien selbst und die Einrichtung der App, etwa Sprache, Darstellung und App-Sperre. Abgelaufene Warnungen löscht die App 30 Tage nach ihrem Ende, Suchergebnisse für Schutzräume nach einer Woche, die täglichen Kopien nach sieben Tagen. Kopien in Sicherungen, gemeinsamen Ordnern und deren Cloud-Verläufen entfernt man selbst. Wie lange die genannten Dienste ihre Protokolle aufbewahren, bestimmen sie selbst.
 
 ## Rechte
 

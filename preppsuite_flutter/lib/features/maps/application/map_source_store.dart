@@ -87,8 +87,9 @@ class MapSourceStore {
   Future<void> saveApiKey(String? key) async {
     final prefs = await SharedPreferences.getInstance();
     if (key == null || key.trim().isEmpty) {
-      await keyStore.delete();
+      // The old place first: the key store may be out of reach.
       await prefs.remove(_apiKeyKey);
+      await keyStore.delete();
     } else {
       await keyStore.write(key.trim());
       await prefs.remove(_apiKeyKey);

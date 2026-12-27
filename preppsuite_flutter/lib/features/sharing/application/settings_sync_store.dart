@@ -13,6 +13,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/private_preferences.dart';
 import '../../../core/settings_arrival.dart';
+import '../../warnings/application/air_quality_store.dart';
+import '../../warnings/application/fire_danger_store.dart';
+import '../../warnings/application/pegel_store.dart';
+import '../../warnings/application/radiation_store.dart';
 
 import 'carried_settings.dart';
 import 'settings_sync.dart';
@@ -102,10 +106,18 @@ class SettingsSyncStore {
 /// household's values, and the first exchange in another household would
 /// have read every one of them as deleted here and sent that on, clearing
 /// the new household's settings on its other devices.
+///
+/// The measuring stations are carried, what was last read at them is not:
+/// it stayed behind, with the name of the gauge (#535). Each store drops
+/// the two together.
 Future<void> forgetHouseholdSettings() => _serialized(() async {
   final prefs = await SharedPreferences.getInstance();
   await forgetCarriedSettings(prefs);
   await const PrivatePreferences().remove(SettingsSyncStore._key);
+  await const PegelStore().clearStation();
+  await const RadiationStore().clearStation();
+  await const AirQualityStore().clearStation();
+  await const FireDangerStore().clearStation();
   announceSettingsArrival();
 });
 

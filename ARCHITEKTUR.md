@@ -705,6 +705,20 @@ which is also why it is one sealed value since #342 rather than a key per
 area. It also keeps at most ten areas and drops what is past its week
 when it saves, where until then nothing ever removed an entry.
 
+**What the app fetched says as much as what was typed in** (#535). Until
+3.3.0 the last reading of each measuring station stayed, with the name of
+the gauge; so did the ended warnings of the household's own district, and
+both tile caches, whose file names are a list of the places looked at.
+`forgetHouseholdSettings` now drops a reading with its station.
+`forgetStoredWarnings` takes the rows **and** the poll bookkeeping, the
+bookkeeping first: rows that go while it stays read as "no warnings, as of
+just now", and the next household's first poll skips a feed whose stamp it
+still knows. It runs after the region is gone, and every poll, in the app
+and in the background, looks at its end whether there still is a region
+and clears up behind itself: neither can be waited for. `reset_card_test`
+puts a value under every other key the app writes and names the ones that
+may stay.
+
 **The snapshot format in `device_snapshot.dart` is a contract, not a dump.**
 Row codecs are hand-written rather than drift's generated `toJson` precisely
 so that a migration does not silently change a file format other installs —

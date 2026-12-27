@@ -4949,7 +4949,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetHouseholdHint =>
-      'Permanently delete this household’s inventory, checklists, emergency plan, emergency cards, crisis organisation, my places, sign-of-life contacts, household settings and the list of personal documents from this device. Downloaded maps and archives and the document files themselves stay.';
+      'Permanently delete this household’s inventory, checklists, emergency plan, emergency cards, crisis organisation, my places, sign-of-life contacts, household settings, the result of “Check your knowledge” and the list of personal documents from this device, along with stored warnings, readings and the parts of the map looked at. Downloaded maps and archives and the document files themselves stay.';
 
   @override
   String get resetConfirmTitle => 'Reset now?';

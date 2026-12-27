@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/app_database_providers.dart';
 import '../../../core/notification_service.dart';
 import '../../../core/notifications_provider.dart';
+import 'stored_warnings.dart';
 import 'warning_announcer.dart';
 import 'warning_background_worker.dart';
 import 'warning_poll_service.dart';
@@ -117,7 +118,12 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
   }
 
   Future<WarningPollResult?> _poll() async {
-    if (ref.mounted) state = const AsyncLoading();
+    // Started as the household went: it would write the region back for the
+    // background worker, which then polls for nobody (#535).
+    if (!ref.mounted) return null;
+    state = const AsyncLoading();
+    // Now, while there is a ref to ask: see the end.
+    final database = ref.read(appDatabaseProvider);
     try {
       // Written on every pass, so the background isolate — which cannot
       // ask anyone anything — always polls for the region the user most
@@ -145,6 +151,13 @@ class WarningSyncController extends Notifier<AsyncValue<void>> {
       if (ref.mounted) state = AsyncError(error, stackTrace);
       return null;
     } finally {
+      // The household may have been deleted meanwhile, and what this poll
+      // stored since would be all that is left of it (#535).
+      try {
+        await forgetWarningsOfDeletedHousehold(database);
+      } on Object {
+        // A database closed under the poll holds nothing new either.
+      }
       // Every attempt, answered or not, moves how old the warnings are
       // (#138).
       if (ref.mounted) {

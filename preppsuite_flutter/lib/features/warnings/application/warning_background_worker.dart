@@ -11,6 +11,7 @@ import '../../../local_db/database.dart';
 import '../../home/application/home_screen_widget.dart';
 import 'bbk_client.dart';
 import 'krisinformation_client.dart';
+import 'stored_warnings.dart';
 import 'warning_announcer.dart';
 import 'warning_poll_service.dart';
 import 'warning_poll_status_store.dart';
@@ -228,6 +229,12 @@ Future<bool> _pollInBackground(
       regions: filter,
       onStored: announce,
     );
+    // Deleted in the app while this run was out (#535): nothing to tell
+    // anybody, and nothing to keep.
+    if (await forgetWarningsOfDeletedHousehold(db, regionStore: regionStore)) {
+      await HomeWidgetPublisher().clear();
+      return true;
+    }
     try {
       await announce();
     } finally {

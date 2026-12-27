@@ -756,8 +756,7 @@ class SharedFolderSyncService {
     final stamped = await readSyncedSettings();
     final settings = sealing ? stamped : withoutExactPlaces(stamped);
     final settingsPrint = await _settingsFingerprint(settings);
-    final settingsKey =
-        'sharedFolderSettingsPublished.v1.$householdId.$deviceId';
+    final settingsKey = '$_settingsPublishedPrefix$householdId.$deviceId';
     final settingsChanged =
         await _publishedSettings(settingsKey, orElse: settingsPrint) !=
         settingsPrint;
@@ -865,6 +864,17 @@ class SharedFolderSyncService {
       return (await SharedPreferences.getInstance()).getString(key);
     } on Object {
       return orElse;
+    }
+  }
+
+  static const _settingsPublishedPrefix = 'sharedFolderSettingsPublished.v1.';
+
+  /// Forgets what went out of the settings last time, for every household
+  /// this device was in (#535).
+  static Future<void> forgetPublishedSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in prefs.getKeys().toList()) {
+      if (key.startsWith(_settingsPublishedPrefix)) await prefs.remove(key);
     }
   }
 

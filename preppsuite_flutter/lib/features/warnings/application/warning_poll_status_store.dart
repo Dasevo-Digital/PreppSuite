@@ -156,6 +156,23 @@ class WarningPollStatusStore {
     }
   }
 
+  /// Forgets when each feed answered and what it was stamped with.
+  ///
+  /// For `forgetStoredWarnings` only. Read afresh first, so that what the
+  /// background run wrote since goes too.
+  Future<void> clear() async {
+    final prefs = await _fresh();
+    await Future.wait([
+      for (final key in prefs.getKeys().toList())
+        if (key == _attemptKey ||
+            key == _completeKey ||
+            key == _blockedKey ||
+            key.startsWith(_sourcePrefix) ||
+            key.startsWith(_stampPrefix))
+          prefs.remove(key),
+    ]);
+  }
+
   /// The preferences as stored now, including what another isolate wrote
   /// since this one first read them.
   static Future<SharedPreferences> _fresh() async {

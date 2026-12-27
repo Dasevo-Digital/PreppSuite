@@ -1080,4 +1080,14 @@ class NotificationService {
     await cancelOutageNotices();
     await cancelWarningDayReminder();
   }
+
+  /// Everything this app has planned, and everything of it still on the
+  /// screen: a warning names the district it is for (#535). For a household
+  /// that is deleted; at any other time a warning stays up until somebody
+  /// has seen it.
+  Future<void> cancelEverything() async {
+    await cancelAllReminders();
+    await _ensureInitialized();
+    await _plugin.cancelAll();
+  }
 }

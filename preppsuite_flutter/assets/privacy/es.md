@@ -105,7 +105,7 @@ Lo que se introduce en la app lo trata la app en el dispositivo para ofrecer las
 
 ## Plazo de conservación y borrado
 
-Los datos del dispositivo se quedan hasta que los borras en la app, eliges «Eliminar el hogar y los datos locales» o desinstalas la app. La app borra los avisos caducados 30 días después de su fin, los resultados de búsqueda de refugios al cabo de una semana y las copias diarias al cabo de siete días. Las copias en copias de seguridad, carpetas compartidas y sus historiales en la nube las eliminas tú. Cuánto tiempo guardan sus registros los servicios indicados lo deciden ellos.
+Los datos del dispositivo se quedan hasta que los borras en la app, eliges «Eliminar el hogar y los datos locales» o desinstalas la app. Tras «Eliminar el hogar y los datos locales» quedan los mapas, archivos y otros paquetes descargados, los propios archivos de documentos y la configuración de la app, como el idioma, el aspecto y el bloqueo de la app. La app borra los avisos caducados 30 días después de su fin, los resultados de búsqueda de refugios al cabo de una semana y las copias diarias al cabo de siete días. Las copias en copias de seguridad, carpetas compartidas y sus historiales en la nube las eliminas tú. Cuánto tiempo guardan sus registros los servicios indicados lo deciden ellos.
 
 ## Tus derechos
 

@@ -172,6 +172,17 @@ class ChargeCheckController extends Notifier<ChargeCheck> {
       _lastChecked!.toIso8601String(),
     );
   }
+
+  /// Forgets the last check and where counting began, for a household that
+  /// is deleted (#535): the next one has not been through its power banks.
+  Future<void> forget() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_chargeReminderCheckedPrefsKey);
+    await const ChargeCountingStart().clear();
+    _lastChecked = null;
+    if (!ref.mounted) return;
+    state = ChargeCheck(lastChecked: null, everyDays: state.everyDays);
+  }
 }
 
 final chargeCheckProvider =

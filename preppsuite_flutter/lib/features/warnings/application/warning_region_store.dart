@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show listEquals;
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/private_preferences.dart';
 import 'warning_region_filter.dart';
 
@@ -24,6 +26,17 @@ class WarningRegionStore {
 
   Future<bool> isConfigured() =>
       const PrivatePreferences().containsKey(_countryKey);
+
+  /// [isConfigured] as it stands now, whichever isolate changed it. True
+  /// where that cannot be read: what hangs on a no is the stored warnings.
+  Future<bool> isStillConfigured() async {
+    try {
+      await (await SharedPreferences.getInstance()).reload();
+      return await isConfigured();
+    } on Object {
+      return true;
+    }
+  }
 
   /// Writes nothing when [filter] is what is stored already (#514). The
   /// poll calls this every quarter of an hour, and a value sealed again is

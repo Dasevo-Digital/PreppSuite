@@ -105,7 +105,7 @@ What is entered in the app is processed by the app on the device to provide the 
 
 ## Retention and deletion
 
-Data on the device stays until you delete it in the app, choose "Delete household and local data" or remove the app. The app deletes expired warnings 30 days after they ended, shelter search results after a week and the daily copies after seven days. Copies in backups, shared folders and their cloud histories are yours to remove. How long the services named above keep their logs is up to them.
+Data on the device stays until you delete it in the app, choose "Delete household and local data" or remove the app. After "Delete household and local data", downloaded maps, archives and other packages stay, as do the document files themselves and how the app is set up, such as language, appearance and app lock. The app deletes expired warnings 30 days after they ended, shelter search results after a week and the daily copies after seven days. Copies in backups, shared folders and their cloud histories are yours to remove. How long the services named above keep their logs is up to them.
 
 ## Your rights
 

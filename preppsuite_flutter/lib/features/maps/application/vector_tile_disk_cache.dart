@@ -15,11 +15,25 @@ import 'package:path_provider/path_provider.dart';
 ///
 /// Best effort. A test without a platform, or a file still being written,
 /// costs at most a tile read twice.
-Future<void> clearVectorTileDiskCache() async {
+Future<void> clearVectorTileDiskCache() => _empty(
+  () async => Directory(
+    p.join((await getTemporaryDirectory()).path, '.vector_map'),
+  ),
+);
+
+/// Empties what both maps keep, for a household that is deleted (#535).
+///
+/// The files are named by their coordinates: together they are a list of
+/// the places somebody looked at, their own street first of all. The
+/// downloaded map itself stays; it covers a region, not a street.
+Future<void> clearAllVectorTileDiskCaches() async {
+  await clearVectorTileDiskCache();
+  await _empty(onlineVectorTileCacheFolder);
+}
+
+Future<void> _empty(Future<Directory> Function() cache) async {
   try {
-    final folder = Directory(
-      p.join((await getTemporaryDirectory()).path, '.vector_map'),
-    );
+    final folder = await cache();
     if (await folder.exists()) await folder.delete(recursive: true);
   } on Object {
     // Nothing worth telling anybody about.
