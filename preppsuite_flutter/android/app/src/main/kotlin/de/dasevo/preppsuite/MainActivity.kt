@@ -600,6 +600,9 @@ class MainActivity : FlutterFragmentActivity() {
             null,
         ) ?: throw java.io.IOException("The folder could not be listed.")
         cursor.use {
+            // Asked for by name: a provider that leaves it out must cost the
+            // size and not the listing.
+            val size = it.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
             while (it.moveToNext()) {
                 val name = it.getString(0) ?: continue
                 val id = it.getString(1) ?: continue
@@ -607,7 +610,7 @@ class MainActivity : FlutterFragmentActivity() {
                 found[name] = Child(
                     DocumentsContract.buildDocumentUriUsingTree(directory, id),
                     it.getString(2),
-                    if (it.isNull(3)) null else it.getLong(3),
+                    if (size < 0 || it.isNull(size)) null else it.getLong(size),
                 )
             }
         }
