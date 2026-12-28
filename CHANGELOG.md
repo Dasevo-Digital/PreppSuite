@@ -13,6 +13,18 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Haushalt teilen
+
+- Geht ein Android-Telefon genau in dem Augenblick aus, in dem es in den
+  gemeinsamen Ordner schreibt, bleibt der Haushalt trotzdem lesbar. Bisher
+  konnte die Datei, die den Ordner beschreibt, halb geschrieben
+  zurückbleiben, und danach glich kein Gerät mehr ab. Jetzt liegt während
+  des Schreibens eine zweite Fassung daneben, aus der sich jedes Gerät
+  bedient (#545).
+- Ein Bild, das auf diese Weise nur zur Hälfte im Ordner ankam, wird beim
+  nächsten Abgleich noch einmal geschickt. Bisher galt es als angekommen und
+  fehlte auf den anderen Geräten für immer (#545).
+
 ### Karte
 
 - Das Verzeichnis der öffentlichen Schutzräume in Norwegen lässt sich wieder

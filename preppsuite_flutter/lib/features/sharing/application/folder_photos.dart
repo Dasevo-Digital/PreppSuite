@@ -25,6 +25,7 @@ library;
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
+import 'dart:math' show max;
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
@@ -239,15 +240,63 @@ class FolderPhotoSync {
   Future<Directory> _photos() async =>
       _directory ?? await const InventoryPhotoService().photosDirectory();
 
+  /// The size of each file of the listing, where the folder says it.
+  var _sizes = const <String, int?>{};
+
+  /// Files whose size was too small for their picture and which open all the
+  /// same: a provider that reports something else. Looked at once and not on
+  /// every run.
+  static final _wholeDespiteSize = <String>{};
+
   /// The picture files in the folder, by name.
   Future<Map<String, List<String>>> _listing() async {
     final byName = <String, List<String>>{};
-    for (final fileName in await _folder.listPhotoFiles()) {
+    final folder = _folder;
+    final sizes = folder is SizedPhotoFolder
+        ? await folder.photoFileSizes()
+        : null;
+    _sizes = sizes ?? const {};
+    for (final fileName in sizes?.keys ?? await folder.listPhotoFiles()) {
       final parsed = parseFolderPhotoFileName(fileName);
       if (parsed == null) continue;
       (byName[parsed.name] ??= []).add(fileName);
     }
     return byName;
+  }
+
+  /// Whether one of [fileNames] holds the picture in [file] whole.
+  ///
+  /// A phone that was switched off while it wrote one leaves the first half
+  /// under the full name, or nothing at all (#545). Counted as sent, it was
+  /// never sent again, and no other device ever got the picture. A file that
+  /// is too short is opened before it is given up, so that a wrong size
+  /// costs one look and never a picture sent over and over.
+  Future<bool> _holdsWhole(List<String> fileNames, File file) async {
+    if (fileNames.isEmpty) return false;
+    final int least;
+    try {
+      // The file here is sealed or plain; taken for sealed, the picture is
+      // at most a few bytes longer than this makes it.
+      least = sealedLengthForFolder(
+        max(0, await file.length() - PhotoVault.sealedOverhead),
+      );
+    } on FileSystemException {
+      return true;
+    }
+    for (final fileName in fileNames) {
+      final size = _sizes[fileName];
+      if (size == null || size >= least) return true;
+      if (_wholeDespiteSize.contains(fileName)) return true;
+    }
+    for (final fileName in fileNames) {
+      final raw = await _folder.readPhotoFile(fileName);
+      if (raw == null || await decryptBytesFromFolder(raw, _key) == null) {
+        continue;
+      }
+      _wholeDespiteSize.add(fileName);
+      return true;
+    }
+    return false;
   }
 
   /// Every place of every row still in the household.
@@ -332,7 +381,7 @@ class FolderPhotoSync {
     for (final picture in held) {
       if (!offered.add(picture.hash)) continue;
       final name = await names.nameOf(picture.hash);
-      if (listing[name]?.isNotEmpty ?? false) continue;
+      if (await _holdsWhole(listing[name] ?? const [], picture.file)) continue;
       // Looked at before it is opened: a picture the folder would refuse
       // sealed -- Base64 makes four bytes of three -- would otherwise be
       // read and sealed again on every run, and refused every time.
@@ -345,7 +394,8 @@ class FolderPhotoSync {
           fileName,
           await encryptBytesForFolder(bytes, _key),
         );
-        (listing[name] ??= []).add(fileName);
+        final there = listing[name] ??= [];
+        if (!there.contains(fileName)) there.add(fileName);
         budget -= bytes.length;
         sent++;
       } on Object catch (error, stack) {

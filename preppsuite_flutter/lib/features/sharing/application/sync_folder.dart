@@ -17,6 +17,7 @@ const preppSuiteFolderName = 'preppsuite';
 const _devicesFolderName = 'devices';
 const _photosFolderName = 'photos';
 const _householdFileName = 'household.json';
+const _householdSpareFileName = 'household.spare.json';
 const _probeFileName = '.preppsuite-write-test';
 
 /// The layout inside [preppSuiteFolderName], as paths relative to the
@@ -29,6 +30,12 @@ const _probeFileName = '.preppsuite-write-test';
 const devicesDirectoryPath = '$preppSuiteFolderName/$_devicesFolderName';
 const householdFilePath = '$preppSuiteFolderName/$_householdFileName';
 
+/// A second copy of `household.json`, there only while a device that cannot
+/// replace a file in one step writes it (#545); see [readWholeHousehold].
+/// The name ends in `.json` because Android's folders add the ending of the
+/// type themselves where it is missing.
+const householdSpareFilePath = '$preppSuiteFolderName/$_householdSpareFileName';
+
 String deviceFilePath(String deviceId) =>
     '$devicesDirectoryPath/$deviceId.json';
 
@@ -37,6 +44,58 @@ String deviceFilePath(String deviceId) =>
 const photosDirectoryPath = '$preppSuiteFolderName/$_photosFolderName';
 
 String photoFilePath(String fileName) => '$photosDirectoryPath/$fileName';
+
+/// What `household.json` says, or its spare where the file itself is broken
+/// off in the middle (#545).
+///
+/// Android has no rename over an existing file in a picked folder: it empties
+/// the file and writes it again, and a phone that dies in between leaves half
+/// of it. For any other file the next run puts that right. This one stopped
+/// the sharing on every device for good, and in a sealed folder it took the
+/// salt of the password with it. So Android writes the spare first, the file
+/// second, and removes the spare last: at every moment one of the two is
+/// whole.
+///
+/// The spare is asked for only when the file is there and is not JSON. A
+/// file that is missing stays missing, and one from a later version, which is
+/// whole and still not readable here, stays what it is.
+///
+/// What was found in the spare is put back into the file, by whichever device
+/// comes by first: a version before this one knows no spare. Not where the
+/// file has changed in the meantime, which is then somebody else's doing.
+Future<String?> readWholeHousehold({
+  required Future<String?> Function(String path) read,
+  required Future<void> Function(String path, String contents) write,
+  required Future<void> Function(String path) delete,
+}) async {
+  final raw = await read(householdFilePath);
+  if (raw == null || isWholeHousehold(raw)) return raw;
+  final String? spare;
+  try {
+    spare = await read(householdSpareFilePath);
+  } on Object {
+    return raw;
+  }
+  if (spare == null || !isWholeHousehold(spare)) return raw;
+  try {
+    if (await read(householdFilePath) == raw) {
+      await write(householdFilePath, spare);
+      await delete(householdSpareFilePath);
+    }
+  } on Object {
+    // The spare stays, and the next read finds it again.
+  }
+  return spare;
+}
+
+/// Whether [raw] was written to its end, whatever it says.
+bool isWholeHousehold(String raw) {
+  try {
+    return jsonDecode(raw) is Map;
+  } on FormatException {
+    return false;
+  }
+}
 
 /// A folder that can also hold the household's pictures (#376).
 ///
@@ -59,6 +118,15 @@ abstract interface class SyncPhotoFolder {
 
   /// Best effort: a file that cannot go now goes on a later run.
   Future<void> deletePhotoFile(String fileName);
+}
+
+/// A picture folder that says how large its files are without a question
+/// per file (#545): where files are written in place, the size is what tells
+/// a picture from the first half of one.
+abstract interface class SizedPhotoFolder implements SyncPhotoFolder {
+  /// [listPhotoFiles] with the size of each in bytes, null for one whose
+  /// size is not known. Null when this folder cannot say.
+  Future<Map<String, int?>?> photoFileSizes();
 }
 
 /// A directory two or more devices can both see — a Nextcloud, Syncthing,
@@ -202,9 +270,14 @@ class IoSyncFolder implements SyncFolder, SyncPhotoFolder {
   }
 
   @override
-  Future<String?> readHouseholdFile() => _readIfPresent(
-    File(p.join(_base.path, _householdFileName)),
-    maxHouseholdMetadataBytes,
+  Future<String?> readHouseholdFile() => readWholeHousehold(
+    read: (path) => _readIfPresent(
+      File(p.join(rootPath, path)),
+      maxHouseholdMetadataBytes,
+    ),
+    write: (path, contents) =>
+        _writeAtomically(File(p.join(rootPath, path)), contents),
+    delete: (path) => File(p.join(rootPath, path)).delete(),
   );
 
   @override
@@ -217,6 +290,13 @@ class IoSyncFolder implements SyncFolder, SyncPhotoFolder {
       File(p.join(_base.path, _householdFileName)),
       contents,
     );
+    // One an Android device left behind says less than what was just
+    // written, and must never be taken for it.
+    try {
+      await File(p.join(_base.path, _householdSpareFileName)).delete();
+    } on FileSystemException {
+      // There was none, as nearly always.
+    }
   }
 
   @override

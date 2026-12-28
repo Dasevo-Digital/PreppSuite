@@ -252,6 +252,24 @@ class MainActivity : FlutterFragmentActivity() {
                     runOnUiThread { result.success(names) }
                 }
             }
+            // The names with their sizes (#545), from the same one query.
+            // An error where the folder does not answer: the caller then
+            // asks for the names alone.
+            "sizes" -> {
+                val uri = call.argument<String>("uri")!!
+                val path = call.argument<String>("path")!!
+                fileReads.execute {
+                    val outcome = runCatching { sizes(uri, path) }
+                    runOnUiThread {
+                        outcome.fold(
+                            onSuccess = { result.success(it) },
+                            onFailure = {
+                                result.error("list-failed", "The folder could not be listed.", null)
+                            },
+                        )
+                    }
+                }
+            }
             "read" -> fileReads.execute {
                 try {
                     val text = read(call.argument("uri")!!, call.argument("path")!!,
@@ -535,8 +553,14 @@ class MainActivity : FlutterFragmentActivity() {
         return children(directory).filterValues { it.isFile }.keys.toList()
     }
 
+    /** The files in a directory with their sizes, null where unknown. */
+    private fun sizes(uri: String, path: String): Map<String, Long?> {
+        val directory = directoryAt(uri, path, create = false) ?: return emptyMap()
+        return children(directory).filterValues { it.isFile }.mapValues { it.value.size }
+    }
+
     /** One entry of a directory in the tree. */
-    private class Child(val uri: Uri, type: String?) {
+    private class Child(val uri: Uri, type: String?, val size: Long?) {
         // What DocumentFile says: a folder has the folder type, a file
         // some other type, and an entry without one is neither.
         val isDirectory = type == DocumentsContract.Document.MIME_TYPE_DIR
@@ -569,6 +593,7 @@ class MainActivity : FlutterFragmentActivity() {
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                 DocumentsContract.Document.COLUMN_MIME_TYPE,
+                DocumentsContract.Document.COLUMN_SIZE,
             ),
             null,
             null,
@@ -582,6 +607,7 @@ class MainActivity : FlutterFragmentActivity() {
                 found[name] = Child(
                     DocumentsContract.buildDocumentUriUsingTree(directory, id),
                     it.getString(2),
+                    if (it.isNull(3)) null else it.getLong(3),
                 )
             }
         }
@@ -625,11 +651,14 @@ class MainActivity : FlutterFragmentActivity() {
      * Overwrites in place, truncating first.
      *
      * Unlike the desktop implementation this is not a rename, so a reader
-     * can in principle catch a half-written file. That costs one file for
-     * one run — the snapshot fails to parse and is skipped — because the
-     * alternative on SAF is delete-then-rename, whose window is a file
-     * that is missing entirely, and whose display names the provider is
-     * free to rewrite.
+     * can catch a half-written file, and a process that ends in between
+     * leaves one. The alternative on SAF is delete-then-rename, whose window
+     * is a file that is missing entirely, whose display names the provider
+     * is free to rewrite, and which not every provider can do. So each kind
+     * of file answers for itself (#545): a device's snapshot fails to parse,
+     * is skipped, and is written again on the next run; household.json has a
+     * spare while it is written (`readWholeHousehold`); a picture that is
+     * too short is sent again (`FolderPhotoSync._holdsWhole`).
      */
     private fun write(uri: String, path: String, contents: String) {
         val segments = path.split('/')

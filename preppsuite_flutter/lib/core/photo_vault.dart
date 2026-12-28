@@ -45,6 +45,9 @@ class PhotoVault {
   static const _nonceLength = 12;
   static const _macLength = 16;
 
+  /// How much longer a sealed picture is than the picture.
+  static final sealedOverhead = _magic.length + _nonceLength + _macLength;
+
   static Uint8List? _derivedFrom;
   static Uint8List? _derived;
 

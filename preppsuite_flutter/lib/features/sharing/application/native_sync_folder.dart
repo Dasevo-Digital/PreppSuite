@@ -22,7 +22,7 @@ import 'sync_folder.dart';
 /// The layout inside the folder is identical to [IoSyncFolder]'s, so a
 /// phone and a laptop sharing the same Nextcloud directory are sharing the
 /// same folder, not two that merely look alike.
-class NativeSyncFolder implements SyncFolder, SyncPhotoFolder {
+class NativeSyncFolder implements SyncFolder, SizedPhotoFolder {
   const NativeSyncFolder(this.treeUri);
 
   /// The handle the picker returned, with whatever permission the
@@ -96,12 +96,46 @@ class NativeSyncFolder implements SyncFolder, SyncPhotoFolder {
   }
 
   @override
-  Future<String?> readHouseholdFile() =>
-      _read(householdFilePath, maxHouseholdMetadataBytes);
+  Future<String?> readHouseholdFile() => readWholeHousehold(
+    read: (path) => _read(path, maxHouseholdMetadataBytes),
+    write: _write,
+    delete: _delete,
+  );
 
+  /// The spare first, the file second (#545), see [readWholeHousehold]. A
+  /// spare that cannot be written ends it before the file is touched.
   @override
-  Future<void> writeHouseholdFile(String contents) =>
-      _write(householdFilePath, contents);
+  Future<void> writeHouseholdFile(String contents) async {
+    await _write(householdSpareFilePath, contents);
+    try {
+      await _write(householdFilePath, contents);
+    } on Object {
+      // Refused before it was emptied: then the file still counts, and a
+      // spare that says otherwise must not wait beside it.
+      try {
+        final now = await _read(householdFilePath, maxHouseholdMetadataBytes);
+        if (now == null || isWholeHousehold(now)) await _deleteSpare();
+      } on Object {
+        // Not readable, so possibly broken: the spare stays.
+      }
+      rethrow;
+    }
+    await _deleteSpare();
+  }
+
+  Future<void> _deleteSpare() async {
+    try {
+      await _delete(householdSpareFilePath);
+    } on Object {
+      // It says the same as the file; the next write replaces it.
+    }
+  }
+
+  Future<void> _delete(String path) =>
+      nativeStorageChannel.invokeMethod<void>('delete', {
+        'uri': treeUri,
+        'path': path,
+      });
 
   @override
   Future<List<String>> listPhotoFiles() async {
@@ -113,6 +147,27 @@ class NativeSyncFolder implements SyncFolder, SyncPhotoFolder {
       for (final name in names ?? const <String>[])
         if (name.endsWith('.json')) name,
     ];
+  }
+
+  /// Only Android answers this. It alone writes in place, and gives the
+  /// sizes with the names in the one query it makes anyway.
+  @override
+  Future<Map<String, int?>?> photoFileSizes() async {
+    try {
+      final sizes = await nativeStorageChannel.invokeMapMethod<String, int?>(
+        'sizes',
+        {'uri': treeUri, 'path': photosDirectoryPath},
+      );
+      if (sizes == null) return null;
+      return {
+        for (final MapEntry(key: name, value: size) in sizes.entries)
+          if (name.endsWith('.json')) name: size,
+      };
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
   }
 
   @override

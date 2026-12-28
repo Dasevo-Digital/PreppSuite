@@ -53,11 +53,14 @@ void main() {
       );
       expect(children, contains('COLUMN_DISPLAY_NAME'));
       expect(children, contains('COLUMN_DOCUMENT_ID'));
+      // How large each is comes with it (#545), not with a query of its own.
+      expect(children, contains('COLUMN_SIZE'));
       for (final function in [
         'private fun read(',
         'private fun write(',
         'private fun delete(',
         'private fun list(',
+        'private fun sizes(',
         'private fun resolveDirectory(',
       ]) {
         expect(

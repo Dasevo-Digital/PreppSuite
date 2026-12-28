@@ -40,6 +40,7 @@ const argon2Iterations = 3;
 const argon2Parallelism = 1;
 const _keyLength = 32;
 const _nonceLength = 12;
+const _macLength = 16;
 const saltLength = 16;
 
 /// The plaintext that proves a passphrase is the right one.
@@ -241,6 +242,20 @@ Future<String> encryptBytesForFolder(Uint8List bytes, FolderKey key) {
     });
   });
 }
+
+/// How long [encryptBytesForFolder] makes [length] bytes: what a sealed
+/// picture weighs in the folder, to the byte.
+int sealedLengthForFolder(int length) =>
+    _emptyEnvelopeLength + (length + 2) ~/ 3 * 4;
+
+final _emptyEnvelopeLength = jsonEncode({
+  'preppsuite': 'enc',
+  'v': 1,
+  'alg': 'aes-gcm-256',
+  'nonce': base64Encode(Uint8List(_nonceLength)),
+  'data': '',
+  'mac': base64Encode(Uint8List(_macLength)),
+}).length;
 
 /// The picture [encryptBytesForFolder] sealed, or null -- for the same
 /// reasons, and with the same single answer, as [decryptFromFolder].

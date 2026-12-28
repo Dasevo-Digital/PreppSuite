@@ -2654,6 +2654,33 @@ file. `PhotoContentIndex` keeps each file's hash in the preferences
 (files never change once written) and writes that table at most every
 few seconds.
 
+### A file on Android is written in place, so each kind answers for half of one (#545)
+
+Every other platform writes beside the file and renames over it. A folder
+picked on Android offers no such step: `rename` refuses a name that is
+taken, delete-then-rename leaves a window without any file, and not every
+provider can do either. `write` in `MainActivity.kt` therefore empties the
+file and fills it, and a phone that dies in between leaves half of it.
+
+  * **A device's snapshot** (`devices/<id>.json`) needs nothing: half of it
+    does not parse, the others skip it, and its owner writes it again.
+  * **`household.json`** has a spare, `household.spare.json`, for as long as
+    Android writes it: the spare first, then the file, then the spare goes.
+    `readWholeHousehold` (`sync_folder.dart`) takes the spare **only when
+    the file is there and is not JSON**. A missing file stays missing (that
+    is an empty folder), and a whole one of a later version is never
+    overruled. Every platform reads it that way and puts the file right,
+    since versions before this know no spare; a normal run asks for one file,
+    as before. A write that atomically succeeds removes a spare left behind.
+  * **A picture** is written once and never again, so half of one stayed
+    half for good. The bridge's `sizes` gives the size with the name, from
+    the one query `list` makes, and `FolderPhotoSync._holdsWhole` compares
+    it with what the sealed picture must weigh (`sealedLengthForFolder`). A
+    file that is too short is opened before it is given up, so a provider
+    that reports wrong sizes costs one look per start and no upload. Each
+    device writes its own file again; beside another device's broken one it
+    puts its own. Where no size is known, the name counts as before.
+
 ### Nutrition is per 100 g, and nothing converts on the way in
 
 `inventory_items.calories` and the four macronutrient columns hold what a
