@@ -95,6 +95,54 @@ void main() {
       expect(outlook.issued, DateTime.utc(2026, 12, 23, 9, 27, 54));
     });
 
+    test('an end in the year that is over is not one (#541)', () {
+      // The dates of the file for Schleswig-Holstein of 28 December 2026.
+      String turnOfTheYear(String issued, String shortEnd, String mediumEnd) =>
+          changed('quiet', (json) {
+            json['issued'] = issued;
+            for (final section in (json['sections']! as List).cast<Map>()) {
+              section['timeRange'] = switch (section['id']) {
+                'WARND1' => {'from': issued, 'to': shortEnd},
+                'WARND3' => {'from': shortEnd, 'to': mediumEnd},
+                _ => section['timeRange'],
+              };
+            }
+          });
+
+      final before = parse(
+        turnOfTheYear(
+          '2026-12-28T05:18:47Z',
+          '2026-12-30T05:18:47Z',
+          '2026-01-01T05:18:47Z',
+        ),
+      );
+      expect(before.shortRange.until, DateTime.utc(2026, 12, 30, 5, 18, 47));
+      expect(before.mediumRange.until, DateTime.utc(2027, 1, 1, 5, 18, 47));
+      expect(before.mediumRange.text, isNotNull);
+
+      // Two days on, the first section would be hit as well.
+      final eve = parse(
+        turnOfTheYear(
+          '2026-12-30T05:18:47Z',
+          '2026-01-01T05:18:47Z',
+          '2026-01-03T05:18:47Z',
+        ),
+      );
+      expect(eve.shortRange.until, DateTime.utc(2027, 1, 1, 5, 18, 47));
+      expect(eve.mediumRange.until, DateTime.utc(2027, 1, 3, 5, 18, 47));
+    });
+
+    test('nor is one that an earlier version stored (#541)', () {
+      final stored = parse(fixture('quiet')).toJson()
+        ..['issued'] = '2026-12-28T05:18:47.000Z'
+        ..['shortRange'] = {'until': '2026-12-30T05:18:47.000Z', 'text': 'a'}
+        ..['mediumRange'] = {'until': '2026-01-01T05:18:47.000Z', 'text': 'b'};
+      final outlook = WeatherOutlook.fromJson(stored)!;
+      expect(outlook.shortRange.until, DateTime.utc(2026, 12, 30, 5, 18, 47));
+      expect(outlook.mediumRange.until, DateTime.utc(2027, 1, 1, 5, 18, 47));
+      expect(outlook.mediumRange.text, 'b');
+    });
+
     test('what is no outlook is an error and never an empty one', () {
       for (final body in [
         '',

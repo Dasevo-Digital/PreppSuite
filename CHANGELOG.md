@@ -13,6 +13,13 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Warnungen
+
+- Die Warnlage des Deutschen Wetterdienstes verschwindet am Jahreswechsel
+  nicht mehr. Der DWD schreibt in diesen Tagen das alte Jahr an das Ende des
+  Zeitraums, und die App hielt ihn deshalb für vorbei. Amtliche Warnungen
+  waren nicht betroffen (#541).
+
 ### Haushalt
 
 - „Haushalt und lokale Daten löschen“ entfernt jetzt auch, was bisher auf

@@ -80,13 +80,34 @@ class OutlookSection {
     'text': ?text,
   };
 
-  static OutlookSection? fromJson(Object? json) {
+  static OutlookSection? fromJson(
+    Object? json, {
+    required DateTime issued,
+    required Duration reach,
+  }) {
     if (json is! Map) return null;
     final until = parseOutlookTime(json['until']);
     final text = json['text'];
     if (until == null) return null;
-    return OutlookSection(until: until, text: text is String ? text : null);
+    return OutlookSection(
+      // Versions up to 3.3.0 stored the DWD's end as it came (#541).
+      until: endOf(until, issued: issued, reach: reach),
+      text: text is String ? text : null,
+    );
   }
+
+  /// The end the DWD gives, or [reach] after [issued] where it gives none
+  /// that can be one.
+  ///
+  /// On 28 December 2026 all its files had the outlook for the third and
+  /// fourth day end on 1 January 2026: the old year on a date in the new
+  /// one (#541). Taken at its word that was over, and with it went what
+  /// the DWD expected for New Year.
+  static DateTime endOf(
+    DateTime? end, {
+    required DateTime issued,
+    required Duration reach,
+  }) => end != null && end.isAfter(issued) ? end : issued.add(reach);
 }
 
 /// The DWD's "Warnlage" for one area: what weather it may come to warn
@@ -117,6 +138,9 @@ class WeatherOutlook {
   /// Up to 48 hours after [issued], and the two days after that.
   final OutlookSection shortRange;
   final OutlookSection mediumRange;
+
+  static const _shortReach = Duration(hours: 48);
+  static const _mediumReach = Duration(hours: 96);
 
   /// Asks for the file only if it has changed since.
   final String? etag;
@@ -154,16 +178,19 @@ class WeatherOutlook {
     final area = json['area'];
     final issued = parseOutlookTime(json['issued']);
     final checkedAt = parseOutlookTime(json['checkedAt']);
-    final shortRange = OutlookSection.fromJson(json['shortRange']);
-    final mediumRange = OutlookSection.fromJson(json['mediumRange']);
     final etag = json['etag'];
-    if (area is! String ||
-        issued == null ||
-        checkedAt == null ||
-        shortRange == null ||
-        mediumRange == null) {
-      return null;
-    }
+    if (area is! String || issued == null || checkedAt == null) return null;
+    final shortRange = OutlookSection.fromJson(
+      json['shortRange'],
+      issued: issued,
+      reach: _shortReach,
+    );
+    final mediumRange = OutlookSection.fromJson(
+      json['mediumRange'],
+      issued: issued,
+      reach: _mediumReach,
+    );
+    if (shortRange == null || mediumRange == null) return null;
     return WeatherOutlook(
       area: area,
       issued: issued,
@@ -197,17 +224,19 @@ class WeatherOutlook {
         if (entry is! Map || entry['id'] != id) continue;
         final range = entry['timeRange'];
         return OutlookSection(
-          until:
-              (range is Map ? parseOutlookTime(range['to']) : null) ??
-              issued.add(reach),
+          until: OutlookSection.endOf(
+            range is Map ? parseOutlookTime(range['to']) : null,
+            issued: issued,
+            reach: reach,
+          ),
           text: _textOf(entry['area']),
         );
       }
       return OutlookSection(until: issued.add(reach));
     }
 
-    final shortRange = section('WARND1', const Duration(hours: 48));
-    final mediumRange = section('WARND3', const Duration(hours: 96));
+    final shortRange = section('WARND1', _shortReach);
+    final mediumRange = section('WARND3', _mediumReach);
     if (shortRange.text == null && mediumRange.text == null) {
       throw const FormatException('neither section has a text');
     }
