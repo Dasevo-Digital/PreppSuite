@@ -1677,12 +1677,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsLocalEncryptionTestBackupHint =>
-      'Liest eine Sicherungsdatei zurück. Es wird nichts verändert.';
-
-  @override
-  String settingsLocalEncryptionBackupVerified(int rows) {
-    return 'Sicherung gelesen: $rows Datensätze.';
-  }
+      'Liest eine Sicherungsdatei bis zum Ende und sagt, ob Haushalt und Dateien noch vollständig darin sind. Es wird nichts verändert.';
 
   @override
   String get settingsLocalEncryptionBackupUnreadable =>
@@ -9650,6 +9645,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backupProgressPreparing => 'Wird vorbereitet …';
+
+  @override
+  String get backupProgressChecking => 'Sicherung wird geprüft …';
+
+  @override
+  String get backupCheckCancelled =>
+      'Prüfung abgebrochen. Diese Sicherung gilt nicht als geprüft.';
+
+  @override
+  String get backupCheckSoundTitle => 'Sicherung in Ordnung';
+
+  @override
+  String get backupCheckDamagedTitle => 'Sicherung beschädigt';
+
+  @override
+  String backupCheckRead(String date, int rows, int files) {
+    return 'Sicherung vom $date. Lesbar: $rows Datensätze, $files Dateien.';
+  }
+
+  @override
+  String get backupCheckBrokenOff =>
+      'Ab einer Stelle lässt sich die Datei nicht weiterlesen. Vermutlich wurde sie nicht zu Ende geschrieben oder übertragen.';
+
+  @override
+  String backupCheckDamagedFiles(String files) {
+    return 'Beschädigt oder nicht mehr enthalten: $files';
+  }
+
+  @override
+  String backupCheckMore(int count) {
+    return 'und $count weitere';
+  }
+
+  @override
+  String get backupFileListUnreadable =>
+      'Die Liste der Dateien ist beschädigt. Fotos, Dokumente, Karte und Archive lassen sich aus dieser Sicherung nicht zurückholen.';
+
+  @override
+  String get backupCheckPlanUnreadable =>
+      'Der Notfallplan darin ist beschädigt.';
+
+  @override
+  String get backupCheckSettingsUnreadable =>
+      'Haushaltsprofil und Einstellungen darin sind beschädigt.';
+
+  @override
+  String get backupCheckAdvice =>
+      'Erstelle eine neue Datensicherung und prüfe sie, bevor du diese hier löschst.';
 
   @override
   String get backupCancelled =>

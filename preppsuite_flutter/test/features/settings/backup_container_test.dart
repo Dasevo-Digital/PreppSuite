@@ -358,6 +358,166 @@ void main() {
     });
   });
 
+  group('a check reads to the end (#543)', () {
+    /// The backup after [change], opened and checked.
+    Future<BackupCheck> checkAfter(
+      Uint8List Function(Uint8List bytes) change, {
+      List<BackupCandidate>? files,
+    }) async {
+      final file = await write(files: files);
+      await file.writeAsBytes(change(await file.readAsBytes()));
+      final opened = (await open(file))!;
+      return BackupService(target).check(opened);
+    }
+
+    Uint8List flipped(Uint8List bytes, int at) => bytes..[at] ^= 0x01;
+    List<String> labels(List<BackupFileEntry> entries) => [
+      for (final entry in entries) entry.label,
+    ];
+
+    test('and finds a whole backup whole', () async {
+      final opened = (await open(await write()))!;
+      var read = 0;
+      final seen = <String>[];
+      final check = await BackupService(target).check(
+        opened,
+        onFile: (entry) => seen.add(entry.label),
+        onBytes: (bytes) => read += bytes,
+      );
+      expect(check.isSound, isTrue);
+      expect(check.rows, 1);
+      expect(check.files.readable, 3);
+      expect(check.files.damaged, isEmpty);
+      expect(check.files.missing, isEmpty);
+      expect(seen, ['b3f0.jpg', 'police.pdf', 'wikipedia_de_test.zim']);
+      expect(
+        read,
+        photoBytes.length + documentBytes.length + archiveBytes.length,
+      );
+      // Nothing was put anywhere.
+      expect(await target.watchInventoryItems('home').first, isEmpty);
+    });
+
+    for (final (index, label) in [
+      (0, 'b3f0.jpg'),
+      (1, 'police.pdf'),
+      (2, 'wikipedia_de_test.zim'),
+    ]) {
+      test('a flipped bit in $label', () async {
+        final check = await checkAfter(
+          (bytes) => flipped(
+            bytes,
+            _entries(bytes).singleWhere((e) => e.index == index).chunks.last +
+                20,
+          ),
+        );
+        expect(check.isSound, isFalse);
+        expect(labels(check.files.damaged), [label]);
+        expect(check.files.readable, 2);
+        expect(check.files.brokenOff, isFalse);
+      });
+    }
+
+    test('a file cut off in the middle, wherever that is', () async {
+      final whole = await (await write()).readAsBytes();
+      final entries = _entries(whole);
+      for (final (length, readable, lost) in [
+        // In the archive, in the document, before the first file.
+        (entries[2].chunks[1] + 100, 2, ['wikipedia_de_test.zim']),
+        (
+          entries[1].chunks.first + 9,
+          1,
+          ['police.pdf', 'wikipedia_de_test.zim'],
+        ),
+        (
+          entries[0].chunks.first - 9,
+          0,
+          ['b3f0.jpg', 'police.pdf', 'wikipedia_de_test.zim'],
+        ),
+        // All there but the mark at the very end.
+        (whole.length - 1, 3, <String>[]),
+      ]) {
+        final check = await checkAfter(
+          (bytes) => Uint8List.sublistView(bytes, 0, length),
+        );
+        expect(check.isSound, isFalse, reason: '$length');
+        expect(check.files.brokenOff, isTrue, reason: '$length');
+        expect(check.files.readable, readable, reason: '$length');
+        expect(labels(check.files.damaged), lost, reason: '$length');
+        expect(check.files.missing, isEmpty);
+      }
+    });
+
+    test('a file that was not there at the time is no damage', () async {
+      final files = candidates()
+        ..[1] = BackupCandidate(
+          entry: candidates()[1].entry,
+          open: () async => throw const FileSystemException('unplugged'),
+        );
+      final check = await checkAfter((bytes) => bytes, files: files);
+      expect(check.isSound, isTrue);
+      expect(labels(check.files.missing), ['police.pdf']);
+      expect(check.files.readable, 2);
+    });
+
+    test('a list that is gone is not an empty one', () async {
+      for (final (section, has) in [
+        ('files', (BackupCheck c) => c.fileListUnreadable),
+        ('device', (BackupCheck c) => c.planUnreadable),
+        ('household', (BackupCheck c) => c.settingsUnreadable),
+      ]) {
+        final check = await checkAfter((bytes) {
+          // Into the sealed text of the section, which stays valid JSON.
+          final at = _indexOf(bytes, utf8.encode('"$section":'));
+          final data = _indexOf(
+            Uint8List.sublistView(bytes, at),
+            utf8.encode(r'\"data\":\"'),
+          );
+          final spot = at + data + 20;
+          bytes[spot] = bytes[spot] == 0x41 ? 0x42 : 0x41;
+          return bytes;
+        });
+        expect(has(check), isTrue, reason: section);
+        expect(check.isSound, isFalse, reason: section);
+        expect(check.rows, 1);
+      }
+    });
+
+    test('a household without files, and the older formats', () async {
+      final empty = await checkAfter((bytes) => bytes, files: const []);
+      expect(empty.isSound, isTrue);
+      expect(empty.files.readable, 0);
+
+      final raw = await BackupService(
+        source,
+      ).exportHousehold('home', 'secret-123');
+      final two = jsonDecode(raw) as Map<String, Object?>;
+      final one = {...two, 'preppsuiteBackup': 1}..remove('household');
+      for (final envelope in [two, one]) {
+        final file = File('${temp.path}/alt.json')
+          ..writeAsStringSync(jsonEncode(envelope));
+        final check = await BackupService(target).check((await open(file))!);
+        expect(check.isSound, isTrue);
+        expect(check.rows, 1);
+      }
+    });
+
+    test('stops when it is told to', () async {
+      final opened = (await open(await write()))!;
+      final cancellation = BackupCancellation();
+      await expectLater(
+        BackupService(target).check(
+          opened,
+          cancellation: cancellation,
+          onFile: (entry) {
+            if (entry.kind == BackupFileKind.archive) cancellation.cancel();
+          },
+        ),
+        throwsA(isA<BackupCancelled>()),
+      );
+    });
+  });
+
   test('what was not asked for is skipped, not written', () async {
     final opened = (await open(await write()))!;
     final into = targetsInto(Directory('${temp.path}/ziel'));

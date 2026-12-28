@@ -34,8 +34,9 @@ import '../application/restored_documents.dart';
 /// The screens around a format 3 backup (#114): what goes in, how far it
 /// has got, and what comes back.
 ///
-/// Shared by the settings, the setup screen and the backup check, which
-/// used to read a JSON file each in their own way.
+/// Shared by the settings and the setup screen, which used to read a JSON
+/// file each in their own way. The check that restores nothing is in
+/// `backup_check_flow.dart`.
 
 /// A picked backup file, and the source it is read through. The source
 /// has to stay open until the files are restored, so the caller closes
@@ -633,6 +634,13 @@ Future<BackupFilesRestored?> restoreBackupFilesWithProgress(
   required OpenedBackup opened,
 }) async {
   final reader = opened.file.reader;
+  if (opened.fileListUnreadable) {
+    return const BackupFilesRestored(
+      restored: 0,
+      failed: [],
+      listUnreadable: true,
+    );
+  }
   if (reader == null || opened.files.isEmpty) return null;
   final l10n = AppLocalizations.of(context)!;
 
@@ -752,6 +760,7 @@ String? describeFilesRestored(
 ) {
   if (result == null) return null;
   final parts = [
+    if (result.listUnreadable) l10n.backupFileListUnreadable,
     if (result.restored > 0) l10n.backupFilesRestored(result.restored),
     if (result.failed.isNotEmpty)
       l10n.backupFilesFailed(result.failed.join(', ')),

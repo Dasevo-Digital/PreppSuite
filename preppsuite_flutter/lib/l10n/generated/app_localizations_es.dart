@@ -1678,12 +1678,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsLocalEncryptionTestBackupHint =>
-      'Vuelve a leer un archivo de copia de seguridad. No se cambia nada.';
-
-  @override
-  String settingsLocalEncryptionBackupVerified(int rows) {
-    return 'Copia de seguridad leída: $rows registros.';
-  }
+      'Lee un archivo de copia de seguridad hasta el final y dice si el hogar y sus archivos siguen completos. No se cambia nada.';
 
   @override
   String get settingsLocalEncryptionBackupUnreadable =>
@@ -9683,6 +9678,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupProgressPreparing => 'Preparando …';
+
+  @override
+  String get backupProgressChecking => 'Comprobando la copia de seguridad …';
+
+  @override
+  String get backupCheckCancelled =>
+      'Comprobación cancelada. Esta copia de seguridad no cuenta como probada.';
+
+  @override
+  String get backupCheckSoundTitle => 'La copia de seguridad está completa';
+
+  @override
+  String get backupCheckDamagedTitle => 'La copia de seguridad está dañada';
+
+  @override
+  String backupCheckRead(String date, int rows, int files) {
+    return 'Copia de seguridad del $date. Legible: $rows registros, $files archivos.';
+  }
+
+  @override
+  String get backupCheckBrokenOff =>
+      'A partir de cierto punto, el archivo no se puede seguir leyendo. Probablemente no se escribió o no se transfirió hasta el final.';
+
+  @override
+  String backupCheckDamagedFiles(String files) {
+    return 'Dañado o ya no incluido: $files';
+  }
+
+  @override
+  String backupCheckMore(int count) {
+    return 'y $count más';
+  }
+
+  @override
+  String get backupFileListUnreadable =>
+      'La lista de archivos está dañada. Las fotos, los documentos, el mapa y los archivos de conocimiento no se pueden recuperar de esta copia de seguridad.';
+
+  @override
+  String get backupCheckPlanUnreadable =>
+      'El plan de emergencia que contiene está dañado.';
+
+  @override
+  String get backupCheckSettingsUnreadable =>
+      'El perfil del hogar y los ajustes que contiene están dañados.';
+
+  @override
+  String get backupCheckAdvice =>
+      'Crea una copia de seguridad nueva y pruébala antes de borrar esta.';
 
   @override
   String get backupCancelled =>

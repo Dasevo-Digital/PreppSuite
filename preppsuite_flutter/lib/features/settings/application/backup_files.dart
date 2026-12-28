@@ -328,13 +328,118 @@ class BackupFileTargets {
 
 /// How a file restore went.
 class BackupFilesRestored {
-  const BackupFilesRestored({required this.restored, required this.failed});
+  const BackupFilesRestored({
+    required this.restored,
+    required this.failed,
+    this.listUnreadable = false,
+  });
 
   final int restored;
+
+  /// The backup's list of files is damaged, so nothing could be offered.
+  final bool listUnreadable;
 
   /// Labels of the files that did not come back: damaged, missing from
   /// the container, or refused by the disk.
   final List<String> failed;
+}
+
+/// What a backup's files were found to be, read to the end without writing
+/// any of them (#543).
+class BackupFilesCheck {
+  const BackupFilesCheck({
+    this.readable = 0,
+    this.damaged = const [],
+    this.missing = const [],
+    this.brokenOff = false,
+  });
+
+  /// How many came through whole, by their length and their SHA-256.
+  final int readable;
+
+  /// Those that did not, and those that lie behind the place where the
+  /// container cannot be read any further.
+  final List<BackupFileEntry> damaged;
+
+  /// Listed, but without contents: this device could not read them when the
+  /// backup was written, and said so then. The backup is as whole as it ever
+  /// was.
+  final List<BackupFileEntry> missing;
+
+  /// The container ends before its end, or stops making sense on the way.
+  final bool brokenOff;
+}
+
+/// Reads every file in [reader] and checks it against its trailer, the way
+/// [restoreBackupFiles] does, and keeps none of it.
+///
+/// Every one, and not a sample: the bytes that go bad on a stick or in a
+/// transfer are not at the front. A check that read the list and called the
+/// files present passed a backup cut off half way.
+Future<BackupFilesCheck> checkBackupFiles({
+  required BackupReader reader,
+  required FolderKey key,
+  required List<BackupFileEntry> manifest,
+  BackupCancellation? cancellation,
+  void Function(BackupFileEntry entry)? onFile,
+  void Function(int bytes)? onBytes,
+}) async {
+  final byIndex = {for (final entry in manifest) entry.index: entry};
+  final whole = <int>{};
+  final reached = <int>{};
+  var brokenOff = false;
+
+  // As in a restore, several are under way at once (#501).
+  final waiting = ListQueue<(int, Future<bool>)>();
+  Future<void> settle({int leaving = 0}) async {
+    while (waiting.length > leaving) {
+      final (index, matches) = waiting.removeFirst();
+      if (await matches) whole.add(index);
+    }
+  }
+
+  try {
+    while (true) {
+      cancellation?.check();
+      final index = await reader.nextEntry();
+      if (index == null) break;
+      final entry = byIndex[index];
+      if (entry == null || !reached.add(index)) {
+        await reader.skipEntry();
+        continue;
+      }
+      onFile?.call(entry);
+      final read = await reader.readEntry(
+        index,
+        encrypted: entry.encrypted,
+        key: key,
+        write: (_) async {},
+        cancellation: cancellation,
+        onBytes: onBytes,
+      );
+      waiting.add((index, read.matches));
+      await settle(leaving: backupUnitsAhead - 1);
+    }
+  } on BackupFormatException {
+    brokenOff = true;
+  }
+  await settle();
+  cancellation?.check();
+
+  return BackupFilesCheck(
+    readable: whole.length,
+    damaged: [
+      for (final entry in manifest)
+        if (!whole.contains(entry.index) &&
+            (brokenOff || reached.contains(entry.index)))
+          entry,
+    ],
+    missing: [
+      for (final entry in manifest)
+        if (!brokenOff && !reached.contains(entry.index)) entry,
+    ],
+    brokenOff: brokenOff,
+  );
 }
 
 /// Pictures are gathered and handed over in batches of about this much,

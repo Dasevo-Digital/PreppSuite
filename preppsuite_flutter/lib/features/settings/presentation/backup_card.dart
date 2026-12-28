@@ -11,7 +11,9 @@ import '../../incoming_files/application/incoming_file.dart';
 import '../application/backup_container.dart';
 import '../application/backup_reminder.dart';
 import '../application/backup_service.dart';
+import 'backup_check_flow.dart';
 import 'backup_flow.dart';
+import 'local_encryption_card.dart' show localEncryptionStatusProvider;
 import 'passphrase_dialog.dart';
 import '../../household/application/household_providers.dart';
 
@@ -71,6 +73,12 @@ class BackupCard extends ConsumerWidget {
           leading: const Icon(Icons.restore),
           title: Text(l10n.backupRestore),
           onTap: () => _restore(context, ref),
+        ),
+        ListTile(
+          leading: const Icon(Icons.fact_check_outlined),
+          title: Text(l10n.settingsLocalEncryptionTestBackup),
+          subtitle: Text(l10n.settingsLocalEncryptionTestBackupHint),
+          onTap: () => _check(context, ref),
         ),
       ],
     ),
@@ -209,6 +217,19 @@ class BackupCard extends ConsumerWidget {
       _reportFailure(messenger, error);
     } finally {
       await picked?.source.close();
+    }
+  }
+
+  /// Here as well as beside the encryption (#543): there it is a step on the
+  /// way to something else, and gone from sight once that is done.
+  Future<void> _check(BuildContext context, WidgetRef ref) async {
+    final counts = await checkBackupWithProgress(
+      context,
+      ref,
+      householdId: householdId,
+    );
+    if (counts && context.mounted) {
+      ref.invalidate(localEncryptionStatusProvider);
     }
   }
 

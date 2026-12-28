@@ -1669,12 +1669,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLocalEncryptionTestBackupHint =>
-      'Reads a backup file back. Nothing is changed.';
-
-  @override
-  String settingsLocalEncryptionBackupVerified(int rows) {
-    return 'Backup read: $rows records.';
-  }
+      'Reads a backup file to its end and says whether the household and its files are still complete in it. Nothing is changed.';
 
   @override
   String get settingsLocalEncryptionBackupUnreadable =>
@@ -9611,6 +9606,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupProgressPreparing => 'Preparing …';
+
+  @override
+  String get backupProgressChecking => 'Checking the backup …';
+
+  @override
+  String get backupCheckCancelled =>
+      'Check cancelled. This backup does not count as tested.';
+
+  @override
+  String get backupCheckSoundTitle => 'The backup is complete';
+
+  @override
+  String get backupCheckDamagedTitle => 'The backup is damaged';
+
+  @override
+  String backupCheckRead(String date, int rows, int files) {
+    return 'Backup from $date. Readable: $rows records, $files files.';
+  }
+
+  @override
+  String get backupCheckBrokenOff =>
+      'From one point on, the file cannot be read any further. It was probably not written or transferred to the end.';
+
+  @override
+  String backupCheckDamagedFiles(String files) {
+    return 'Damaged or no longer in it: $files';
+  }
+
+  @override
+  String backupCheckMore(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get backupFileListUnreadable =>
+      'The list of files is damaged. Photos, documents, map and archives cannot be brought back from this backup.';
+
+  @override
+  String get backupCheckPlanUnreadable =>
+      'The emergency plan in it is damaged.';
+
+  @override
+  String get backupCheckSettingsUnreadable =>
+      'The household profile and the settings in it are damaged.';
+
+  @override
+  String get backupCheckAdvice =>
+      'Create a new backup and test it before you delete this one.';
 
   @override
   String get backupCancelled => 'Cancelled. No incomplete file was kept.';

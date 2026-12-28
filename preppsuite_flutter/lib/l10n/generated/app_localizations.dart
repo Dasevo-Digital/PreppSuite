@@ -2893,14 +2893,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLocalEncryptionTestBackupHint.
   ///
   /// In en, this message translates to:
-  /// **'Reads a backup file back. Nothing is changed.'**
+  /// **'Reads a backup file to its end and says whether the household and its files are still complete in it. Nothing is changed.'**
   String get settingsLocalEncryptionTestBackupHint;
-
-  /// No description provided for @settingsLocalEncryptionBackupVerified.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup read: {rows} records.'**
-  String settingsLocalEncryptionBackupVerified(int rows);
 
   /// No description provided for @settingsLocalEncryptionBackupUnreadable.
   ///
@@ -15654,6 +15648,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preparing …'**
   String get backupProgressPreparing;
+
+  /// No description provided for @backupProgressChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the backup …'**
+  String get backupProgressChecking;
+
+  /// No description provided for @backupCheckCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Check cancelled. This backup does not count as tested.'**
+  String get backupCheckCancelled;
+
+  /// No description provided for @backupCheckSoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is complete'**
+  String get backupCheckSoundTitle;
+
+  /// No description provided for @backupCheckDamagedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is damaged'**
+  String get backupCheckDamagedTitle;
+
+  /// No description provided for @backupCheckRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup from {date}. Readable: {rows} records, {files} files.'**
+  String backupCheckRead(String date, int rows, int files);
+
+  /// No description provided for @backupCheckBrokenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'From one point on, the file cannot be read any further. It was probably not written or transferred to the end.'**
+  String get backupCheckBrokenOff;
+
+  /// No description provided for @backupCheckDamagedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged or no longer in it: {files}'**
+  String backupCheckDamagedFiles(String files);
+
+  /// No description provided for @backupCheckMore.
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String backupCheckMore(int count);
+
+  /// No description provided for @backupFileListUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The list of files is damaged. Photos, documents, map and archives cannot be brought back from this backup.'**
+  String get backupFileListUnreadable;
+
+  /// No description provided for @backupCheckPlanUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The emergency plan in it is damaged.'**
+  String get backupCheckPlanUnreadable;
+
+  /// No description provided for @backupCheckSettingsUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The household profile and the settings in it are damaged.'**
+  String get backupCheckSettingsUnreadable;
+
+  /// No description provided for @backupCheckAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new backup and test it before you delete this one.'**
+  String get backupCheckAdvice;
 
   /// No description provided for @backupCancelled.
   ///

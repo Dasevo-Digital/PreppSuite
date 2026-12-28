@@ -197,8 +197,11 @@ class BackupService {
   /// Opens a backup file of any format and checks the passphrase, without
   /// changing anything.
   ///
-  /// Null for every way it can fail to be this household's backup, as
-  /// [verify] explains. [householdId] null accepts any household; only a
+  /// Null for every way it can fail to be this household's backup: not a
+  /// backup file, wrong passphrase, damaged payload, or somebody else's
+  /// household. The caller cannot tell those apart, deliberately — a file
+  /// picker plus a passphrase field is not a place to explain which half
+  /// of the two was wrong. [householdId] null accepts any household; only a
   /// device that has none may ask for that.
   Future<OpenedBackup?> open(
     BackupFile file,
@@ -215,61 +218,86 @@ class BackupService {
     cancellation?.check();
     if (opened == null) return null;
     final (snapshot, key, envelope) = opened;
-    final files = await _manifest(envelope['files'], key);
+    final files = file.reader == null
+        ? const <BackupFileEntry>[]
+        : await _manifest(envelope['files'], key);
     cancellation?.check();
     return OpenedBackup(
       file: file,
       snapshot: snapshot,
       key: key,
-      files: files,
+      files: files ?? const [],
+      fileListUnreadable: files == null,
     );
   }
 
-  /// The file list of a format 3 backup; empty for the older ones.
+  /// The file list of a format 3 backup, or null where it is damaged.
   ///
   /// A damaged list costs the files and not the household, the same rule
-  /// as the plan and the settings.
-  static Future<List<BackupFileEntry>> _manifest(
+  /// as the plan and the settings. It is said, though: an empty list and an
+  /// unreadable one looked the same, and a backup whose photos were all out
+  /// of reach passed for one that never had any (#543).
+  static Future<List<BackupFileEntry>?> _manifest(
     Object? section,
     FolderKey key,
   ) async {
-    if (section is! String) return const [];
+    final decoded = await _section(section, key);
+    if (decoded is! List) return null;
+    return [for (final raw in decoded) ?BackupFileEntry.fromJson(raw)];
+  }
+
+  /// What an encrypted section of the envelope says, or null.
+  static Future<Object?> _section(Object? section, FolderKey key) async {
+    if (section is! String) return null;
     final clear = await decryptFromFolder(section, key);
-    if (clear == null) return const [];
+    if (clear == null) return null;
     try {
-      final decoded = jsonDecode(clear);
-      if (decoded is! List) return const [];
-      return [for (final raw in decoded) ?BackupFileEntry.fromJson(raw)];
+      return jsonDecode(clear);
     } on FormatException {
-      return const [];
+      return null;
     }
   }
 
-  /// Opens a backup without changing anything, and says what is in it.
+  /// Reads an opened backup to its end without changing anything, and says
+  /// what is still in it.
   ///
-  /// Null for every way it can fail to be this household's backup: not a
-  /// backup file, wrong passphrase, damaged payload, or somebody else's
-  /// household. The caller cannot tell those apart, deliberately — a file
-  /// picker plus a passphrase field is not a place to explain which half
-  /// of the two was wrong.
-  ///
-  /// This is what "verified backup" means before the at-rest encryption
-  /// upgrade: not that a file exists, but that this installation could
-  /// read a household back out of it.
-  Future<BackupCheck?> verify(
-    String raw,
-    String householdId,
-    String passphrase,
-  ) async {
-    final file = BackupFile.fromString(raw);
-    if (file == null) return null;
-    final opened = await open(file, passphrase, householdId: householdId);
-    return opened == null ? null : verifyOpened(opened);
-  }
+  /// This is what "verified backup" means, before the at-rest encryption
+  /// upgrade and on the readiness overview: not that a file exists, and not
+  /// that its first part opens, but that everything a restore would put back
+  /// can be read out of it. Until 3.3.1 it was the rows alone, and the files
+  /// were counted off their list: a backup cut off in the middle, or a photo
+  /// gone bad on the stick, passed as read (#543).
+  Future<BackupCheck> check(
+    OpenedBackup opened, {
+    BackupCancellation? cancellation,
+    void Function(BackupFileEntry entry)? onFile,
+    void Function(int bytes)? onBytes,
+  }) async {
+    final envelope = opened.file.envelope;
+    final reader = opened.file.reader;
+    // Format 1 has neither of the two, and is whole without them.
+    Future<bool> lost(String name) async =>
+        (reader != null || envelope[name] != null) &&
+        await _section(envelope[name], opened.key) == null;
 
-  /// What [verify] answers, for a backup that is already open.
-  BackupCheck verifyOpened(OpenedBackup opened) =>
-      BackupCheck(rows: opened.snapshot.rowCount, files: opened.files.length);
+    return BackupCheck(
+      rows: opened.snapshot.rowCount,
+      writtenAt: opened.snapshot.writtenAt,
+      planUnreadable: await lost('device'),
+      settingsUnreadable: await lost('household'),
+      fileListUnreadable: opened.fileListUnreadable,
+      files: reader == null
+          ? const BackupFilesCheck()
+          : await checkBackupFiles(
+              reader: reader,
+              key: opened.key,
+              manifest: opened.files,
+              cancellation: cancellation,
+              onFile: onFile,
+              onBytes: onBytes,
+            ),
+    );
+  }
 
   /// Restores a backup onto a device that has no household yet, taking
   /// the household id from the file.
@@ -374,7 +402,7 @@ class BackupService {
 
   /// The one place that turns a file and a passphrase into a household.
   ///
-  /// Shared by [verify] and [restore] so that "the app could read this
+  /// Shared by [check] and [restore] so that "the app could read this
   /// backup" and "the app restored this backup" can never mean two
   /// different amounts of checking.
   /// [householdId] null accepts whatever household is in the file. Only
@@ -477,14 +505,39 @@ class BackupService {
 
 /// What a backup was found to contain, for a check that changes nothing.
 class BackupCheck {
-  const BackupCheck({required this.rows, this.files = 0});
+  const BackupCheck({
+    required this.rows,
+    required this.writtenAt,
+    this.files = const BackupFilesCheck(),
+    this.planUnreadable = false,
+    this.settingsUnreadable = false,
+    this.fileListUnreadable = false,
+  });
 
   /// Rows the file would restore. Shown to the person so that a backup of
   /// an empty household cannot pass as a safety net for a full one.
   final int rows;
 
-  /// Files listed beside the rows. Zero for a backup before format 3.
-  final int files;
+  final DateTime writtenAt;
+
+  /// The files beside the rows, each of them read. None before format 3.
+  final BackupFilesCheck files;
+
+  /// The emergency plan, the profile with the settings and the list of
+  /// files: three sections of their own, each of which can go bad alone.
+  final bool planUnreadable;
+  final bool settingsUnreadable;
+  final bool fileListUnreadable;
+
+  /// Whether a restore would put back everything that was written. A file
+  /// this device could not read when it wrote the backup does not count
+  /// against it: nothing has happened to the backup since.
+  bool get isSound =>
+      !planUnreadable &&
+      !settingsUnreadable &&
+      !fileListUnreadable &&
+      !files.brokenOff &&
+      files.damaged.isEmpty;
 }
 
 /// A backup file, read as far as its envelope.
@@ -546,6 +599,7 @@ class OpenedBackup {
     required this.snapshot,
     required this.key,
     required this.files,
+    this.fileListUnreadable = false,
   });
 
   final BackupFile file;
@@ -554,6 +608,10 @@ class OpenedBackup {
 
   /// The files beside the rows. Empty before format 3.
   final List<BackupFileEntry> files;
+
+  /// A format 3 backup whose list of files is damaged: [files] is empty
+  /// then, and not because there were none.
+  final bool fileListUnreadable;
 }
 
 /// What came out of a backup restored onto an empty device.

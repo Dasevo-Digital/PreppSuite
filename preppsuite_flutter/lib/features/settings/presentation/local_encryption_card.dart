@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/app_database_providers.dart';
 import '../../../core/error_text.dart';
@@ -8,11 +7,8 @@ import '../../../core/local_database_encryption.dart';
 import '../../../core/portable_data.dart';
 import '../../../core/settings_file_store.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../application/backup_container.dart';
-import '../application/backup_service.dart';
 import '../application/local_encryption_readiness_store.dart';
-import 'backup_flow.dart';
-import 'passphrase_dialog.dart';
+import 'backup_check_flow.dart';
 
 /// What the card needs to know, read in one go so the two halves cannot
 /// disagree on screen.
@@ -118,20 +114,20 @@ class _LocalEncryptionCardState extends ConsumerState<LocalEncryptionCard> {
               style: theme.textTheme.bodySmall,
             ),
           ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.fact_check_outlined),
-            title: Text(l10n.settingsLocalEncryptionTestBackup),
-            subtitle: Text(
-              verifiedAt == null
-                  ? l10n.settingsLocalEncryptionTestBackupHint
-                  : backupIsFresh
-                  ? l10n.settingsLocalEncryptionTestBackupHint
-                  : l10n.settingsLocalEncryptionBackupStale,
-            ),
-            onTap: _busy ? null : _testBackup,
-          ),
+          // Only as the step before encrypting. Otherwise the check is with
+          // the backups, on the card above (#543).
           if (pending.isNotEmpty) ...[
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.fact_check_outlined),
+              title: Text(l10n.settingsLocalEncryptionTestBackup),
+              subtitle: Text(
+                verifiedAt == null || backupIsFresh
+                    ? l10n.settingsLocalEncryptionTestBackupHint
+                    : l10n.settingsLocalEncryptionBackupStale,
+              ),
+              onTap: _busy ? null : _testBackup,
+            ),
             const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.enhanced_encryption_outlined),
@@ -187,79 +183,13 @@ class _LocalEncryptionCardState extends ConsumerState<LocalEncryptionCard> {
   }
 
   Future<void> _testBackup() async {
-    final messenger = ScaffoldMessenger.of(context);
-    PickedBackup? picked;
-    try {
-      try {
-        picked = await pickBackup(
-          dialogTitle: l10n.settingsLocalEncryptionTestBackup,
-        );
-      } on BackupFormatException {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(l10n.settingsLocalEncryptionBackupUnreadable),
-          ),
-        );
-        return;
-      }
-      if (picked == null || !mounted) return;
-      final passphrase = await showDialog<String>(
-        context: context,
-        builder: (_) => PassphraseDialog(l10n: l10n, confirm: false),
-      );
-      if (passphrase == null) return;
-
-      final service = BackupService(ref.read(appDatabaseProvider));
-      final opened = await service.open(
-        picked.file,
-        passphrase,
-        householdId: widget.householdId,
-      );
-
-      if (opened == null) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(l10n.settingsLocalEncryptionBackupUnreadable),
-          ),
-        );
-        return;
-      }
-      final check = service.verifyOpened(opened);
-      final writtenAt = opened.snapshot.writtenAt;
-      // The age of the backup counts, not the moment of the check (#406):
-      // a backup from last year read back today holds last year's
-      // household.
-      if (!await const LocalEncryptionReadinessStore().recordIfRecent(
-        writtenAt,
-      )) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.settingsLocalEncryptionBackupTooOld(
-                DateFormat.yMMMd(
-                  l10n.localeName,
-                ).add_Hm().format(writtenAt.toLocal()),
-              ),
-            ),
-          ),
-        );
-        return;
-      }
-      ref.invalidate(localEncryptionStatusProvider);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.settingsLocalEncryptionBackupVerified(check.rows),
-          ),
-        ),
-      );
-    } catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(describeError(l10n, error))),
-      );
-    } finally {
-      await picked?.source.close();
-    }
+    final counts = await checkBackupWithProgress(
+      context,
+      ref,
+      householdId: widget.householdId,
+      forEncryption: true,
+    );
+    if (counts) ref.invalidate(localEncryptionStatusProvider);
   }
 
   Future<void> _migrate() async {

@@ -25,6 +25,19 @@ stehen bei den Releases auf GitHub.
   nächsten Abgleich noch einmal geschickt. Bisher galt es als angekommen und
   fehlte auf den anderen Geräten für immer (#545).
 
+### Datensicherung
+
+- „Sicherung prüfen“ liest die Datei jetzt bis zum Ende. Bisher öffnete die
+  Prüfung nur Vorräte und Einstellungen und zählte die Fotos, Dokumente,
+  Karten und Archive aus einer Liste: Eine abgeschnittene Sicherung oder ein
+  beschädigtes Foto fiel nicht auf. Jetzt nennt sie, was beschädigt ist oder
+  fehlt, und eine solche Sicherung gilt nicht mehr als geprüft (#543).
+- Die Prüfung steht jetzt bei der Datensicherung. Bei der Verschlüsselung
+  erscheint sie nur noch, solange dort etwas zu verschlüsseln ist (#543).
+- Ist in einer Sicherung nur die Liste der Dateien beschädigt, sagt das auch
+  das Wiederherstellen. Bisher sah es so aus, als wären keine Dateien dabei
+  gewesen (#543).
+
 ### Karte
 
 - Das Verzeichnis der öffentlichen Schutzräume in Norwegen lässt sich wieder

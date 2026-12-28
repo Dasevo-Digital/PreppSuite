@@ -5942,6 +5942,20 @@ Prüfung** (#406). Eine Sicherung von vor einem Jahr gab die Umstellung für
 geprüfte Sicherung geschrieben wurde (`localEncryptionBackupWrittenAt.v1`);
 eine ältere als 24 Stunden wird mit ihrem Datum abgewiesen.
 
+**Und sie liest die Sicherung bis zum Ende** (#543). Bis 3.3.1 öffnete die
+Prüfung die Zeilen und zählte die Dateien aus ihrer Liste; eine in der Mitte
+abgeschnittene Sicherung oder ein gekipptes Bit in einem Foto galt als
+geprüft und gab die Verschlüsselung frei. `BackupService.check` liest jeden
+Eintrag gegen seinen Anhang (Länge und SHA-256), ohne etwas zu schreiben
+(`checkBackupFiles`, gleicher Weg wie `restoreBackupFiles`), und unterscheidet
+**beschädigt** (Inhalt passt nicht, oder die Datei bricht vorher ab) von
+**nie enthalten** (gelistet ohne Inhalt: war schon beim Schreiben nicht
+lesbar, wurde da gemeldet und spricht nicht gegen die Sicherung).
+`OpenedBackup.fileListUnreadable` trennt eine beschädigte Liste von einer
+leeren; auch das Wiederherstellen sagt es. Nur `BackupCheck.isSound` darf
+`recordIfRecent` aufrufen. Wer dem Umschlag einen Abschnitt hinzufügt, prüft
+ihn in `check` mit.
+
 **„Haushalt löschen“ nimmt die beiseitegelegte beschädigte Datenbank und die
 Foto-Prüfsummen mit** (#406). `preppsuite.sqlite.damaged-<Stempel>` aus
 `DatabaseSnapshots.restore` ist der ganze alte Haushalt,
