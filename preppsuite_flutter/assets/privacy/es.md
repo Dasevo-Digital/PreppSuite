@@ -1,6 +1,6 @@
 # Información sobre privacidad de PreppSuite
 
-Fecha: 27 de diciembre de 2026
+Fecha: 28 de diciembre de 2026
 
 Esta información se aplica a PreppSuite en iPhone y iPad, Android, macOS, Windows y Linux. Describe qué guarda la app en el dispositivo, a qué servicios consulta y cuándo, y qué averiguan esos servicios. La versión alemana es la que prevalece.
 
@@ -66,7 +66,7 @@ Todas las consultas van por HTTPS directamente desde el dispositivo al servicio 
 
 **Desfibriladores y puntos de emergencia.** La búsqueda de desfibriladores, pozos de emergencia, puntos de ayuda y sirenas consulta primero `overpass-api.de`, después QLever (`qlever.dev`) y después los otros dos servidores de Overpass, siempre con un círculo alrededor del mismo punto de la cuadrícula. La última búsqueda se queda cifrada en el dispositivo, para el día sin red. Con mapa sin conexión, la búsqueda pregunta igualmente por el estado actual y muestra los puntos guardados mientras no llega respuesta.
 
-**Registros oficiales.** La app solo descarga los puntos de encuentro de emergencia de Suiza (`data.geo.admin.ch`, portal federal de geodatos) y los refugios públicos de Noruega (`wfs.geonorge.no`, autoridad cartográfica noruega) cuando tocas «Descargar registro» o «Descargar de nuevo» en los puntos de emergencia o en los refugios. Siempre se pide el país entero, nunca un lugar. El registro se queda sin cifrar en el dispositivo hasta que lo quitas allí: es una lista pública y no dice nada de lo que buscas.
+**Registros oficiales.** La app solo descarga los puntos de encuentro de emergencia de Suiza (`data.geo.admin.ch`, portal federal de geodatos) y los refugios públicos de Noruega (`data-api.dsb.no`, Dirección Noruega de Protección Civil) cuando tocas «Descargar registro» o «Descargar de nuevo» en los puntos de emergencia o en los refugios. Siempre se pide el país entero, nunca un lugar. El registro se queda sin cifrar en el dispositivo hasta que lo quitas allí: es una lista pública y no dice nada de lo que buscas.
 
 **Lluvias torrenciales e inundaciones.** Esta comprobación envía las coordenadas exactas del punto comprobado, tu posición o una dirección que introduces, porque los mapas de peligro se refieren a parcelas concretas. Van a la Agencia Federal de Cartografía y Geodesia (`sgx.geodatenzentrum.de`, el punto y 16 puntos en un radio de 25 metros), en Baja Sajonia, Baviera y Renania del Norte-Westfalia al propio estado (`www.umweltkarten-niedersachsen.de`, `www.lfu.bayern.de`, `www.wms.nrw.de`), y en los demás estados y como alternativa al Instituto Federal de Hidrología (`geoportal.bafg.de`). La app guarda el resultado en el dispositivo. A los demás dispositivos del hogar solo llega mediante una carpeta compartida cifrada, con «Transferir sin red» o con una copia de seguridad.
 

@@ -136,27 +136,34 @@ void main() {
   });
 
   group('the Norwegian register', () {
-    test('addresses, room and the day it was taken', () {
+    test('addresses and room', () {
       final read = parseOfficialRegister(
         norwegian,
         _norwegian([
           _norwegianPoint(
-            id: 'a',
-            position: '69.727791 30.041139',
+            id: 'TR-1',
+            position: [30.041139, 69.727791],
             capacity: 150,
             address: 'Dr. Wessels gate 7',
           ),
           _norwegianPoint(
-            id: 'b',
-            position: '59.913 10.739',
+            id: 'TR-2',
+            position: [10.739, 59.913],
             capacity: 0,
             address: 'Storgata 1 (off)',
-            day: '2026-12-27',
+          ),
+          // As the service's own description has it.
+          _norwegianPoint(
+            id: 'TR-3',
+            position: [10.74, 59.914],
+            capacity: '195',
+            address: null,
           ),
         ]),
       );
 
-      final [kirkenes, oslo] = read.places;
+      final [kirkenes, oslo, third] = read.places;
+      expect(kirkenes.id, 'TR-1');
       expect(kirkenes.address, 'Dr. Wessels gate 7');
       expect(kirkenes.capacity, 150);
       expect(kirkenes.latitude, 69.727791);
@@ -164,7 +171,10 @@ void main() {
       // "0 places" means the register does not know, not that nobody fits.
       expect(oslo.capacity, isNull);
       expect(oslo.address, 'Storgata 1');
-      expect(read.publishedAt, DateTime(2026, 12, 27));
+      expect(third.capacity, 195);
+      expect(third.address, isNull);
+      // The service names no date; the list is as of the day it is fetched.
+      expect(read.publishedAt, isNull);
     });
 
     test('swapped coordinates are refused rather than drawn in the sea', () {
@@ -172,7 +182,7 @@ void main() {
         () => parseOfficialRegister(
           norwegian,
           _norwegian([
-            _norwegianPoint(id: 'a', position: '10.739 59.913'),
+            _norwegianPoint(id: 'a', position: [59.913, 10.739]),
           ]),
         ),
         throwsFormatException,
@@ -182,17 +192,18 @@ void main() {
     test('an answer that is not the register is refused', () {
       final whole = _text(
         _norwegian([
-          _norwegianPoint(id: 'a', position: '59.913 10.739'),
+          _norwegianPoint(id: 'a', position: [10.739, 59.913]),
         ]),
       );
       for (final answer in [
         '',
         'Service Unavailable',
+        '{"detail":"Not Found"}',
+        '{"type":"FeatureCollection","features":[]}',
+        // What the service before this one says now.
         '<ows:ExceptionReport xmlns:ows="o"/>',
-        '<!DOCTYPE a [<!ENTITY b "c">]>$whole',
         // Cut off in the middle.
         whole.substring(0, whole.length - 30),
-        whole.replaceFirst('</c>', '<wfs:truncatedResponse/></c>'),
       ]) {
         expect(
           () => parseOfficialRegister(norwegian, utf8.encode(answer)),
@@ -528,25 +539,18 @@ Uint8List _swiss(List<Map<String, Object?>> features) => utf8.encode(
   jsonEncode({'type': 'FeatureCollection', 'features': features}),
 );
 
-String _norwegianPoint({
+Map<String, Object?> _norwegianPoint({
   required String id,
-  required String position,
-  int capacity = 100,
-  String address = 'Storgata 1',
-  String day = '2026-12-26',
-}) =>
-    '''
-<wfs:member><app:Tilfluktsrom gml:id="t.$id">
-  <app:identifikasjon><app:Identifikasjon>
-    <app:lokalId>$id</app:lokalId>
-  </app:Identifikasjon></app:identifikasjon>
-  <app:datauttaksdato>$day</app:datauttaksdato>
-  <app:posisjon><gml:Point><gml:pos>$position</gml:pos></gml:Point></app:posisjon>
-  <app:romnr>1</app:romnr>
-  <app:plasser>$capacity</app:plasser>
-  <app:adresse>$address</app:adresse>
-</app:Tilfluktsrom></wfs:member>''';
+  required List<double> position,
+  Object? capacity = 100,
+  String? address = 'Storgata 1',
+}) => {
+  'geometry': {'type': 'Point', 'coordinates': position},
+  'properties': {'Id': id, 'StreetAddress': address, 'Capacity': capacity},
+  'type': 'Feature',
+};
 
-Uint8List _norwegian(List<String> members) => utf8.encode(
-  '<c xmlns:wfs="w" xmlns:app="a" xmlns:gml="g">${members.join()}</c>',
+/// The answer as the service gives it: no name, no date, WGS84.
+Uint8List _norwegian(List<Map<String, Object?>> features) => utf8.encode(
+  jsonEncode({'type': 'FeatureCollection', 'features': features}),
 );

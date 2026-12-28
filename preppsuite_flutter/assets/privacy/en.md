@@ -1,6 +1,6 @@
 # Privacy notes for PreppSuite
 
-As of 27 December 2026
+As of 28 December 2026
 
 These notes apply to PreppSuite on iPhone and iPad, Android, macOS, Windows and Linux. They describe what the app stores on the device, which services it asks and when, and what those services learn. The German version is the authoritative one.
 
@@ -66,7 +66,7 @@ All requests go over HTTPS directly from the device to the service concerned. Ea
 
 **Defibrillators and emergency points.** The search for defibrillators, emergency wells, help points and sirens asks `overpass-api.de` first, then QLever (`qlever.dev`), then the two other Overpass servers, each time with a circle around the same grid point. The last search stays encrypted on the device, for the day without a network. With an offline map the search still asks for the current state and shows the stored points until an answer arrives.
 
-**Official registers.** The app loads Switzerland's emergency meeting points (`data.geo.admin.ch`, the federal geodata portal) and Norway's public shelters (`wfs.geonorge.no`, the Norwegian Mapping Authority) only when you tap "Load register" or "Load again" at the emergency points or the shelters. The request is always for the whole country, never for a place. The register stays on the device unencrypted until you remove it there: it is a public list and says nothing about what you look for.
+**Official registers.** The app loads Switzerland's emergency meeting points (`data.geo.admin.ch`, the federal geodata portal) and Norway's public shelters (`data-api.dsb.no`, the Norwegian Directorate for Civil Protection) only when you tap "Load register" or "Load again" at the emergency points or the shelters. The request is always for the whole country, never for a place. The register stays on the device unencrypted until you remove it there: it is a public list and says nothing about what you look for.
 
 **Heavy rain and floods.** This check sends the exact coordinates of the checked point, your position or an address you enter, because the hazard maps apply to individual plots. They go to the Federal Agency for Cartography and Geodesy (`sgx.geodatenzentrum.de`, the point and 16 points within 25 metres), in Lower Saxony, Bavaria and North Rhine-Westphalia to the state (`www.umweltkarten-niedersachsen.de`, `www.lfu.bayern.de`, `www.wms.nrw.de`), and in the other states and as a fallback to the Federal Institute of Hydrology (`geoportal.bafg.de`). The app stores the result on the device. It only reaches the household's other devices through an encrypted shared folder, through "Transfer without a network" or with a backup.
 

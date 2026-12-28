@@ -13,6 +13,13 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Karte
+
+- Das Verzeichnis der öffentlichen Schutzräume in Norwegen lässt sich wieder
+  laden. Der Dienst der norwegischen Kartenbehörde, aus dem es bisher kam,
+  ist seit dem 28. Dezember 2026 abgeschaltet; die App fragt jetzt die
+  Zivilschutzbehörde DSB selbst (#542).
+
 ## 3.3.1 – 2026-12-28
 
 ### Warnungen

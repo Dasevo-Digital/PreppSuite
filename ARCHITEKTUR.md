@@ -2189,10 +2189,11 @@ tree; the test suite deliberately targets that layer rather than the UI.
 - **An authority's register is asked for whole, on a tap, and never for a
   place** (#530). `OfficialRegister` holds the two there are: the Swiss
   Notfalltreffpunkte (BABS, one GeoJSON, 1.5 MB, LV95) and Norway's public
-  shelters (DSB, a WFS answer, 0.6 MB, NLOD). Both are small enough to
-  take the country at once, so the request says nothing about where the
-  household looks; a register that only answered for an area would need
-  the grid of the other searches.
+  shelters (DSB, one GeoJSON, 0.1 MB, NLOD; until 3.3.1 the WFS of the
+  mapping authority, switched off on 28 December 2026, #542). Both are
+  small enough to take the country at once, so the request says nothing
+  about where the household looks; a register that only answered for an
+  area would need the grid of the other searches.
   - Offered to a household whose country it is, and where a place looked
     at lies in `register_outlines.dart`'s rough outline. The same outline
     is the check on the file: an answer with more than one entry in ten

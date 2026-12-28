@@ -23,8 +23,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:xml/xml.dart' show XmlException;
-import 'package:xml/xml_events.dart';
 
 import '../../../core/app_database_directory.dart' show appSupportDirectory;
 import '../../../core/bounded_input.dart';
@@ -48,15 +46,13 @@ enum OfficialRegister {
     swissOutline,
   ),
 
-  /// Offentlige tilfluktsrom, published by the Directorate for Civil
-  /// Protection (DSB) through Norway's mapping authority.
+  /// Offentlige tilfluktsrom, from the data service of the Directorate for
+  /// Civil Protection (DSB) itself. Until 3.3.1 it was the WFS of Norway's
+  /// mapping authority, which was switched off on 28 December 2026 (#542).
   norwegianShelters(
     'NO',
-    'https://wfs.geonorge.no/skwms1/wfs.tilfluktsrom_offentlige'
-        '?service=WFS&version=2.0.0&request=GetFeature'
-        '&typeNames=app:Tilfluktsrom'
-        '&srsName=urn:ogc:def:crs:EPSG::4326',
-    0.6,
+    'https://data-api.dsb.no/api/v1/datasets/sivilforsvaret/public_shelters',
+    0.1,
     norwegianOutline,
   );
 
@@ -191,7 +187,7 @@ class OfficialList {
   }
 }
 
-/// The most a register may weigh. Switzerland's is 1.5 MB, Norway's 0.6.
+/// The most a register may weigh. Switzerland's is 1.5 MB, Norway's 0.1.
 const officialRegisterMaxBytes = 8 * 1024 * 1024;
 
 /// The most entries taken. Switzerland has 2,959, Norway 554.
@@ -283,12 +279,7 @@ typedef _Read = ({
 });
 
 _Read _readSwiss(String text) {
-  final json = jsonDecode(text);
-  final features = json is Map ? json['features'] : null;
-  if (features is! List) throw const FormatException('No features');
-  if (features.length > officialRegisterMaxEntries) {
-    throw const InputTooLarge(officialRegisterMaxEntries);
-  }
+  final features = _features(text);
 
   // The same remark at several points is about how the canton runs them:
   // whose numbers they carry, which staff looks after them. One that
@@ -302,12 +293,9 @@ _Read _readSwiss(String text) {
   final places = <OfficialPlace>[];
   for (final feature in features) {
     final id = _text(_property(feature, 'ntp-id'));
-    final geometry = feature is Map ? feature['geometry'] : null;
-    final coordinates = geometry is Map ? geometry['coordinates'] : null;
-    if (id == null || coordinates is! List || coordinates.length < 2) continue;
-    final [east, north, ...] = coordinates;
-    if (east is! num || north is! num) continue;
-    final at = wgs84FromLv95(east.toDouble(), north.toDouble());
+    final point = _point(feature);
+    if (id == null || point == null) continue;
+    final at = wgs84FromLv95(point.$1, point.$2);
     if (at == null) continue;
     final street = [
       ?_text(_property(feature, 'strasse')),
@@ -341,91 +329,59 @@ Object? _property(Object? feature, String name) {
   return properties is Map ? properties[name] : null;
 }
 
-/// Read as a stream of events rather than a tree: nothing is built that
-/// the file could make deep or large on purpose, and a DTD is refused.
+/// The places are longitude and latitude in WGS84 already, as GeoJSON has
+/// it. The answer names no date: it is the register as it is now.
 _Read _readNorwegian(String text) {
+  final features = _features(text);
   final places = <OfficialPlace>[];
-  var entries = 0;
-  DateTime? publishedAt;
-  final fields = <String, String>{};
-  String? field;
-  final value = StringBuffer();
-  try {
-    for (final event in parseEvents(text, validateNesting: true)) {
-      switch (event) {
-        case XmlDoctypeEvent():
-          throw const FormatException('DTD in the register');
-        case XmlStartElementEvent(:final localName):
-          // Both are how a WFS says, with status 200, that it gave up.
-          if (localName == 'ExceptionReport' ||
-              localName == 'truncatedResponse') {
-            throw FormatException('Register answered $localName');
-          }
-          if (localName == 'Tilfluktsrom') {
-            if (++entries > officialRegisterMaxEntries) {
-              throw const InputTooLarge(officialRegisterMaxEntries);
-            }
-            fields.clear();
-          }
-          field = _norwegianFields.contains(localName) ? localName : null;
-          value.clear();
-        case XmlTextEvent(value: final part) when field != null:
-          value.write(part);
-        case XmlEndElementEvent(:final localName):
-          if (localName == field) fields[localName] = value.toString();
-          field = null;
-          if (localName != 'Tilfluktsrom') continue;
-          final place = _norwegianPlace(fields);
-          if (place != null) places.add(place);
-          final day = DateTime.tryParse(fields['datauttaksdato'] ?? '');
-          if (day != null && (publishedAt?.isBefore(day) ?? true)) {
-            publishedAt = day;
-          }
-        default:
-      }
-    }
-  } on XmlException catch (error) {
-    throw FormatException('Not a register: ${error.message}');
+  for (final feature in features) {
+    final id = _text(_property(feature, 'Id'));
+    final at = _point(feature);
+    if (id == null || at == null) continue;
+    final (longitude, latitude) = at;
+    // A number in the answer, a text in the service's own description.
+    final capacity = int.tryParse('${_property(feature, 'Capacity')}'.trim());
+    places.add(
+      OfficialPlace(
+        id: id,
+        latitude: latitude,
+        longitude: longitude,
+        // "Storgata 1 (off)", "Off. Storgata 1": the register marks some as
+        // public, which all of them are.
+        address: _text(
+          _text(_property(feature, 'StreetAddress'))
+              ?.replaceAll(RegExp(r'\s*\(off\.?\)', caseSensitive: false), '')
+              .replaceAll(RegExp(r'\s*-\s*Off\.(?=\s|$)'), ' -')
+              .replaceAll(RegExp(r'[\s-]+$'), ''),
+        ),
+        capacity: capacity != null && capacity > 0 && capacity < 100000
+            ? capacity
+            : null,
+      ),
+    );
   }
-  return (places: places, entries: entries, publishedAt: publishedAt);
+  return (places: places, entries: features.length, publishedAt: null);
 }
 
-const _norwegianFields = {
-  'lokalId',
-  'pos',
-  'romnr',
-  'plasser',
-  'adresse',
-  'datauttaksdato',
-};
+/// The entries of a GeoJSON answer, or a [FormatException].
+List<Object?> _features(String text) {
+  final json = jsonDecode(text);
+  final features = json is Map ? json['features'] : null;
+  if (features is! List) throw const FormatException('No features');
+  if (features.length > officialRegisterMaxEntries) {
+    throw const InputTooLarge(officialRegisterMaxEntries);
+  }
+  return features;
+}
 
-OfficialPlace? _norwegianPlace(Map<String, String> fields) {
-  final id = _text(fields['lokalId']);
-  final position = (fields['pos'] ?? '').trim().split(RegExp(r'\s+'));
-  if (id == null || position.length != 2) return null;
-  // Latitude first: that is how the coordinate system asked for by its URN
-  // is defined.
-  final latitude = double.tryParse(position[0]);
-  final longitude = double.tryParse(position[1]);
-  if (latitude == null || longitude == null) return null;
-  final capacity = int.tryParse(fields['plasser']?.trim() ?? '');
-  return OfficialPlace(
-    id: id,
-    latitude: latitude,
-    longitude: longitude,
-    // "Storgata 1 (off)", "Off. Storgata 1": the register marks each as
-    // public, which all of them are.
-    address: _text(
-      fields['adresse']
-          ?.replaceAll(RegExp(r'\s*\(off\.?\)', caseSensitive: false), '')
-          .replaceAll(RegExp(r'\s*-\s*Off\.(?=\s|$)'), ' -')
-          .replaceAll(RegExp(r'[\s-]+$'), ''),
-    ),
-    // Two of them are listed with none.
-    capacity: capacity != null && capacity > 0 && capacity < 100000
-        ? capacity
-        : null,
-  );
+/// The two numbers of [feature]'s point, in the order they stand there.
+(double, double)? _point(Object? feature) {
+  final geometry = feature is Map ? feature['geometry'] : null;
+  final coordinates = geometry is Map ? geometry['coordinates'] : null;
+  if (coordinates is! List || coordinates.length < 2) return null;
+  final [first, second, ...] = coordinates;
+  if (first is! num || second is! num) return null;
+  return (first.toDouble(), second.toDouble());
 }
 
 /// [value] on one line, cut to a length a list can show, or null.

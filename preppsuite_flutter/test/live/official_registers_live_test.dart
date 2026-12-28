@@ -32,10 +32,9 @@ void main() {
   }, skip: reason);
 
   test('Norway: every shelter, and the ones in Oslo', () async {
-    // 554 on 2026-12-27.
+    // 554 on 2026-12-28.
     final list = await ask(OfficialRegister.norwegianShelters);
     expect(list.places.length, inInclusiveRange(400, 800));
-    expect(list.publishedAt, isNotNull);
     expect(list.places.where((p) => p.capacity == null).length, lessThan(30));
     final oslo = list.near(59.913, 10.739, 5000);
     stdout.writeln('${oslo.first.address}, ${oslo.first.capacity}');

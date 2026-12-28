@@ -18,7 +18,7 @@
 
 # Datenschutzhinweise für PreppSuite
 
-Stand: 27. Dezember 2026
+Stand: 28. Dezember 2026
 
 Diese Hinweise gelten für PreppSuite auf iPhone und iPad, Android, macOS, Windows und Linux. Sie beschreiben, was die App auf dem Gerät speichert, welche Dienste sie wann fragt und was diese dabei erfahren.
 
@@ -84,7 +84,7 @@ Alle Abfragen gehen über HTTPS direkt vom Gerät an den jeweiligen Dienst. Jede
 
 **Defibrillatoren und Notfallpunkte.** Die Suche nach Defibrillatoren, Notbrunnen, Anlaufstellen und Sirenen fragt zuerst `overpass-api.de`, dann QLever (`qlever.dev`), dann die beiden anderen Overpass-Server, jeweils mit einem Kreis um denselben Rasterpunkt. Die letzte Suche bleibt verschlüsselt auf dem Gerät, für den Tag ohne Netz. Mit Offline-Karte fragt die Suche trotzdem nach dem aktuellen Stand und zeigt die gespeicherten Punkte, solange keine Antwort da ist.
 
-**Amtliche Verzeichnisse.** Die Notfalltreffpunkte der Schweiz (`data.geo.admin.ch`, Geodatenportal des Bundes) und die öffentlichen Schutzräume Norwegens (`wfs.geonorge.no`, norwegische Kartenbehörde) lädt die App nur, wenn man bei den Notfallpunkten oder den Schutzräumen auf „Verzeichnis laden“ oder „Neu laden“ tippt. Angefragt wird immer das ganze Land, nie ein Ort. Das Verzeichnis bleibt unverschlüsselt auf dem Gerät, bis man es dort entfernt: Es ist eine öffentliche Liste und sagt nichts darüber, wonach man sucht.
+**Amtliche Verzeichnisse.** Die Notfalltreffpunkte der Schweiz (`data.geo.admin.ch`, Geodatenportal des Bundes) und die öffentlichen Schutzräume Norwegens (`data-api.dsb.no`, norwegische Zivilschutzbehörde DSB) lädt die App nur, wenn man bei den Notfallpunkten oder den Schutzräumen auf „Verzeichnis laden“ oder „Neu laden“ tippt. Angefragt wird immer das ganze Land, nie ein Ort. Das Verzeichnis bleibt unverschlüsselt auf dem Gerät, bis man es dort entfernt: Es ist eine öffentliche Liste und sagt nichts darüber, wonach man sucht.
 
 **Starkregen und Hochwasser.** Diese Prüfung sendet die genauen Koordinaten des geprüften Punkts, der eigenen Position oder einer eingegebenen Adresse, denn die Gefahrenkarten gelten für einzelne Grundstücke. Sie gehen an das Bundesamt für Kartographie und Geodäsie (`sgx.geodatenzentrum.de`, der Punkt und 16 Punkte im Umkreis von 25 Metern), in Niedersachsen, Bayern und Nordrhein-Westfalen an das Land (`www.umweltkarten-niedersachsen.de`, `www.lfu.bayern.de`, `www.wms.nrw.de`), in den übrigen Ländern und ersatzweise an die Bundesanstalt für Gewässerkunde (`geoportal.bafg.de`). Das Ergebnis speichert die App auf dem Gerät. Zu anderen Geräten des Haushalts kommt es nur über einen verschlüsselten gemeinsamen Ordner, über „Ohne Netz übertragen“ oder mit einer Sicherung.
 
