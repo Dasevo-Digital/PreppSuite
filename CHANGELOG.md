@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.3.1 – 2026-12-28
+
 ### Warnungen
 
 - Die Warnlage des Deutschen Wetterdienstes verschwindet am Jahreswechsel
