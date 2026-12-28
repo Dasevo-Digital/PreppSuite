@@ -38,6 +38,14 @@ stehen bei den Releases auf GitHub.
   das Wiederherstellen. Bisher sah es so aus, als wären keine Dateien dabei
   gewesen (#543).
 
+- Die automatische Kopie der Datenbank, einmal am Tag, entsteht jetzt auch,
+  wenn die App tagelang offen bleibt. Bisher gab es sie nur eine halbe
+  Minute nach dem Start, und war da gerade kein Platz auf dem Datenträger,
+  wurde es bis zum nächsten Start nicht wieder versucht (#544).
+- Bei der Datensicherung steht jetzt, von wann die letzte automatische Kopie
+  ist. Gelingt seit mindestens drei Tagen keine mehr, steht dort auch, warum
+  (#544).
+
 ### Karte
 
 - Das Verzeichnis der öffentlichen Schutzräume in Norwegen lässt sich wieder

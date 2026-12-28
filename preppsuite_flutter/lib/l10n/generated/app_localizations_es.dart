@@ -10588,6 +10588,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aún no se han descargado avisos. La app necesita internet una vez para ello.';
 
   @override
+  String dailyCopyLastAt(String date, String age) {
+    return 'Última copia automática: $date ($age)';
+  }
+
+  @override
+  String get dailyCopyNone => 'Aún no hay ninguna copia automática';
+
+  @override
+  String get dailyCopyHint =>
+      'Una vez al día la app copia su base de datos y conserva las últimas siete copias. Están en este dispositivo y solo ayudan si la base de datos se daña. No sustituyen a una copia de seguridad.';
+
+  @override
+  String dailyCopyStopped(String reason) {
+    return 'La copia diaria de la base de datos ya no funciona. $reason Crea una copia de seguridad; la app lo sigue intentando cada hora.';
+  }
+
+  @override
   String snapshotRestoreAction(String date) {
     return 'Recuperar la copia automática del $date';
   }

@@ -11,6 +11,7 @@ import '../../incoming_files/application/incoming_file.dart';
 import '../application/backup_container.dart';
 import '../application/backup_reminder.dart';
 import '../application/backup_service.dart';
+import '../application/daily_copy.dart';
 import 'backup_check_flow.dart';
 import 'backup_flow.dart';
 import 'local_encryption_card.dart' show localEncryptionStatusProvider;
@@ -80,6 +81,7 @@ class BackupCard extends ConsumerWidget {
           subtitle: Text(l10n.settingsLocalEncryptionTestBackupHint),
           onTap: () => _check(context, ref),
         ),
+        _DailyCopyTile(l10n: l10n),
       ],
     ),
   );
@@ -332,6 +334,54 @@ class _BackupStatusTile extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// When the app last copied the database on its own (#544), and that such a
+/// copy is no backup: it lies on the same device.
+///
+/// Says nothing where nothing is known, which is before the folder was
+/// looked into and, on a new household, before the first copy.
+class _DailyCopyTile extends ConsumerWidget {
+  const _DailyCopyTile({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(dailyCopyProvider);
+    final newest = status.newest?.toLocal();
+    final stopped = status.stopped();
+    if (!status.looked || (newest == null && !stopped)) {
+      return const SizedBox.shrink();
+    }
+    final error = status.error;
+    return Column(
+      children: [
+        const Divider(height: 1),
+        ListTile(
+          leading: stopped
+              ? Icon(
+                  Icons.warning_amber_outlined,
+                  color: Theme.of(context).colorScheme.error,
+                )
+              : const Icon(Icons.history),
+          title: Text(
+            newest == null
+                ? l10n.dailyCopyNone
+                : l10n.dailyCopyLastAt(
+                    DateFormat.yMMMd(l10n.localeName).format(newest),
+                    backupAge(l10n, status.daysSince() ?? 0),
+                  ),
+          ),
+          subtitle: Text(
+            stopped && error != null
+                ? l10n.dailyCopyStopped(describeError(l10n, error))
+                : l10n.dailyCopyHint,
+          ),
+        ),
+      ],
     );
   }
 }

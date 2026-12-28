@@ -17077,6 +17077,30 @@ abstract class AppLocalizations {
   /// **'No warnings fetched yet. The app needs the internet once for that.'**
   String get statusSituationNever;
 
+  /// No description provided for @dailyCopyLastAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last automatic copy: {date} ({age})'**
+  String dailyCopyLastAt(String date, String age);
+
+  /// No description provided for @dailyCopyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic copy yet'**
+  String get dailyCopyNone;
+
+  /// No description provided for @dailyCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day the app copies its database and keeps the last seven copies. They are on this device and only help if the database is damaged. They do not replace a backup.'**
+  String get dailyCopyHint;
+
+  /// No description provided for @dailyCopyStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The daily copy of the database no longer succeeds. {reason} Create a backup; the app keeps trying every hour.'**
+  String dailyCopyStopped(String reason);
+
   /// No description provided for @snapshotRestoreAction.
   ///
   /// In en, this message translates to:

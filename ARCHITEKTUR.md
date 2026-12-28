@@ -5936,6 +5936,18 @@ sie als Haushalt zurück. Wer Dateien so ersetzt, nimmt `durable_files.dart`:
 `flushFile` und `renameOver`, das unter Windows wartet, solange ein
 Virenscanner die Datei offen hat.
 
+**Die Tageskopie wird stündlich gefragt, nicht einmal je Start** (#544).
+`DatabaseSnapshotScheduler` fragte eine halbe Minute nach dem Start und
+verschluckte jeden Fehler; ein offener Rechner hatte nach einer Woche eine
+Kopie, ein voller Datenträger keine, und beides kam erst heraus, wenn die
+Datenbank beschädigt war. Jetzt fragt er stündlich und nach dem Zurückkommen,
+wenn die letzte Frage über eine Stunde her ist (Timer stehen, solange ein
+Telefon die App anhält). Ob eine Kopie fällig ist, entscheidet weiter
+`takeIfDue`. Den Stand hält `dailyCopyProvider`; gewarnt wird nur nach einem
+**gescheiterten** Versuch und erst, wenn die neueste Kopie drei Kalendertage
+alt ist: Ein Gerät aus der Schublade hat auch eine alte Kopie, und ihm fehlt
+nichts. Derselbe Fehler steht einmal im Fehlerprotokoll, nicht stündlich.
+
 **„Sicherung prüfen“ misst das Alter der Sicherung, nicht den Zeitpunkt der
 Prüfung** (#406). Eine Sicherung von vor einem Jahr gab die Umstellung für
 24 Stunden frei. `LocalEncryptionReadinessStore` speichert jetzt, wann die

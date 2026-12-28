@@ -6297,6 +6297,12 @@
     }
   },
   "statusSituationNever": "No warnings fetched yet. The app needs the internet once for that.",
+  "dailyCopyLastAt": "Last automatic copy: {date} ({age})",
+  "@dailyCopyLastAt": {"placeholders": {"date": {"type": "String"}, "age": {"type": "String"}}},
+  "dailyCopyNone": "No automatic copy yet",
+  "dailyCopyHint": "Once a day the app copies its database and keeps the last seven copies. They are on this device and only help if the database is damaged. They do not replace a backup.",
+  "dailyCopyStopped": "The daily copy of the database no longer succeeds. {reason} Create a backup; the app keeps trying every hour.",
+  "@dailyCopyStopped": {"placeholders": {"reason": {"type": "String"}}},
   "snapshotRestoreAction": "Restore the automatic copy from {date}",
   "@snapshotRestoreAction": {
     "placeholders": {

@@ -40,6 +40,7 @@ import '../../warnings/application/stored_warnings.dart';
 import '../../warnings/application/warning_freshness.dart';
 import '../../warnings/application/weather_outlook_store.dart';
 import '../application/backup_reminder.dart';
+import '../application/daily_copy.dart';
 import '../application/local_encryption_readiness_store.dart';
 import '../../../core/database_snapshots.dart';
 import '../../../core/local_database_encryption.dart';
@@ -246,6 +247,8 @@ class ResetCard extends ConsumerWidget {
     // this looks whether there is a region, and clears up behind itself.
     await forgetStoredWarnings(db);
     container.invalidate(warningPollStatusProvider);
+    // It still names the copy that went with the household (#544).
+    container.invalidate(dailyCopyProvider);
     // And the maps after the shell: nothing draws one any more, so nothing
     // writes there, and Windows does not refuse a file still open.
     await clearAllVectorTileDiskCaches();
