@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.3.2 – 2026-12-29
+
 ### Haushalt teilen
 
 - Geht ein Android-Telefon genau in dem Augenblick aus, in dem es in den
@@ -37,7 +39,6 @@ stehen bei den Releases auf GitHub.
 - Ist in einer Sicherung nur die Liste der Dateien beschädigt, sagt das auch
   das Wiederherstellen. Bisher sah es so aus, als wären keine Dateien dabei
   gewesen (#543).
-
 - Die automatische Kopie der Datenbank, einmal am Tag, entsteht jetzt auch,
   wenn die App tagelang offen bleibt. Bisher gab es sie nur eine halbe
   Minute nach dem Start, und war da gerade kein Platz auf dem Datenträger,
