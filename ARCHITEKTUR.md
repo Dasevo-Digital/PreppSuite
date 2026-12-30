@@ -325,7 +325,9 @@ exception, because it may be for anywhere in it.
 under the old one (`keepQuietAboutKnownWarnings`), before it saves the new one:
 the background worker reads the store and must not see the wider choice first.
 Should the booking fail, the choice is saved all the same. The line below the
-choice counts by message, as they are announced (`ringingWarningsProvider`).
+choice counts by message, as they are announced (`ringingWarningsProvider`),
+and is there only while the warnings are current (`warningFreshness`): "no
+warning is in force" must not come from a device that has not asked.
 
 **An all-clear goes to whoever was told, and to nobody else** (#555). The BBK
 sends it as a message of its own at the lowest level, so it never rang, and

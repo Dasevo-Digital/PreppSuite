@@ -8,6 +8,7 @@ import '../../../model/household_profile.dart';
 import '../../household/application/german_states.dart';
 import '../../household/application/household_providers.dart';
 import '../../warnings/application/dwd_areas_provider.dart';
+import '../../warnings/application/warning_freshness.dart';
 import '../../warnings/application/warning_notification_scope.dart';
 import '../../warnings/application/warning_notification_scope_provider.dart';
 import '../../warnings/application/warning_severity_l10n.dart';
@@ -50,6 +51,17 @@ class WarningNotificationScopeCard extends ConsumerWidget {
         ? null
         : ref.watch(dwdAreasProvider).value?.describeDistrict(district)?.name ??
               district;
+    // "No warning is in force" is not to be read off a device that has not
+    // asked, or not lately (#138).
+    final status = ref.watch(warningPollStatusProvider).value;
+    final current =
+        status != null &&
+        warningFreshness(
+              status,
+              countryCode: profile.countryCode,
+              now: DateTime.now(),
+            ).freshness ==
+            WarningFreshness.current;
     final followed = german
         ? filter.extraRegions.where((region) => region.isPlaced).toList()
         : const [];
@@ -170,8 +182,8 @@ class WarningNotificationScopeCard extends ConsumerWidget {
                 onChanged: (value) => choose(scope.copyWith(ownHazards: value)),
               ),
             ],
-            if (ref.watch(ringingWarningsProvider(filter)).value
-                case final now?) ...[
+            if (ref.watch(ringingWarningsProvider(filter)).value case final now?
+                when current) ...[
               const SizedBox(height: 12),
               _Inset(
                 child: Text(

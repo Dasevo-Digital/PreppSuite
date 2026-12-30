@@ -7,7 +7,9 @@ import 'package:preppsuite_flutter/features/household/application/household_prov
 import 'package:preppsuite_flutter/features/settings/presentation/warning_notification_scope_card.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas_provider.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_freshness.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_notification_scope.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_poll_status_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_providers.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
@@ -54,6 +56,7 @@ Stadt Hamburg;02000;HH
     Map<String, Object> settings = const {'notificationsEnabled': true},
     Locale locale = const Locale('de'),
     List<Warning> warnings = const [],
+    Duration? askedAgo = const Duration(minutes: 5),
   }) async {
     SharedPreferences.setMockInitialValues(settings);
     final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -63,6 +66,14 @@ Stadt Hamburg;02000;HH
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           activeWarningsProvider.overrideWith((ref) => Stream.value(warnings)),
+          warningPollStatusProvider.overrideWith(
+            (ref) async => WarningPollStatus(
+              sourceComplete: {
+                if (askedAgo != null)
+                  'bbk': DateTime.now().toUtc().subtract(askedAgo),
+              },
+            ),
+          ),
           dwdAreasProvider.overrideWith((ref) async => areas),
           householdProfileProvider.overrideWith(() => _Profile(profile)),
         ],
@@ -257,6 +268,20 @@ Stadt Hamburg;02000;HH
       find.text('$running Mit dieser Auswahl hätte sich eine davon gemeldet.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('says nothing of the kind while nobody has asked (#557)', (
+    tester,
+  ) async {
+    final line = find.textContaining('Zurzeit');
+    await show(tester, household());
+    expect(line, findsOneWidget);
+    // Never yet, and not since yesterday: no all-clear from that.
+    for (final ago in [null, const Duration(days: 1)]) {
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, household(), askedAgo: ago);
+      expect(line, findsNothing, reason: '$ago');
+    }
   });
 
   testWidgets('says that it does nothing while notifications are off', (

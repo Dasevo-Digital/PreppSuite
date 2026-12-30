@@ -40,9 +40,9 @@ stehen bei den Releases auf GitHub.
   nur in der App. Wetter und Hochwasser gehören nicht dazu; ein Schalter
   unter „Welche Warnungen sich melden“ schaltet es ab (#556).
 - Unter „Welche Warnungen sich melden“ steht, wie viele der laufenden
-  Warnungen sich mit der Auswahl gemeldet hätten. Wer die Auswahl erweitert,
-  bekommt nur noch neue Warnungen gemeldet und nicht alle auf einmal, die
-  schon in der App stehen (#557).
+  Warnungen sich mit der Auswahl gemeldet hätten, solange die Warnungen
+  aktuell sind. Wer die Auswahl erweitert, bekommt nur noch neue Warnungen
+  gemeldet und nicht alle auf einmal, die schon in der App stehen (#557).
 - Wird der Haushalt gelöscht, während die App im Hintergrund nach Warnungen
   fragt, kommt keine Benachrichtigung für den alten Ort mehr (#553).
 - Der Hinweis unter „Bei neuen Warnungen benachrichtigen“ sagt jetzt, dass
