@@ -21,15 +21,15 @@ Future<void> announcePendingWarnings({
   required NotificationService notifications,
 }) async {
   final scope = await const WarningNotificationScopeStore().load();
-  final districtReadAt = await service.ownDistrictReadAt();
-  final now = DateTime.now();
+  final districtReadAt = await service.ownDistrictReadAt(
+    filter.ownKreisSchluessel,
+  );
   final pending = await service.pendingNotifications(
     floor: scope.minimum,
     isRelevant: (warning) => scope.concerns(
       warning,
       filter: filter,
       districtReadAt: districtReadAt,
-      now: now,
     ),
   );
   if (pending.isEmpty) return;

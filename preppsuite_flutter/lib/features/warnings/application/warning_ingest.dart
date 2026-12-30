@@ -56,6 +56,12 @@ class WarningIngest {
     String? ownDistrict,
     Set<String>? polledDistricts,
 
+    /// Districts whose dashboard was asked in this poll and did not answer.
+    /// A new version of a warning that was for one of them still is, for all
+    /// anybody knows (#550): these [warnings] name the Land alone, and the
+    /// dashboard that would say more is the one that is silent.
+    Set<String> silentDistricts = const {},
+
     /// Last resort for the warnings whose id names no state — KATWARN's
     /// do not. See [_bbkRegionKey].
     DwdAreas? areas,
@@ -89,6 +95,9 @@ class WarningIngest {
               ownDistrict: ownDistrict,
               polledDistricts: polledDistricts,
             ),
+        keepsDistrict:
+            regionKeyOverride == null &&
+            silentDistricts.contains(stored?.regionKey),
         // The version a DWD update replaces, which its detail names (#395).
         // Each update has a new id, and each was announced again. Only
         // the DWD's: an update of a civil-protection warning can carry
@@ -308,10 +317,12 @@ class WarningIngest {
   /// already, so this one is not news, and it counts as announced (#395).
   ///
   /// [movesDistrict] says that [regionKey], a district, replaces the other
-  /// district the row is stored under (#461).
+  /// district the row is stored under (#461), and [keepsDistrict] that the
+  /// district it is stored under stands, whatever [regionKey] says (#550).
   _Prepared? _prepare({
     required Warning? existing,
     bool movesDistrict = false,
+    bool keepsDistrict = false,
     Iterable<Warning> predecessors = const [],
     required WarningSource source,
     required String externalId,
@@ -428,7 +439,10 @@ class WarningIngest {
     // fills in the text widen a district back to its Land.
     String? kept(String? incoming, String? stored) =>
         incoming ?? (unchanged ? capPlainText(stored) : null);
-    final placed = unchanged && !everywhere && !moves
+    final placed =
+        existing != null &&
+            !everywhere &&
+            (keepsDistrict || (unchanged && !moves))
         ? existing.regionKey
         : region;
 

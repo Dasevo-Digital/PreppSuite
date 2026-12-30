@@ -4,7 +4,7 @@ import '../../../local_db/database.dart';
 import '../../../model/categories.dart';
 import '../../household/application/german_states.dart';
 import 'german_district_keys.dart';
-import 'warning_ingest.dart' show bbkIsDwd;
+import 'warning_ingest.dart' show bbkIsDwd, bbkRegionFromId;
 import 'warning_poll_service.dart';
 import 'warning_region_filter.dart';
 import 'warning_region_key.dart';
@@ -46,12 +46,6 @@ class WarningNotificationScope {
     WarningSeverity.extreme,
   ];
 
-  /// How long a warning known only by its Land waits for the own
-  /// district's dashboard to say whether it is for here, before it rings
-  /// without that answer. Shorter than two polls are apart, so that it is
-  /// the next poll that decides.
-  static const districtAnswerWait = Duration(minutes: 10);
-
   WarningNotificationScope copyWith({
     WarningSeverity? minimum,
     bool? ownState,
@@ -86,14 +80,22 @@ class WarningNotificationScope {
   /// long as the dashboard answers, one it does not list is for somewhere
   /// else in the Land. When it has not answered since the warning was
   /// stored, nobody knows, and "only my city" must not turn an outage of
-  /// one address into silence: after [districtAnswerWait] it rings. Not
-  /// the DWD's, which the nationwide map keeps under ids of their own that
-  /// no dashboard lists, and which MeteoAlarm brings by district.
+  /// one address into silence: it rings. At once, not at a later poll
+  /// (#550). On an iPhone that can be hours away, and a warning whose text
+  /// is corrected every quarter of an hour would have waited for as long as
+  /// the outage lasted. The poll has asked the dashboard twice by then.
+  ///
+  /// Nor may a followed place take a warning away: where its dashboard
+  /// lists one, the row says that district and no longer the Land, which
+  /// says nothing about the own one.
+  ///
+  /// None of this for the DWD's, which the nationwide map keeps under ids
+  /// of their own that no dashboard lists, and which MeteoAlarm brings by
+  /// district.
   bool concerns(
     Warning warning, {
     required WarningRegionFilter filter,
     required DateTime? districtReadAt,
-    required DateTime now,
   }) {
     if (!isWarningRelevant(warning: warning, filter: filter)) return false;
     final keys = regionKeysOf(warning.regionKey);
@@ -114,25 +116,20 @@ class WarningNotificationScope {
 
     final state = germanStateForKreisSchluessel(own);
     if (state == null) return true;
+    final civilProtection =
+        warning.source == WarningSource.bbk.name &&
+        !bbkIsDwd(warning.externalId);
     final onlyTheLand = keys.contains(state.bbkCode);
-    if (!onlyTheLand && !keys.any((key) => key.startsWith(state.arsPrefix))) {
-      return false;
-    }
+    final inTheLand =
+        onlyTheLand ||
+        keys.any((key) => key.startsWith(state.arsPrefix)) ||
+        (civilProtection &&
+            bbkRegionFromId(warning.externalId) == state.bbkCode);
+    if (!inTheLand) return false;
     if (ownState || (onlyTheLand && districtIsItsState(own))) return true;
 
-    if (!onlyTheLand ||
-        warning.source != WarningSource.bbk.name ||
-        bbkIsDwd(warning.externalId)) {
-      return false;
-    }
-    final storedAt = warning.updatedAt;
-    if (districtReadAt != null && !districtReadAt.isBefore(storedAt)) {
-      return false;
-    }
-    final waited = now.difference(storedAt);
-    // Stored "in the future" is a clock that was set back, and no reason
-    // to wait until it has caught up.
-    return waited.isNegative || waited >= districtAnswerWait;
+    return civilProtection &&
+        (districtReadAt == null || districtReadAt.isBefore(warning.updatedAt));
   }
 
   /// Whether the Land of [kreisSchluessel] is that one district: Berlin

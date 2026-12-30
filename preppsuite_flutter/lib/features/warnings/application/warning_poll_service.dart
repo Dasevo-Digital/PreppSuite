@@ -122,7 +122,7 @@ class WarningPollService {
     Future<void> Function()? onStored,
   }) async {
     final run = _PollRun(onStored);
-    _ownDistrictAnswered = false;
+    _answeredDistrict = null;
 
     // Loaded once for the whole poll and shared by both feeds. Only
     // Germany has a table to place areas with; a table that will not load
@@ -197,6 +197,7 @@ class WarningPollService {
     await const WarningPollStatusStore().record(
       complete: run.complete,
       sourcesOk: run.sourcesOk,
+      ownDistrict: _answeredDistrict,
     );
 
     return WarningPollResult(
@@ -226,8 +227,32 @@ class WarningPollService {
     final nationwide = await _bbk.fetchAll();
     final dashboards = await asked;
 
-    run.sourcesOk['bbk'] = nationwide.complete;
-    if (!nationwide.complete) run.complete = false;
+    // Whether a warning of the Land is for here is what the own dashboard
+    // alone says, and without its answer every one of them may be (#550).
+    // So it is asked once more, unless waiting for it has taken half the
+    // time already.
+    if (ownDistrict != null &&
+        !(dashboards.first?.complete ?? false) &&
+        run.clock.elapsed < detailBudget ~/ 2) {
+      final again = await _dashboards([ownDistrict], clock: run.clock);
+      dashboards[0] = again.single ?? dashboards[0];
+    }
+    // Districts whose dashboard did not answer this time, or not in full.
+    // What only their dashboard knows is not in [seen], and is not over
+    // (#250). The nationwide feed was read all the same, and so was every
+    // other district; but the poll did not get everything, and the status
+    // says so (#371).
+    final unanswered = {
+      for (final (i, district) in districts.indexed)
+        if (!(dashboards[i]?.complete ?? false)) district,
+    };
+    if (unanswered.isNotEmpty) run.missed('bbk');
+
+    if (!nationwide.complete) {
+      run.missed('bbk');
+    } else if (unanswered.isEmpty) {
+      run.sourcesOk['bbk'] = true;
+    }
     run.fetched += nationwide.warnings.length;
 
     // As it was before this poll, which is what "new" is measured by.
@@ -245,26 +270,19 @@ class WarningPollService {
           warning,
     ];
     run.newsworthy.addAll(
-      await _ingest.ingestBbk(compact, countryCode: 'DE', areas: areas),
+      await _ingest.ingestBbk(
+        compact,
+        countryCode: 'DE',
+        areas: areas,
+        silentDistricts: unanswered,
+      ),
     );
 
     final seen = {for (final w in nationwide.warnings) w.id};
     final placed = {for (final w in compact) w.id};
-    // Districts whose dashboard did not answer this time, or not in full.
-    // What only their dashboard knows is not in [seen], and is not over
-    // (#250). The nationwide feed was read all the same, and so was every
-    // other district; but the poll did not get everything, and the status
-    // says so (#371).
-    final unanswered = <String>{};
     final latest = {for (final w in nationwide.warnings) w.id: w};
     for (final (i, district) in districts.indexed) {
       final dashboard = dashboards[i];
-      if (dashboard == null || !dashboard.complete) {
-        unanswered.add(district);
-        run.missed('bbk');
-      } else if (district == ownDistrict) {
-        _ownDistrictAnswered = true;
-      }
       if (dashboard == null) continue;
       run.fetched += dashboard.warnings.length;
       run.newsworthy.addAll(
@@ -291,9 +309,7 @@ class WarningPollService {
 
     // Everything it lists is stored now, so what is still known only by
     // its Land is not for here (#546).
-    if (_ownDistrictAnswered) {
-      run.sourcesOk[WarningPollStatusStore.ownDistrict] = true;
-    }
+    if (!unanswered.contains(ownDistrict)) _answeredDistrict = ownDistrict;
 
     // Then the texts, the household's own first, and stored batch by
     // batch: a run that is ended has lost the one it was at.
@@ -309,7 +325,12 @@ class WarningPollService {
     for (final batch in plan) {
       if (run.clock.elapsed >= detailBudget) break;
       final detailed = await _fetchDetails(batch, clock: run.clock);
-      await _ingest.ingestBbk(detailed, countryCode: 'DE', areas: areas);
+      await _ingest.ingestBbk(
+        detailed,
+        countryCode: 'DE',
+        areas: areas,
+        silentDistricts: unanswered,
+      );
       for (final warning in detailed) {
         placed.add(warning.id);
         _awaitingDetail.remove(warning.id);
@@ -653,19 +674,23 @@ class WarningPollService {
   /// the notification is better with it.
   final _awaitingDetail = <String>{};
 
-  /// Whether the own district's dashboard answered in full in this poll.
-  var _ownDistrictAnswered = false;
+  /// The household's own district, once its dashboard has answered in full
+  /// in this poll.
+  String? _answeredDistrict;
 
-  /// Until when it is known what the dashboard of the household's own
-  /// district lists (#546): now, when it answered in this poll, and
+  /// Until when it is known what the dashboard of [district], the
+  /// household's own, lists (#546): now, when it answered in this poll, and
   /// otherwise the end of the last poll in which it did. A warning stored
   /// before that and still known only by its Land is not for here.
   ///
   /// The end of a poll and not the moment of the answer, because a poll
   /// writes its rows once more with their texts afterwards.
-  Future<DateTime?> ownDistrictReadAt() async => _ownDistrictAnswered
-      ? DateTime.now().toUtc()
-      : await const WarningPollStatusStore().ownDistrictReadAt();
+  Future<DateTime?> ownDistrictReadAt(String? district) async {
+    if (district == null) return null;
+    return district == _answeredDistrict
+        ? DateTime.now().toUtc()
+        : await const WarningPollStatusStore().ownDistrictReadAt(district);
+  }
 
   /// How long a BBK warning that names no place waits for the detail that
   /// says where it is (#395): two rounds of the poll.

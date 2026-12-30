@@ -18,9 +18,9 @@ class WarningPollStatusStore {
   static const _sourcePrefix = 'warningPollLastComplete.';
   static const sources = ['bbk', 'krisinformation', 'meteoalarm'];
 
-  /// The dashboard of the household's own district, kept like a feed but
-  /// none of [sources]: it says nothing about how current the list is.
-  static const ownDistrict = 'ownDistrict';
+  /// The household's own district and when its dashboard last answered.
+  /// None of [sources]: it says nothing about how current the list is.
+  static const _ownDistrictKey = 'warningPollOwnDistrict';
 
   static const _stampPrefix = 'warningFeedStamp.';
 
@@ -60,6 +60,9 @@ class WarningPollStatusStore {
   /// how [WarningPollStatus.lagging] can tell that a feed failed in the
   /// latest run rather than in some older one.
   ///
+  /// [ownDistrict] is the household's own district where its dashboard
+  /// answered in full, see [ownDistrictReadAt].
+  ///
   /// Handed over in one go, which a settings file (Windows, Linux, the
   /// carried folder) writes in one go too: this runs every quarter of an
   /// hour, and each of these times used to be a write of the whole file
@@ -67,6 +70,7 @@ class WarningPollStatusStore {
   Future<void> record({
     required bool complete,
     Map<String, bool> sourcesOk = const {},
+    String? ownDistrict,
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -76,6 +80,8 @@ class WarningPollStatusStore {
         if (complete) prefs.setString(_completeKey, now),
         for (final MapEntry(key: source, value: ok) in sourcesOk.entries)
           if (ok) prefs.setString('$_sourcePrefix$source', now),
+        if (ownDistrict != null)
+          prefs.setStringList(_ownDistrictKey, [ownDistrict, now]),
       ]);
     } on Object {
       // A warning refresh must not be reported as failed merely because
@@ -83,26 +89,23 @@ class WarningPollStatusStore {
     }
   }
 
-  /// The end of the last poll in which the own district's dashboard
-  /// answered in full, or null (#546).
-  Future<DateTime?> ownDistrictReadAt() async {
+  /// The end of the last poll in which the dashboard of [district], the
+  /// household's own, answered in full, or null (#546).
+  ///
+  /// Kept with the district it is of: what the dashboard of another one
+  /// listed says nothing about this one (#550). Nor does a time that has
+  /// not come yet, from before the clock was set back; every warning stored
+  /// until then would count as one that dashboard had left out.
+  Future<DateTime?> ownDistrictReadAt(String district) async {
     try {
-      return _parse(
-        (await _fresh()).getString('$_sourcePrefix$ownDistrict'),
-      );
+      final saved = (await _fresh()).getStringList(_ownDistrictKey);
+      if (saved == null || saved.length != 2 || saved.first != district) {
+        return null;
+      }
+      final at = _parse(saved.last);
+      return at == null || at.isAfter(DateTime.now()) ? null : at;
     } on Object {
       return null;
-    }
-  }
-
-  /// Forgets [ownDistrictReadAt]: the household has another district now,
-  /// and what the old one's dashboard listed says nothing about it.
-  Future<void> forgetOwnDistrict() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('$_sourcePrefix$ownDistrict');
-    } on Object {
-      // Same reasoning as in [record].
     }
   }
 
@@ -194,6 +197,7 @@ class WarningPollStatusStore {
         if (key == _attemptKey ||
             key == _completeKey ||
             key == _blockedKey ||
+            key == _ownDistrictKey ||
             key.startsWith(_sourcePrefix) ||
             key.startsWith(_stampPrefix))
           prefs.remove(key),

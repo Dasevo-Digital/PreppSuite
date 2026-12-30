@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -13,7 +12,6 @@ import 'package:preppsuite_flutter/features/warnings/application/warning_notific
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_service.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_poll_status_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
-import 'package:preppsuite_flutter/features/warnings/application/warning_region_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_relevance.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:preppsuite_flutter/model/categories.dart';
@@ -61,14 +59,12 @@ void main() {
     Warning warning, {
     WarningRegionFilter filter = braunschweig,
     Duration? dashboardReadAfter = const Duration(minutes: 1),
-    Duration after = const Duration(hours: 1),
   }) => scope.concerns(
     warning,
     filter: filter,
     districtReadAt: dashboardReadAfter == null
         ? null
         : stored.add(dashboardReadAfter),
-    now: stored.add(after),
   );
 
   group('by place', () {
@@ -120,12 +116,14 @@ void main() {
 
     test('along a border, for the Länder it names and no others (#549)', () {
       const usual = WarningNotificationScope();
-      expect(rings(usual, warning('BY,NI')), isTrue);
-      expect(rings(usual, warning('BY,SN')), isFalse);
-      expect(rings(usual, warning('BY,TH')), isTrue, reason: 'followed');
       final byItself = usual.copyWith(followedPlaces: false);
-      expect(rings(byItself, warning('BY,NI')), isTrue);
-      expect(rings(byItself, warning('BY,TH')), isFalse);
+      Warning gale(String key) => warning(key, id: 'dwdmap.2.49.0.0.276.0.1');
+      expect(rings(usual, gale('BY,NI')), isTrue);
+      expect(rings(usual, gale('BY,SN')), isFalse);
+      expect(rings(usual, gale('BY,TH')), isTrue, reason: 'followed');
+      expect(rings(byItself, gale('BY,NI')), isTrue);
+      expect(rings(byItself, gale('BY,TH')), isFalse);
+      expect(rings(cityOnly, gale('BY,NI')), isFalse);
     });
 
     test('city and Land, without the places followed elsewhere', () {
@@ -133,8 +131,10 @@ void main() {
       for (final key in ['03101', 'NI', '03454', '03153', null]) {
         expect(rings(scope, warning(key)), isTrue, reason: '$key');
       }
-      expect(rings(scope, warning('TH')), isFalse);
-      expect(rings(scope, warning('16051')), isFalse);
+      for (final key in ['TH', '16051']) {
+        final there = warning(key, id: 'mow.DE-TH-1');
+        expect(rings(scope, there), isFalse, reason: key);
+      }
     });
 
     test('the city and the followed places, one of them in the same Land', () {
@@ -180,16 +180,7 @@ void main() {
   });
 
   group('known only by its Land, and the own dashboard is silent', () {
-    test('rings once the next poll has not heard from it either', () {
-      expect(
-        rings(
-          cityOnly,
-          warning('NI'),
-          dashboardReadAfter: null,
-          after: const Duration(minutes: 1),
-        ),
-        isFalse,
-      );
+    test('rings, because nobody knows that it is not for here', () {
       expect(rings(cityOnly, warning('NI'), dashboardReadAfter: null), isTrue);
       expect(
         rings(
@@ -202,7 +193,29 @@ void main() {
       );
     });
 
-    test('not the DWD\'s, nor one for a named district', () {
+    test('also under the district of a followed place, whose own dashboard '
+        'lists it (#550)', () {
+      // 03153 in the same Land; 16051 in another, for a warning whose id
+      // says that Lower Saxony sent it.
+      for (final key in ['03153', '16051']) {
+        expect(
+          rings(cityOnly, warning(key), dashboardReadAfter: null),
+          isTrue,
+          reason: key,
+        );
+        expect(rings(cityOnly, warning(key)), isFalse, reason: key);
+      }
+      expect(
+        rings(
+          cityOnly,
+          warning('16051', id: 'mow.DE-TH-1'),
+          dashboardReadAfter: null,
+        ),
+        isFalse,
+      );
+    });
+
+    test('not the DWD\'s, nor a weather warning for a named district', () {
       expect(
         rings(
           cityOnly,
@@ -211,18 +224,42 @@ void main() {
         ),
         isFalse,
       );
-      expect(
-        rings(cityOnly, warning('03454'), dashboardReadAfter: null),
-        isFalse,
-      );
-      expect(
-        rings(
-          cityOnly,
-          warning('NI', source: 'meteoalarm'),
-          dashboardReadAfter: null,
-        ),
-        isFalse,
-      );
+      for (final key in ['03454', 'NI']) {
+        expect(
+          rings(
+            cityOnly,
+            warning(key, source: 'meteoalarm'),
+            dashboardReadAfter: null,
+          ),
+          isFalse,
+          reason: key,
+        );
+      }
+    });
+  });
+
+  group('when the own dashboard last answered', () {
+    const status = WarningPollStatusStore();
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('is known for the district it is of (#550)', () async {
+      await status.record(complete: true, ownDistrict: '03101');
+      expect(await status.ownDistrictReadAt('03101'), isNotNull);
+      expect(await status.ownDistrictReadAt('03454'), isNull);
+      await status.record(complete: false);
+      expect(await status.ownDistrictReadAt('03101'), isNotNull);
+      await status.clear();
+      expect(await status.ownDistrictReadAt('03101'), isNull);
+    });
+
+    test('is not in the future, whatever the clock said then (#550)', () async {
+      SharedPreferences.setMockInitialValues({
+        'warningPollOwnDistrict': [
+          '03101',
+          DateTime.now().add(const Duration(days: 3)).toIso8601String(),
+        ],
+      });
+      expect(await status.ownDistrictReadAt('03101'), isNull);
     });
   });
 
@@ -280,7 +317,9 @@ void main() {
 
     /// A poll as both callers run it, by a service of its own as in the
     /// background: what one learned reaches the next through the store.
-    Future<List<String>> poll() async {
+    Future<List<String>> poll({
+      WarningRegionFilter filter = filter,
+    }) async {
       notifications.shown.clear();
       final service = WarningPollService(
         database: db,
@@ -296,7 +335,10 @@ void main() {
       );
       await service.poll(
         countryCode: 'DE',
-        kreisSchluessel: '03101',
+        kreisSchluessel: filter.ownKreisSchluessel,
+        extraKreisSchluessel: [
+          for (final region in filter.extraRegions) region.value,
+        ],
         regions: filter,
         onStored: announce,
       );
@@ -306,15 +348,6 @@ void main() {
 
     Future<void> choose(WarningNotificationScope scope) =>
         const WarningNotificationScopeStore().save(scope);
-
-    /// Everything stored so far, stored [ago].
-    Future<void> storedAgo(Duration ago) => db
-        .update(db.warnings)
-        .write(
-          WarningsCompanion(
-            updatedAt: Value(DateTime.now().toUtc().subtract(ago)),
-          ),
-        );
 
     test('only the city: the one its dashboard lists', () async {
       await choose(cityOnly);
@@ -332,9 +365,8 @@ void main() {
         reason: 'the other one is in the app',
       );
 
-      // An hour later as well, whether the dashboard answers or not: it
-      // has said once that the other is not for here.
-      await storedAgo(const Duration(hours: 1));
+      // Later as well, whether the dashboard answers or not: it has said
+      // once that the other is not for here.
       expect(await poll(), isEmpty);
       bbk.dashboard = null;
       expect(await poll(), isEmpty);
@@ -365,54 +397,92 @@ void main() {
       expect(await poll(), ['mow.DE-NI-HERE']);
     });
 
-    test('a dashboard that is down does not silence the city', () async {
-      await choose(cityOnly);
-      bbk
-        ..mowas.add(_entry('mow.DE-NI-HERE', 'Extreme'))
-        ..dashboard = null;
-      expect(await poll(), isEmpty, reason: 'the next poll may know');
+    group('with the own dashboard down (#550)', () {
+      test('the city is not left without its warning', () async {
+        await choose(cityOnly);
+        bbk
+          ..mowas.add(_entry('mow.DE-NI-HERE', 'Extreme'))
+          ..dashboard = null;
+        expect(await poll(), ['mow.DE-NI-HERE']);
+        expect(await poll(), isEmpty, reason: 'once');
+      });
 
-      await storedAgo(const Duration(minutes: 15));
-      expect(await poll(), ['mow.DE-NI-HERE']);
-    });
+      test('it is asked twice, and the second answer counts', () async {
+        await choose(cityOnly);
+        bbk
+          ..mowas.addAll([
+            _entry('mow.DE-NI-HERE', 'Severe'),
+            _entry('mow.DE-NI-ELSEWHERE', 'Severe'),
+          ])
+          ..dashboard = [_listed('mow.DE-NI-HERE', 'Severe')]
+          ..dashboardFailures = 1;
+        expect(await poll(), ['mow.DE-NI-HERE']);
+      });
 
-    test('and one that is back in time says where it is for', () async {
-      await choose(cityOnly);
-      bbk
-        ..mowas.addAll([
-          _entry('mow.DE-NI-HERE', 'Severe'),
-          _entry('mow.DE-NI-ELSEWHERE', 'Severe'),
-        ])
-        ..dashboard = null;
-      expect(await poll(), isEmpty);
+      test('a warning for here that rises is still for here', () async {
+        await choose(cityOnly.copyWith(minimum: WarningSeverity.extreme));
+        bbk
+          ..mowas.addAll([
+            _entry('lhp.LHP.NI.HERE', 'Moderate'),
+            _entry('lhp.LHP.NI.ELSEWHERE', 'Moderate'),
+          ])
+          ..dashboard = [_listed('lhp.LHP.NI.HERE', 'Moderate')];
+        expect(await poll(), isEmpty);
 
-      await storedAgo(const Duration(minutes: 15));
-      bbk.dashboard = [_listed('mow.DE-NI-HERE', 'Severe')];
-      expect(await poll(), ['mow.DE-NI-HERE']);
-    });
+        bbk
+          ..mowas[0] = _entry('lhp.LHP.NI.HERE', 'Extreme', hour: '09')
+          ..dashboard = null;
+        expect(await poll(), ['lhp.LHP.NI.HERE']);
+        final stored = await db.warningsBySource('bbk');
+        expect(stored['lhp.LHP.NI.HERE']!.regionKey, '03101');
 
-    test('what the old district\'s dashboard said goes with it', () async {
-      await const WarningRegionStore().save(filter);
-      await poll();
-      const status = WarningPollStatusStore();
-      expect(await status.ownDistrictReadAt(), isNotNull);
+        // And once the dashboard answers and has it no longer, it is not.
+        bbk
+          ..mowas[0] = _entry('lhp.LHP.NI.HERE', 'Severe', hour: '10')
+          ..dashboard = [];
+        await poll();
+        expect(
+          (await db.warningsBySource('bbk'))['lhp.LHP.NI.HERE']!.regionKey,
+          'NI',
+        );
+      });
 
-      // A followed place more is the same district.
-      await const WarningRegionStore().save(
-        const WarningRegionFilter(
+      test('a followed place does not take the warning away', () async {
+        await choose(cityOnly);
+        bbk
+          ..mowas.add(_entry('mow.DE-NI-HERE', 'Severe'))
+          ..dashboard = null
+          ..others['03153'] = [_listed('mow.DE-NI-HERE', 'Severe')];
+        expect(
+          await poll(
+            filter: const WarningRegionFilter(
+              countryCode: 'DE',
+              ownRegionKey: '03101',
+              extraRegions: [
+                WarningRegion(kind: WarningRegionKind.kreis, value: '03153'),
+              ],
+            ),
+          ),
+          ['mow.DE-NI-HERE'],
+        );
+        expect(
+          (await db.warningsBySource('bbk')).values.single.regionKey,
+          '03153',
+        );
+      });
+
+      test('what it said before the household moved does not count', () async {
+        await choose(cityOnly);
+        await poll();
+        bbk
+          ..mowas.add(_entry('mow.DE-NI-HERE', 'Severe'))
+          ..dashboard = null;
+        const moved = WarningRegionFilter(
           countryCode: 'DE',
-          ownRegionKey: '03101',
-          extraRegions: [
-            WarningRegion(kind: WarningRegionKind.kreis, value: '03153'),
-          ],
-        ),
-      );
-      expect(await status.ownDistrictReadAt(), isNotNull);
-
-      await const WarningRegionStore().save(
-        const WarningRegionFilter(countryCode: 'DE', ownRegionKey: '03454'),
-      );
-      expect(await status.ownDistrictReadAt(), isNull);
+          ownRegionKey: '03454',
+        );
+        expect(await poll(filter: moved), ['mow.DE-NI-HERE']);
+      });
     });
   });
 }
@@ -446,10 +516,23 @@ class _Bbk {
   /// What the own district's dashboard lists; null where it is down.
   List<Object>? dashboard = [];
 
+  /// How many requests for it fail before it answers.
+  var dashboardFailures = 0;
+
+  /// What the dashboards of followed districts list.
+  final others = <String, List<Object>>{};
+
   Future<http.Response> answer(http.Request request) async {
     final path = request.url.path;
     if (path.endsWith('/mowas/mapData.json')) return _json(mowas);
     if (path.contains('/dashboard/')) {
+      for (final MapEntry(key: district, value: listed) in others.entries) {
+        if (path.contains(district)) return _json(listed);
+      }
+      if (dashboardFailures > 0) {
+        dashboardFailures--;
+        return http.Response('', 503);
+      }
       final listed = dashboard;
       return listed == null ? http.Response('', 503) : _json(listed);
     }

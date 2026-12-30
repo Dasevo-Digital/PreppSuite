@@ -300,8 +300,15 @@ rises, or when the choice is widened while it is in force. The nationwide
 list knows a civil-protection warning only by its Land, and that it is for
 the own district is what the district's dashboard adds. So "only my city"
 may hold back a warning for the Land only after that dashboard has answered;
-`WarningPollStatusStore.ownDistrictReadAt` says when it last did, and
-without an answer the warning rings at the next poll.
+`WarningPollStatusStore.ownDistrictReadAt` says when it last did, and for
+which district. A poll asks it twice, and without an answer the warning rings
+at once (#550). It used to wait for the next poll, which on an iPhone can be
+hours away, and every corrected text set the wait back to nothing. Two more
+things follow from "nobody knows": a new version of a warning keeps the
+district whose dashboard is silent (`silentDistricts` of `ingestBbk`), or the
+one that rises to extreme during an outage would fall back to its Land; and a
+row that a *followed* place's dashboard moved to that place says nothing about
+the own one, so it rings like one known by the Land.
 
 **A watched query cannot say "now".** drift binds a value once, when the
 query is built, and runs the query again with that value on every change.
