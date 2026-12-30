@@ -11,6 +11,8 @@ import 'package:preppsuite_flutter/features/warnings/application/bbk_client.dart
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas.dart';
 import 'package:preppsuite_flutter/features/warnings/application/meteoalarm_client.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_ingest.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_relevance.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
 
 /// Counts what actually reaches SQLite.
@@ -232,14 +234,31 @@ Kreis Kassel;06633;HE
       expect(await storedRegionKey(), isNull);
     });
 
-    test('an area spanning two states stays unplaced', () async {
+    test('an area spanning two states is for both, and for no third '
+        '(#549)', () async {
       await ingest.ingestBbk(
         [katwarn(areaDescription: 'Kreis Kassel und Kreis Göttingen')],
         countryCode: 'DE',
         areas: areas,
       );
 
-      expect(await storedRegionKey(), isNull);
+      expect(await storedRegionKey(), 'HE,NI');
+      final row = (await db.select(db.warnings).get()).single;
+      bool reaches(String own) => isWarningRelevant(
+        warning: row,
+        filter: WarningRegionFilter(countryCode: 'DE', ownRegionKey: own),
+      );
+      expect(reaches('06411'), isTrue);
+      expect(reaches('03101'), isTrue);
+      expect(reaches('01001'), isFalse);
+
+      // The dashboard of one of its districts still says so.
+      await ingest.ingestBbk(
+        [katwarn()],
+        countryCode: 'DE',
+        regionKeyOverride: '03159',
+      );
+      expect(await storedRegionKey(), '03159');
     });
 
     test('a state in the id is trusted over the prose', () async {

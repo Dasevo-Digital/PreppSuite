@@ -37,12 +37,12 @@ void main() {
   });
 
   test('where it applies genuinely cannot be resolved', () {
-    expect(areas.stateForAreaNames('Teile von Lauterbach'), isNull);
+    expect(areas.statesForAreaNames('Teile von Lauterbach'), isNull);
   });
 
   test('who issued it can be, and names one state', () {
     expect(bbkIssuerFromTitle(title), 'Vogelsbergkreis');
-    expect(areas.stateForAreaNames('Vogelsbergkreis'), 'HE');
+    expect(areas.statesForAreaNames('Vogelsbergkreis'), 'HE');
   });
 
   group('what the household sees', () {

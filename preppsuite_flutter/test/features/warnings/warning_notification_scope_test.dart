@@ -118,6 +118,16 @@ void main() {
       }
     });
 
+    test('along a border, for the Länder it names and no others (#549)', () {
+      const usual = WarningNotificationScope();
+      expect(rings(usual, warning('BY,NI')), isTrue);
+      expect(rings(usual, warning('BY,SN')), isFalse);
+      expect(rings(usual, warning('BY,TH')), isTrue, reason: 'followed');
+      final byItself = usual.copyWith(followedPlaces: false);
+      expect(rings(byItself, warning('BY,NI')), isTrue);
+      expect(rings(byItself, warning('BY,TH')), isFalse);
+    });
+
     test('city and Land, without the places followed elsewhere', () {
       final scope = cityOnly.copyWith(ownState: true);
       for (final key in ['03101', 'NI', '03454', '03153', null]) {

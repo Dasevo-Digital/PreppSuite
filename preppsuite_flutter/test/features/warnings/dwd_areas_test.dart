@@ -50,7 +50,7 @@ Chiemsee;;BY
       expect(DwdAreas.parsedHere, before);
       expect(table.regionKeyFor('Kreis Lörrach'), '08336');
       // The bare names came along, for "Gemeinde Böllen … und 38 weitere".
-      expect(table.stateForAreaNames('LKr. Alzey-Worms'), 'RP');
+      expect(table.statesForAreaNames('LKr. Alzey-Worms'), 'RP');
     },
   );
 

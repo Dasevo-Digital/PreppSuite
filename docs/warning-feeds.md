@@ -298,9 +298,10 @@ beginnt, ist `1`/`8`, dann fünf Stellen Kreis, dann drei weitere.
 4. sonst das **Bundesland**,
 5. sonst `null`, also „betrifft alle".
 
-Punkt 5 ist kein Fehlschlag, sondern Absicht. See- und Küstengebiete
-(„Elbe von Hamburg bis Cuxhaven") haben weder Kreis noch Land; sie zu
-verwerfen wäre genau der Fehler, den diese Zuordnung behebt.
+Punkt 5 ist kein Fehlschlag, sondern Absicht: Einen Namen, den die Liste
+nicht kennt, zu verwerfen wäre genau der Fehler, den diese Zuordnung behebt.
+See- und Küstengebiete („Elbe von Hamburg bis Cuxhaven") haben in der Liste
+weder Kreis noch Land und bekommen die Länder ihrer Küste (#549).
 
 Mit dem gemessenen Feed sieht ein Haushalt in Braunschweig **9 von 121**
 Warnungen statt keiner — acht davon die nicht zuzuordnenden Seegebiete.
@@ -314,13 +315,13 @@ dessen Kennungen sehen aus wie
 
 Für die wird der Reihe nach versucht:
 
-1. Die **Gebietsbeschreibung**, wenn sie einstimmig ein Land nennt
+1. Die **Gebietsbeschreibung** mit allen Ländern, deren Orte sie nennt
    („Teile von LKr. Alzey-Worms, LKr. Bad Dürkheim, Rhein-Pfalz-Kreis und
-   Umland" → RP).
+   Umland" → RP; „Kreis Kassel und Kreis Göttingen" → HE und NI, #549).
 2. Die **absendende Stelle** aus dem Titel. KATWARN-Titel sind maschinell
    gebaut: `<Absender> meldet: <Warnung>`.
 
-Beide liefern nur ein **Bundesland**, nie einen Kreis. Aus Prosa einen
+Beide liefern nur **Bundesländer**, nie einen Kreis. Aus Prosa einen
 Kreis abzuleiten hieße, ein falsch gelesenes Wort könnte eine Warnung vor
 genau dem Kreis verbergen, um den es geht.
 

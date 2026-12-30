@@ -9,7 +9,8 @@ import 'warning_region_key.dart';
 ///
 /// [district] is a five-digit Kreisschlüssel, [state] the two-letter code
 /// the rest of the app already uses (`GermanState.bbkCode`). Areas spanning
-/// several districts have only the second, sea areas neither.
+/// several districts have only the second, sea areas neither; see
+/// [DwdAreas.regionKeyFor] for both.
 class DwdArea {
   const DwdArea({this.district, this.state});
 
@@ -57,7 +58,7 @@ class DwdAreas {
   /// Every area name reduced to its bare place name, mapped to the states
   /// that name occurs in. What this is for: placing a warning whose only
   /// statement of where it applies is a sentence -- see
-  /// [stateForAreaNames].
+  /// [statesForAreaNames].
   final Map<String, Set<String>> _statesByCore;
 
   /// A district key mapped to the name to show a person for it. Built
@@ -264,7 +265,8 @@ class DwdAreas {
   /// one either.
   static const _filler = {'umland', 'umgebung', 'umkreis', 'und umland'};
 
-  /// The one Bundesland a free-text area description is about, or null.
+  /// The Bundesländer a free-text area description is about, as a
+  /// `regionKey` ([joinRegionKeys]), or null.
   ///
   /// This exists for the warnings whose id says nothing about where they
   /// apply. KATWARN is the case that forced it: its ids carry no state
@@ -274,23 +276,31 @@ class DwdAreas {
   /// text it does carry is "Teile von LKr. Alzey-Worms, LKr. Bad
   /// Durkheim, Rhein-Pfalz-Kreis und Umland".
   ///
-  /// Deliberately unanimous-or-nothing, and deliberately only as precise
-  /// as a state. A warning whose districts span two states stays
-  /// unplaced, because for a civil-protection alert too many people is
-  /// the safe error and this is the one place where narrowing can hide
-  /// one. Nothing here ever produces a district key: these names come
-  /// from prose, and a single misread word would hide a warning from the
-  /// district it is actually about.
+  /// Deliberately only as precise as a state, and only what it can vouch
+  /// for: for a civil-protection alert too many people is the safe error,
+  /// and this is the one place where narrowing can hide one. Nothing here
+  /// ever produces a district key: these names come from prose, and a
+  /// single misread word would hide a warning from the district it is
+  /// actually about.
+  ///
+  /// Every state named counts (#549). Two of them used to leave the
+  /// warning unplaced, and a gale on the border between Thuringia and
+  /// Bavaria rang in Kiel; three of thirteen warnings were like that on
+  /// 2026-12-30.
   ///
   /// A name that exists in several states is no vote for another one
   /// (#509). The DWD lists up to twenty municipalities, and one
   /// "Gemeinde Rimbach" among nineteen Bavarian ones used to leave the
   /// warning unplaced: snow in the Bavarian Forest rang in every household
-  /// in Germany. Such a name now goes along with the others when it exists
-  /// in their state too, as long as the names that leave no doubt are the
-  /// majority. On its own, or in a list of its like, it still places
-  /// nothing.
-  String? stateForAreaNames(String areaDesc) {
+  /// in Germany. Such a name goes along with the others when it exists in
+  /// a state of theirs too, as long as the names that leave no doubt are
+  /// the majority. Otherwise it may be any of its states, and what that
+  /// means depends on who wrote it. The DWD writes its names [asListed] in
+  /// this table, so the states the table has are all there are, and each
+  /// of them is taken. In anybody else's prose "Lauterbach" is one in
+  /// Hesse the table has only as "Stadt Lauterbach (Hessen)", and the
+  /// warning stays unplaced.
+  String? statesForAreaNames(String areaDesc, {bool asListed = false}) {
     final certain = <String>{};
     final open = <Set<String>>[];
     var votes = 0;
@@ -306,9 +316,16 @@ class DwdAreas {
     }
 
     for (final piece in areaDesc.split(RegExp(r',|\n'))) {
+      final name = piece.trim();
+      // A stretch of water is for all of its coast.
+      if (_coasts[name] case final coast?) {
+        votes++;
+        certain.addAll(coast);
+        continue;
+      }
       // As the table writes it, before anything is cut off: "Stadt
       // Auerbach/Vogtl." is one town, not "Auerbach" and "Vogtl.".
-      final named = _statesByName[piece.trim()];
+      final named = _statesByName[name];
       if (named != null) {
         count(named);
         continue;
@@ -320,9 +337,13 @@ class DwdAreas {
       }
     }
 
-    if (certain.length != 1 || votes <= open.length) return null;
-    final state = certain.first;
-    return open.every((states) => states.contains(state)) ? state : null;
+    final states = {...certain};
+    for (final possible in open) {
+      if (votes > open.length && possible.any(certain.contains)) continue;
+      if (!asListed) return null;
+      states.addAll(possible);
+    }
+    return joinRegionKeys(states);
   }
 
   /// What a five-digit district key is the key *of*, for showing back to
@@ -350,7 +371,9 @@ class DwdAreas {
   /// must never end up here; it can only ever fail to match, which is
   /// how these warnings came to be dropped in the first place.
   String? regionKeyFor(String areaDesc) =>
-      joinRegionKeys(_districtsOf(areaDesc)) ?? resolve(areaDesc)?.state;
+      joinRegionKeys(_districtsOf(areaDesc)) ??
+      joinRegionKeys(_coasts[areaDesc.trim()] ?? const {}) ??
+      resolve(areaDesc)?.state;
 
   /// The districts an area is, as far as its name says: one, two for
   /// "Kreis und Stadt München" (#548), none for a lake, a landscape or the
@@ -381,6 +404,45 @@ class DwdAreas {
     // One of the two alone would keep the warning from the other.
     return districts.length == parts.length ? districts : const {};
   }
+
+  /// The Länder on whose coast a stretch of water lies (#549).
+  ///
+  /// The table names none for the sea, and none meant everyone: a gale
+  /// east of Rügen, which MeteoAlarm carries like any other warning, was
+  /// one for Munich. The open sea goes to the Länder it is sailed from.
+  /// `dwd_areas_test` holds this against the areas of the table.
+  static const _coasts = <String, Set<String>>{
+    'Belte und Sund': _balticCoast,
+    'Boddengewässer Ost': {'MV'},
+    'Deutsche Bucht': _northSeaCoast,
+    'Dogger': _northSeaCoast,
+    'Elbe von Hamburg bis Cuxhaven': {'HH', 'NI', 'SH'},
+    'Elbe-/Wesermündung': _northSeaCoast,
+    'Engl. Kanal Ostteil': _northSeaCoast,
+    'Engl. Kanal Westteil': _northSeaCoast,
+    'Fischer': _northSeaCoast,
+    'Flensburg bis Fehmarn': {'SH'},
+    'Forties': _northSeaCoast,
+    'Helgoland': {'SH'},
+    'Ijsselmeer': _northSeaCoast,
+    'Kattegat': _balticCoast,
+    'Nordfriesische Küste': {'SH'},
+    'Nördliche Ostsee': _balticCoast,
+    'Ostfriesische Küste': {'NI'},
+    'Rigaischer Meerbusen': _balticCoast,
+    'Skagerrak': {'HB', 'HH', 'MV', 'NI', 'SH'},
+    'Südliche Ostsee': _balticCoast,
+    'Südwestliche Nordsee': _northSeaCoast,
+    'Südöstliche Ostsee': _balticCoast,
+    'Utsira': _northSeaCoast,
+    'Viking': _northSeaCoast,
+    'Westliche Ostsee': _balticCoast,
+    'Zentrale Ostsee': _balticCoast,
+    'Östlich Fehmarn bis Rügen': _balticCoast,
+    'Östlich Rügen': {'MV'},
+  };
+  static const _northSeaCoast = {'HB', 'HH', 'NI', 'SH'};
+  static const _balticCoast = {'MV', 'SH'};
 
   static const _pair = 'Kreis und Stadt ';
 

@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:preppsuite_flutter/features/household/application/german_states.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_region_key.dart';
 
 /// Placing a warning whose id says nothing about where it applies, and
 /// naming a district key back to the person who typed it.
@@ -62,7 +64,7 @@ Insel Borkum;;NI
       // Verbatim from the live feed on 2026-09-10, warning
       // kat.6aa2cd02995efd5eae120ffb_public_topics.
       expect(
-        areas.stateForAreaNames(
+        areas.statesForAreaNames(
           'Teile von LKr. Alzey-Worms, LKr. Bad Dürkheim, '
           'Rhein-Pfalz-Kreis und Umland',
         ),
@@ -71,28 +73,25 @@ Insel Borkum;;NI
     });
 
     test('a single town is placed in its state', () {
-      expect(areas.stateForAreaNames('Stadt Dülmen'), 'NW');
-      expect(areas.stateForAreaNames('Stadt Braunschweig'), 'NI');
+      expect(areas.statesForAreaNames('Stadt Dülmen'), 'NW');
+      expect(areas.statesForAreaNames('Stadt Braunschweig'), 'NI');
     });
 
-    test('districts spanning two states leave it unplaced', () {
-      // Unanimous or nothing. Narrowing here would hide the warning from
-      // one of the two states it is actually about, and for a
-      // civil-protection alert too many people is the safe error.
+    test('districts spanning two states place it in both (#549)', () {
       expect(
-        areas.stateForAreaNames('Kreis Kassel und Kreis Göttingen'),
-        isNull,
+        areas.statesForAreaNames('Kreis Kassel und Kreis Göttingen'),
+        'HE,NI',
       );
     });
 
     test('text naming no known place stays unplaced', () {
-      expect(areas.stateForAreaNames('das gesamte Stadtgebiet'), isNull);
-      expect(areas.stateForAreaNames(''), isNull);
-      expect(areas.stateForAreaNames('und Umland'), isNull);
+      expect(areas.statesForAreaNames('das gesamte Stadtgebiet'), isNull);
+      expect(areas.statesForAreaNames(''), isNull);
+      expect(areas.statesForAreaNames('und Umland'), isNull);
     });
 
     test('filler around a real name does not spoil the match', () {
-      expect(areas.stateForAreaNames('Stadt Worms und Umland'), 'RP');
+      expect(areas.statesForAreaNames('Stadt Worms und Umland'), 'RP');
     });
 
     test('a name shared by two states would be unanimous for neither', () {
@@ -103,7 +102,12 @@ Insel Borkum;;NI
 Stadt Neustadt;07316;RP
 Stadt Neustadt;09573;BY
 ''');
-      expect(ambiguous.stateForAreaNames('Stadt Neustadt'), isNull);
+      expect(ambiguous.statesForAreaNames('Stadt Neustadt'), isNull);
+      // The DWD means one the table has, whichever it is (#549).
+      expect(
+        ambiguous.statesForAreaNames('Stadt Neustadt', asListed: true),
+        'BY,RP',
+      );
     });
 
     group('with names that several states have (#509)', () {
@@ -123,7 +127,7 @@ Kreis Bergstraße;06431;HE
 
       test('one of them goes along with the names around it', () {
         expect(
-          table.stateForAreaNames(
+          table.statesForAreaNames(
             'Gemeinde Grainet, Gemeinde Rimbach, Gemeinde Lam '
             'und 14 weitere.',
           ),
@@ -131,34 +135,31 @@ Kreis Bergstraße;06431;HE
         );
       });
 
-      test('it is no majority, and does not decide between two states', () {
-        expect(
-          table.stateForAreaNames('Gemeinde Rimbach, Gemeinde Lam'),
-          isNull,
-        );
-        expect(
-          table.stateForAreaNames(
-            'Gemeinde Rimbach, Gemeinde Lam, Kreis Bergstraße',
-          ),
-          isNull,
-        );
+      test('it is no majority, and in prose it places nothing', () {
+        const names = 'Gemeinde Rimbach, Gemeinde Lam';
+        expect(table.statesForAreaNames(names), isNull);
+        expect(table.statesForAreaNames(names, asListed: true), 'BY,HE');
       });
 
-      test('one that is not in the state of the others keeps it open', () {
-        expect(
-          table.stateForAreaNames(
-            'Stadt Auerbach/Vogtl., Gemeinde Rimbach, '
-            'Stadt Auerbach/Vogtl.',
-          ),
-          isNull,
-        );
+      test('it goes along with either of two states', () {
+        const names = 'Gemeinde Rimbach, Gemeinde Lam, Kreis Bergstraße';
+        expect(table.statesForAreaNames(names), 'BY,HE');
+        expect(table.statesForAreaNames(names, asListed: true), 'BY,HE');
+      });
+
+      test('one that is not in the state of the others may be any of its '
+          'own', () {
+        const names =
+            'Stadt Auerbach/Vogtl., Gemeinde Rimbach, Stadt Auerbach/Vogtl.';
+        expect(table.statesForAreaNames(names), isNull);
+        expect(table.statesForAreaNames(names, asListed: true), 'BY,HE,SN');
       });
 
       test('the full name says more than the bare place', () {
-        expect(table.stateForAreaNames('Stadt Grafenau'), 'BY');
-        expect(table.stateForAreaNames('Gemeinde Grafenau'), 'BW');
-        expect(table.stateForAreaNames('LKr. Grafenau'), isNull);
-        expect(table.stateForAreaNames('Stadt Auerbach/Vogtl.'), 'SN');
+        expect(table.statesForAreaNames('Stadt Grafenau'), 'BY');
+        expect(table.statesForAreaNames('Gemeinde Grafenau'), 'BW');
+        expect(table.statesForAreaNames('LKr. Grafenau'), isNull);
+        expect(table.statesForAreaNames('Stadt Auerbach/Vogtl.'), 'SN');
       });
     });
 
@@ -189,7 +190,63 @@ Kreis Bergstraße;06431;HE
             'SN',
       };
       for (final MapEntry(key: names, value: state) in lists.entries) {
-        expect(real.stateForAreaNames(names), state, reason: names);
+        for (final asListed in [true, false]) {
+          expect(
+            real.statesForAreaNames(names, asListed: asListed),
+            state,
+            reason: names,
+          );
+        }
+      }
+    });
+
+    test('and those of 2026-12-30 across a border in both (#549)', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final real = DwdAreas.parse(
+        await rootBundle.loadString(DwdAreas.assetPath),
+      );
+      // Verbatim, shortened to the first names. All went out as concerning
+      // the whole country.
+      const lists = {
+        'Stadt Ludwigsstadt, Stadt Zella-Mehlis, Stadt Bad Blankenburg, '
+                'Gemeinde Geratal, Gemeinde Großbreitenbach, '
+                'Gemeinde Oberstadt, Gemeinde Cursdorf und 35 weitere.':
+            'BY,TH',
+        'Gemeinde Eitorf, Stadt Heiligenhaus, Stadt Hennef (Sieg), '
+                'Essen-Süd, Stadt Lohmar, Gemeinde Forst, '
+                'Gemeinde Friesenhagen, Stadt Leverkusen und 52 weitere.':
+            'NW,RP',
+      };
+      for (final MapEntry(key: names, value: states) in lists.entries) {
+        expect(
+          real.statesForAreaNames(names, asListed: true),
+          states,
+          reason: names,
+        );
+      }
+    });
+
+    test('the sea goes to its coast (#549)', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final real = DwdAreas.parse(
+        await rootBundle.loadString(DwdAreas.assetPath),
+      );
+      expect(real.regionKeyFor('Östlich Rügen'), 'MV');
+      expect(real.regionKeyFor('Flensburg bis Fehmarn'), 'SH');
+      expect(
+        real.statesForAreaNames('Östlich Fehmarn bis Rügen, Helgoland'),
+        'MV,SH',
+      );
+      for (final row in real.rows) {
+        expect(real.regionKeyFor(row.name), isNotNull, reason: row.name);
+        if (row.district != null || row.state != null) continue;
+        expect(
+          regionKeysOf(
+            real.regionKeyFor(row.name),
+          ).map((key) => germanStateByBbkCode(key)?.nameDe),
+          everyElement(isNotNull),
+          reason: row.name,
+        );
       }
     });
   });
@@ -262,7 +319,7 @@ Kreis Bergstraße;06431;HE
         await rootBundle.loadString(DwdAreas.assetPath),
       );
       expect(
-        real.stateForAreaNames(
+        real.statesForAreaNames(
           'Teile von LKr. Alzey-Worms, LKr. Bad Dürkheim, '
           'Rhein-Pfalz-Kreis und Umland',
         ),

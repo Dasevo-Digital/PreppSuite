@@ -5529,15 +5529,26 @@ längstens `unplacedDetailWait` (30 Minuten ab `updatedAt`). Banner und Liste
 zeigen sie in der Zeit schon.
 
 **Ein mehrdeutiger Ortsname macht keine bundesweite Warnung** (#509). Der DWD
-nennt bis zu zwanzig Gemeinden und „N weitere“. `stateForAreaNames` verlangte
+nennt bis zu zwanzig Gemeinden und „N weitere“. `statesForAreaNames` verlangte
 Einstimmigkeit über gekürzte Namen: Ein „Rimbach“ (Bayern und Hessen) unter
 neunzehn bayerischen Gemeinden, und die Warnung blieb ohne Ort. Jetzt zählt
 zuerst der volle Name der Tabelle („Stadt Grafenau“ gibt es nur in Bayern),
 und ein Name in mehreren Ländern geht mit den übrigen, wenn es ihn auch in
-deren Land gibt und die eindeutigen Namen überwiegen. Nennen eindeutige Namen
-zwei Länder, bleibt die Warnung wie bisher ohne Ort. Dass die Zuordnung nichts
+deren Land gibt und die eindeutigen Namen überwiegen. Dass die Zuordnung nichts
 versteckt, sichern die Dashboards des eigenen und der gefolgten Kreise, die
 jeder Abruf einzeln fragt.
+
+**Nennt eine Warnung Orte in zwei Ländern, gilt sie für beide und nicht für
+alle** (#549). Bis dahin blieb sie ohne Ort, und ohne Ort heißt: betrifft
+jeden. Am 30.12.2026 waren das drei von dreizehn Wetterwarnungen; eine vor
+Sturmböen in Ludwigsstadt meldete sich in Kiel. `statesForAreaNames` gibt
+jetzt alle genannten Länder zurück. Ein Name, der in mehreren Ländern
+vorkommt und zu keinem der übrigen passt, zählt nur beim DWD für alle seine
+Länder (`asListed`): Der schreibt die Namen so, wie sie in der Tabelle stehen.
+In den Texten anderer Absender ist „Lauterbach“ das hessische, das die Tabelle
+unter diesem Namen nicht kennt, und die Warnung bleibt ohne Ort. Seegebiete
+haben in der Tabelle kein Land; `DwdAreas._coasts` gibt ihnen das ihrer
+Küste, sonst meldete sich ein Sturm östlich von Rügen in München.
 
 **Ein `regionKey` kann mehrere Orte nennen** (#548), durch Komma getrennt und
 sortiert: die Län einer schwedischen Meldung, beide Kreise von „Kreis und

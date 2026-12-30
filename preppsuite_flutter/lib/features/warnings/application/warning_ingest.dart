@@ -509,15 +509,15 @@ WarningSeverity capSeverity(String value) =>
 /// 2. The state in the warning's own id, which is most sources, though it
 ///    says who sent the warning rather than where it applies. A warning
 ///    for the whole country is no state at all, see [bbkAreaIsWholeCountry].
-/// 3. The one state its area description unanimously names.
-/// 4. The one state the authority that issued it sits in.
+/// 3. The states its area description names.
+/// 4. The state the authority that issued it sits in.
 ///
 /// Steps three and four exist because of KATWARN: its ids carry no state
 /// at all (`kat.6aa2cd02995efd5eae120ffb_public_topics`), so an
 /// earthquake near Worms came out unplaced — and unplaced means
 /// "concerns everyone", which put it in front of a household in
-/// Braunschweig. Both only ever yield a state, never a district: see
-/// [DwdAreas.stateForAreaNames] for why narrowing further would be
+/// Braunschweig. Both only ever yield states, never a district: see
+/// [DwdAreas.statesForAreaNames] for why narrowing further would be
 /// dangerous.
 ///
 /// The fourth step was added after a drinking-water alert for Lauterbach
@@ -547,13 +547,16 @@ String? _bbkRegionKey(
 
   final description = warning.areaDescription;
   if (description != null) {
-    final fromArea = areas.stateForAreaNames(description);
+    final fromArea = areas.statesForAreaNames(
+      description,
+      asListed: bbkIsDwd(warning.id),
+    );
     if (fromArea != null) return fromArea;
   }
 
   final issuer = bbkIssuerFromTitle(warning.eventTitleDe);
   if (issuer == null) return null;
-  return areas.stateForAreaNames(issuer);
+  return areas.statesForAreaNames(issuer);
 }
 
 /// The authority a KATWARN title names, or null.

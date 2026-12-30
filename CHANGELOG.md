@@ -26,6 +26,10 @@ stehen bei den Releases auf GitHub.
   gelten Wetterwarnungen, die der Wetterdienst für Stadt und Umland zusammen
   ausgibt, jetzt als Warnungen für den eigenen Ort. Bisher standen sie weiter
   unten in der Liste, als beträfen sie einen anderen Teil des Landes (#548).
+- Wetterwarnungen für Orte beiderseits einer Landesgrenze melden sich nur noch
+  in den genannten Bundesländern, Warnungen für Nord- und Ostsee nur an der
+  Küste. Bisher galten sie für ganz Deutschland, und eine Sturmwarnung für
+  Thüringen und Bayern meldete sich auch in Kiel (#549).
 
 ### Datensicherung
 
