@@ -49,6 +49,16 @@ InterruptionLevel warningInterruptionLevel(WarningSeverity severity) =>
       WarningSeverity.unknown => InterruptionLevel.active,
     };
 
+/// The level [warning] is notified at.
+///
+/// An all-clear is for whoever is still waiting for it, not for anybody who
+/// has gone back to sleep: whatever its own level, it neither breaks through
+/// a focus nor takes the channel for extreme warnings (#555).
+@visibleForTesting
+WarningSeverity warningNotificationLevel(Warning warning) => warning.isAllClear
+    ? WarningSeverity.minor
+    : WarningSeverity.fromName(warning.severity);
+
 /// The Android channel for extreme warnings, apart from the others (#264).
 ///
 /// Android decides per channel whether a notification may come through
@@ -502,6 +512,7 @@ class NotificationService {
     String language = 'de',
   }) async {
     await _ensureInitialized();
+    final level = warningNotificationLevel(warning);
     await _plugin.show(
       // Stable per-warning id so re-notifying the same warning (e.g. after
       // an unrelated field update) replaces rather than stacks.
@@ -512,12 +523,10 @@ class NotificationService {
       notificationDetails: NotificationDetails(
         macOS: const DarwinNotificationDetails(),
         iOS: DarwinNotificationDetails(
-          interruptionLevel: warningInterruptionLevel(
-            WarningSeverity.fromName(warning.severity),
-          ),
+          interruptionLevel: warningInterruptionLevel(level),
         ),
         android: warningAndroidDetails(
-          WarningSeverity.fromName(warning.severity),
+          level,
           // A claim that ran out: the poll that held it was ended before
           // it could say whether the notification was up. A rise in level
           // clears the claim, so it is never taken for that.

@@ -52,6 +52,14 @@ class Warnings extends Table {
   /// before.
   TextColumn get eventCode => text().nullable()();
 
+  /// The ids of the messages a BBK warning updates or ends, as its detail
+  /// names them, separated by blanks (schema 35, #555). An all-clear rings
+  /// for whoever was told of what it ends, and only this says what that
+  /// was. With its own id among them the warning is ended under the id it
+  /// was announced with. Null where the detail names none or has not been
+  /// read, and for rows stored before.
+  TextColumn get predecessors => text().nullable()();
+
   DateTimeColumn get effective => dateTime()();
   DateTimeColumn get expires => dateTime().nullable()();
   DateTimeColumn get sent => dateTime()();

@@ -38,7 +38,7 @@ part 'database.g.dart';
 )
 class AppDatabase extends _$AppDatabase {
   /// Shown in the settings version information without opening the database.
-  static const currentSchemaVersion = 34;
+  static const currentSchemaVersion = 35;
 
   AppDatabase() : super(_openConnection()) {
     OpenDatabases.track(this);
@@ -733,6 +733,15 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(warnings);
         } else {
           await _addColumnOnce(m, warnings, warnings.eventCode);
+        }
+      }
+      if (from < 35) {
+        // Which messages a warning updates or ends (#555). Null for every
+        // row: an all-clear that is here already stays as quiet as it was.
+        if (!await _hasTable('warnings')) {
+          await m.createTable(warnings);
+        } else {
+          await _addColumnOnce(m, warnings, warnings.predecessors);
         }
       }
     },
@@ -1486,7 +1495,8 @@ class AppDatabase extends _$AppDatabase {
   /// poll in another isolate may have announced the warning since: written
   /// as it came, the row was pending again and the warning rang twice
   /// (#479). A different level is taken as it comes, and nobody is
-  /// announcing that one yet.
+  /// announcing that one yet. So is an all-clear under the id of the
+  /// warning it ends (#555).
   Future<void> upsertWarnings(List<WarningsCompanion> rows) async {
     if (rows.isEmpty) return;
     await batch((b) {
@@ -1498,7 +1508,11 @@ class AppDatabase extends _$AppDatabase {
             old,
             excluded,
           ) {
-            final sameLevel = old.severity.equalsExp(excluded.severity);
+            final sameLevel =
+                old.severity.equalsExp(excluded.severity) &
+                old.messageType
+                    .isValue('Cancel')
+                    .equalsExp(excluded.messageType.isValue('Cancel'));
             return RawValuesInsertable({
               ...row.toColumns(true),
               warnings.notified.name: CaseWhenExpression<bool>(

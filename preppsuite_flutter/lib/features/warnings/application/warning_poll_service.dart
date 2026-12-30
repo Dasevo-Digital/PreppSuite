@@ -13,6 +13,7 @@ import 'warning_poll_status_store.dart';
 import 'warning_region_filter.dart';
 import 'warning_relevance.dart';
 import 'warning_severity_l10n.dart';
+import 'warning_translations.dart' show WarningLanguages;
 
 /// What one poll did, so the caller can log or display it without having
 /// to re-query.
@@ -703,6 +704,12 @@ class WarningPollService {
   /// Reads the stored rows rather than trusting the caller's list, so a
   /// crash between polling and notifying cannot lose an announcement — the
   /// `notified` flag is the record, not the in-memory list.
+  ///
+  /// An all-clear goes by neither its level nor its place (#555). The BBK
+  /// sends all of them as minor, and who had been woken by "extreme" read
+  /// that it was over only by opening the app. It is announced to whoever
+  /// was told of what it ends, and to nobody else. One that does not say
+  /// what it ends counts like any other message.
   Future<List<Warning>> pendingNotifications({
     required bool Function(Warning) isRelevant,
     WarningSeverity floor = notifySeverityFloor,
@@ -710,15 +717,27 @@ class WarningPollService {
     final now = _now().toUtc();
     final lowest = warningSeverityRank(floor);
 
-    return [
+    final open = [
       for (final warning in await _db.unnotifiedWarnings(now: now))
-        if (warningSeverityRank(warningSeverityFromName(warning.severity)) >=
-                lowest &&
-            !(warning.expires?.isBefore(now) ?? false) &&
+        if (!(warning.expires?.isBefore(now) ?? false) &&
             !waitsForItsDetail(warning, now: now) &&
             !(warning.source == WarningSource.bbk.name &&
-                _awaitingDetail.contains(warning.externalId)) &&
-            isRelevant(warning))
+                _awaitingDetail.contains(warning.externalId)))
+          warning,
+    ];
+    bool saysWhatItEnds(Warning warning) =>
+        warning.isAllClear && warning.predecessors != null;
+    final stored = open.any(saysWhatItEnds)
+        ? await _db.warningsBySource(WarningSource.bbk.name)
+        : const <String, Warning>{};
+
+    return [
+      for (final warning in open)
+        if (saysWhatItEnds(warning)
+            ? endsWhatWasAnnounced(warning, stored)
+            : warningSeverityRank(warningSeverityFromName(warning.severity)) >=
+                      lowest &&
+                  isRelevant(warning))
           warning,
     ];
   }

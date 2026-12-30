@@ -310,6 +310,17 @@ one that rises to extreme during an outage would fall back to its Land; and a
 row that a *followed* place's dashboard moved to that place says nothing about
 the own one, so it rings like one known by the Land.
 
+**An all-clear goes to whoever was told, and to nobody else** (#555). The BBK
+sends it as a message of its own at the lowest level, so it never rang, and
+who had been woken by "extreme" read of the end only by opening the app.
+Neither its level nor its place decides now but what it ends:
+`warnings.predecessors` (schema 35) keeps the ids from CAP's `references`, and
+`endsWhatWasAnnounced` follows them through every message in between to one
+that is `notified`. A warning ended under its own id carries that id among
+them. An all-clear is notified at the minor level whatever its own is
+(`warningNotificationLevel`): it breaks through no focus and never takes the
+channel for extreme warnings.
+
 **A watched query cannot say "now".** drift binds a value once, when the
 query is built, and runs the query again with that value on every change.
 `watchActiveWarnings` compared `expires` with the moment the banner first

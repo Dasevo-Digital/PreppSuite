@@ -30,6 +30,10 @@ stehen bei den Releases auf GitHub.
   in den genannten Bundesländern, Warnungen für Nord- und Ostsee nur an der
   Küste. Bisher galten sie für ganz Deutschland, und eine Sturmwarnung für
   Thüringen und Bayern meldete sich auch in Kiel (#549).
+- Hat sich eine Warnung des Bevölkerungsschutzes gemeldet, meldet sich jetzt
+  auch ihre Entwarnung, als gewöhnliche Benachrichtigung, die „Nicht stören“
+  nicht durchbricht. Bisher stand sie nur in der App, weil Entwarnungen immer
+  mit der Stufe „Gering“ kommen (#555).
 
 ### Datensicherung
 

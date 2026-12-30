@@ -201,6 +201,9 @@ final _leadingAllClear = RegExp(
 String _baseLanguage(String appLanguage) =>
     normalizeCapLanguage(appLanguage).split('-').first;
 
+/// CAP's `msgType` of a message that ends an earlier one.
+const allClearType = 'Cancel';
+
 extension WarningLanguages on Warning {
   /// The German words, as stored.
   WarningText get germanText => WarningText(
@@ -211,7 +214,7 @@ extension WarningLanguages on Warning {
   );
 
   /// Whether the publisher marked this version as the end of the warning.
-  bool get isAllClear => messageType == 'Cancel';
+  bool get isAllClear => messageType == allClearType;
 
   /// What the BBK translated into [language], or null.
   WarningTranslation? translationIn(String language) =>

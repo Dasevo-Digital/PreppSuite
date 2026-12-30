@@ -103,7 +103,7 @@ class WarningIngest {
         // the DWD's: an update of a civil-protection warning can carry
         // new instructions, and is announced as before.
         predecessors: [
-          if (bbkIsDwd(warning.id) && warning.messageType != 'Cancel')
+          if (bbkIsDwd(warning.id) && warning.messageType != allClearType)
             for (final id in warning.references) ?referenced(id),
         ],
         source: WarningSource.bbk,
@@ -130,6 +130,7 @@ class WarningIngest {
         },
         messageType: warning.messageType,
         eventCode: warning.eventCode,
+        references: warning.references,
         effective: _parseDateTime(warning.startDate) ?? DateTime.now().toUtc(),
         expires: null,
         sent: _parseDateTime(warning.startDate) ?? DateTime.now().toUtc(),
@@ -196,7 +197,7 @@ class WarningIngest {
                 // the DWD names a higher level differently ("significant
                 // icy surfaces"), so that is new anyway. Not for a
                 // cancellation, which says something new.
-                if (warning.messageType != 'Cancel')
+                if (warning.messageType != allClearType)
                   for (final earlier
                       in byEventAndArea[(
                             countryCode,
@@ -260,7 +261,7 @@ class WarningIngest {
       final kind = switch (message.event?.toLowerCase()) {
         'alert' => 'Alert',
         'update' => 'Update',
-        'cancel' => 'Cancel',
+        'cancel' => allClearType,
         _ => null,
       };
       final result = _prepare(
@@ -339,6 +340,7 @@ class WarningIngest {
     String? translationsJson,
     String? messageType,
     String? eventCode,
+    List<String> references = const [],
     required DateTime effective,
     required DateTime? expires,
     required DateTime sent,
@@ -406,6 +408,8 @@ class WarningIngest {
       // And one stored before the code of its event was kept, so that the
       // steps for it are found (#526).
       final coded = existing.eventCode == null && eventCode != null;
+      // And one whose detail was read before it was kept what it ends.
+      final linked = existing.predecessors == null && references.isNotEmpty;
       // And one whose level was not given, which this app read as minor
       // until #308. Counted as moderate it may be announced now, as it
       // would have been had it come today.
@@ -417,6 +421,7 @@ class WarningIngest {
           !translates &&
           !typed &&
           !coded &&
+          !linked &&
           !moves &&
           !fillsIn &&
           !revives &&
@@ -457,7 +462,23 @@ class WarningIngest {
               warningSeverityRank(severity),
     );
 
-    final newsworthy = existing == null ? !told : escalated;
+    // The end of a warning that was announced, under the id it was
+    // announced with (#555): the flood centres end theirs like that. It is
+    // to be announced again although nothing rose, and carries its own id
+    // among what it ends, because the row that was announced is this one.
+    final endsItself =
+        !unchanged &&
+        existing != null &&
+        existing.notified &&
+        !existing.isAllClear &&
+        messageType == allClearType;
+    final ends = {
+      ...references,
+      if (endsItself) externalId,
+      if (unchanged) ...predecessorsOf(existing),
+    };
+
+    final newsworthy = existing == null ? !told : escalated || endsItself;
     final wasAnnounced = (existing?.notified ?? false) || told;
 
     return (
@@ -485,6 +506,7 @@ class WarningIngest {
           messageType ?? (unchanged ? existing.messageType : null),
         ),
         eventCode: Value(eventCode ?? (unchanged ? existing.eventCode : null)),
+        predecessors: Value(ends.isEmpty ? null : ends.join(' ')),
         effective: effective,
         expires: Value(expires),
         sent: sent,
@@ -501,6 +523,34 @@ class WarningIngest {
     if (value == null || value.isEmpty) return null;
     return DateTime.tryParse(value)?.toUtc();
   }
+}
+
+/// The ids of the messages [warning] updates or ends.
+List<String> predecessorsOf(Warning warning) =>
+    warning.predecessors?.split(' ') ?? const [];
+
+/// Whether [allClear] ends a warning this device was told of (#555), out of
+/// [stored], every row of the BBK by its id.
+///
+/// Through every message in between: an extreme warning that was announced,
+/// lowered to a minor one that was not, and then ended is over for whoever
+/// it woke.
+bool endsWhatWasAnnounced(Warning allClear, Map<String, Warning> stored) {
+  final byCapId = {
+    for (final row in stored.values) _capIdentifier(row.externalId): row,
+  };
+  final seen = <String>{};
+  final next = [...predecessorsOf(allClear)];
+  while (next.isNotEmpty) {
+    final id = _capIdentifier(next.removeLast());
+    if (!seen.add(id)) continue;
+    if (id == _capIdentifier(allClear.externalId)) return true;
+    final row = byCapId[id];
+    if (row == null) continue;
+    if (row.notified) return true;
+    next.addAll(predecessorsOf(row));
+  }
+  return false;
 }
 
 /// Whether a warning sent at [sent] is a newer version of one [stored].
