@@ -1,22 +1,36 @@
 import '../../../core/app_language.dart';
 import '../../../core/notification_service.dart';
+import 'warning_notification_scope.dart';
 import 'warning_poll_service.dart';
 import 'warning_region_filter.dart';
-import 'warning_relevance.dart';
 
 /// Announces what is stored, concerns [filter] and has not been told yet.
 ///
 /// The one way a warning becomes a notification, for the open app and the
 /// background worker alike. Both call it while a poll is under way, as
 /// soon as something is stored, and once more at its end (#491).
+///
+/// What of it rings is the device's [WarningNotificationScope] (#546),
+/// read here and not handed in, so that both go by the same one. What it
+/// leaves out is not booked as told: it stays in the list, and rings if
+/// its level rises to the one chosen or the choice is widened while it is
+/// in force.
 Future<void> announcePendingWarnings({
   required WarningPollService service,
   required WarningRegionFilter filter,
   required NotificationService notifications,
 }) async {
+  final scope = await const WarningNotificationScopeStore().load();
+  final districtReadAt = await service.ownDistrictReadAt();
+  final now = DateTime.now();
   final pending = await service.pendingNotifications(
-    isRelevant: (warning) =>
-        isWarningRelevant(warning: warning, filter: filter),
+    floor: scope.minimum,
+    isRelevant: (warning) => scope.concerns(
+      warning,
+      filter: filter,
+      districtReadAt: districtReadAt,
+      now: now,
+    ),
   );
   if (pending.isEmpty) return;
 

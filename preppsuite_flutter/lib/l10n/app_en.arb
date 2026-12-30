@@ -809,6 +809,42 @@
   "localDataRecoveryStartOverBody": "The unreadable files are renamed, not deleted, and stay where they are. PreppSuite then asks from the beginning, where \"Restore from a backup\" brings the household back under the id it had.",
   "settingsNotificationsToggleLabel": "Notify me about new warnings",
   "settingsNotificationsToggleHint": "Local notifications only, while the app is running — no push server.",
+  "warningNotifyTitle": "Which warnings notify you",
+  "warningNotifyIntro": "Everything else is shown in the app only.",
+  "warningNotifyOff": "Switch notifications on above for this choice to take effect.",
+  "warningNotifyDistrictOnly": "{place} only",
+  "@warningNotifyDistrictOnly": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "warningNotifyDistrictOnlyHint": "Warnings for other districts of the state are shown in the app only.",
+  "warningNotifyDistrictAndState": "{place} and {state}",
+  "@warningNotifyDistrictAndState": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "warningNotifyDistrictAndStateHint": "Warnings for other districts of the state notify you too.",
+  "warningNotifyFollowed": "Other places too",
+  "warningNotifyNoDistrict": "Your main place is not set yet. Once it is, you can choose here between your city and the whole state.",
+  "warningNotifyLevel": "From level",
+  "warningNotifyLevelHint": "Warnings without a level count as “{level}”.",
+  "@warningNotifyLevelHint": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "warningNotifyNationwide": "Warnings for all of Germany, and those without a recognisable place, always notify you from the chosen level up.",
   "settingsExtremeWarningsTitle": "Extreme warnings through Do Not Disturb",
   "notificationChannelWarnings": "Warnings",
   "notificationChannelExtremeWarnings": "Extreme warnings",

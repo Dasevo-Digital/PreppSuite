@@ -13,6 +13,16 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+### Warnungen
+
+- Unter „Einstellungen → Warnungen und Orte“ lässt sich jetzt wählen, welche
+  Warnungen sich als Benachrichtigung melden: nur die für die eigene Stadt
+  oder den eigenen Kreis, oder auch die für das ganze Bundesland, dazu auf
+  Wunsch die weiteren Orte, und ab welcher Stufe. Bundesweite Warnungen
+  melden sich immer, ab dieser Stufe. Alles andere steht wie bisher in der
+  App. Bisher meldete sich alles aus dem Bundesland ab der Stufe „Mäßig“,
+  und so bleibt es, bis man etwas anderes wählt (#546).
+
 ## 3.3.2 – 2026-12-29
 
 ### Haushalt teilen

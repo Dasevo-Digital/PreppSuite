@@ -225,6 +225,14 @@ const carriedSettings = <String, CarriedSetting>{
   'themeModeOverride': (kind: CarriedKind.text, when: _setupOnly),
   'localeOverride': (kind: CarriedKind.text, when: _setupOnly),
   'notificationsEnabled': (kind: CarriedKind.boolean, when: _setupOnly),
+  // Which warnings ring here (#546): the telephone at the bed may want
+  // other ones than the computer.
+  'warningNotifyMinimum': (kind: CarriedKind.text, when: _setupOnly),
+  'warningNotifyOwnState': (kind: CarriedKind.boolean, when: _setupOnly),
+  'warningNotifyFollowedPlaces': (
+    kind: CarriedKind.boolean,
+    when: _setupOnly,
+  ),
 };
 
 /// The household as one device has it set up, ready to hand to another.

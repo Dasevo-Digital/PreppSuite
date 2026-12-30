@@ -18,6 +18,10 @@ class WarningPollStatusStore {
   static const _sourcePrefix = 'warningPollLastComplete.';
   static const sources = ['bbk', 'krisinformation', 'meteoalarm'];
 
+  /// The dashboard of the household's own district, kept like a feed but
+  /// none of [sources]: it says nothing about how current the list is.
+  static const ownDistrict = 'ownDistrict';
+
   static const _stampPrefix = 'warningFeedStamp.';
 
   /// How long a feed's stamp may stand in for reading the feed.
@@ -76,6 +80,29 @@ class WarningPollStatusStore {
     } on Object {
       // A warning refresh must not be reported as failed merely because
       // its diagnostic timestamp cannot be saved.
+    }
+  }
+
+  /// The end of the last poll in which the own district's dashboard
+  /// answered in full, or null (#546).
+  Future<DateTime?> ownDistrictReadAt() async {
+    try {
+      return _parse(
+        (await _fresh()).getString('$_sourcePrefix$ownDistrict'),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Forgets [ownDistrictReadAt]: the household has another district now,
+  /// and what the old one's dashboard listed says nothing about it.
+  Future<void> forgetOwnDistrict() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('$_sourcePrefix$ownDistrict');
+    } on Object {
+      // Same reasoning as in [record].
     }
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/private_preferences.dart';
+import 'warning_poll_status_store.dart';
 import 'warning_region_filter.dart';
 
 const _countryKey = 'warningCountryCode';
@@ -46,9 +47,12 @@ class WarningRegionStore {
   Future<void> save(WarningRegionFilter filter) async {
     if (await _holds(filter)) return;
     const store = PrivatePreferences();
+    final region = filter.ownRegionKey;
+    if ((await store.getString(_regionKey) ?? '') != (region ?? '')) {
+      await const WarningPollStatusStore().forgetOwnDistrict();
+    }
     await store.setString(_countryKey, filter.countryCode);
 
-    final region = filter.ownRegionKey;
     if (region == null || region.isEmpty) {
       await store.remove(_regionKey);
     } else {

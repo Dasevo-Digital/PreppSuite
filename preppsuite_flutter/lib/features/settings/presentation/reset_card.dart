@@ -38,6 +38,7 @@ import '../../sharing/application/sharing_providers.dart';
 import '../../shelters/application/shelter_cache.dart';
 import '../../warnings/application/stored_warnings.dart';
 import '../../warnings/application/warning_freshness.dart';
+import '../../warnings/application/warning_notification_scope.dart';
 import '../../warnings/application/weather_outlook_store.dart';
 import '../application/backup_reminder.dart';
 import '../application/daily_copy.dart';
@@ -108,6 +109,7 @@ class ResetCard extends ConsumerWidget {
       'mapTileProvider',
       'mapSourcePreference',
       'warningExtraRegions',
+      ...WarningNotificationScopeStore.keys,
     ]) {
       await prefs.remove(key);
     }

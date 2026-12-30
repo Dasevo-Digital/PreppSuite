@@ -3004,6 +3004,78 @@ abstract class AppLocalizations {
   /// **'Local notifications only, while the app is running — no push server.'**
   String get settingsNotificationsToggleHint;
 
+  /// No description provided for @warningNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which warnings notify you'**
+  String get warningNotifyTitle;
+
+  /// No description provided for @warningNotifyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else is shown in the app only.'**
+  String get warningNotifyIntro;
+
+  /// No description provided for @warningNotifyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch notifications on above for this choice to take effect.'**
+  String get warningNotifyOff;
+
+  /// No description provided for @warningNotifyDistrictOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} only'**
+  String warningNotifyDistrictOnly(String place);
+
+  /// No description provided for @warningNotifyDistrictOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings for other districts of the state are shown in the app only.'**
+  String get warningNotifyDistrictOnlyHint;
+
+  /// No description provided for @warningNotifyDistrictAndState.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} and {state}'**
+  String warningNotifyDistrictAndState(String place, String state);
+
+  /// No description provided for @warningNotifyDistrictAndStateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings for other districts of the state notify you too.'**
+  String get warningNotifyDistrictAndStateHint;
+
+  /// No description provided for @warningNotifyFollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Other places too'**
+  String get warningNotifyFollowed;
+
+  /// No description provided for @warningNotifyNoDistrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Your main place is not set yet. Once it is, you can choose here between your city and the whole state.'**
+  String get warningNotifyNoDistrict;
+
+  /// No description provided for @warningNotifyLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'From level'**
+  String get warningNotifyLevel;
+
+  /// No description provided for @warningNotifyLevelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings without a level count as “{level}”.'**
+  String warningNotifyLevelHint(String level);
+
+  /// No description provided for @warningNotifyNationwide.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings for all of Germany, and those without a recognisable place, always notify you from the chosen level up.'**
+  String get warningNotifyNationwide;
+
   /// No description provided for @settingsExtremeWarningsTitle.
   ///
   /// In en, this message translates to:

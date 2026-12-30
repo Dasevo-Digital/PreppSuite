@@ -207,6 +207,29 @@ void main() {
     expect(notifications.shown.map((w) => w.externalId), ['severe-1']);
   });
 
+  test('goes by the level chosen on the settings screen (#546)', () async {
+    SharedPreferences.setMockInitialValues({
+      'notificationsEnabled': true,
+      'warningNotifyMinimum': 'extreme',
+    });
+    await const WarningRegionStore().save(
+      const WarningRegionFilter(
+        countryCode: 'DE',
+        ownRegionKey: '053340000000',
+      ),
+    );
+    final notifications = _RecordingNotifications();
+
+    await runWarningBackgroundPoll(
+      database: db,
+      notifications: notifications,
+      pollService: _StubPollService(db),
+    );
+
+    expect(notifications.shown, isEmpty);
+    expect(await db.watchAllWarnings().first, hasLength(1));
+  });
+
   test('a household deleted while the run was out: nothing is told and '
       'nothing is kept (#535)', () async {
     SharedPreferences.setMockInitialValues({'notificationsEnabled': true});

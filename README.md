@@ -264,7 +264,9 @@ Biwapp bis Hochwasser und Polizei – sowie MeteoAlarm für 18 europäische
 Länder und Krisinformation.se für die amtlichen Warnmeldungen in Schweden
 (VMA). Abgefragt wird alle 15 Minuten; BBK-Warnungen werden bis auf
 Kreisebene gefiltert, sodass ein Haushalt nicht die Meldungen des halben
-Landes sieht.
+Landes sieht. Was davon sich als Benachrichtigung meldet, ist je Gerät
+einstellbar: nur die eigene Stadt oder auch das Bundesland, mit oder ohne
+weitere Orte, und ab welcher Stufe.
 
 Der Abruf läuft in der App selbst, nicht über einen Server – alle Quellen
 sind öffentlich und ohne Schlüssel. Auf Android und iOS läuft er zusätzlich

@@ -289,6 +289,20 @@ keeps `notified` and the claim of a row at the same level, whatever the
 poll that writes it had read, and drops both when the level changed. The
 column is this device's own; no folder and no backup carries it.
 
+**What rings is narrower than what is shown** (#546).
+`WarningNotificationScope` decides it: the own district or the whole Land,
+the followed places or not, and the lowest level. `announcePendingWarnings`
+reads it from the preferences itself, so the open app and the worker cannot
+go by two answers, and nothing else may ask it -- list, banner, lamps and
+widget keep to `isWarningRelevant`. The default is what the app did before.
+A warning it leaves out is not booked as told: it rings when its level
+rises, or when the choice is widened while it is in force. The nationwide
+list knows a civil-protection warning only by its Land, and that it is for
+the own district is what the district's dashboard adds. So "only my city"
+may hold back a warning for the Land only after that dashboard has answered;
+`WarningPollStatusStore.ownDistrictReadAt` says when it last did, and
+without an answer the warning rings at the next poll.
+
 **A watched query cannot say "now".** drift binds a value once, when the
 query is built, and runs the query again with that value on every change.
 `watchActiveWarnings` compared `expires` with the moment the banner first

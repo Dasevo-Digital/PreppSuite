@@ -1737,6 +1737,53 @@ class AppLocalizationsEn extends AppLocalizations {
       'Local notifications only, while the app is running — no push server.';
 
   @override
+  String get warningNotifyTitle => 'Which warnings notify you';
+
+  @override
+  String get warningNotifyIntro => 'Everything else is shown in the app only.';
+
+  @override
+  String get warningNotifyOff =>
+      'Switch notifications on above for this choice to take effect.';
+
+  @override
+  String warningNotifyDistrictOnly(String place) {
+    return '$place only';
+  }
+
+  @override
+  String get warningNotifyDistrictOnlyHint =>
+      'Warnings for other districts of the state are shown in the app only.';
+
+  @override
+  String warningNotifyDistrictAndState(String place, String state) {
+    return '$place and $state';
+  }
+
+  @override
+  String get warningNotifyDistrictAndStateHint =>
+      'Warnings for other districts of the state notify you too.';
+
+  @override
+  String get warningNotifyFollowed => 'Other places too';
+
+  @override
+  String get warningNotifyNoDistrict =>
+      'Your main place is not set yet. Once it is, you can choose here between your city and the whole state.';
+
+  @override
+  String get warningNotifyLevel => 'From level';
+
+  @override
+  String warningNotifyLevelHint(String level) {
+    return 'Warnings without a level count as “$level”.';
+  }
+
+  @override
+  String get warningNotifyNationwide =>
+      'Warnings for all of Germany, and those without a recognisable place, always notify you from the chosen level up.';
+
+  @override
   String get settingsExtremeWarningsTitle =>
       'Extreme warnings through Do Not Disturb';
 

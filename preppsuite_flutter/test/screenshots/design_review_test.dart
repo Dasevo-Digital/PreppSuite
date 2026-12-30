@@ -31,6 +31,7 @@ import 'package:preppsuite_flutter/features/inventory/application/inventory_prov
 import 'package:preppsuite_flutter/features/inventory/presentation/inventory_list_screen.dart';
 import 'package:preppsuite_flutter/features/knowledge/presentation/knowledge_screen.dart';
 import 'package:preppsuite_flutter/features/settings/presentation/settings_screen.dart';
+import 'package:preppsuite_flutter/features/settings/presentation/warning_notification_scope_card.dart';
 import 'package:preppsuite_flutter/features/warnings/presentation/warning_list_screen.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
 import 'package:preppsuite_flutter/local_db/database.dart';
@@ -380,6 +381,19 @@ void main() {
     'knowledge': const KnowledgeScreen(),
     'household': const HouseholdOverviewScreen(profile: profile),
     'settings': const SettingsScreen(profile: profile),
+    'warningscope': Scaffold(
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Builder(
+            builder: (context) => WarningNotificationScopeCard(
+              profile: profile,
+              l10n: AppLocalizations.of(context)!,
+            ),
+          ),
+        ],
+      ),
+    ),
     'tools': const PreparednessToolsScreen(householdId: householdId),
     'firstaid': const FirstAidScreen(),
     'rotation': const RotationScreen(householdId: householdId),

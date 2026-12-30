@@ -1748,6 +1748,53 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur lokale Benachrichtigungen, solange die App läuft — kein Push-Server.';
 
   @override
+  String get warningNotifyTitle => 'Welche Warnungen sich melden';
+
+  @override
+  String get warningNotifyIntro => 'Alles andere steht nur in der App.';
+
+  @override
+  String get warningNotifyOff =>
+      'Schalte oben die Benachrichtigungen ein, damit diese Auswahl wirkt.';
+
+  @override
+  String warningNotifyDistrictOnly(String place) {
+    return 'Nur $place';
+  }
+
+  @override
+  String get warningNotifyDistrictOnlyHint =>
+      'Warnungen für andere Kreise des Bundeslands stehen nur in der App.';
+
+  @override
+  String warningNotifyDistrictAndState(String place, String state) {
+    return '$place und $state';
+  }
+
+  @override
+  String get warningNotifyDistrictAndStateHint =>
+      'Auch Warnungen für andere Kreise des Bundeslands melden sich.';
+
+  @override
+  String get warningNotifyFollowed => 'Auch weitere Orte';
+
+  @override
+  String get warningNotifyNoDistrict =>
+      'Dein Hauptort fehlt noch. Ist er festgelegt, kannst du hier zwischen deiner Stadt und dem ganzen Bundesland wählen.';
+
+  @override
+  String get warningNotifyLevel => 'Ab Stufe';
+
+  @override
+  String warningNotifyLevelHint(String level) {
+    return 'Warnungen ohne Stufe zählen als „$level“.';
+  }
+
+  @override
+  String get warningNotifyNationwide =>
+      'Warnungen für ganz Deutschland und solche ohne erkennbaren Ort melden sich immer, ab der gewählten Stufe.';
+
+  @override
   String get settingsExtremeWarningsTitle =>
       'Extreme Warnungen auch bei „Bitte nicht stören“';
 

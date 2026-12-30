@@ -37,6 +37,7 @@ import 'package:preppsuite_flutter/features/warnings/application/pegel_store.dar
 import 'package:preppsuite_flutter/features/warnings/application/radiation_client.dart';
 import 'package:preppsuite_flutter/features/warnings/application/radiation_store.dart';
 import 'package:preppsuite_flutter/features/warnings/application/road_closure_store.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_notification_scope.dart';
 import 'package:preppsuite_flutter/features/home/application/broadcast_radio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -145,6 +146,9 @@ void main() {
     await container
         .read(mapSourceProvider.notifier)
         .use(MapSourcePreference.values.last);
+    await const WarningNotificationScopeStore().save(
+      const WarningNotificationScope(ownState: false),
+    );
     await const FirstAidPackUrlStore().write('https://example.org/pack.zip');
     await const ArticleViewerChoiceStore().save(
       ArticleViewerChoice.values.last,

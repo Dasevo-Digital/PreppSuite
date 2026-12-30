@@ -23,9 +23,10 @@ import '../features/knowledge/application/document_deadline.dart';
 /// Severe and extreme warnings are time-sensitive: they reach the lock
 /// screen through a Focus mode and "Do not disturb", which is the whole
 /// point of a warning that arrives at night. Everything below stays an
-/// ordinary notification -- a minor one is never announced at all (see
-/// `WarningPollService.notifySeverityFloor`), and letting a moderate one
-/// through every Focus would teach people to switch the channel off.
+/// ordinary notification -- a minor one is announced only where somebody
+/// chose that level (see `WarningNotificationScope`), and letting a
+/// moderate one through every Focus would teach people to switch the
+/// channel off.
 ///
 /// Time-sensitive and not critical: a critical alert also overrides the
 /// mute switch, and needs Apple's approval case by case.

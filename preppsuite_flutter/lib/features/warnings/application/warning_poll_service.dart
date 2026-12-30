@@ -94,7 +94,8 @@ class WarningPollService {
 
   late final _ingest = WarningIngest(_db);
 
-  /// Warnings below this are never announced. A steady trickle of "minor"
+  /// Warnings below this are not announced unless the household chose a
+  /// lower level for this device (#546). A steady trickle of "minor"
   /// notifications is how people learn to ignore the channel.
   static const notifySeverityFloor = WarningSeverity.moderate;
 
@@ -121,6 +122,7 @@ class WarningPollService {
     Future<void> Function()? onStored,
   }) async {
     final run = _PollRun(onStored);
+    _ownDistrictAnswered = false;
 
     // Loaded once for the whole poll and shared by both feeds. Only
     // Germany has a table to place areas with; a table that will not load
@@ -260,6 +262,8 @@ class WarningPollService {
       if (dashboard == null || !dashboard.complete) {
         unanswered.add(district);
         run.missed('bbk');
+      } else if (district == ownDistrict) {
+        _ownDistrictAnswered = true;
       }
       if (dashboard == null) continue;
       run.fetched += dashboard.warnings.length;
@@ -283,6 +287,12 @@ class WarningPollService {
           latest[warning.id] = warning;
         }
       }
+    }
+
+    // Everything it lists is stored now, so what is still known only by
+    // its Land is not for here (#546).
+    if (_ownDistrictAnswered) {
+      run.sourcesOk[WarningPollStatusStore.ownDistrict] = true;
     }
 
     // Then the texts, the household's own first, and stored batch by
@@ -643,28 +653,42 @@ class WarningPollService {
   /// the notification is better with it.
   final _awaitingDetail = <String>{};
 
+  /// Whether the own district's dashboard answered in full in this poll.
+  var _ownDistrictAnswered = false;
+
+  /// Until when it is known what the dashboard of the household's own
+  /// district lists (#546): now, when it answered in this poll, and
+  /// otherwise the end of the last poll in which it did. A warning stored
+  /// before that and still known only by its Land is not for here.
+  ///
+  /// The end of a poll and not the moment of the answer, because a poll
+  /// writes its rows once more with their texts afterwards.
+  Future<DateTime?> ownDistrictReadAt() async => _ownDistrictAnswered
+      ? DateTime.now().toUtc()
+      : await const WarningPollStatusStore().ownDistrictReadAt();
+
   /// How long a BBK warning that names no place waits for the detail that
   /// says where it is (#395): two rounds of the poll.
   static const unplacedDetailWait = Duration(minutes: 30);
 
-  /// The subset of [candidates] that should actually produce a
-  /// notification: severe enough, not already expired, not already
-  /// announced nor being announced by another poll, and placed as well as
-  /// it can be.
+  /// The stored warnings that should actually produce a notification: at
+  /// [floor] or above, not already expired, not already announced nor
+  /// being announced by another poll, and placed as well as it can be.
   ///
   /// Reads the stored rows rather than trusting the caller's list, so a
   /// crash between polling and notifying cannot lose an announcement — the
   /// `notified` flag is the record, not the in-memory list.
   Future<List<Warning>> pendingNotifications({
     required bool Function(Warning) isRelevant,
+    WarningSeverity floor = notifySeverityFloor,
   }) async {
     final now = _now().toUtc();
-    final floor = warningSeverityRank(notifySeverityFloor);
+    final lowest = warningSeverityRank(floor);
 
     return [
       for (final warning in await _db.unnotifiedWarnings(now: now))
         if (warningSeverityRank(warningSeverityFromName(warning.severity)) >=
-                floor &&
+                lowest &&
             !(warning.expires?.isBefore(now) ?? false) &&
             !waitsForItsDetail(warning, now: now) &&
             !(warning.source == WarningSource.bbk.name &&
