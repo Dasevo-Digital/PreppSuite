@@ -319,6 +319,14 @@ the own district, neither the DWD's nor the flood centres' (`lhp.`), whose
 standing reports come at every level. A message known only by its Land gets no
 exception, because it may be for anywhere in it.
 
+**Widening the choice does not ring for what is there** (#557). Going from
+"severe" to "minor" made every minor warning in force ring at the next poll.
+`choose` now books as told what is pending under the new choice and was not
+under the old one (`keepQuietAboutKnownWarnings`), before it saves the new one:
+the background worker reads the store and must not see the wider choice first.
+Should the booking fail, the choice is saved all the same. The line below the
+choice counts by message, as they are announced (`ringingWarningsProvider`).
+
 **An all-clear goes to whoever was told, and to nobody else** (#555). The BBK
 sends it as a message of its own at the lowest level, so it never rang, and
 who had been woken by "extreme" read of the end only by opening the app.

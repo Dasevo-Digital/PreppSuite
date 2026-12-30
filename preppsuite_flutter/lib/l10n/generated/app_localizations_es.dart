@@ -1799,6 +1799,32 @@ class AppLocalizationsEs extends AppLocalizations {
       'Por ejemplo, agua potable contaminada: protección civil suele enviarlo con el nivel «Leve». No incluye el tiempo ni las inundaciones.';
 
   @override
+  String warningNotifyNow(int running, int ringing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ringing,
+      locale: localeName,
+      other: 'Con esta selección te habrían notificado $ringing de ellos.',
+      one: 'Con esta selección te habría notificado uno de ellos.',
+      zero: 'Con esta selección no te habría notificado ninguno.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      ringing,
+      locale: localeName,
+      other: 'Con esta selección te habría notificado.',
+      zero: 'Con esta selección no te habría notificado.',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      running,
+      locale: localeName,
+      other:
+          'Ahora mismo hay $running avisos vigentes para tus lugares. $_temp0',
+      one: 'Ahora mismo hay un aviso vigente para tus lugares. $_temp1',
+      zero: 'Ahora mismo no hay ningún aviso vigente para tus lugares.',
+    );
+    return '$_temp2';
+  }
+
+  @override
   String get warningNotifyNationwide =>
       'Los avisos para toda Alemania y los que no indican un lugar reconocible notifican siempre, desde el nivel elegido.';
 

@@ -1800,6 +1800,31 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zum Beispiel verunreinigtes Trinkwasser: Der Bevölkerungsschutz verschickt das oft mit der Stufe „Gering“. Wetter und Hochwasser gehören nicht dazu.';
 
   @override
+  String warningNotifyNow(int running, int ringing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ringing,
+      locale: localeName,
+      other: 'Mit dieser Auswahl hätten sich $ringing davon gemeldet.',
+      one: 'Mit dieser Auswahl hätte sich eine davon gemeldet.',
+      zero: 'Mit dieser Auswahl hätte sich keine davon gemeldet.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      ringing,
+      locale: localeName,
+      other: 'Mit dieser Auswahl hätte sie sich gemeldet.',
+      zero: 'Mit dieser Auswahl hätte sie sich nicht gemeldet.',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      running,
+      locale: localeName,
+      other: 'Zurzeit laufen $running Warnungen für deine Orte. $_temp0',
+      one: 'Zurzeit läuft eine Warnung für deine Orte. $_temp1',
+      zero: 'Zurzeit läuft keine Warnung für deine Orte.',
+    );
+    return '$_temp2';
+  }
+
+  @override
   String get warningNotifyNationwide =>
       'Warnungen für ganz Deutschland und solche ohne erkennbaren Ort melden sich immer, ab der gewählten Stufe.';
 

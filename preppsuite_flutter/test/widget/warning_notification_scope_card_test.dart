@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,8 +8,10 @@ import 'package:preppsuite_flutter/features/settings/presentation/warning_notifi
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas_provider.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_notification_scope.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_providers.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
 import 'package:preppsuite_flutter/l10n/generated/app_localizations.dart';
+import 'package:preppsuite_flutter/local_db/database.dart';
 import 'package:preppsuite_flutter/model/categories.dart';
 import 'package:preppsuite_flutter/model/household_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,11 +53,16 @@ Stadt Hamburg;02000;HH
     HouseholdProfile profile, {
     Map<String, Object> settings = const {'notificationsEnabled': true},
     Locale locale = const Locale('de'),
+    List<Warning> warnings = const [],
   }) async {
     SharedPreferences.setMockInitialValues(settings);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          activeWarningsProvider.overrideWith((ref) => Stream.value(warnings)),
           dwdAreasProvider.overrideWith((ref) async => areas),
           householdProfileProvider.overrideWith(() => _Profile(profile)),
         ],
@@ -192,6 +200,63 @@ Stadt Hamburg;02000;HH
       );
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('how many of those in force would have rung (#557)', (
+    tester,
+  ) async {
+    final at = DateTime.utc(2026, 12, 30, 12);
+    Warning warning(
+      String id,
+      String? region,
+      String severity, {
+      String source = 'meteoalarm',
+      String? messageType,
+    }) => Warning(
+      source: source,
+      externalId: id,
+      countryCode: 'DE',
+      regionKey: region,
+      severity: severity,
+      messageType: messageType,
+      eventType: 'Sturm',
+      headline: 'Sturm',
+      effective: at,
+      sent: at,
+      updatedAt: at,
+      notified: true,
+    );
+    await show(
+      tester,
+      household(),
+      warnings: [
+        // One message with two areas is one warning.
+        warning('a#1', '03101', 'severe'),
+        warning('a#2', '03153', 'severe'),
+        warning('b#1', '03153', 'moderate'),
+        warning('c#1', '03101', 'minor'),
+        // For somewhere else, and one that is over.
+        warning('d#1', 'BY', 'extreme'),
+        warning(
+          'mow.DE-NI-1',
+          '03101',
+          'minor',
+          source: 'bbk',
+          messageType: 'Cancel',
+        ),
+      ],
+    );
+    const running = 'Zurzeit laufen 3 Warnungen für deine Orte.';
+    expect(
+      find.text('$running Mit dieser Auswahl hätten sich 2 davon gemeldet.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Nur Stadt Braunschweig'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('$running Mit dieser Auswahl hätte sich eine davon gemeldet.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('says that it does nothing while notifications are off', (

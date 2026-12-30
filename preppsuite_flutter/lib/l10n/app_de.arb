@@ -590,6 +590,7 @@
   "warningNotifyLevelHint": "Warnungen ohne Stufe zählen als „{level}“.",
   "warningNotifyOwnHazards": "Gefahrenmeldungen für {place} immer melden",
   "warningNotifyOwnHazardsHint": "Zum Beispiel verunreinigtes Trinkwasser: Der Bevölkerungsschutz verschickt das oft mit der Stufe „Gering“. Wetter und Hochwasser gehören nicht dazu.",
+  "warningNotifyNow": "{running, plural, =0{Zurzeit läuft keine Warnung für deine Orte.} one{Zurzeit läuft eine Warnung für deine Orte. {ringing, plural, =0{Mit dieser Auswahl hätte sie sich nicht gemeldet.} other{Mit dieser Auswahl hätte sie sich gemeldet.}}} other{Zurzeit laufen {running} Warnungen für deine Orte. {ringing, plural, =0{Mit dieser Auswahl hätte sich keine davon gemeldet.} one{Mit dieser Auswahl hätte sich eine davon gemeldet.} other{Mit dieser Auswahl hätten sich {ringing} davon gemeldet.}}}}",
   "warningNotifyNationwide": "Warnungen für ganz Deutschland und solche ohne erkennbaren Ort melden sich immer, ab der gewählten Stufe.",
   "settingsExtremeWarningsTitle": "Extreme Warnungen auch bei „Bitte nicht stören“",
   "notificationChannelWarnings": "Warnungen",

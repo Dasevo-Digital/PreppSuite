@@ -3082,6 +3082,12 @@ abstract class AppLocalizations {
   /// **'Contaminated drinking water, for example: civil protection often sends that at the level “Minor”. Weather and floods are not included.'**
   String get warningNotifyOwnHazardsHint;
 
+  /// No description provided for @warningNotifyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{running, plural, =0{No warning is in force for your places right now.} one{One warning is in force for your places right now. {ringing, plural, =0{With this choice it would not have notified you.} other{With this choice it would have notified you.}}} other{{running} warnings are in force for your places right now. {ringing, plural, =0{With this choice none of them would have notified you.} one{With this choice one of them would have notified you.} other{With this choice {ringing} of them would have notified you.}}}}'**
+  String warningNotifyNow(int running, int ringing);
+
   /// No description provided for @warningNotifyNationwide.
   ///
   /// In en, this message translates to:

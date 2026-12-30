@@ -39,6 +39,10 @@ stehen bei den Releases auf GitHub.
   Bevölkerungsschutz verschickt sie oft als „Gering“, und damit standen sie
   nur in der App. Wetter und Hochwasser gehören nicht dazu; ein Schalter
   unter „Welche Warnungen sich melden“ schaltet es ab (#556).
+- Unter „Welche Warnungen sich melden“ steht, wie viele der laufenden
+  Warnungen sich mit der Auswahl gemeldet hätten. Wer die Auswahl erweitert,
+  bekommt nur noch neue Warnungen gemeldet und nicht alle auf einmal, die
+  schon in der App stehen (#557).
 
 ### Datensicherung
 

@@ -545,6 +545,7 @@
   "warningNotifyLevelHint": "Los avisos sin nivel cuentan como «{level}».",
   "warningNotifyOwnHazards": "Notificar siempre los peligros en {place}",
   "warningNotifyOwnHazardsHint": "Por ejemplo, agua potable contaminada: protección civil suele enviarlo con el nivel «Leve». No incluye el tiempo ni las inundaciones.",
+  "warningNotifyNow": "{running, plural, =0{Ahora mismo no hay ningún aviso vigente para tus lugares.} one{Ahora mismo hay un aviso vigente para tus lugares. {ringing, plural, =0{Con esta selección no te habría notificado.} other{Con esta selección te habría notificado.}}} other{Ahora mismo hay {running} avisos vigentes para tus lugares. {ringing, plural, =0{Con esta selección no te habría notificado ninguno.} one{Con esta selección te habría notificado uno de ellos.} other{Con esta selección te habrían notificado {ringing} de ellos.}}}}",
   "warningNotifyNationwide": "Los avisos para toda Alemania y los que no indican un lugar reconocible notifican siempre, desde el nivel elegido.",
   "settingsExtremeWarningsTitle": "Avisos extremos también con «No molestar»",
   "notificationChannelWarnings": "Avisos",

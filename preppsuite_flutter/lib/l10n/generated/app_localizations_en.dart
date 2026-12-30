@@ -1789,6 +1789,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Contaminated drinking water, for example: civil protection often sends that at the level “Minor”. Weather and floods are not included.';
 
   @override
+  String warningNotifyNow(int running, int ringing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ringing,
+      locale: localeName,
+      other: 'With this choice $ringing of them would have notified you.',
+      one: 'With this choice one of them would have notified you.',
+      zero: 'With this choice none of them would have notified you.',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      ringing,
+      locale: localeName,
+      other: 'With this choice it would have notified you.',
+      zero: 'With this choice it would not have notified you.',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      running,
+      locale: localeName,
+      other:
+          '$running warnings are in force for your places right now. $_temp0',
+      one: 'One warning is in force for your places right now. $_temp1',
+      zero: 'No warning is in force for your places right now.',
+    );
+    return '$_temp2';
+  }
+
+  @override
   String get warningNotifyNationwide =>
       'Warnings for all of Germany, and those without a recognisable place, always notify you from the chosen level up.';
 

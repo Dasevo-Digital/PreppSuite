@@ -170,6 +170,15 @@ class WarningNotificationScopeCard extends ConsumerWidget {
                 onChanged: (value) => choose(scope.copyWith(ownHazards: value)),
               ),
             ],
+            if (ref.watch(ringingWarningsProvider(filter)).value
+                case final now?) ...[
+              const SizedBox(height: 12),
+              _Inset(
+                child: Text(
+                  l10n.warningNotifyNow(now.running, now.ringing),
+                ),
+              ),
+            ],
             if (german) ...[
               const SizedBox(height: 12),
               _Inset(
