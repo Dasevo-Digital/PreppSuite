@@ -588,6 +588,8 @@
   "warningNotifyNoDistrict": "Dein Hauptort fehlt noch. Ist er festgelegt, kannst du hier zwischen deiner Stadt und dem ganzen Bundesland wählen.",
   "warningNotifyLevel": "Ab Stufe",
   "warningNotifyLevelHint": "Warnungen ohne Stufe zählen als „{level}“.",
+  "warningNotifyOwnHazards": "Gefahrenmeldungen für {place} immer melden",
+  "warningNotifyOwnHazardsHint": "Zum Beispiel verunreinigtes Trinkwasser: Der Bevölkerungsschutz verschickt das oft mit der Stufe „Gering“. Wetter und Hochwasser gehören nicht dazu.",
   "warningNotifyNationwide": "Warnungen für ganz Deutschland und solche ohne erkennbaren Ort melden sich immer, ab der gewählten Stufe.",
   "settingsExtremeWarningsTitle": "Extreme Warnungen auch bei „Bitte nicht stören“",
   "notificationChannelWarnings": "Warnungen",

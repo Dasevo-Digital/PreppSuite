@@ -211,6 +211,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'notificationsEnabled': true,
       'warningNotifyMinimum': 'extreme',
+      'warningNotifyOwnHazards': false,
     });
     await const WarningRegionStore().save(
       const WarningRegionFilter(

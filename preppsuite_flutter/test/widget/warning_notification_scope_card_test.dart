@@ -116,7 +116,7 @@ Stadt Hamburg;02000;HH
     tester,
   ) async {
     await show(tester, household());
-    expect(find.byType(SwitchListTile), findsNothing);
+    expect(find.text('Auch weitere Orte'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await show(
@@ -133,9 +133,31 @@ Stadt Hamburg;02000;HH
       ),
     );
     expect(find.text('Oma, Thüringen'), findsOneWidget);
-    await tester.tap(find.byType(SwitchListTile));
+    await tester.tap(find.text('Auch weitere Orte'));
     await tester.pumpAndSettle();
     expect((await stored()).followedPlaces, isFalse);
+  });
+
+  testWidgets('hazards at home are the exception from the level, by default '
+      '(#556)', (tester) async {
+    const label = 'Gefahrenmeldungen für Stadt Braunschweig immer melden';
+    await show(tester, household());
+    expect(
+      tester
+          .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, label))
+          .value,
+      isTrue,
+    );
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+    expect((await stored()).ownHazards, isFalse);
+
+    // From the lowest level up there is nothing to make one from.
+    await tester.tap(find.text('Mäßig'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gering').last);
+    await tester.pumpAndSettle();
+    expect(find.text(label), findsNothing);
   });
 
   testWidgets('without a main place it says so, and where to set one', (
@@ -159,6 +181,10 @@ Stadt Hamburg;02000;HH
       await show(tester, profile);
       expect(find.byType(RadioGroup<bool>), findsNothing);
       expect(find.textContaining('Hauptort'), findsNothing);
+      expect(
+        find.text('Gefahrenmeldungen für Stadt Hamburg immer melden'),
+        profile.countryCode == 'DE' ? findsOneWidget : findsNothing,
+      );
       expect(find.text('Mäßig'), findsOneWidget);
       expect(
         find.textContaining('ganz Deutschland'),

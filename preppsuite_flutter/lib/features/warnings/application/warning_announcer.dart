@@ -1,5 +1,6 @@
 import '../../../core/app_language.dart';
 import '../../../core/notification_service.dart';
+import '../../../model/categories.dart' show WarningSeverity;
 import 'warning_notification_scope.dart';
 import 'warning_poll_service.dart';
 import 'warning_region_filter.dart';
@@ -25,8 +26,9 @@ Future<void> announcePendingWarnings({
     filter.ownKreisSchluessel,
   );
   final pending = await service.pendingNotifications(
-    floor: scope.minimum,
-    isRelevant: (warning) => scope.concerns(
+    // The level is the scope's to weigh, which has an exception (#556).
+    floor: WarningSeverity.minor,
+    isRelevant: (warning) => scope.rings(
       warning,
       filter: filter,
       districtReadAt: districtReadAt,

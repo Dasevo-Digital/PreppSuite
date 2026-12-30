@@ -1791,6 +1791,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String warningNotifyOwnHazards(String place) {
+    return 'Gefahrenmeldungen für $place immer melden';
+  }
+
+  @override
+  String get warningNotifyOwnHazardsHint =>
+      'Zum Beispiel verunreinigtes Trinkwasser: Der Bevölkerungsschutz verschickt das oft mit der Stufe „Gering“. Wetter und Hochwasser gehören nicht dazu.';
+
+  @override
   String get warningNotifyNationwide =>
       'Warnungen für ganz Deutschland und solche ohne erkennbaren Ort melden sich immer, ab der gewählten Stufe.';
 

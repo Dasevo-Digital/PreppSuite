@@ -3070,6 +3070,18 @@ abstract class AppLocalizations {
   /// **'Warnings without a level count as “{level}”.'**
   String warningNotifyLevelHint(String level);
 
+  /// No description provided for @warningNotifyOwnHazards.
+  ///
+  /// In en, this message translates to:
+  /// **'Always notify of hazards in {place}'**
+  String warningNotifyOwnHazards(String place);
+
+  /// No description provided for @warningNotifyOwnHazardsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Contaminated drinking water, for example: civil protection often sends that at the level “Minor”. Weather and floods are not included.'**
+  String get warningNotifyOwnHazardsHint;
+
   /// No description provided for @warningNotifyNationwide.
   ///
   /// In en, this message translates to:

@@ -310,6 +310,15 @@ one that rises to extreme during an outage would fall back to its Land; and a
 row that a *followed* place's dashboard moved to that place says nothing about
 the own one, so it rings like one known by the Land.
 
+**A hazard at home rings below the chosen level** (#556). The civil
+protection sends contaminated drinking water as "minor", like a frost
+warning, so it stayed in the app even in the city concerned.
+`WarningNotificationScope.isHazardAtHome` is the one exception from the level,
+on by default and switchable in the card: messages of the civil protection for
+the own district, neither the DWD's nor the flood centres' (`lhp.`), whose
+standing reports come at every level. A message known only by its Land gets no
+exception, because it may be for anywhere in it.
+
 **An all-clear goes to whoever was told, and to nobody else** (#555). The BBK
 sends it as a message of its own at the lowest level, so it never rang, and
 who had been woken by "extreme" read of the end only by opening the app.

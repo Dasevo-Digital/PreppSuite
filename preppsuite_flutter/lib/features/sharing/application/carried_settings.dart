@@ -233,6 +233,7 @@ const carriedSettings = <String, CarriedSetting>{
     kind: CarriedKind.boolean,
     when: _setupOnly,
   ),
+  'warningNotifyOwnHazards': (kind: CarriedKind.boolean, when: _setupOnly),
 };
 
 /// The household as one device has it set up, ready to hand to another.

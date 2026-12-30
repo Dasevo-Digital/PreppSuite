@@ -40,12 +40,15 @@ void main() {
     String source = 'bbk',
     String id = 'mow.DE-NI-1',
     String country = 'DE',
+    String severity = 'severe',
+    String? messageType,
   }) => Warning(
     source: source,
     externalId: id,
     countryCode: country,
     regionKey: regionKey,
-    severity: 'severe',
+    severity: severity,
+    messageType: messageType,
     eventType: 'Hochwasser',
     headline: 'Hochwasser',
     effective: stored,
@@ -263,6 +266,91 @@ void main() {
     });
   });
 
+  group('a hazard at home, below the chosen level (#556)', () {
+    const own = '03101';
+    bool ringsAtAll(
+      Warning warning, {
+      WarningNotificationScope scope = cityOnly,
+      WarningRegionFilter filter = braunschweig,
+    }) => scope.rings(
+      warning,
+      filter: filter,
+      districtReadAt: stored.add(const Duration(minutes: 1)),
+    );
+    Warning minor(
+      String key, {
+      String source = 'bbk',
+      String id = 'mow.DE-NI-1',
+      String? messageType = 'Alert',
+    }) => warning(
+      key,
+      source: source,
+      id: id,
+      severity: 'minor',
+      messageType: messageType,
+    );
+
+    test('rings for the own district, not for any other', () {
+      expect(ringsAtAll(minor(own)), isTrue);
+      expect(ringsAtAll(minor('03101,03454')), isTrue, reason: 'both');
+      const wide = WarningNotificationScope();
+      for (final key in ['03454', '03153', 'NI', 'TH']) {
+        expect(ringsAtAll(minor(key), scope: wide), isFalse, reason: key);
+      }
+      expect(
+        ringsAtAll(
+          minor(own),
+          scope: cityOnly.copyWith(minimum: WarningSeverity.extreme),
+        ),
+        isTrue,
+      );
+    });
+
+    test('for a city known by its Land where the two are one', () {
+      const hamburg = WarningRegionFilter(
+        countryCode: 'DE',
+        ownRegionKey: '02000',
+      );
+      expect(
+        ringsAtAll(minor('HH', id: 'mow.DE-HH-1'), filter: hamburg),
+        isTrue,
+      );
+    });
+
+    test('neither weather, nor a flood centre, nor the end of one', () {
+      for (final other in [
+        minor(own, source: 'meteoalarm'),
+        minor(own, id: 'dwdmap.2.49.0.0.276.0.DWD.PVW.1'),
+        minor(own, id: 'lhp.LHP.NI.1'),
+        minor(own, messageType: 'Cancel'),
+      ]) {
+        expect(ringsAtAll(other), isFalse, reason: other.externalId);
+      }
+    });
+
+    test('switched off, the level decides alone', () {
+      final off = cityOnly.copyWith(ownHazards: false);
+      expect(ringsAtAll(minor(own), scope: off), isFalse);
+      expect(ringsAtAll(warning(own), scope: off), isTrue);
+      expect(
+        ringsAtAll(
+          warning(own),
+          scope: off.copyWith(minimum: WarningSeverity.extreme),
+        ),
+        isFalse,
+      );
+    });
+
+    test('nothing without a district, or in another country', () {
+      for (final filter in const [
+        WarningRegionFilter(countryCode: 'DE'),
+        WarningRegionFilter(countryCode: 'AT', ownRegionKey: '03101'),
+      ]) {
+        expect(ringsAtAll(minor(own), filter: filter), isFalse);
+      }
+    });
+  });
+
   group('kept on the device', () {
     test('nothing chosen is what the app did before', () async {
       SharedPreferences.setMockInitialValues({});
@@ -282,6 +370,7 @@ void main() {
         minimum: WarningSeverity.severe,
         ownState: false,
         followedPlaces: false,
+        ownHazards: false,
       );
       await const WarningNotificationScopeStore().save(chosen);
       expect(await const WarningNotificationScopeStore().load(), chosen);
@@ -373,7 +462,9 @@ void main() {
     });
 
     test('by level, and one that rises to it later', () async {
-      await choose(cityOnly.copyWith(minimum: WarningSeverity.severe));
+      await choose(
+        cityOnly.copyWith(minimum: WarningSeverity.severe, ownHazards: false),
+      );
       bbk
         ..mowas.add(_entry('mow.DE-NI-HERE', 'Moderate'))
         ..dashboard = [_listed('mow.DE-NI-HERE', 'Moderate')];
@@ -386,16 +477,35 @@ void main() {
     });
 
     test('a minor one where somebody asked for them', () async {
+      await choose(const WarningNotificationScope(ownHazards: false));
       bbk
         ..mowas.add(_entry('mow.DE-NI-HERE', 'Minor'))
         ..dashboard = [_listed('mow.DE-NI-HERE', 'Minor')];
       expect(await poll(), isEmpty);
 
       await choose(
-        const WarningNotificationScope(minimum: WarningSeverity.minor),
+        const WarningNotificationScope(
+          minimum: WarningSeverity.minor,
+          ownHazards: false,
+        ),
       );
       expect(await poll(), ['mow.DE-NI-HERE']);
     });
+
+    test(
+      'drinking water at home, sent as minor, but not next door (#556)',
+      () async {
+        await choose(const WarningNotificationScope());
+        bbk
+          ..mowas.addAll([
+            _entry('mow.DE-NI-HERE', 'Minor'),
+            _entry('mow.DE-NI-ELSEWHERE', 'Minor'),
+          ])
+          ..dashboard = [_listed('mow.DE-NI-HERE', 'Minor')];
+        expect(await poll(), ['mow.DE-NI-HERE']);
+        expect(await poll(), isEmpty, reason: 'once');
+      },
+    );
 
     group('with the own dashboard down (#550)', () {
       test('the city is not left without its warning', () async {

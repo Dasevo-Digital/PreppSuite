@@ -72,6 +72,7 @@ const _goes = <String, Object>{
   // When the warnings were fetched, which goes with the warnings.
   'warningPollLastAttempt': '2026-10-01T08:00:00.000Z',
   'warningPollLastBlocked': '2026-10-01T08:00:00.000Z',
+  'warningPollOwnDistrict': '2026-10-01T08:00:00.000Z',
   'warningPollLastComplete': '2026-10-01T08:00:00.000Z',
 };
 

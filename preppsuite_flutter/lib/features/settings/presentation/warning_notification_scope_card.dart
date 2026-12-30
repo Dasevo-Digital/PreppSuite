@@ -159,6 +159,17 @@ class WarningNotificationScopeCard extends ConsumerWidget {
                 onChanged: (level) => choose(scope.copyWith(minimum: level)),
               ),
             ),
+            // From the lowest level up there is nothing to make an
+            // exception from.
+            if (district != null && scope.minimum != WarningSeverity.minor) ...[
+              const SizedBox(height: 8),
+              SwitchListTile(
+                title: Text(l10n.warningNotifyOwnHazards(place!)),
+                subtitle: Text(l10n.warningNotifyOwnHazardsHint),
+                value: scope.ownHazards,
+                onChanged: (value) => choose(scope.copyWith(ownHazards: value)),
+              ),
+            ],
             if (german) ...[
               const SizedBox(height: 12),
               _Inset(

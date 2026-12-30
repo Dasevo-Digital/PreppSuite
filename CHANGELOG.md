@@ -34,6 +34,11 @@ stehen bei den Releases auf GitHub.
   auch ihre Entwarnung, als gewöhnliche Benachrichtigung, die „Nicht stören“
   nicht durchbricht. Bisher stand sie nur in der App, weil Entwarnungen immer
   mit der Stufe „Gering“ kommen (#555).
+- Gefahrenmeldungen für die eigene Stadt, zum Beispiel verunreinigtes
+  Trinkwasser, melden sich jetzt auch unter der gewählten Stufe. Der
+  Bevölkerungsschutz verschickt sie oft als „Gering“, und damit standen sie
+  nur in der App. Wetter und Hochwasser gehören nicht dazu; ein Schalter
+  unter „Welche Warnungen sich melden“ schaltet es ab (#556).
 
 ### Datensicherung
 

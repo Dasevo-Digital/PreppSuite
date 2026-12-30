@@ -1780,6 +1780,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String warningNotifyOwnHazards(String place) {
+    return 'Always notify of hazards in $place';
+  }
+
+  @override
+  String get warningNotifyOwnHazardsHint =>
+      'Contaminated drinking water, for example: civil protection often sends that at the level “Minor”. Weather and floods are not included.';
+
+  @override
   String get warningNotifyNationwide =>
       'Warnings for all of Germany, and those without a recognisable place, always notify you from the chosen level up.';
 

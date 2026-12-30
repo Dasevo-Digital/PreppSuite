@@ -1790,6 +1790,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String warningNotifyOwnHazards(String place) {
+    return 'Notificar siempre los peligros en $place';
+  }
+
+  @override
+  String get warningNotifyOwnHazardsHint =>
+      'Por ejemplo, agua potable contaminada: protección civil suele enviarlo con el nivel «Leve». No incluye el tiempo ni las inundaciones.';
+
+  @override
   String get warningNotifyNationwide =>
       'Los avisos para toda Alemania y los que no indican un lugar reconocible notifican siempre, desde el nivel elegido.';
 
