@@ -1744,7 +1744,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsNotificationsToggleHint =>
-      'Solo notificaciones locales, mientras la app está en marcha: sin servidor push.';
+      'Sin servidor push: la app consulta por sí misma, cada 15 minutos y solo mientras está en marcha.';
+
+  @override
+  String get settingsNotificationsToggleHintBackground =>
+      'Sin servidor push: la app consulta por sí misma, cada 15 minutos mientras está abierta. En segundo plano, el sistema decide con qué frecuencia puede consultar.';
 
   @override
   String get warningNotifyTitle => 'Qué avisos te notifican';

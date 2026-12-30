@@ -209,11 +209,16 @@ Future<bool> _pollInBackground(
         limited: !kIsWeb && Platform.isIOS,
         spent: clock.elapsed,
       );
-  Future<void> announce() => announcePendingWarnings(
-    service: service,
-    filter: filter,
-    notifications: notifications ?? NotificationService.instance,
-  );
+  Future<void> announce() async {
+    // Asked each time: this run knows the place as it was when it began,
+    // and the household may have been deleted in the app since (#553).
+    if (!await regionStore.isStillConfigured()) return;
+    await announcePendingWarnings(
+      service: service,
+      filter: filter,
+      notifications: notifications ?? NotificationService.instance,
+    );
+  }
 
   try {
     await service.poll(

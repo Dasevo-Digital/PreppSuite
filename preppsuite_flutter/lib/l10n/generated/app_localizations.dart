@@ -3001,8 +3001,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotificationsToggleHint.
   ///
   /// In en, this message translates to:
-  /// **'Local notifications only, while the app is running — no push server.'**
+  /// **'No push server: the app checks by itself, every 15 minutes and only while it is running.'**
   String get settingsNotificationsToggleHint;
+
+  /// No description provided for @settingsNotificationsToggleHintBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'No push server: the app checks by itself, every 15 minutes while it is open. In the background the system decides how often it may check.'**
+  String get settingsNotificationsToggleHintBackground;
 
   /// No description provided for @warningNotifyTitle.
   ///

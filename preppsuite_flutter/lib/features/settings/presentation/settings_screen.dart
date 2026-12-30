@@ -35,6 +35,8 @@ import 'warning_readiness_card.dart';
 import 'followed_places_screen.dart';
 import 'error_log_card.dart';
 import '../../../core/adaptive_columns.dart';
+import '../../warnings/application/warning_background_worker.dart'
+    show supportsBackgroundWarningPolling;
 import '../../../core/store_build.dart';
 import 'warning_language_card.dart';
 import 'warning_notification_scope_card.dart';
@@ -398,7 +400,11 @@ class _NotificationsToggle extends ConsumerWidget {
       children: [
         SwitchListTile(
           title: Text(l10n.settingsNotificationsToggleLabel),
-          subtitle: Text(l10n.settingsNotificationsToggleHint),
+          subtitle: Text(
+            supportsBackgroundWarningPolling
+                ? l10n.settingsNotificationsToggleHintBackground
+                : l10n.settingsNotificationsToggleHint,
+          ),
           value: enabled,
           onChanged: (value) =>
               ref.read(notificationsEnabledProvider.notifier).setEnabled(value),

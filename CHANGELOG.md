@@ -43,6 +43,16 @@ stehen bei den Releases auf GitHub.
   Warnungen sich mit der Auswahl gemeldet hätten. Wer die Auswahl erweitert,
   bekommt nur noch neue Warnungen gemeldet und nicht alle auf einmal, die
   schon in der App stehen (#557).
+- Wird der Haushalt gelöscht, während die App im Hintergrund nach Warnungen
+  fragt, kommt keine Benachrichtigung für den alten Ort mehr (#553).
+- Der Hinweis unter „Bei neuen Warnungen benachrichtigen“ sagt jetzt, dass
+  iPhone und Android auch im Hintergrund nachfragen. Bisher stand dort auf
+  allen Geräten „solange die App läuft“ (#553).
+
+### Karte
+
+- Kommt vom amtlichen Verzeichnis der Schutzräume oder Notfalltreffpunkte nur
+  ein Teil an, bleibt das geladene Verzeichnis stehen (#553).
 
 ### Datensicherung
 

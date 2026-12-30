@@ -781,7 +781,9 @@ class WarningPollService {
   /// itself; the first error goes on to the caller when the others are
   /// through. One that is not up after [showTimeout] keeps its claim, for
   /// it may yet appear, and is booked if it does. After the second of
-  /// those the plugin is taken to be gone, and the rest stay pending.
+  /// those the plugin is taken to be gone, and the rest stay pending. The
+  /// same goes for a database that is locked for longer than it waits
+  /// (#553): once costs the one message, twice the rest of this call.
   Future<List<Warning>> announce(
     List<Warning> pending, {
     required WarningRegionFilter filter,
@@ -796,10 +798,17 @@ class WarningPollService {
     var unanswered = 0;
     for (final next in announcementsFor(pending, filter: filter)) {
       final claimedAt = _now();
-      final claimed = await _db.claimWarningsForNotification(
-        messages[_messageKey(next)]!,
-        now: claimedAt,
-      );
+      final List<Warning> claimed;
+      try {
+        claimed = await _db.claimWarningsForNotification(
+          messages[_messageKey(next)]!,
+          now: claimedAt,
+        );
+      } on Object catch (error, stack) {
+        failure ??= (error, stack);
+        if (++unanswered == 2) break;
+        continue;
+      }
       if (claimed.isEmpty) continue;
       // From what this run got: another poll may have taken an area.
       final warning = announcementsFor(claimed, filter: filter).single;

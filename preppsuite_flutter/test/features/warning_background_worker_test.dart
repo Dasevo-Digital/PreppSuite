@@ -88,6 +88,8 @@ class _DeletedMeanwhilePollService extends _StubPollService {
     final result = await super.poll(countryCode: countryCode);
     await const WarningPollStatusStore().record(complete: true);
     await const WarningRegionStore().clear();
+    // More comes in after that, and would ring for the old place (#553).
+    await onStored!();
     return result;
   }
 }

@@ -1222,6 +1222,36 @@ void main() {
       );
     });
 
+    test('a locked database costs one message, not the rest (#553)', () async {
+      final locked = _LockedAtTimes(file);
+      addTearDown(locked.close);
+      final service = WarningPollService(database: locked, now: () => start);
+      final pending = await service.pendingNotifications(
+        isRelevant: (_) => true,
+      );
+      Future<List<String>> announce() async {
+        final shown = <String>[];
+        await expectLater(
+          service.announce(
+            pending,
+            filter: filter,
+            show: (warning) async => shown.add(warning.externalId),
+          ),
+          throwsStateError,
+        );
+        return shown;
+      }
+
+      locked.failures = 1;
+      expect(await announce(), hasLength(4));
+      // Locked for good: not five seconds for each of what may be dozens.
+      locked
+        ..failures = 99
+        ..asked = 0;
+      expect(await announce(), isEmpty);
+      expect(locked.asked, 2);
+    });
+
     test('the most severe goes first', () async {
       await db.upsertWarning(row('a-moderate', severity: 'moderate'));
       await db.upsertWarning(row('b-severe', severity: 'severe'));
@@ -1963,3 +1993,21 @@ String _buildTime(String stamp) => stamp.startsWith('build-')
     : stamp;
 
 final _firstBuild = DateTime.now().toUtc().subtract(const Duration(minutes: 5));
+
+/// A database that is locked when a warning is claimed, [failures] times.
+class _LockedAtTimes extends AppDatabase {
+  _LockedAtTimes(File file) : super.forTesting(NativeDatabase(file));
+
+  var failures = 0;
+  var asked = 0;
+
+  @override
+  Future<List<Warning>> claimWarningsForNotification(
+    List<Warning> pending, {
+    required DateTime now,
+  }) {
+    asked++;
+    if (failures-- > 0) throw StateError('database is locked');
+    return super.claimWarningsForNotification(pending, now: now);
+  }
+}

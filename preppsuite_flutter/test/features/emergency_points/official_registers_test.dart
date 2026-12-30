@@ -478,6 +478,42 @@ void main() {
       expect((await store.load(swiss))!.places, hasLength(2));
     });
 
+    test(
+      'a first page alone does not take the place of the whole (#553)',
+      () async {
+        OfficialList of(int entries) => OfficialList(
+          fetchedAt: DateTime.utc(2026, 12, 30),
+          places: [
+            for (var i = 0; i < entries; i++)
+              OfficialPlace(id: '$i', latitude: 60, longitude: 10),
+          ],
+        );
+        await store.save(norwegian, of(554));
+        var answer = of(100);
+        final c = container((_) async => answer);
+        final notifier = c.read(officialRegisterProvider(norwegian).notifier);
+        OfficialRegisterState state() =>
+            c.read(officialRegisterProvider(norwegian)).value!;
+
+        await notifier.fetch();
+        expect(state().error, isFormatException);
+        expect(state().kept!.places, hasLength(554));
+        expect((await store.load(norwegian))!.places, hasLength(554));
+
+        // A few less are a change like any other.
+        answer = of(520);
+        await notifier.fetch();
+        expect(state().error, isNull);
+        expect((await store.load(norwegian))!.places, hasLength(520));
+
+        // And one that is really that short is taken once the old is removed.
+        answer = of(100);
+        await notifier.forget();
+        await notifier.fetch();
+        expect((await store.load(norwegian))!.places, hasLength(100));
+      },
+    );
+
     test('a list removed while it is fetched does not come back', () async {
       final answer = Completer<OfficialList>();
       final c = container((_) => answer.future);

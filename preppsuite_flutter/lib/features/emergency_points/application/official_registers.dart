@@ -193,6 +193,14 @@ const officialRegisterMaxBytes = 8 * 1024 * 1024;
 /// The most entries taken. Switzerland has 2,959, Norway 554.
 const officialRegisterMaxEntries = 20000;
 
+/// How much of the list kept a new one has to have to take its place.
+///
+/// An answer cut to its first page is a whole and valid file, and the first
+/// hundred shelters of 554 would have replaced the rest without a word
+/// (#553). A register that really shrinks by more is taken after the old
+/// list has been removed.
+const officialRegisterMinShare = 0.8;
+
 /// How long the whole answer may take.
 const officialRegisterTimeout = Duration(seconds: 60);
 
@@ -626,6 +634,12 @@ class OfficialRegisterController extends AsyncNotifier<OfficialRegisterState> {
     try {
       final list = await ref.read(officialRegisterFetcherProvider)(register);
       if (dropped != _dropped) return;
+      final before = kept?.places.length ?? 0;
+      if (list.places.length < before * officialRegisterMinShare) {
+        throw FormatException(
+          '${list.places.length} entries instead of $before',
+        );
+      }
       await _store.save(register, list);
       if (dropped != _dropped) return await _store.clear(register);
       state = AsyncData(OfficialRegisterState(kept: list));
