@@ -3,6 +3,7 @@ import '../../../model/categories.dart';
 import '../../household/application/german_states.dart';
 import '../../household/application/swedish_counties.dart';
 import 'warning_region_filter.dart';
+import 'warning_region_key.dart';
 import 'warning_severity_l10n.dart';
 
 /// The human-readable reason a warning is part of a household's view.
@@ -39,13 +40,27 @@ WarningRelevance warningRelevance({
         : WarningRelevance.otherRegion;
   }
 
+  // For several places at once it is as near as the nearest of them.
+  var nearest = WarningRelevance.otherRegion;
+  for (final key in regionKeysOf(regionKey)) {
+    final relevance = _placeRelevance(key, filter);
+    final nearer = _rank(relevance).compareTo(_rank(nearest));
+    if (nearer > 0 || (nearer == 0 && relevance.index < nearest.index)) {
+      nearest = relevance;
+    }
+  }
+  return nearest;
+}
+
+/// The relationship between one German place, a district or a Land, and
+/// [filter].
+WarningRelevance _placeRelevance(String key, WarningRegionFilter filter) {
   final ownKreis = filter.ownKreisSchluessel;
   if (ownKreis != null) {
-    if (regionKey == ownKreis) return WarningRelevance.ownDistrict;
+    if (key == ownKreis) return WarningRelevance.ownDistrict;
     final ownState = germanStateForKreisSchluessel(ownKreis);
     if (ownState != null &&
-        (regionKey == ownState.bbkCode ||
-            regionKey.startsWith(ownState.arsPrefix))) {
+        (key == ownState.bbkCode || key.startsWith(ownState.arsPrefix))) {
       return WarningRelevance.ownState;
     }
   }
@@ -53,14 +68,11 @@ WarningRelevance warningRelevance({
   for (final region in filter.extraRegions) {
     switch (region.kind) {
       case WarningRegionKind.kreis:
-        if (regionKey == region.value) {
-          return WarningRelevance.followedDistrict;
-        }
+        if (key == region.value) return WarningRelevance.followedDistrict;
       case WarningRegionKind.bundesland:
         final state = germanStateByBbkCode(region.value);
         if (state != null &&
-            (regionKey == state.bbkCode ||
-                regionKey.startsWith(state.arsPrefix))) {
+            (key == state.bbkCode || key.startsWith(state.arsPrefix))) {
           return WarningRelevance.followedState;
         }
     }
@@ -94,15 +106,17 @@ int warningRelevanceRank({
   required Warning warning,
   required WarningRegionFilter filter,
 }) {
-  return switch (warningRelevance(warning: warning, filter: filter)) {
-    WarningRelevance.ownDistrict ||
-    WarningRelevance.followedDistrict ||
-    WarningRelevance.ownCounty => 3,
-    WarningRelevance.ownState || WarningRelevance.followedState => 2,
-    WarningRelevance.nationwide || WarningRelevance.noPlacesSelected => 1,
-    WarningRelevance.otherRegion => 0,
-  };
+  return _rank(warningRelevance(warning: warning, filter: filter));
 }
+
+int _rank(WarningRelevance relevance) => switch (relevance) {
+  WarningRelevance.ownDistrict ||
+  WarningRelevance.followedDistrict ||
+  WarningRelevance.ownCounty => 3,
+  WarningRelevance.ownState || WarningRelevance.followedState => 2,
+  WarningRelevance.nationwide || WarningRelevance.noPlacesSelected => 1,
+  WarningRelevance.otherRegion => 0,
+};
 
 /// Whether [warning] concerns this device at all.
 ///
@@ -177,7 +191,9 @@ bool _hereEnough(Warning warning, WarningRegionFilter filter) {
     return true;
   }
   final severity = WarningSeverity.fromName(warning.severity);
-  final onlyTheLand = germanStateByBbkCode(warning.regionKey ?? '') != null;
+  final onlyTheLand = regionKeysOf(
+    warning.regionKey,
+  ).any((key) => germanStateByBbkCode(key) != null);
   return onlyTheLand
       ? warningSeverityRank(severity) >=
             warningSeverityRank(WarningSeverity.severe)

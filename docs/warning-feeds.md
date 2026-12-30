@@ -292,10 +292,13 @@ beginnt, ist `1`/`8`, dann fünf Stellen Kreis, dann drei weitere.
 2. sonst den Basisnamen vor einem `" - "` — der Feed teilt Kreise in
    Abschnitte („Kreis Aurich - Küste"), die selbst keinen Schlüssel
    haben, deren Kreis aber schon,
-3. sonst das **Bundesland**,
-4. sonst `null`, also „betrifft alle".
+3. **beide Kreise**, durch Komma getrennt, wo der DWD eine Stadt mit dem
+   Umland zusammenfasst („Kreis und Stadt München", „Rhein-Neckar-Kreis und
+   Stadt Heidelberg"; #548),
+4. sonst das **Bundesland**,
+5. sonst `null`, also „betrifft alle".
 
-Punkt 4 ist kein Fehlschlag, sondern Absicht. See- und Küstengebiete
+Punkt 5 ist kein Fehlschlag, sondern Absicht. See- und Küstengebiete
 („Elbe von Hamburg bis Cuxhaven") haben weder Kreis noch Land; sie zu
 verwerfen wäre genau der Fehler, den diese Zuordnung behebt.
 

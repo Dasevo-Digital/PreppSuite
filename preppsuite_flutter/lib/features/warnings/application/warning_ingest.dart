@@ -12,6 +12,7 @@ import '../../household/application/swedish_counties.dart';
 import 'dwd_areas.dart';
 import 'krisinformation_client.dart';
 import 'meteoalarm_client.dart';
+import 'warning_region_key.dart';
 import 'warning_translations.dart';
 import 'warning_severity_l10n.dart';
 
@@ -662,7 +663,10 @@ bool lacksBbkDetail(Warning warning) => !_hasDetail(
 bool _narrows(String? stored, String? next) {
   if (next == null) return false;
   if (stored == null) return true;
-  return germanStateByBbkCode(stored) != null && _isDistrictKey(next);
+  return regionKeysOf(
+        stored,
+      ).every((key) => germanStateByBbkCode(key) != null) &&
+      _isDistrictKey(next);
 }
 
 /// Whether a warning stored under the district [stored] goes to the
@@ -692,9 +696,10 @@ bool _movesToDistrict(
   return polledDistricts != null && !polledDistricts.contains(stored);
 }
 
-/// Whether [key] names a district rather than a Land.
-bool _isDistrictKey(String key) =>
-    key.length >= 5 && germanStateByBbkCode(key) == null;
+/// Whether [key] names districts only, no Land.
+bool _isDistrictKey(String key) => regionKeysOf(
+  key,
+).every((place) => place.length >= 5 && germanStateByBbkCode(place) == null);
 
 /// The names a warning for all of Germany goes by in its CAP area.
 const _wholeCountryAreas = {

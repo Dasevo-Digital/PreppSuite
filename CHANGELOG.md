@@ -22,6 +22,10 @@ stehen bei den Releases auf GitHub.
   melden sich immer, ab dieser Stufe. Alles andere steht wie bisher in der
   App. Bisher meldete sich alles aus dem Bundesland ab der Stufe „Mäßig“,
   und so bleibt es, bis man etwas anderes wählt (#546).
+- In München, Heidelberg, Mainz und rund sechzig weiteren Städten und Kreisen
+  gelten Wetterwarnungen, die der Wetterdienst für Stadt und Umland zusammen
+  ausgibt, jetzt als Warnungen für den eigenen Ort. Bisher standen sie weiter
+  unten in der Liste, als beträfen sie einen anderen Teil des Landes (#548).
 
 ### Datensicherung
 

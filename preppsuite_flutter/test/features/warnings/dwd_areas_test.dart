@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:preppsuite_flutter/features/warnings/application/dwd_areas.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_region_filter.dart';
+import 'package:preppsuite_flutter/features/warnings/application/warning_region_key.dart';
 import 'package:preppsuite_flutter/features/warnings/application/warning_relevance.dart';
 import 'package:preppsuite_flutter/local_db/database.dart' as db;
 
@@ -23,7 +24,18 @@ Kreis Aurich;03452;NI
 Kreis Aurich - Küste;;NI
 Stadt Braunschweig;03101;NI
 Insel Borkum;;NI
+Stadt Borkum;03457;NI
+Kreis Leer;03457;NI
+Kreis Leer (ohne Borkum);;NI
+Kreis Aurich - Binnenland;;NI
+Alb-Donau-Kreis;08425;BW
+Stadt Ulm;08421;BW
 Alb-Donau-Kreis und Stadt Ulm;;BW
+Kreis München;09184;BY
+Stadt München;09162;BY
+Kreis und Stadt München;;BY
+Kreis und Stadt Neustadt;;RP
+Chiemsee;;BY
 ''');
 
   // 27 ms on a Mac, in the frames in which the overview appears (#514).
@@ -57,9 +69,51 @@ Alb-Donau-Kreis und Stadt Ulm;;BW
       expect(areas.regionKeyFor('Kreis Aurich - Küste'), '03452');
     });
 
-    test('an area that spans districts falls back to its state', () {
-      expect(areas.regionKeyFor('Alb-Donau-Kreis und Stadt Ulm'), 'BW');
-      expect(areas.regionKeyFor('Insel Borkum'), 'NI');
+    test('a city warned together with its district gives both (#548)', () {
+      expect(
+        areas.regionKeyFor('Alb-Donau-Kreis und Stadt Ulm'),
+        '08421,08425',
+      );
+      expect(areas.regionKeyFor('Kreis und Stadt München'), '09162,09184');
+    });
+
+    test('an island and the district without it are that district', () {
+      expect(areas.regionKeyFor('Insel Borkum'), '03457');
+      expect(areas.regionKeyFor('Kreis Leer (ohne Borkum)'), '03457');
+    });
+
+    test('what is no district falls back to its state', () {
+      expect(areas.regionKeyFor('Chiemsee'), 'BY');
+      // Both or neither: one alone would keep it from the other.
+      expect(areas.regionKeyFor('Kreis und Stadt Neustadt'), 'RP');
+    });
+
+    test('every district, city, municipality and island the DWD ships has '
+        'its district (#548)', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final real = await DwdAreas.load();
+      final named = RegExp(r'^(Kreis|Stadt|Gemeinde|Insel) |[Kk]reis\b');
+      final open = [
+        for (final row in real.rows)
+          if (named.hasMatch(row.name) &&
+              !regionKeysOf(
+                real.regionKeyFor(row.name) ?? 'none',
+              ).every(isGermanRegionKey))
+            row.name,
+      ];
+      expect(open, isEmpty);
+
+      final pairs = [
+        for (final row in real.rows)
+          if (row.district == null && row.name.contains(' und Stadt '))
+            row.name,
+      ];
+      expect(pairs, hasLength(greaterThan(30)));
+      for (final pair in pairs) {
+        final keys = regionKeysOf(real.regionKeyFor(pair));
+        expect(keys, hasLength(2), reason: pair);
+        expect(keys[0].substring(0, 2), keys[1].substring(0, 2), reason: pair);
+      }
     });
 
     test('an unknown name is nowhere in particular', () {
@@ -115,6 +169,34 @@ Alb-Donau-Kreis und Stadt Ulm;;BW
         ),
         isTrue,
       );
+    });
+
+    test('a warning for the city and its district is for both (#548)', () {
+      const munich = WarningRegionFilter(
+        countryCode: 'DE',
+        ownRegionKey: '09162',
+      );
+      const around = WarningRegionFilter(
+        countryCode: 'DE',
+        ownRegionKey: '091840000000',
+      );
+      final warning = meteoAlarm('Kreis und Stadt München');
+      for (final filter in [munich, around]) {
+        expect(
+          warningRelevance(warning: warning, filter: filter),
+          WarningRelevance.ownDistrict,
+        );
+        expect(
+          bannerWarnings(
+            warnings: [warning],
+            filter: filter,
+            now: DateTime.utc(2026, 2),
+          ),
+          hasLength(1),
+          reason: 'moderate, and for here',
+        );
+      }
+      expect(isWarningRelevant(warning: warning, filter: braunschweig), false);
     });
 
     test('a warning for the state does too', () {

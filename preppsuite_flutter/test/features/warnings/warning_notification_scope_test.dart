@@ -102,6 +102,22 @@ void main() {
       }
     });
 
+    test('only the city, warned together with the district around it '
+        '(#548)', () {
+      for (final own in ['09162', '09184']) {
+        final filter = WarningRegionFilter(
+          countryCode: 'DE',
+          ownRegionKey: own,
+        );
+        final both = warning('09162,09184', source: 'meteoalarm');
+        expect(rings(cityOnly, both, filter: filter), isTrue, reason: own);
+        expect(
+          rings(cityOnly, warning('09162'), filter: filter),
+          own == '09162',
+        );
+      }
+    });
+
     test('city and Land, without the places followed elsewhere', () {
       final scope = cityOnly.copyWith(ownState: true);
       for (final key in ['03101', 'NI', '03454', '03153', null]) {

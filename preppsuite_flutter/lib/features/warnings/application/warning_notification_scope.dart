@@ -7,6 +7,7 @@ import 'german_district_keys.dart';
 import 'warning_ingest.dart' show bbkIsDwd;
 import 'warning_poll_service.dart';
 import 'warning_region_filter.dart';
+import 'warning_region_key.dart';
 import 'warning_relevance.dart';
 
 /// Which of the warnings a household sees also become a notification
@@ -95,10 +96,10 @@ class WarningNotificationScope {
     required DateTime now,
   }) {
     if (!isWarningRelevant(warning: warning, filter: filter)) return false;
-    final key = warning.regionKey;
+    final keys = regionKeysOf(warning.regionKey);
     final own = filter.ownKreisSchluessel;
-    if (key == null || own == null || filter.countryCode != 'DE') return true;
-    if (key == own) return true;
+    if (keys.isEmpty || own == null || filter.countryCode != 'DE') return true;
+    if (keys.contains(own)) return true;
 
     if (followedPlaces) {
       final followed = WarningRegionFilter(
@@ -113,8 +114,10 @@ class WarningNotificationScope {
 
     final state = germanStateForKreisSchluessel(own);
     if (state == null) return true;
-    final onlyTheLand = key == state.bbkCode;
-    if (!onlyTheLand && !key.startsWith(state.arsPrefix)) return false;
+    final onlyTheLand = keys.contains(state.bbkCode);
+    if (!onlyTheLand && !keys.any((key) => key.startsWith(state.arsPrefix))) {
+      return false;
+    }
     if (ownState || (onlyTheLand && districtIsItsState(own))) return true;
 
     if (!onlyTheLand ||

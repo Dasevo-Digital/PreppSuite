@@ -1,3 +1,5 @@
+import '../../warnings/application/warning_region_key.dart';
+
 /// The 21 Swedish counties (län), by the code of Statistics Sweden (SCB,
 /// list for 2026).
 ///
@@ -72,9 +74,9 @@ String? swedishRegionKey(Iterable<String> areas) {
     if (named.isEmpty) return null;
     keys.addAll(named);
   }
-  return keys.isEmpty ? null : (keys.toList()..sort()).join(',');
+  return joinRegionKeys(keys);
 }
 
 /// Whether the region [regionKey] of a message includes [county].
 bool swedishRegionIncludes(String regionKey, SwedishCounty county) =>
-    regionKey.split(',').contains(county.key);
+    regionKeysOf(regionKey).contains(county.key);

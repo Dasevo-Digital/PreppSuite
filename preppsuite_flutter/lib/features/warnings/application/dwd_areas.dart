@@ -3,12 +3,13 @@ import 'dart:isolate';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 
+import 'warning_region_key.dart';
+
 /// Where a DWD warning area sits, as far as it can be pinned down.
 ///
 /// [district] is a five-digit Kreisschlüssel, [state] the two-letter code
-/// the rest of the app already uses (`GermanState.bbkCode`). Sea areas and
-/// areas spanning several districts have only the second; a few have
-/// neither.
+/// the rest of the app already uses (`GermanState.bbkCode`). Areas spanning
+/// several districts have only the second, sea areas neither.
 class DwdArea {
   const DwdArea({this.district, this.state});
 
@@ -342,16 +343,64 @@ class DwdAreas {
 
   /// What to store as a warning's `regionKey`.
   ///
-  /// The district where there is one, else the state, else null — and
+  /// The district where there is one, both where the DWD warns a city
+  /// together with the district around it, else the state, else null — and
   /// null is not a failure but the safe reading: a warning whose area
   /// cannot be placed concerns everyone rather than nobody. Free text
   /// must never end up here; it can only ever fail to match, which is
   /// how these warnings came to be dropped in the first place.
-  String? regionKeyFor(String areaDesc) {
-    final area = resolve(areaDesc);
-    if (area == null) return null;
-    return area.district ?? area.state;
+  String? regionKeyFor(String areaDesc) =>
+      joinRegionKeys(_districtsOf(areaDesc)) ?? resolve(areaDesc)?.state;
+
+  /// The districts an area is, as far as its name says: one, two for
+  /// "Kreis und Stadt München" (#548), none for a lake, a landscape or the
+  /// sea.
+  ///
+  /// Those pairs are how MeteoAlarm has the DWD's warnings for some thirty
+  /// cities, and their cells carry no district key. Placed in the Land, the
+  /// warning for the city of Munich was one for somewhere in Bavaria to a
+  /// household in Munich: further down in the list, not in the banner, and
+  /// silent for "only my city".
+  Set<String> _districtsOf(String areaDesc) {
+    final name = areaDesc.trim().replaceFirst(_leftOut, '');
+    final district = resolve(_otherNames[name] ?? name)?.district;
+    if (district != null) return {district};
+
+    final List<String> parts;
+    if (name.startsWith(_pair)) {
+      final place = name.substring(_pair.length);
+      parts = ['Kreis $place', 'Stadt $place'];
+    } else if (name.contains(' und Stadt ')) {
+      parts = name.split(' und ');
+    } else {
+      return const {};
+    }
+    final districts = {
+      for (final part in parts) ?resolve(_otherNames[part] ?? part)?.district,
+    };
+    // One of the two alone would keep the warning from the other.
+    return districts.length == parts.length ? districts : const {};
   }
+
+  static const _pair = 'Kreis und Stadt ';
+
+  /// "Kreis Leer (ohne Borkum)": without the island, and still Leer.
+  static final _leftOut = RegExp(r'\s*\(ohne [^)]+\)$');
+
+  /// What the table writes otherwise where it has the district key.
+  static const _otherNames = {
+    'Insel Borkum': 'Stadt Borkum',
+    'Insel Helgoland': 'Gemeinde Helgoland',
+    'Insel Trischen': 'Gemeinde Friedrichskoog',
+    'Kreis Offenbach': 'Kreis Offenbach am Main',
+    'Potsdam Stadt': 'Stadt Potsdam',
+    'Rhein-Sieg Kreis': 'Rhein-Sieg-Kreis',
+    'Stadt Bremen-Nord': 'Stadt Bremen',
+    'Stadt Freiburg': 'Stadt Freiburg im Breisgau',
+    'Stadt HL-Travemünde': 'Stadt Lübeck',
+    'Stadt Ludwigshafen': 'Stadt Ludwigshafen am Rhein',
+    'Stadt Oldenburg': 'Stadt Oldenburg (Oldb)',
+  };
 }
 
 /// One line of the DWD's table: an area's name, its district key where it

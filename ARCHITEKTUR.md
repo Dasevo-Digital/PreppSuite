@@ -5539,6 +5539,17 @@ zwei Länder, bleibt die Warnung wie bisher ohne Ort. Dass die Zuordnung nichts
 versteckt, sichern die Dashboards des eigenen und der gefolgten Kreise, die
 jeder Abruf einzeln fragt.
 
+**Ein `regionKey` kann mehrere Orte nennen** (#548), durch Komma getrennt und
+sortiert: die Län einer schwedischen Meldung, beide Kreise von „Kreis und
+Stadt München“. Nie als Ganzes vergleichen, sondern über `regionKeysOf`
+(`warning_region_key.dart`); maßgeblich ist der nächste der Orte. Bis dahin
+standen die rund dreißig Paare aus Stadt und Umland, die MeteoAlarm vom DWD
+übernimmt, nur unter ihrem Land: In München zählte die Warnung für München als
+eine für anderswo in Bayern. `dwd_areas_test` verlangt, dass jeder Kreis, jede
+Stadt, jede Gemeinde und jede Insel der ausgelieferten Tabelle einen Kreis
+ergibt; schlägt das nach einer neuen Tabelle fehl, fehlt ein Name in
+`DwdAreas._otherNames`.
+
 **Die Gebietstabelle wird abseits der Oberfläche gelesen, die Region nur bei
 Änderung geschrieben** (#514). `DwdAreas.load` liest die 373 KB in einem
 eigenen Isolate, samt den gekürzten Namen: Erst bei Bedarf gerechnet, fielen
