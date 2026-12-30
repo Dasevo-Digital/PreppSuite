@@ -518,6 +518,115 @@ void main() {
     });
   });
 
+  group('a medium that has gone bad in one place (#552)', () {
+    const labels = ['b3f0.jpg', 'police.pdf', 'wikipedia_de_test.zim'];
+
+    /// The backup on a stick that cannot be read where [bad] says.
+    Future<(OpenedBackup, _WornSource)> on(
+      int Function(List<({int index, List<int> chunks, int trailer})> entries)
+      bad,
+    ) async {
+      final bytes = await (await write()).readAsBytes();
+      final stick = _WornSource(bytes);
+      final backup = await BackupFile.read(stick);
+      final opened = await BackupService(
+        target,
+      ).open(backup!, 'secret-123', householdId: 'home');
+      stick.bad = bad(_entries(bytes));
+      return (opened!, stick);
+    }
+
+    for (var index = 0; index < 3; index++) {
+      test('costs ${labels[index]}, and the others are read', () async {
+        // Each round derives the key anew, which takes its time.
+        for (final trailer in [false, if (index == 1) true]) {
+          int bad(List<({int index, List<int> chunks, int trailer})> entries) =>
+              trailer ? entries[index].trailer : entries[index].chunks.first;
+          final others = [...labels]..removeAt(index);
+
+          final (toCheck, _) = await on(bad);
+          final check = await BackupService(target).check(toCheck);
+          expect(check.isSound, isFalse);
+          expect(check.files.brokenOff, isFalse);
+          expect(check.files.damaged.single.label, labels[index]);
+          expect(check.files.readable, 2);
+
+          final (toRestore, _) = await on(bad);
+          final into = targetsInto(
+            Directory('${temp.path}/ziel-$index-$trailer'),
+          );
+          final result = await restoreBackupFiles(
+            reader: toRestore.file.reader!,
+            key: toRestore.key,
+            manifest: toRestore.files,
+            selected: {0, 1, 2},
+            targets: into.targets,
+          );
+          expect(result.failed, [labels[index]]);
+          expect(result.restored, 2);
+          expect(
+            [
+              for (final photo in into.photos) photo.name,
+              for (final path in [...into.documents, ...into.archives])
+                path.split(RegExp(r'[/\\]')).last,
+            ],
+            others,
+          );
+        }
+      });
+    }
+
+    test('pulled out altogether it ends with the error', () async {
+      final (opened, stick) = await on((entries) => entries[1].chunks.first);
+      stick.gone = true;
+      await expectLater(
+        BackupService(target).check(opened),
+        throwsA(isA<FileSystemException>()),
+      );
+    });
+  });
+
+  group('a file under a wrong number (#552)', () {
+    Future<BackupCheck> checkWith(int index, int mask) async {
+      final file = await write();
+      final bytes = await file.readAsBytes();
+      final entry = _entries(bytes)[index];
+      // The number is four bytes, before the four of the first length.
+      bytes[entry.chunks.first - 8] ^= mask;
+      await file.writeAsBytes(bytes);
+      return BackupService(target).check((await open(file))!);
+    }
+
+    test('that no file has is not taken for one left out', () async {
+      final check = await checkWith(1, 0x40);
+      expect(check.isSound, isFalse);
+      expect(check.files.unlisted, isTrue);
+      expect(check.files.damaged.single.label, 'police.pdf');
+      expect(check.files.missing, isEmpty);
+    });
+
+    test('nor one that another file has', () async {
+      final check = await checkWith(2, 0x03);
+      expect(check.isSound, isFalse);
+      expect(check.files.unlisted, isTrue);
+      expect(check.files.damaged.single.label, 'wikipedia_de_test.zim');
+      expect(check.files.readable, 2);
+    });
+
+    test('but one of a kind this version does not know is no damage', () async {
+      final opened = (await open(await write()))!;
+      final check = await checkBackupFiles(
+        reader: opened.file.reader!,
+        key: opened.key,
+        manifest: opened.files.sublist(0, 2),
+        passedOver: const {2},
+      );
+      expect(check.unlisted, isFalse);
+      expect(check.damaged, isEmpty);
+      expect(check.readable, 2);
+    });
+  });
+
   test('what was not asked for is skipped, not written', () async {
     final opened = (await open(await write()))!;
     final into = targetsInto(Directory('${temp.path}/ziel'));
@@ -943,6 +1052,28 @@ int _indexOf(List<int> haystack, List<int> needle) {
     return i;
   }
   return -1;
+}
+
+/// A stick with one spot that cannot be read any more: every read that
+/// touches the byte at [bad] fails the way the system says it.
+class _WornSource extends MemoryByteRangeSource {
+  _WornSource(super.bytes);
+
+  int? bad;
+  var gone = false;
+
+  @override
+  Future<Uint8List> read(int offset, int length) {
+    final spot = bad;
+    if (gone || (spot != null && offset <= spot && spot < offset + length)) {
+      throw const FileSystemException(
+        'read failed',
+        '/Volumes/Stick/sicherung.preppsuite',
+        OSError('Input/output error', 5),
+      );
+    }
+    return super.read(offset, length);
+  }
 }
 
 /// Bytes in memory that remember the largest single read asked of them.

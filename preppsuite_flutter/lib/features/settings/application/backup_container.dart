@@ -47,6 +47,7 @@ import '../../../core/resource_limits.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/services.dart' show PlatformException;
 
 import '../../maps/application/pmtiles_archive.dart' show ByteRangeSource;
 import '../../sharing/application/folder_crypto.dart';
@@ -449,6 +450,12 @@ class BackupReader {
   /// its last chunks are still being opened (#501). `matches` is what
   /// [copyEntry] answers, once they are through.
   ///
+  /// A spot of the medium that cannot be read (#552) is a damaged chunk
+  /// like any other: the stick that has gone bad in one photo still has the
+  /// others. The lengths between the chunks cannot be done without, so a
+  /// medium that is gone altogether, or a bad spot right there, ends the
+  /// reading with the error it gave.
+  ///
   /// When this throws, nothing is written any more.
   Future<({Future<bool> matches})> readEntry(
     int index, {
@@ -480,7 +487,15 @@ class BackupReader {
           _offset += length;
           continue;
         }
-        final stored = await _readExactly(_source, _offset, length);
+        final Uint8List stored;
+        try {
+          stored = await _readExactly(_source, _offset, length);
+        } on Object catch (error) {
+          if (!_isReadError(error)) rethrow;
+          damaged = true;
+          _offset += length;
+          continue;
+        }
         _offset += length;
         reading.add(
           encrypted
@@ -503,10 +518,19 @@ class BackupReader {
       if (trailerLength > _maxTrailerLength) {
         throw const BackupFormatException('trailer too large');
       }
-      final trailer = await _readExactly(_source, _offset, trailerLength);
+      Future<Map<String, Object?>?> says;
+      try {
+        says = _openTrailer(
+          await _readExactly(_source, _offset, trailerLength),
+          key,
+        );
+      } on Object catch (error) {
+        if (!_isReadError(error)) rethrow;
+        says = Future.value();
+      }
       _offset += trailerLength;
 
-      reading.add(_openTrailer(trailer, key), (facts) async {
+      reading.add(says, (facts) async {
         hash.close();
         matches.complete(
           !damaged &&
@@ -552,6 +576,11 @@ class BackupReader {
     return ByteData.sublistView(bytes).getUint32(0, Endian.little);
   }
 }
+
+/// Whether [error] is the system failing to read a file, as a [File] or the
+/// native bridges say it -- not the file making no sense, and not a cancel.
+bool _isReadError(Object error) =>
+    error is FileSystemException || error is PlatformException;
 
 /// [length] bytes at [offset], or a [BackupFormatException] when the
 /// file ends first. Read in pieces: a header of a few hundred megabytes

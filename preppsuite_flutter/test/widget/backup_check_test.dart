@@ -235,6 +235,21 @@ void main() {
       await expectAccessible(tester);
     });
 
+    testWidgets('names contents that no list knows (#552)', (tester) async {
+      final check = BackupCheck(
+        rows: 41,
+        writtenAt: writtenAt,
+        files: const BackupFilesCheck(readable: 3, unlisted: true),
+      );
+      await tester.pumpWidget(app(BackupCheckDialog(check: check)));
+      await tester.pumpAndSettle();
+      expect(find.text('Sicherung beschädigt'), findsOneWidget);
+      expect(
+        find.textContaining('nicht in ihrer Liste steht'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('says why a whole one is not enough to encrypt on', (
       tester,
     ) async {

@@ -9754,6 +9754,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ab einer Stelle lässt sich die Datei nicht weiterlesen. Vermutlich wurde sie nicht zu Ende geschrieben oder übertragen.';
 
   @override
+  String get backupCheckUnlisted =>
+      'Die Sicherung enthält eine Datei, die nicht in ihrer Liste steht.';
+
+  @override
   String backupCheckDamagedFiles(String files) {
     return 'Beschädigt oder nicht mehr enthalten: $files';
   }

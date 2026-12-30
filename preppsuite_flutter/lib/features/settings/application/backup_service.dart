@@ -219,14 +219,15 @@ class BackupService {
     if (opened == null) return null;
     final (snapshot, key, envelope) = opened;
     final files = file.reader == null
-        ? const <BackupFileEntry>[]
+        ? (known: const <BackupFileEntry>[], others: const <int>{})
         : await _manifest(envelope['files'], key);
     cancellation?.check();
     return OpenedBackup(
       file: file,
       snapshot: snapshot,
       key: key,
-      files: files ?? const [],
+      files: files?.known ?? const [],
+      otherFiles: files?.others ?? const {},
       fileListUnreadable: files == null,
     );
   }
@@ -237,13 +238,26 @@ class BackupService {
   /// as the plan and the settings. It is said, though: an empty list and an
   /// unreadable one looked the same, and a backup whose photos were all out
   /// of reach passed for one that never had any (#543).
-  static Future<List<BackupFileEntry>?> _manifest(
+  ///
+  /// `others` are the numbers of entries this version makes nothing of, a
+  /// kind of file that came later.
+  static Future<({List<BackupFileEntry> known, Set<int> others})?> _manifest(
     Object? section,
     FolderKey key,
   ) async {
     final decoded = await _section(section, key);
     if (decoded is! List) return null;
-    return [for (final raw in decoded) ?BackupFileEntry.fromJson(raw)];
+    final known = <BackupFileEntry>[];
+    final others = <int>{};
+    for (final raw in decoded) {
+      final entry = BackupFileEntry.fromJson(raw);
+      if (entry != null) {
+        known.add(entry);
+      } else if (raw case {'index': final int index}) {
+        others.add(index);
+      }
+    }
+    return (known: known, others: others);
   }
 
   /// What an encrypted section of the envelope says, or null.
@@ -292,6 +306,7 @@ class BackupService {
               reader: reader,
               key: opened.key,
               manifest: opened.files,
+              passedOver: opened.otherFiles,
               cancellation: cancellation,
               onFile: onFile,
               onBytes: onBytes,
@@ -537,6 +552,7 @@ class BackupCheck {
       !settingsUnreadable &&
       !fileListUnreadable &&
       !files.brokenOff &&
+      !files.unlisted &&
       files.damaged.isEmpty;
 }
 
@@ -599,6 +615,7 @@ class OpenedBackup {
     required this.snapshot,
     required this.key,
     required this.files,
+    this.otherFiles = const {},
     this.fileListUnreadable = false,
   });
 
@@ -608,6 +625,10 @@ class OpenedBackup {
 
   /// The files beside the rows. Empty before format 3.
   final List<BackupFileEntry> files;
+
+  /// The numbers of files the list names and this version does not know the
+  /// kind of. Their contents are no damage (#552).
+  final Set<int> otherFiles;
 
   /// A format 3 backup whose list of files is damaged: [files] is empty
   /// then, and not because there were none.

@@ -9788,6 +9788,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'A partir de cierto punto, el archivo no se puede seguir leyendo. Probablemente no se escribió o no se transfirió hasta el final.';
 
   @override
+  String get backupCheckUnlisted =>
+      'La copia contiene un archivo que no figura en su lista.';
+
+  @override
   String backupCheckDamagedFiles(String files) {
     return 'Dañado o ya no incluido: $files';
   }

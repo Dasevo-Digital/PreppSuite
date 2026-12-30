@@ -137,6 +137,9 @@ class BackupCheckDialog extends StatelessWidget {
       if (files.brokenOff) l10n.backupCheckBrokenOff,
       if (files.damaged.isNotEmpty)
         l10n.backupCheckDamagedFiles(backupFileNames(l10n, files.damaged)),
+      // Where a file is missing for it, that is said already.
+      if (files.unlisted && files.damaged.isEmpty && !check.fileListUnreadable)
+        l10n.backupCheckUnlisted,
       if (check.fileListUnreadable) l10n.backupFileListUnreadable,
       if (check.planUnreadable) l10n.backupCheckPlanUnreadable,
       if (check.settingsUnreadable) l10n.backupCheckSettingsUnreadable,

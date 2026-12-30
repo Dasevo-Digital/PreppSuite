@@ -4295,6 +4295,7 @@
   "backupCheckRead": "Sicherung vom {date}. Lesbar: {rows} Datensätze, {files} Dateien.",
   "@backupCheckRead": {"placeholders": {"date": {"type": "String"}, "rows": {"type": "int"}, "files": {"type": "int"}}},
   "backupCheckBrokenOff": "Ab einer Stelle lässt sich die Datei nicht weiterlesen. Vermutlich wurde sie nicht zu Ende geschrieben oder übertragen.",
+  "backupCheckUnlisted": "Die Sicherung enthält eine Datei, die nicht in ihrer Liste steht.",
   "backupCheckDamagedFiles": "Beschädigt oder nicht mehr enthalten: {files}",
   "@backupCheckDamagedFiles": {"placeholders": {"files": {"type": "String"}}},
   "backupCheckMore": "und {count} weitere",

@@ -3004,6 +3004,7 @@
   "backupCheckDamagedTitle": "La copia de seguridad está dañada",
   "backupCheckRead": "Copia de seguridad del {date}. Legible: {rows} registros, {files} archivos.",
   "backupCheckBrokenOff": "A partir de cierto punto, el archivo no se puede seguir leyendo. Probablemente no se escribió o no se transfirió hasta el final.",
+  "backupCheckUnlisted": "La copia contiene un archivo que no figura en su lista.",
   "backupCheckDamagedFiles": "Dañado o ya no incluido: {files}",
   "backupCheckMore": "y {count} más",
   "backupFileListUnreadable": "La lista de archivos está dañada. Las fotos, los documentos, el mapa y los archivos de conocimiento no se pueden recuperar de esta copia de seguridad.",

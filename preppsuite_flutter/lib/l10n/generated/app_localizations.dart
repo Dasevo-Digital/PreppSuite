@@ -15781,6 +15781,12 @@ abstract class AppLocalizations {
   /// **'From one point on, the file cannot be read any further. It was probably not written or transferred to the end.'**
   String get backupCheckBrokenOff;
 
+  /// No description provided for @backupCheckUnlisted.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup contains a file that is not in its list.'**
+  String get backupCheckUnlisted;
+
   /// No description provided for @backupCheckDamagedFiles.
   ///
   /// In en, this message translates to:

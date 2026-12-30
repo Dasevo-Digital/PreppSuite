@@ -6051,6 +6051,15 @@ Eintrag gegen seinen Anhang (Länge und SHA-256), ohne etwas zu schreiben
 **beschädigt** (Inhalt passt nicht, oder die Datei bricht vorher ab) von
 **nie enthalten** (gelistet ohne Inhalt: war schon beim Schreiben nicht
 lesbar, wurde da gemeldet und spricht nicht gegen die Sicherung).
+Seit #552 kostet eine Stelle, die der Datenträger nicht mehr hergibt, nur die
+Datei, in der sie liegt, beim Prüfen und beim Wiederherstellen: `readEntry`
+behandelt den Lesefehler wie einen beschädigten Block und springt weiter. Die
+Längen zwischen den Blöcken braucht es dagegen; scheitert schon deren Lesen,
+ist der Datenträger weg, und der Lauf bricht mit dem Fehler ab. Inhalte unter
+einer Nummer, die nicht oder schon einmal in der Liste steht, machen aus
+„nie enthalten“ ein „beschädigt“ (`BackupFilesCheck.unlisted`). Nummern, die
+gelistet sind, deren Art diese Fassung aber nicht kennt, zählen nicht dazu
+(`OpenedBackup.otherFiles`).
 `OpenedBackup.fileListUnreadable` trennt eine beschädigte Liste von einer
 leeren; auch das Wiederherstellen sagt es. Nur `BackupCheck.isSound` darf
 `recordIfRecent` aufrufen. Wer dem Umschlag einen Abschnitt hinzufügt, prüft

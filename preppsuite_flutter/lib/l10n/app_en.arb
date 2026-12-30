@@ -5699,6 +5699,7 @@
   "backupCheckRead": "Backup from {date}. Readable: {rows} records, {files} files.",
   "@backupCheckRead": {"placeholders": {"date": {"type": "String"}, "rows": {"type": "int"}, "files": {"type": "int"}}},
   "backupCheckBrokenOff": "From one point on, the file cannot be read any further. It was probably not written or transferred to the end.",
+  "backupCheckUnlisted": "The backup contains a file that is not in its list.",
   "backupCheckDamagedFiles": "Damaged or no longer in it: {files}",
   "@backupCheckDamagedFiles": {"placeholders": {"files": {"type": "String"}}},
   "backupCheckMore": "and {count} more",

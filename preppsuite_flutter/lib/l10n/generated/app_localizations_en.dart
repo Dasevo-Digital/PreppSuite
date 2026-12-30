@@ -9716,6 +9716,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'From one point on, the file cannot be read any further. It was probably not written or transferred to the end.';
 
   @override
+  String get backupCheckUnlisted =>
+      'The backup contains a file that is not in its list.';
+
+  @override
   String backupCheckDamagedFiles(String files) {
     return 'Damaged or no longer in it: $files';
   }

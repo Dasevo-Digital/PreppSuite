@@ -69,6 +69,12 @@ stehen bei den Releases auf GitHub.
 - Geht die Uhr des Geräts um mehr als einen Tag nach, etwa nach einer leeren
   Pufferbatterie, bleiben die täglichen Kopien der Datenbank erhalten. Bisher
   löschte die App sie dann alle auf einmal, auch die gerade angelegte (#547).
+- Ist auf einem alternden USB-Stick eine Stelle nicht mehr lesbar, kostet das
+  nur die Datei, in der sie liegt. Bisher brachen „Sicherung prüfen“ und das
+  Wiederherstellen dort ganz ab, auch wenn alles andere lesbar war (#552).
+- „Sicherung prüfen“ meldet jetzt auch dann eine Beschädigung, wenn die
+  Kennung einer Datei verändert ist. Bisher hieß es, die Datei sei schon beim
+  Sichern nicht lesbar gewesen (#552).
 
 ## 3.3.2 – 2026-12-29
 

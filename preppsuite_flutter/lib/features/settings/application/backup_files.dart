@@ -352,6 +352,7 @@ class BackupFilesCheck {
     this.damaged = const [],
     this.missing = const [],
     this.brokenOff = false,
+    this.unlisted = false,
   });
 
   /// How many came through whole, by their length and their SHA-256.
@@ -368,6 +369,11 @@ class BackupFilesCheck {
 
   /// The container ends before its end, or stops making sense on the way.
   final bool brokenOff;
+
+  /// There are contents in it that the list does not name, or that carry the
+  /// number of others (#552). The backup was not written like that: what
+  /// says which file they are has gone bad.
+  final bool unlisted;
 }
 
 /// Reads every file in [reader] and checks it against its trailer, the way
@@ -376,10 +382,14 @@ class BackupFilesCheck {
 /// Every one, and not a sample: the bytes that go bad on a stick or in a
 /// transfer are not at the front. A check that read the list and called the
 /// files present passed a backup cut off half way.
+///
+/// [passedOver] are the numbers of files the list names and this version has
+/// no use for: from a later one, and no damage.
 Future<BackupFilesCheck> checkBackupFiles({
   required BackupReader reader,
   required FolderKey key,
   required List<BackupFileEntry> manifest,
+  Set<int> passedOver = const {},
   BackupCancellation? cancellation,
   void Function(BackupFileEntry entry)? onFile,
   void Function(int bytes)? onBytes,
@@ -388,6 +398,7 @@ Future<BackupFilesCheck> checkBackupFiles({
   final whole = <int>{};
   final reached = <int>{};
   var brokenOff = false;
+  var unlisted = false;
 
   // As in a restore, several are under way at once (#501).
   final waiting = ListQueue<(int, Future<bool>)>();
@@ -404,6 +415,10 @@ Future<BackupFilesCheck> checkBackupFiles({
       final index = await reader.nextEntry();
       if (index == null) break;
       final entry = byIndex[index];
+      if (!passedOver.contains(index) &&
+          (entry == null || reached.contains(index))) {
+        unlisted = true;
+      }
       if (entry == null || !reached.add(index)) {
         await reader.skipEntry();
         continue;
@@ -431,14 +446,16 @@ Future<BackupFilesCheck> checkBackupFiles({
     damaged: [
       for (final entry in manifest)
         if (!whole.contains(entry.index) &&
-            (brokenOff || reached.contains(entry.index)))
+            // One that is not there may be the one under a wrong number.
+            (brokenOff || unlisted || reached.contains(entry.index)))
           entry,
     ],
     missing: [
       for (final entry in manifest)
-        if (!brokenOff && !reached.contains(entry.index)) entry,
+        if (!brokenOff && !unlisted && !reached.contains(entry.index)) entry,
     ],
     brokenOff: brokenOff,
+    unlisted: unlisted,
   );
 }
 
