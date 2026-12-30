@@ -198,7 +198,7 @@ void main() {
   });
 
   test('a copy stamped in the future neither blocks the next one nor '
-      'stays (#474)', () async {
+      'stays for good (#474)', () async {
     final snapshots = DatabaseSnapshots(live);
     snapshots.folder.createSync();
     // Taken on a computer whose clock was years ahead.
@@ -211,14 +211,54 @@ void main() {
 
     expect(copy, isNotNull);
     expect(snapshots.takenAt(copy!), now);
-    expect(ahead.existsSync(), isFalse);
-    expect(await snapshots.list(), hasLength(1));
+    // The one taken now is the newer one, and the first to be offered.
+    expect((await snapshots.list(now: now)).first.path, copy.path);
     expect(
       await snapshots.takeIfDue(
         db.snapshotTo,
         now: now.add(const Duration(hours: 3)),
       ),
       isNull,
+    );
+
+    for (var i = 1; i < snapshots.keep; i++) {
+      expect(ahead.existsSync(), i < snapshots.keep, reason: 'day $i');
+      await snapshots.takeIfDue(db.snapshotTo, now: now.add(Duration(days: i)));
+    }
+    expect(ahead.existsSync(), isFalse, reason: 'a week of others is there');
+    expect(await snapshots.list(), hasLength(snapshots.keep));
+  });
+
+  test('a clock that falls back years costs one old copy a day, not all of '
+      'them (#547)', () async {
+    final snapshots = DatabaseSnapshots(live);
+    for (var i = 0; i < snapshots.keep; i++) {
+      await snapshots.takeIfDue(db.snapshotTo, now: day.add(Duration(days: i)));
+    }
+    final before = await snapshots.list(
+      now: day.add(const Duration(days: 7)),
+    );
+    expect(before, hasLength(snapshots.keep));
+
+    // A flat backup battery: the computer starts in 2020.
+    final wrong = DateTime.utc(2020, 1, 1, 0, 5);
+    final copy = await snapshots.takeIfDue(db.snapshotTo, now: wrong);
+    expect(copy!.existsSync(), isTrue);
+    expect(
+      [for (final old in before) old.existsSync()],
+      [true, true, true, true, true, true, false],
+      reason: 'the new one takes the place of the oldest',
+    );
+
+    // The clock is right again, and the copy "from 2020" the oldest.
+    await snapshots.takeIfDue(
+      db.snapshotTo,
+      now: day.add(const Duration(days: 8)),
+    );
+    expect(copy.existsSync(), isFalse);
+    expect(
+      await snapshots.list(now: day.add(const Duration(days: 8))),
+      hasLength(snapshots.keep),
     );
   });
 

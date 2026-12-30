@@ -23,7 +23,7 @@ class _OneCopy extends DatabaseSnapshots {
   File? restored;
 
   @override
-  Future<List<File>> list() async => [copy];
+  Future<List<File>> list({DateTime? now}) async => [copy];
 
   @override
   DateTime? takenAt(File file) => DateTime.utc(2026, 12, 3, 7);

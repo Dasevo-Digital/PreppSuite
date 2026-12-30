@@ -5962,6 +5962,16 @@ Telefon die App anhält). Ob eine Kopie fällig ist, entscheidet weiter
 alt ist: Ein Gerät aus der Schublade hat auch eine alte Kopie, und ihm fehlt
 nichts. Derselbe Fehler steht einmal im Fehlerprotokoll, nicht stündlich.
 
+**Kopien „aus der Zukunft“ altern heraus, sie fallen nicht auf einmal weg**
+(#547). Ein Stempel mehr als einen Tag voraus (#474) heißt: Damals ging die
+Uhr falsch, oder sie tut es jetzt. Fällt die Uhr nach einer leeren
+Pufferbatterie um Jahre zurück, sind gerade die „zukünftigen“ die guten.
+`takeIfDue` verglich sie als `File`-Objekte, die nie gleich sind, und löschte
+alle sieben und die neue dazu. Jetzt stehen sie in `list()` hinter allen
+anderen und machen einzeln Platz, eine je neuer Kopie; für „ist eine fällig“
+zählen sie weiter nicht. `File` nie mit `contains` oder `==` suchen, sondern
+den Namen.
+
 **„Sicherung prüfen“ misst das Alter der Sicherung, nicht den Zeitpunkt der
 Prüfung** (#406). Eine Sicherung von vor einem Jahr gab die Umstellung für
 24 Stunden frei. `LocalEncryptionReadinessStore` speichert jetzt, wann die

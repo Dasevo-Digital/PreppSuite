@@ -121,7 +121,11 @@ class DatabaseSnapshots {
   String _stem() => p.basenameWithoutExtension(databaseFile.path);
 
   /// The copies there are, newest first.
-  Future<List<File>> list() async {
+  ///
+  /// Those stamped in the future ([_isAhead]) come after all others: what
+  /// was taken since under the present clock is newer, whatever its name
+  /// says (#547).
+  Future<List<File>> list({DateTime? now}) async {
     if (!await folder.exists()) return const [];
     final prefix = '${_stem()}-';
     final copies = <File>[
@@ -133,8 +137,18 @@ class DatabaseSnapshots {
     ];
     // The name carries the time, so it sorts as it was taken.
     copies.sort((a, b) => p.basename(b.path).compareTo(p.basename(a.path)));
-    return copies;
+    final at = (now ?? DateTime.now()).toUtc();
+    return [
+      ...copies.where((copy) => !_isAhead(copy, at)),
+      ...copies.where((copy) => _isAhead(copy, at)),
+    ];
   }
+
+  /// Whether [copy] is stamped more than a day after [at]: taken under a
+  /// clock set wrong (by hand, or a portable copy on a computer that was),
+  /// or the present clock is the wrong one.
+  bool _isAhead(File copy, DateTime at) =>
+      takenAt(copy)?.isAfter(at.add(const Duration(days: 1))) ?? false;
 
   /// When [file] was taken, read from its name.
   DateTime? takenAt(File file) {
@@ -165,7 +179,7 @@ class DatabaseSnapshots {
     DateTime? now,
   }) async {
     final at = (now ?? DateTime.now()).toUtc();
-    final existing = await list();
+    final existing = await list(now: at);
     // A household that has just been encrypted must not keep a week of
     // readable copies beside its encrypted database: they are replaced at
     // once rather than aging out.
@@ -175,19 +189,12 @@ class DatabaseSnapshots {
             for (final copy in existing)
               if (await _isPlaintext(copy)) copy,
           ];
-    // A copy stamped more than a day ahead was taken under a clock set
-    // wrong (by hand, or a portable copy on a computer that was). Taken as
-    // the newest it kept every later copy from being due until real time
-    // caught up with it, and sorting first, it was never dropped either
-    // (#474). It counts for nothing and goes with the next copy.
-    final ahead = [
-      for (final copy in existing)
-        if (takenAt(copy)?.isAfter(at.add(const Duration(days: 1))) ?? false)
-          copy,
-    ];
+    // Taken as the newest, a copy from the future kept every later one from
+    // being due until real time caught up with it (#474). It says nothing
+    // about when the last one was taken.
     final current = [
       for (final copy in existing)
-        if (!ahead.contains(copy)) copy,
+        if (!_isAhead(copy, at)) copy,
     ];
     final newest = current.isEmpty ? null : takenAt(current.first);
     if (readable.isEmpty &&
@@ -213,11 +220,17 @@ class DatabaseSnapshots {
       rethrow;
     }
 
+    // Those from the future go last in [list] and so first here, one for
+    // every copy taken under the present clock. All at once they would be
+    // gone after one start of a computer whose clock has fallen back years,
+    // and they are the good ones there (#547). Compared by name: every
+    // listing makes new [File]s, and none of them equals another.
+    final gone = {for (final copy in readable) p.basename(copy.path)};
     final kept = [
-      for (final copy in await list())
-        if (!ahead.contains(copy)) copy,
+      for (final copy in await list(now: at))
+        if (!gone.contains(p.basename(copy.path))) copy,
     ];
-    for (final old in {...readable, ...ahead, ...kept.skip(keep)}) {
+    for (final old in [...readable, ...kept.skip(keep)]) {
       try {
         await old.delete();
       } on FileSystemException {

@@ -23,6 +23,12 @@ stehen bei den Releases auf GitHub.
   App. Bisher meldete sich alles aus dem Bundesland ab der Stufe „Mäßig“,
   und so bleibt es, bis man etwas anderes wählt (#546).
 
+### Datensicherung
+
+- Geht die Uhr des Geräts um mehr als einen Tag nach, etwa nach einer leeren
+  Pufferbatterie, bleiben die täglichen Kopien der Datenbank erhalten. Bisher
+  löschte die App sie dann alle auf einmal, auch die gerade angelegte (#547).
+
 ## 3.3.2 – 2026-12-29
 
 ### Haushalt teilen
