@@ -1326,9 +1326,7 @@ void main() {
           raw.execute('PRAGMA busy_timeout = 5000');
       final databases = [
         for (var i = 0; i < 2; i++)
-          AppDatabase.forTesting(
-            NativeDatabase.createInBackground(file, setup: waiting),
-          ),
+          _AsksAgain(NativeDatabase.createInBackground(file, setup: waiting)),
       ];
       await databases.first.upsertWarnings([
         for (var i = 6; i <= 30; i++) row('extreme-$i'),
@@ -1993,6 +1991,47 @@ String _buildTime(String stamp) => stamp.startsWith('build-')
     : stamp;
 
 final _firstBuild = DateTime.now().toUtc().subtract(const Duration(minutes: 5));
+
+/// A database that asks again while another holds the lock (#554).
+///
+/// SQLite waits five seconds for a lock, but counts the pauses it meant to
+/// make and not the time that went by. `flutter test` runs with the
+/// profiler on, whose signals end each of these pauses under Linux at once:
+/// the five seconds were over after 0.06, and one run in many failed with
+/// "database is locked". Released builds have no profiler. What the test
+/// expects stays as strict as it was: a step that failed has done nothing.
+class _AsksAgain extends AppDatabase {
+  _AsksAgain(super.executor) : super.forTesting();
+
+  Future<T> _patiently<T>(Future<T> Function() step) async {
+    final waited = Stopwatch()..start();
+    while (true) {
+      try {
+        return await step();
+      } on Object catch (error) {
+        if (!'$error'.contains('database is locked') ||
+            waited.elapsed > const Duration(seconds: 20)) {
+          rethrow;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+    }
+  }
+
+  @override
+  Future<List<Warning>> claimWarningsForNotification(
+    List<Warning> pending, {
+    required DateTime now,
+  }) => _patiently(() => super.claimWarningsForNotification(pending, now: now));
+
+  @override
+  Future<void> confirmWarningNotifications(
+    List<Warning> claimed, {
+    required DateTime claimedAt,
+  }) => _patiently(
+    () => super.confirmWarningNotifications(claimed, claimedAt: claimedAt),
+  );
+}
 
 /// A database that is locked when a warning is claimed, [failures] times.
 class _LockedAtTimes extends AppDatabase {
