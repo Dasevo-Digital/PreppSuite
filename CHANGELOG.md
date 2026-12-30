@@ -13,6 +13,8 @@ stehen bei den Releases auf GitHub.
 
 ## Unveröffentlicht
 
+## 3.4.0 – 2026-12-30
+
 ### Warnungen
 
 - Unter „Einstellungen → Warnungen und Orte“ lässt sich jetzt wählen, welche
