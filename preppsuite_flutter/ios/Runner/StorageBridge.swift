@@ -347,6 +347,12 @@ final class StorageBridge: NSObject {
   private static let readFailed = FlutterError(
     code: "read-failed", message: "The file could not be read.", details: nil)
 
+  /// Read to its end and not UTF-8: a file broken off within a letter, or
+  /// damaged. Apart from `read-failed`, because waiting does not help here
+  /// and `household.json` has a spare for it (#551).
+  private static let readNoText = FlutterError(
+    code: "read-no-text", message: "The file is not text.", details: nil)
+
   private func read(_ uri: String, _ path: String, maxBytes: Int) -> Any? {
     let limit = max(0, min(maxBytes, 64 * 1024 * 1024))
     return withAccess(uri) { root -> Any? in
@@ -393,7 +399,7 @@ final class StorageBridge: NSObject {
           }
           if data.count > limit {
             text = FlutterError(code: "read-too-large", message: "File exceeds the read limit.", details: nil)
-          } else { text = String(data: data, encoding: .utf8) ?? Self.readFailed }
+          } else { text = String(data: data, encoding: .utf8) ?? Self.readNoText }
         } catch {
           // Not nil where the file is there: nil says it is not, and the
           // caller may then write a new one over it. A placeholder is a

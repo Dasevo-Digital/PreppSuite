@@ -56,7 +56,9 @@ String photoFilePath(String fileName) => '$photosDirectoryPath/$fileName';
 /// second, and removes the spare last: at every moment one of the two is
 /// whole.
 ///
-/// The spare is asked for only when the file is there and is not JSON. A
+/// The spare is asked for only when the file is there and is not JSON, which
+/// it is not when it is no text either: broken off within an "ä", it cannot
+/// even be decoded, and [read] answers with a [FormatException] (#551). A
 /// file that is missing stays missing, and one from a later version, which is
 /// whole and still not readable here, stays what it is.
 ///
@@ -68,17 +70,33 @@ Future<String?> readWholeHousehold({
   required Future<void> Function(String path, String contents) write,
   required Future<void> Function(String path) delete,
 }) async {
-  final raw = await read(householdFilePath);
-  if (raw == null || isWholeHousehold(raw)) return raw;
-  final String? spare;
+  Future<({String? raw, FormatException? noText})> look() async {
+    try {
+      return (raw: await read(householdFilePath), noText: null);
+    } on FormatException catch (error) {
+      return (raw: null, noText: error);
+    }
+  }
+
+  final found = await look();
+  final raw = found.raw;
+  if (found.noText == null && (raw == null || isWholeHousehold(raw))) {
+    return raw;
+  }
+  String? spare;
   try {
     spare = await read(householdSpareFilePath);
   } on Object {
+    spare = null;
+  }
+  if (spare == null || !isWholeHousehold(spare)) {
+    // There and not readable, which is not the same as missing (#312).
+    if (found.noText case final error?) throw error;
     return raw;
   }
-  if (spare == null || !isWholeHousehold(spare)) return raw;
   try {
-    if (await read(householdFilePath) == raw) {
+    final now = await look();
+    if (now.raw == raw && (now.noText == null) == (found.noText == null)) {
       await write(householdFilePath, spare);
       await delete(householdSpareFilePath);
     }

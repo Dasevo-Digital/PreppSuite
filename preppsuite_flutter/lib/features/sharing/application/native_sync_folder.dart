@@ -69,6 +69,9 @@ class NativeSyncFolder implements SyncFolder, SizedPhotoFolder {
       // Larger than any snapshot this app writes: that file, and not the
       // run (#399), as for a picture below.
       return null;
+    } on FormatException {
+      // Broken off within a letter, or damaged: no text (#551).
+      return null;
     } on TimeoutException {
       return null;
     }
@@ -184,6 +187,8 @@ class NativeSyncFolder implements SyncFolder, SizedPhotoFolder {
       rethrow;
     } on InputTooLarge {
       return null;
+    } on FormatException {
+      return null;
     } on TimeoutException {
       return null;
     }
@@ -216,6 +221,9 @@ class NativeSyncFolder implements SyncFolder, SizedPhotoFolder {
       });
     } on PlatformException catch (error) {
       if (error.code == 'read-too-large') throw InputTooLarge(maxBytes);
+      if (error.code == 'read-no-text') {
+        throw FormatException('Not text', path);
+      }
       rethrow;
     }
   }

@@ -2712,11 +2712,18 @@ provider can do either. `write` in `MainActivity.kt` therefore empties the
 file and fills it, and a phone that dies in between leaves half of it.
 
   * **A device's snapshot** (`devices/<id>.json`) needs nothing: half of it
-    does not parse, the others skip it, and its owner writes it again.
+    does not parse, the others skip it, and its owner writes it again: in a
+    plain folder because `_mustNotStay` finds that it does not read (#551),
+    in a sealed one because half an envelope counts as a file in the clear.
+    Until 3.3.2 a plain one stayed broken for as long as nobody changed
+    anything on that phone.
   * **`household.json`** has a spare, `household.spare.json`, for as long as
     Android writes it: the spare first, then the file, then the spare goes.
     `readWholeHousehold` (`sync_folder.dart`) takes the spare **only when
-    the file is there and is not JSON**. A missing file stays missing (that
+    the file is there and is not JSON**, which includes one that is no
+    text: broken off within an "ä" it cannot be decoded, and `read` then
+    throws a `FormatException` (`read-no-text` from the Swift bridges, #551).
+    A missing file stays missing (that
     is an empty folder), and a whole one of a later version is never
     overruled. Every platform reads it that way and puts the file right,
     since versions before this know no spare; a normal run asks for one file,

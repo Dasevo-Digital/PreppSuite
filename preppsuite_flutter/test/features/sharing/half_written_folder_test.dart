@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:preppsuite_flutter/core/photo_vault.dart';
 import 'package:preppsuite_flutter/core/platform_storage.dart';
 import 'package:preppsuite_flutter/features/inventory/application/inventory_controller.dart';
 import 'package:preppsuite_flutter/features/inventory/application/photo_content_index.dart';
+import 'package:preppsuite_flutter/features/sharing/application/device_snapshot.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_crypto.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_encryption.dart';
 import 'package:preppsuite_flutter/features/sharing/application/folder_photos.dart';
@@ -21,6 +23,7 @@ import 'package:preppsuite_flutter/model/categories.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'in_memory_photo_folder.dart';
+import 'in_memory_sync_folder.dart';
 
 /// Android writes a file in a picked folder in place: it is emptied and then
 /// filled, and a phone that dies in between leaves half of it (#545).
@@ -188,6 +191,118 @@ void main() {
       await onDisk.writeHouseholdFile(identity(name: 'Neu').encode());
       expect(spare.existsSync(), isFalse);
     });
+  });
+
+  group('household.json broken off within a letter (#551)', () {
+    late Directory root;
+    late File file;
+    late File spare;
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('half-letter');
+      final whole = utf8.encode(identity(name: 'Grün').encode());
+      file = File(p.join(root.path, householdFilePath))
+        ..createSync(recursive: true)
+        // The first of the two bytes of "ü", and no more.
+        ..writeAsBytesSync(whole.sublist(0, whole.indexOf(0xC3) + 1));
+      spare = File(p.join(root.path, householdSpareFilePath));
+    });
+    tearDown(() => root.deleteSync(recursive: true));
+
+    test('is read from the spare, and put right', () async {
+      final contents = identity(name: 'Grün').encode();
+      spare.writeAsStringSync(contents);
+      expect(await IoSyncFolder(root.path).readHouseholdFile(), contents);
+      expect(file.readAsStringSync(), contents);
+      expect(spare.existsSync(), isFalse);
+    });
+
+    test('without a spare it is unreadable, not missing', () async {
+      final folder = IoSyncFolder(root.path);
+      await expectLater(folder.readHouseholdFile(), throwsFormatException);
+      spare.writeAsStringSync('{"half');
+      await expectLater(folder.readHouseholdFile(), throwsFormatException);
+      expect(file.existsSync(), isTrue);
+    });
+
+    test('through the bridge of an iPhone or a Mac as well', () async {
+      final contents = identity(name: 'Grün').encode();
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final written = <String, String>{};
+      messenger.setMockMethodCallHandler(nativeStorageChannel, (call) async {
+        final arguments = call.arguments as Map;
+        final path = arguments['path'] as String;
+        switch (call.method) {
+          case 'read' when written[path] != null:
+            return written[path];
+          case 'read' when path == householdSpareFilePath:
+            return contents;
+          case 'read':
+            throw PlatformException(code: 'read-no-text');
+          case 'write':
+            written[path] = arguments['contents'] as String;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(nativeStorageChannel, null),
+      );
+      const folder = NativeSyncFolder('file:///Sync/');
+      expect(await folder.readDeviceFile('phone'), isNull);
+      expect(await folder.readHouseholdFile(), contents);
+      expect(written, {householdFilePath: contents});
+    });
+  });
+
+  group("a device's own file in a plain folder (#551)", () {
+    test(
+      'is written again after it broke off, although nothing changed',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final folder = InMemorySyncFolder()
+          ..householdFile = identity().encode();
+        final phone = AppDatabase.forTesting(NativeDatabase.memory());
+        final laptop = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(phone.close);
+        addTearDown(laptop.close);
+        Future<SharedFolderSyncResult> sync(AppDatabase db, String id) =>
+            SharedFolderSyncService(
+              database: db,
+              folder: folder,
+              deviceId: id,
+              identity: identity(),
+            ).sync();
+
+        await laptop.upsertInventoryItem(
+          InventoryItemsCompanion.insert(
+            clientId: 'water',
+            householdId: household,
+            name: 'Trinkwasser',
+            category: 'water',
+            quantity: 6,
+            unit: 'l',
+            storageLocation: 'Keller',
+            updatedAt: DateTime.utc(2026),
+            dirty: const Value(true),
+          ),
+        );
+        await sync(laptop, 'laptop');
+        await sync(phone, 'phone');
+        final whole = folder.deviceFiles['phone']!;
+
+        folder.deviceFiles['phone'] = whole.substring(0, whole.length ~/ 2);
+        expect(
+          (await sync(laptop, 'laptop')).error,
+          SharedFolderSyncError.unsupportedVersion,
+        );
+
+        expect((await sync(phone, 'phone')).published, isTrue);
+        expect(DeviceSnapshot.decode(folder.deviceFiles['phone']!), isNotNull);
+        expect((await sync(laptop, 'laptop')).error, isNull);
+        expect((await sync(phone, 'phone')).published, isFalse, reason: 'once');
+      },
+    );
   });
 
   group('a picture', () {

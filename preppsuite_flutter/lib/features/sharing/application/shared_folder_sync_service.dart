@@ -283,22 +283,30 @@ class SharedFolderSyncService {
   /// once and not every run.
   static final _nothingHeldBack = Expando<Set<(int, int)>>();
 
-  /// Whether [raw], this device's own file in a folder in the clear,
-  /// still holds what goes into a sealed folder only: health data (#428)
-  /// or an exact place (#498).
+  /// Whether [raw], this device's own file in a folder in the clear, has to
+  /// be written again as it is: because it still holds what goes into a
+  /// sealed folder only, health data (#428) or an exact place (#498), or
+  /// because it does not read.
   ///
   /// What a version before those wrote there: every card, every medicine
   /// and the address of the heavy rain check, in plain text. Nothing else
   /// would make this device write its file again -- the rows are clean,
   /// and what it holds back does not count -- so the file stayed as it
   /// was, in iCloud Drive as often as not, until somebody changed
-  /// something. A file that cannot be read is left to the rules for that.
-  bool _holdsSealedOnly(String raw) {
+  /// something.
+  ///
+  /// The other reason is half a file (#551): a phone that died while
+  /// writing, after taking in nothing but other devices' changes, has
+  /// nothing to say afterwards, and left the others with that half until
+  /// somebody changed something. Everything
+  /// that was in it is in this database, or the file would have been read
+  /// at the start of the run.
+  bool _mustNotStay(String raw) {
     final known = _nothingHeldBack[_db] ??= {};
     final print = (raw.length, raw.hashCode);
     if (known.contains(print)) return false;
     final snapshot = DeviceSnapshot.decode(raw);
-    if (snapshot == null) return false;
+    if (snapshot == null) return true;
     final holds =
         snapshot.householdMembers.isNotEmpty ||
         snapshot.inventoryItems.any(inventoryJsonIsHealthData) ||
@@ -471,11 +479,11 @@ class SharedFolderSyncService {
             learnedSomething: received > 0 || listsFilled > 0,
             ourFileExists: ourFile != null,
             ourFileIsPlain: ourSealed != null && ourEnvelope == null,
-            ourFileHoldsSealedOnly:
+            ourFileMustNotStay:
                 !_sealing &&
                 ourFile != null &&
                 !looksEncrypted(ourFile) &&
-                _holdsSealedOnly(ourFile),
+                _mustNotStay(ourFile),
             // Packed, and a device of an older version is there, or has
             // come back: it reads nothing of this until it is unpacked.
             ourFileShutsOut: ourEnvelope?.zip != null && readers.someCannot,
@@ -727,7 +735,7 @@ class SharedFolderSyncService {
     required bool learnedSomething,
     required bool ourFileExists,
     required bool ourFileIsPlain,
-    required bool ourFileHoldsSealedOnly,
+    required bool ourFileMustNotStay,
     required bool ourFileShutsOut,
     required bool ourFileHidesReading,
     required bool packed,
@@ -763,7 +771,7 @@ class SharedFolderSyncService {
 
     if (!republish &&
         !ourFileIsPlain &&
-        !ourFileHoldsSealedOnly &&
+        !ourFileMustNotStay &&
         !ourFileShutsOut &&
         !ourFileHidesReading &&
         !needsRepair &&

@@ -81,6 +81,11 @@ precondition(call("read", ["uri": uri, "path": "nested/test.json", "maxBytes": 1
 precondition((call("read", ["uri": uri, "path": "nested/test.json", "maxBytes": 12]) as? FlutterError)?.code == "read-too-large")
 precondition((call("read", ["uri": uri, "path": "nested/test.json", "maxBytes": 0]) as? FlutterError)?.code == "read-too-large")
 print("storage: actual bytes bounded before decoding")
+// Broken off after the first byte of an umlaut (#551).
+try Data([0x7B, 0x22, 0xC3]).write(to: root.appendingPathComponent("nested/half.json"))
+precondition((call("read", ["uri": uri, "path": "nested/half.json", "maxBytes": 99]) as? FlutterError)?.code == "read-no-text")
+precondition(call("read", ["uri": uri, "path": "nested/none.json", "maxBytes": 99]) == nil)
+print("storage: a file that is no text is told from one that is missing")
 try Data([1]).write(to: root.appendingPathComponent("blocked"))
 precondition(write(uri, "blocked/test.json") is FlutterError)
 print("storage: invalid parent rejected")

@@ -49,6 +49,16 @@ stehen bei den Releases auf GitHub.
   iPhone und Android auch im Hintergrund nachfragen. Bisher stand dort auf
   allen Geräten „solange die App läuft“ (#553).
 
+### Haushalt teilen
+
+- Geht ein Android-Telefon beim Schreiben in den gemeinsamen Ordner aus,
+  schreibt es seine Datei beim nächsten Abgleich neu. In einem nicht
+  verschlüsselten Ordner blieb sie bisher halb liegen, bis jemand etwas
+  änderte, und die anderen Geräte meldeten eine „neuere Version“ (#551).
+- Bricht die Datei, die den Ordner beschreibt, mitten in einem Umlaut ab,
+  nehmen iPhone, Mac, Windows und Linux jetzt auch dann die zweite Fassung.
+  Bisher glichen sie nicht mehr ab (#551).
+
 ### Karte
 
 - Kommt vom amtlichen Verzeichnis der Schutzräume oder Notfalltreffpunkte nur

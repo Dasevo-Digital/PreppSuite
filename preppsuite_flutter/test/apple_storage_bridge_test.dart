@@ -84,6 +84,11 @@ void main() {
       // nil is "never in use", and the household file would be founded
       // anew over the one still in the cloud (#312).
       expect(read, contains('files.fileExists(atPath: placeholder.path)'));
+      // A file broken off within a letter has a spare (#551).
+      expect(
+        read,
+        contains('String(data: data, encoding: .utf8) ?? Self.readNoText'),
+      );
     });
   }
 
